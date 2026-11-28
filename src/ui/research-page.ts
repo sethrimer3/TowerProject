@@ -437,15 +437,17 @@ export class ResearchPage {
   private trainingRowHtml(t: TrainingRow) {
     const game = this.ctx.game, save = game.save, view = game.trainingView, step = trainingStep(save, t.id, 1, view), hired = game.training.hired;
     // A Buy Quantity above x1 shows its price for the ranks it buys and
-    // the value they reach.
+    // the value they reach; a row a trainer is training shows the value its
+    // batch reaches, whatever the Buy Quantity is now.
+    const job = trainingJob(save.trainingJobs, t.id);
     const q = game.training.buyQuantity, bulk = trainingBulk(save, t.id, q), count = step.maxed ? 1 : Math.max(1, bulk.count);
-    const { now, unit } = step, next = count === 1 ? step.next : trainingStep(save, t.id, count, view).next;
+    const shownCount = job && !step.maxed ? Math.max(1, ranksInTraining(save.trainingJobs, t.id)) : count;
+    const { now, unit } = step, next = shownCount === 1 ? step.next : trainingStep(save, t.id, shownCount, view).next;
     // Attack Range and Attack Speed show the bare value; the row's name says what it counts.
     // A plain value past 9,999 shortens as the purse does (12.3K, 4.56M), so its box keeps one line.
     const shown = (v: number) => v >= 10_000 && (unit === "" || unit === "%" || unit === "count")
       ? `${shortAmount(v)}${unit === "count" ? "" : unit}`
       : trainingText(v, unit, unit === "tiles" || unit === "shots");
-    const job = trainingJob(save.trainingJobs, t.id);
     // A row shown only by Access to Everything can't be trained: Locked,
     // where its time to the next rank would be, and its prices closed.
     const locked = !trainingOpen(t, save);
