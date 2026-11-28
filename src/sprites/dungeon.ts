@@ -124,10 +124,12 @@ export function drawDungeonFrame(c: CanvasRenderingContext2D, image: SpriteImage
 
 const wallImages = new Map<string, HTMLCanvasElement>();
 /** Compose at native resolution before scaling: clipping directly into a
- * fractional-size ground cache can leave hairlines between pixel clusters. */
-export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[] = [], profile?: DungeonWallProfile, detail?: DungeonDetail, preview?: DungeonTileset): boolean {
-  if (!tile.wall || !profile || profile.depth === 2 || typeof document === "undefined") return paintDungeonGround(c, tile, diagonals, profile, undefined, undefined, preview);
-  const tone = themeAt(tile.mode, tile.height, tile.x, tile.y, tile.seed).decor;
+ * fractional-size ground cache can leave hairlines between pixel clusters.
+ * The Lab may pin a palette while preserving the live material joins. */
+export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[] = [], profile?: DungeonWallProfile, detail?: DungeonDetail, preview?: DungeonTileset, previewTone?: number): boolean {
+  const tone = previewTone ?? themeAt(tile.mode, tile.height, tile.x, tile.y, tile.seed).decor;
+  if (!tile.wall || !profile || profile.depth === 2 || typeof document === "undefined")
+    return paintDungeonGround(c, tile, diagonals, tone, profile, undefined, undefined, preview);
   const set = towerTileset(tile.mode, tile.tier);
   const detailImage = detail && !set && !preview ? kitImage(dungeonDetailId(dungeonMaterial(tile.mode, tile.x, tile.y, tile.seed), tone)) : null;
   const n = tile.neighbors;
@@ -138,7 +140,7 @@ export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile
   if (!canvas) {
     canvas = document.createElement("canvas"); canvas.width = canvas.height = 24;
     const ctx = canvas.getContext("2d");
-    if (!ctx || !paintDungeonGround(ctx, tile, diagonals, profile, detailImage ? detail : undefined, detailImage, preview)) return false;
+    if (!ctx || !paintDungeonGround(ctx, tile, diagonals, tone, profile, detailImage ? detail : undefined, detailImage, preview)) return false;
     if (wallImages.size >= 512) wallImages.clear();
     wallImages.set(key, canvas);
   }
@@ -149,9 +151,9 @@ export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile
 /** Four quiet floors, six variants of sixteen wall shapes, and corners.
  * South-facing facades occupy eight pixels; north/side lips are shallow.
  * Everything stays inside the existing tile and collision footprint. */
-function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[], profile?: DungeonWallProfile,
+function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[], tone: number, profile?: DungeonWallProfile,
   detail?: DungeonDetail, detailImage?: SpriteImage | null, preview?: DungeonTileset) {
-  const { mode, height, x, y, seed } = tile, tone = themeAt(mode, height, x, y, seed).decor;
+  const { mode, x, y, seed } = tile;
   const images = imagesFor(mode, tone, tile.tier, preview);
   if (!images) return false;
   const material = dungeonMaterial(mode, x, y, seed);

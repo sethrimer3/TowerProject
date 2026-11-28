@@ -160,7 +160,7 @@ It starts off, remembers your choice and reloads the game when changed; turn it 
 
 ### Preview experimental tilesets
 
-Open **Settings → Visual Settings → Tileset Lab** to compare three experimental designs with the nine current tower tilesets.
+Open **Settings → Visual Settings → Tileset Lab** to compare three experimental designs with all nine current Tower tilesets, the additional Tower I palettes, and all ten Delve palettes.
 Every slide shows the same example room, hero and props; the preview never changes your run or equipped theme.
 Use the left/right buttons or arrow keys to move between slides, and Home/End to jump to the first/last.
 Copy example name gives you an ID such as **EXP-A: Iron Citadel** to share through Discord or text.

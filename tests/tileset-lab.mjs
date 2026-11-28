@@ -25,17 +25,21 @@ try {
   const read=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('towerdelve.v1'));return {tower:s.tower,delve:s.delve,gold:s.gold,xp:s.xp,settings:s.settings};});
   const before=await read();assert.equal(before.settings.devMode,false,'screen accessible without gameplay cheats');
   await page.locator('#tileset-lab-open').click();const room=page.locator('#tileset-room');
-  await expect(room).toHaveAttribute('data-example','EXP-A');await expect(page.locator('#tileset-counter')).toHaveText('10 / 12');
+  await expect(room).toHaveAttribute('data-example','EXP-A');await expect(page.locator('#tileset-counter')).toHaveText('29 / 31');
   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeHidden();
   const hashes=new Map();
-  for(let i=0;i<12;i++) {
+  for(let i=0;i<31;i++) {
     const id=await room.getAttribute('data-example');
     await expect(page.locator('#tileset-loading')).toBeHidden();
     hashes.set(id,await room.evaluate(c=>c.toDataURL()));
+    if (id.startsWith('D-')) await expect(page.locator('#tileset-kind')).toHaveText(`CURRENT DELVE · ${id}`);
     await page.screenshot({path:`test-results/tileset-lab/${id}-${width}.png`});
     await page.locator('#tileset-next').click();
   }
-  assert.equal(hashes.size,12);assert.equal(new Set(hashes.values()).size,12,'each slide has distinct rendered materials');
+  assert.equal(hashes.size,31);
+  // The live Weathered Keep and Astral Sanctuary Delve palettes share a stone atlas.
+  assert.equal(hashes.get('D-1'),hashes.get('D-10'));
+  assert.equal(new Set(hashes.values()).size,30,'only the two shared Delve palettes render identically');
   assert.equal(await room.evaluate(c=>c.toDataURL()),hashes.get('EXP-A'),'switching back restores exact pixels and cache identity');
   await page.keyboard.press('ArrowRight');await expect(room).toHaveAttribute('data-example','EXP-B');
   await page.keyboard.press('ArrowLeft');await expect(room).toHaveAttribute('data-example','EXP-A');

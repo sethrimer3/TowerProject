@@ -16,9 +16,9 @@ export function drawTilesetExample(canvas:HTMLCanvasElement,index:number):boolea
   for(let y=LAB_SIZE-1;y>=0;y--)for(let x=0;x<LAB_SIZE;x++) {
     const t=labTile(x,y),wallAt=(dx:number,dy:number)=>labTile(x+dx,y+dy).kind==="wall";
     c.save();c.translate(x*24,(LAB_SIZE-1-y)*24);
-    ready=drawDungeonGround(c,{mode:"tower",tier:example.tier,height:0,seed:LAB_SEED,x,y,wall:t.kind==="wall",empty:t.kind==="floor",
+    ready=drawDungeonGround(c,{mode:example.mode,tier:example.tier,height:0,seed:LAB_SEED,x,y,wall:t.kind==="wall",empty:t.kind==="floor",
       neighbors:{northWall:wallAt(0,1),eastWall:wallAt(1,0),southWall:wallAt(0,-1),westWall:wallAt(-1,0)}},
-      dungeonDiagonals(world,"tower",x,y,LAB_SEED),t.kind==="wall"?dungeonWallProfile(world,x,y):undefined,undefined,example.material)&&ready;
+      dungeonDiagonals(world,example.mode,x,y,LAB_SEED),t.kind==="wall"?dungeonWallProfile(world,x,y):undefined,undefined,example.material,example.tone)&&ready;
     c.restore();
   }
   if(!ready)return false;
@@ -51,7 +51,8 @@ export function renderTilesetLab(root:HTMLElement,back:()=>void) {
   };
   const show=(index:number)=> {
     selected=exampleIndex(index);const ex=TILESET_EXAMPLES[selected];
-    find("tileset-kind").textContent=`${ex.experimental?"EXPERIMENTAL":"CURRENT TOWER"} · ${ex.id}`;
+    const kind = ex.experimental ? "EXPERIMENTAL" : ex.mode === "delve" ? "CURRENT DELVE" : "CURRENT TOWER";
+    find("tileset-kind").textContent=`${kind} · ${ex.id}`;
     find("tileset-name").textContent=ex.name;find("tileset-description").textContent=ex.description;
     find("tileset-counter").textContent=`${selected+1} / ${TILESET_EXAMPLES.length}`;
     canvas.setAttribute("aria-label",`${ex.id}: ${ex.name}. Fixed example dungeon room.`);canvas.dataset.example=ex.id;

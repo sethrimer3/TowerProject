@@ -475,7 +475,8 @@ Reduce motion freezes scene movement; the timed black fades and 500ms menu delay
 The retired forest trial square is no longer painted.
 
 The Tileset Lab passes an explicit `DungeonTileset` floor/wall pair to `drawDungeonGround` for experiments.
-The override is never selected by `towerTileset`, so experimental material IDs cannot affect real Tower or Delve runs.
+It can also pin each live Tower I and Delve palette while keeping the live stone and earth blend for Delve.
+The experimental override is never selected by `towerTileset`, so experimental material IDs cannot affect real Tower or Delve runs.
 Native wall-cache keys include both override image IDs, preserving exact appearance when moving between experiments and back to a current tower reference.
 The showcase reuses the connected-wall, corner, depth-band and actor painters over a fixed room; it uses no gameplay RNG or animation loop after the art is ready.
 
