@@ -52,7 +52,7 @@ export function turnLine(event: TurnEvent | null, slotName: (slot: number) => st
 
 /** The lesson each tap unlock teaches once Unlock Ability opens it, dismissed by a tap on its note. */
 export const CATACOMB_LESSONS: Record<TapUnlock, string> = {
-  potion: "Reveal health potions. Do yourself a favor: tap to collect them and restore your life.",
+  potion: "Reveal health potions. Tap to collect them and restore your life.",
   zap: "Target random enemies with a lightning attack. Tap foes in the crosshairs to zap them!",
 };
 

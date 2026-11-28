@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-28", text: "Clearer wording on the Gold Key tooltip and the Catacombs potion lesson." },
   { date: "2026-11-28", text: "A stat in training shows the value its trainer is reaching, even after you change the Buy Quantity." },
   { date: "2026-11-28", text: "The tile outline traces twice as fast; the route line is thicker, shoots out faster and squares off each turn." },
   { date: "2026-11-28", text: "A potion picked up no longer rises over the other pickups: only its heal shows over the hero." },

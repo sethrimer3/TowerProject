@@ -767,7 +767,7 @@ function renderCharges(game: Game) {
   text("yellowKey-left", owned);
   turnsTab("yellowKey", floors);
   const every = `Gold Key: ${owned} gold key${owned === 1 ? "" : "s"} every ${PROVISION_KEY_FLOORS} floors`;
-  const label = floors === null ? every : `${every}, the next in ${floors} floor${floors === 1 ? "" : "s"}`;
+  const label = floors === null ? every : `${every}. Next in ${floors} floor${floors === 1 ? "" : "s"}`;
   if (key.title !== label) key.title = label;
   key.setAttribute("aria-label", label);
 }
