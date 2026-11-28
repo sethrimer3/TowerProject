@@ -6155,6 +6155,12 @@ html.catacombs .xp-track i { background: linear-gradient(90deg, #6b3fb0, #c99aff
    bar in the hand's place, each the tab bar's own button, and over the bar
    the open menu's panel, always as tall, so nothing moves as the tabs change. */
 .catacomb-menus { flex-shrink: 0; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+/* Stacked (not the landscape layout), the hall is as big as a run's board:
+   the board takes its square first, and the menus the height left over,
+   their panel scrolling what doesn't fit. */
+html.catacombs:not(.layout-landscape) #board.active { flex: 0 1 auto; aspect-ratio: 1; }
+html.catacombs:not(.layout-landscape) .catacomb-menus { flex: 1 1 0; min-height: 0; }
+html.catacombs:not(.layout-landscape) .catacomb-panel { flex: 1 1 auto; height: auto; min-height: 0; }
 .catacomb-tabs { display: flex; flex: 1; min-width: 0; }
 html.catacombs nav .catacomb-tabs button { display: flex; }
 .catacomb-tabs button + button { margin-left: -1px; }

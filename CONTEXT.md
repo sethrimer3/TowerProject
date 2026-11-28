@@ -451,7 +451,7 @@ A monster that appears on a floor during a run rather than being made with it, l
 _Avoid_: summon, added enemy
 
 **Level-up Boost**:
-Gold ×3 for 10 minutes of real time from each level the hero reaches inside a run, a further level starting the time over; it ends with the run.
+Gold ×3 for 10 minutes of play from each level the hero reaches inside a run, a further level starting the time over; it ends with the run. A run boost.
 _Avoid_: level bonus, XP boost
 
 **Golden Scarab**:
@@ -459,8 +459,12 @@ A find that turns up on a floor every 15 minutes of real time (less with Golden 
 _Avoid_: beetle, bug
 
 **Boost**:
-A temporary speed-up of progress, never of the hero's strength, counting down in real time: a Golden Scarab's (Gold, XP, Card XP, Research Speed, Training Speed, Game Speed, End Rush, Equipment Drops, Gem Bank Refill, Rubies, Lore), shown with the Level-up Boost and the Gold ad's in the boost table. More of a boost running adds its time.
+A temporary speed-up of progress, never of the hero's strength: a Golden Scarab's (Gold, XP, Card XP, Research Speed, Training Speed, Game Speed, End Rush, Equipment Drops, Gem Bank Refill, Rubies, Lore), shown with the Level-up Boost and the Gold ad's in the boost table. More of a boost running adds its time. Research Speed, Training Speed and Gem Bank Refill count down in real time; the rest are run boosts.
 _Avoid_: buff, power-up
+
+**Run boost**:
+A boost whose time counts down only while a run plays (the app open and in view, inside a run, the hand playing or a fight playing out): the Gold ad's boost, the Level-up Boost and every Golden Scarab boost but Research Speed, Training Speed and Gem Bank Refill. Time that doesn't count is held, never lost.
+_Avoid_: paused boost, frozen boost
 
 **Gold multiplier**:
 A factor on every Gold banked: the tower's, the Gold ad's boost or Ad-Disable (one slot), the Ad Reward while it runs, the Level-up Boost while it lasts, a Golden Scarab's Gold boost while it runs, each coin pack, the Event Collection, the Gold Bonus relics, the equipment's Gold found and the run's Gold boons. The player sees them together as *All Gold Bonuses*; Gold Bonus training is none of them, since it raises only a kill's, a chest's, an item's and a floor's Gold.

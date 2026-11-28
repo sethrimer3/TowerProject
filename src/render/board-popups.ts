@@ -176,6 +176,10 @@ export class BoardPopups {
    * stacked, and a played-out fight's once its last numbers fade), the latest
    * fight's strikes that have landed by `now`, and a new heal, each unless
    * its Settings row is off. A new run clears whatever was still showing. */
+  /** Takes `heal` as already shown: the run played on unseen. */
+  seen(heal: Heal | null) {
+    if (heal) this.healed = heal.id;
+  }
   update(game: { run: { seed: number }; gains: Gain[]; fight: ShownFight | null; lastHeal: Heal | null; volley?: Volley | null; save?: { settings: Shown } }, now: number) {
     this.shown = game.save?.settings ?? ALL_SHOWN;
     if (game.run.seed !== this.seed) {

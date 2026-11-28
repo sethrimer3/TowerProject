@@ -31,7 +31,10 @@ A claimed scarab gives one boost, picked at random among those you have unlocked
 | Rubies | Rubies found (bosses' and STAIRS' floors') ×1.5, rounded | a Ruby has been earned |
 | Lore | Lore found ×1.5 | a Lore Fragment has been earned |
 
-A boost lasts 12 minutes of real time, counting on while the game is closed and between climbs.
+A boost lasts 12 minutes of play.
+Its time counts down only while a run plays: the game open, inside a run, the hand playing or a fight playing out.
+It waits while the game is closed, outside a run, while the run is paused, and while a page covers the board.
+Research Speed, Training Speed and Gem Bank Refill are the exceptions: they speed up timers that run all the time, so they count down in real time, even while the game is closed.
 Another scarab of a boost already running adds its time on top of what is left.
 Each boost is a factor of its own: the Gold boost multiplies the Level-up Boost and the Gold ad's boost rather than adding to them, and it shows as *Golden Scarab* in the *All Gold Bonuses* box while it runs.
 
@@ -39,7 +42,7 @@ Each boost is a factor of its own: the Gold boost multiplies the Level-up Boost 
 
 The boosts running show in a small bordered table over the board's top-left corner, in the forest and inside a climb: a row each, its icon and the time left (*11:55*).
 Tap a row to see the boost's name and what it does.
-It also holds the run's [Level-up Boost](runs.md) and the [Gold ad's boost](currencies-and-shop.md).
+It also holds the run's [Level-up Boost](runs.md) and the [Gold ad's boost](currencies-and-shop.md), which count down only while a run plays too.
 A claimed scarab's boost drops from its tile into its row, showing its icon, its value and the time it added (*×1.5 +12:00*).
 
 ## Golden Scarab Research

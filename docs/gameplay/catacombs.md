@@ -15,7 +15,7 @@ It shows the Catacomb your run is in and its hall, whatever tower you are in.
 It is not offered in the Proving Grounds.
 
 **The Catacomb screen.** Entering, or pressing the Catacomb button, opens the Catacomb your run is in.
-Your climb waits behind it, paused, and **Switch Back** (or Escape) returns to it, playing on from where it was.
+Your climb plays on behind it at its own speed, unseen and unheard, and **Switch Back** (or Escape) returns to it as it stands now.
 The Magician walks each hall left to right, a turn a second: a dash to the next undead, then a round of spells, the Magician first; then the Lore tablet in the middle, any Ingots in the treasure rooms, the rest of the undead, and the stairs down.
 Deeper halls bring stronger undead: Skeletons from Hall 11, Ghouls from 25, Vampires from 49, Liches from 80 and Demons from 200.
 Some halls are always the same, such as Hall 45's six Wisps and Hall 395's one of each from Ghost to Demon.

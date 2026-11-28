@@ -1,5 +1,5 @@
 // The Catacomb screen in a real browser (docs/CATACOMBS.md, step 4): entering
-// from the menu pauses the climb behind it, the hall plays a turn a second,
+// from the menu leaves the climb playing on unseen behind it, the hall plays a turn a second,
 // a crosshair takes a tap, haste spends the bank, Skills and Spirit spend
 // points and Spirit, an ability casts, the undead table opens from the enemy
 // box, and Switch Back (or Escape) returns to the climb, its HUD restored.
@@ -22,6 +22,8 @@ try {
     const g = new Game(defaults());
     for (const k of Object.keys(g.save.tutorials)) g.save.tutorials[k] = true;
     g.save.tower.tiersOpen = 2; g.save.tower.tier = 2; g.save.upgrades.catacombs = 1;
+    // The hand climbs by itself, so the climb can play on behind the Catacombs.
+    Object.assign(g.save.upgrades, { cardDoorKey: 1, cardEnemy: 1, autoClimb: 1 });
     g.save.catacombs.rng.spawns = 7; g.catacombs.enter(1);
     g.save.catacombs.mxp = 528;
     g.save.catacombs.spirit.common = 10; g.save.catacombs.spirit.uncommon = 20;
@@ -41,11 +43,14 @@ try {
   await page.locator("#offline-claim").click();
   await expect(page.locator("#modal")).not.toBeVisible();
   await expect(page.locator("#height-label")).toHaveText("FLOOR");
-  const floorBefore = await page.locator("#height").textContent();
+  if (!/Pause/.test((await page.locator("#auto").getAttribute("aria-label")) ?? (await page.locator("#auto").getAttribute("title")) ?? "")) await page.locator("#auto").click();
+  /** Where the climb stands, as the save keeps it. */
+  const climb = () => page.evaluate(() => { const r = JSON.parse(localStorage.getItem("towerdelve.v1")).tower.run; return JSON.stringify([r.height, r.player]); });
   await openMenu(page);
   await page.locator("#catacombs-button").click();
   await expect(page.locator("html")).toHaveClass(/catacombs/);
   await expect(page.locator("#hero-class")).toHaveText("MAGICIAN");
+  const climbBefore = await climb();
   await expect(page.locator("#height-label")).toHaveText("HALL");
   await expect(page.locator("#board-title")).toHaveText("THE CATACOMBS");
   await expect(page.locator("#switch-back")).toBeVisible();
@@ -135,12 +140,12 @@ try {
   await expect(page.locator(".catacomb-odds")).not.toContainText("slots rolls once");
   await page.locator(".catacomb-odds .enemy-odds-x").click();
   await expect(page.locator(".catacomb-odds")).toHaveCount(0);
-  // Switch Back: the climb's HUD, the floor it was on; a paused Catacomb plays on unwatched.
+  // Switch Back: the climb's HUD, the climb moved on behind the screen; a paused Catacomb plays on unwatched.
   await page.selectOption("#catacomb-haste", "0");
   await page.locator("#switch-back").click();
   await expect(page.locator("html")).not.toHaveClass(/catacombs/);
   await expect(page.locator("#height-label")).toHaveText("FLOOR");
-  await expect(page.locator("#height")).toHaveText(floorBefore);
+  if ((await climb()) === climbBefore) throw new Error(`the climb stood still behind the Catacombs: ${climbBefore}`);
   await expect(page.locator("#hero-class")).not.toHaveText("MAGICIAN");
   await expect(page.locator("#switch-back")).toBeHidden();
   await expect(page.locator("#catacomb-menus")).toBeHidden();

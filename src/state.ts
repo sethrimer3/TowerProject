@@ -95,6 +95,7 @@ import { GearDesk } from "./game/gear-desk.ts";
 import { GemFinder } from "./game/gem-finder.ts";
 import { ScarabFinder } from "./game/scarab-finder.ts";
 import { boostFactor, boostPlus } from "./boosts/boosts.ts";
+import { HELD_GAP_MS, holdRunBoosts } from "./boosts/hold.ts";
 import type { BoostId } from "./boosts/catalog.ts";
 import { BadgeDesk } from "./game/badge-desk.ts";
 import { CardDesk } from "./game/card-desk.ts";
@@ -3889,8 +3890,22 @@ export class Game {
    * offline, which owes Offline Gold once the skill is owned. Returns the
    * grant owed, if any. */
   arriveOffline(): OfflineGrant | null {
-    const tower = this.save.tower.run;
-    return arrive(this.save, this.clock(), !!tower && !tower.outside);
+    const tower = this.save.tower.run, now = this.clock();
+    // The app was closed: the run boosts didn't count down meanwhile.
+    if (this.save.offline.seenAt) holdRunBoosts(this.save, this.save.offline.seenAt, now);
+    this.boostsAt = now;
+    return arrive(this.save, now, !!tower && !tower.outside);
+  }
+  /** When `holdBoosts` last looked (wall clock ms); 0 before it has. */
+  private boostsAt = 0;
+  /** Each frame: the time since the last counted toward the run boosts
+   * only while the run played all through it (`playing`, as the frame loop
+   * judges it); otherwise, or across a gap the app wasn't running, they
+   * are held (`boosts/hold.ts`). */
+  holdBoosts(playing: boolean) {
+    const now = this.clock(), from = this.boostsAt || now;
+    this.boostsAt = now;
+    holdRunBoosts(this.save, from, now, playing && now - from <= HELD_GAP_MS ? this.mode : undefined);
   }
   /** Banks the Offline Gold owed; returns the Gold. */
   claimOfflineGold() {

@@ -89,7 +89,9 @@ export class CatacombView {
   private menus = new CatacombMenus(() => this.c, () => { this.decorate(); this.ctx.save(); });
   active = false;
 
-  constructor(private ctx: AppContext, private hideOverlay: () => void) {
+  /** `shown`: the run's board shows again on Switch Back, where the run
+   * that played on behind the screen stands now. */
+  constructor(private ctx: AppContext, private hideOverlay: () => void, private shown: () => void = () => {}) {
     // While open, the board's taps and the game's keys are the Catacomb's: none reach the run behind it.
     const canvas = el("world");
     for (const type of ["pointerdown", "pointerup", "click"] as const)
@@ -127,7 +129,7 @@ export class CatacombView {
     this.ctx.update();
   }
 
-  /** Switch Back: the screen closes and the run behind it plays on. */
+  /** Switch Back: the screen closes on the run, which played on behind it. */
   close() {
     if (!this.active) return;
     this.active = false;
@@ -141,8 +143,9 @@ export class CatacombView {
     document.documentElement.classList.remove("catacombs");
     document.querySelector(".catacomb-odds-layer")?.remove();
     this.menus.close();
-    // The board's heading and the HUD are the run's again.
+    // The board's heading and the HUD are the run's again, as it stands now.
     delete el("board").dataset.heading;
+    this.shown();
     this.ctx.update();
   }
 

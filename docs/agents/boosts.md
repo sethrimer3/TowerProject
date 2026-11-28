@@ -13,6 +13,10 @@ Player-facing rules: `docs/gameplay/boosts.md`.
   `boostDuration` and `scarabCooldown` read Duration and Cooldown research.
   `openBoosts` lists those a scarab may give now (`boostOpen`: research once the Archives are open, training once a trainer is hired, Game Speed while `moveSpeed` research plus Movement Speed +1 is under `MAX_MOVE_RATE`, End Rush with its skill, Equipment Drops once Equipment is open, Gem Bank Refill with Gem Card, Rubies and Lore once the profile has earned one, `profile.earned`), and `rollBoost` picks one evenly.
   The training pace (`TrainingPace`, `trainingPace`, `trainingLeft`, `trainingDoneAt`, `trainingSpeedAt`, `samePace`) adds the Training Speed boost to the ad's ×2 and the Shop's rate; with no Training Speed boost running they are exactly `workLeft` and `doneAt` from `training-jobs.ts`.
+- `boosts/hold.ts`: run boosts. `RUN_BOOSTS` (every scarab boost but Research Speed, Training Speed and Gem Bank Refill, which speed up wall-clock timers), the Gold ad's `goldBoostUntil` and each mode's run's `levelBoostUntil` count down only while a run plays.
+  Their ends stay wall clock times, so every reader is unchanged; `holdRunBoosts(save, from, to, playing?)` pushes each end still to come at `from` later by `to - from` (with `playing`, only the other mode's Level-up Boost).
+  `Game.arriveOffline` holds them over the time since `offline.seenAt` (the app closed).
+  `Game.holdBoosts(playing)` runs each frame from `FrameLoop` (`FrameLoopHost.boosts`): `playing` is that the frame moved the run on (drawn, or behind the Catacombs) and `RunTicker.plays` (inside, the hand playing and not stuck, or a fight playing out, with no pause, lesson or dialog); a gap over `HELD_GAP_MS` (the app hidden or asleep) is held whatever the frame says.
 - `boosts/pace.ts`: rate windows (`Pace`: a steady rate, each window's factor until its end, overlapping windows multiplying), `workBetween`, `doneAfter` (its inverse) and `repaced`.
 - `boosts/scarabs.ts`: `save.scarab` (`ScarabDrop`), a timed find, and `scarabDraw`, the saved stream boosts are picked from (`rng`, seeded once from `stream("scarabs")`, so a reload never picks again).
 - `economy/timed-drop.ts`: what the floor Gem and the Golden Scarab share: one find out at a time on a run's floor (`out`), the wall-clock cooldown (`readyAt`), the new floors owed after a miss (`wait`) and the furthest floor each mode reached (`reached`); `reachTimedFloor`, `collectedDrop`, `missDrop`, `spotOn`, `decodeTimedFields`.
@@ -54,3 +58,4 @@ The Breakthrough skill Golden Scarab Research (`goldenScarab`, 2 points, under G
 
 `tests/boosts.test.ts`: values and countdowns, stacking time, the open list, the research, the Gold line multiplying the Level-up Boost, pace math, Training and Research Speed retiming, the finder in a run (first cooldown, placement, claim, cooldown), misses, XP, Card XP and Game Speed, Rubies and Lore, decoding and the saved stream.
 `tests/gems.test.ts` covers the Gem's side of the shared timer.
+`tests/boost-hold.test.ts` covers the hold: which boosts it holds, the Level-up Boost by mode, a boost already over, the closed app, play, pause and a gap.

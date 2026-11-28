@@ -761,6 +761,26 @@ export class Renderer {
     const board = `${g.mode}:${g.run.seed}:${outside}:${g.atLake}:${g.inDivineRoom}:${g.mode === "tower" ? g.run.height : 0}`;
     return { x: p.x, y: p.y, board, footsteps: outside || !g.autoClimbs };
   }
+  /** Back on the board after the run played on unseen behind another
+   * screen (the Catacombs): the hero and camera stand where the run is now,
+   * and what happened meanwhile neither rises nor sounds. */
+  catchUp() {
+    const g = this.game, p = this.heroSpot, n = this.density;
+    this.playerX = p.x;
+    this.playerY = p.y;
+    this.turnSeen = g.turnShown;
+    this.turnStart = -Infinity;
+    this.dashed = g.dash;
+    this.echoes.clear();
+    if (this.followsHero) this.camera.reset({ x: p.x + 0.5, y: p.y + 0.5 }, this.cameraView(n));
+    const t = this.target(n);
+    this.bottom = t.bottom;
+    this.left = t.left;
+    g.gains.length = 0;
+    g.cues.length = 0;
+    this.popups.seen(g.lastHeal);
+    this.sounds.restart();
+  }
   /** Stills the board's lasting sounds while it isn't showing. */
   hush() {
     ambience.set("board", {});
