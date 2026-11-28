@@ -6,7 +6,8 @@ import { CURRENCIES, type CurrencyId } from "../shop/currency.ts";
 import { owns } from "../shop/entitlements.ts";
 import { stubServer, type ShopServer } from "../shop/server.ts";
 import { money, offer } from "../shop/offers.ts";
-import { clearedInspiration } from "../tower/area-ledger.ts";
+import { clearedInspiration, towerInspiration } from "../tower/area-ledger.ts";
+import { showCardTip } from "./card-tip.ts";
 import { tierNumeral, tierRewardText, tierStats } from "../tiers.ts";
 import type { AppContext } from "./app.ts";
 import { el, eventIcon, gemIcon, goldIcon, medalIcon, arcaniteIcon, relicIcon, vipIcon, shrineIcon, trophyIcon, uiSprite } from "./dom.ts";
@@ -211,9 +212,9 @@ export class GoalsPage {
     document.querySelectorAll<HTMLElement>("#goals [data-scroll]").forEach((s) => (this.scrolled[Number(s.dataset.scroll)] = s.scrollTop));
     const panels = Array.from({ length: this.towers }, (_, i) => this.towerPanel(i + 1)).join("");
     el("goals").innerHTML =
-      `<div class="goals-head"><button class="back" id="goals-back">${controlIcon("back")} Back</button><div class="page-title"><small>THE ASCENT'S MILESTONES</small><h2>Goals</h2></div><button id="goals-pass" class="goals-pass"></button></div>` +
+      `<div class="goals-head"><button class="back" id="goals-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Tower Goals</h2></div><button id="goals-pass" class="goals-pass"></button></div>` +
       `<p class="goals-message" id="goals-message" aria-live="polite">${this.message}</p>` +
-      `<div class="goals-stage"><div class="goals-strip" id="goals-strip">${panels}</div><div class="goals-floor" id="goals-floor"></div></div>` +
+      `<div class="goals-stage"><div class="goals-strip" id="goals-strip">${panels}</div><div class="goals-floor" id="goals-floor" role="button" tabindex="0"></div></div>` +
       (this.towers > 1
         ? `<div class="goals-towers"><button id="goals-prev" aria-label="Previous tower">‹</button><b id="goals-tower"></b><button id="goals-next" aria-label="Next tower">›</button></div>`
         : "");
@@ -272,7 +273,7 @@ export class GoalsPage {
     // The highest floor completed: 0 until the first floor's stairs are climbed.
     const floor = el("goals-floor");
     floor.textContent = `Floor ${floorsCompleted(save, this.tower)}`;
-    floor.title = "Highest floor completed";
+    floor.setAttribute("aria-label", `Floor ${floorsCompleted(save, this.tower)}: highest floor completed`);
     const passButton = el("goals-pass");
     passButton.textContent = `${owns(save, pass.id) ? "✓ " : ""}Premium Pass ${pass.n}`;
     passButton.classList.toggle("owned", owns(save, pass.id));
@@ -292,6 +293,15 @@ export class GoalsPage {
     const { ctx } = this, game = ctx.game;
     el("goals-back").onclick = () => ctx.navigate("tower");
     el("goals-pass").onclick = () => this.showPass(passFor(this.tower));
+    // The highest floor tapped: the Inspiration this tower has paid.
+    const floorTip = () => showCardTip(el("goals-floor"), `${towerInspiration(game.save, this.tower).toLocaleString("en-US")} inspiration points earned in Tower ${tierNumeral(this.tower)}`);
+    el("goals-floor").onclick = floorTip;
+    el("goals-floor").onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        floorTip();
+      }
+    };
     if (this.towers > 1)
       for (const [id, step] of [["goals-prev", -1], ["goals-next", 1]] as const)
         el(id).onclick = () => {

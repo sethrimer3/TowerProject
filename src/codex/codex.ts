@@ -78,15 +78,21 @@ export type CodexEntry = {
   link?: CodexLink;
   /** Called out (a card ready to ascend). */
   ready?: boolean;
+  /** Newly revealed and not yet read: the page puts a dot on it (a hint not yet expanded). */
+  fresh?: boolean;
 };
 /** A collapsible group of entries; `table` draws them as rows of the run's
  * enemy table instead of a list, and `prose` is a passage of paragraphs in
  * their place (the Story's chapters). */
 export type CodexSection = { id: string; title: string; entries: CodexEntry[]; hint?: string; collapsed?: boolean; table?: boolean; prose?: readonly string[] };
 export type CodexCategoryId =
-  | "general" | "story" | "currencies" | "elements" | "cards" | "badges" | "inspiration" | "breakthrough" | "training"
+  | "general" | "hints" | "story" | "currencies" | "elements" | "cards" | "badges" | "inspiration" | "breakthrough" | "training"
   | "arcana" | "familiars" | "equipment" | "enemies" | "combat" | "shrines" | "environments" | "catacombs" | "archives";
-export type CodexCategory = { id: CodexCategoryId; name: string; icon: CodexIcon; open: boolean; summary: string; links: CodexLink[]; sections: CodexSection[] };
+/** A category; `fresh` puts a dot on its tab: open, though a new profile's
+ * isn't, and not yet shown (the Hints, a hint revealed since they last were). */
+export type CodexCategory = { id: CodexCategoryId; name: string; icon: CodexIcon; open: boolean; summary: string; links: CodexLink[]; sections: CodexSection[]; fresh?: boolean };
+/** The categories a new profile opens: they never wear a new category's dot. */
+export const FRESH_OPEN: readonly CodexCategoryId[] = ["general", "currencies", "elements", "cards", "enemies", "combat"];
 
 /** What the Codex reads: the save, whether a climb is under way (forest-only
  * pages can't open from it), and the run's arcana, lent ones too. */
@@ -187,6 +193,33 @@ function general(src: CodexSource): CodexCategory {
   });
   return { id: "general", name: "General", icon: { kind: "ui", id: "tower" }, open: true, links: [],
     summary: "The big ideas of the game, and where to find them.", sections: [{ id: "topics", title: "Topics", entries }] };
+}
+
+// —— Hints ———————————————————————————————————————————————————————————
+
+/** A hint: its name, its text (shown once expanded), and when it is revealed. */
+type Hint = { id: string; name: string; text: string; open: (save: Save) => boolean };
+/** The hints, in the order the Codex lists them. */
+export const HINTS: readonly Hint[] = [
+  { id: "checkpointClears", name: "Checkpoint Clears", open: (s) => s.tower.tiersOpen > 1,
+    text: "Clearing all enemies from one tower checkpoint to the next earns you a bonus Inspiration point! Clear status is marked on tower checkpoints on the Goals screen." },
+  { id: "checkpointMastery", name: "Checkpoint Mastery", open: (s) => goalUnlocked(s, "warp"),
+    text: "Completing the floors from one tower checkpoint to the next without taking any damage unlocks the warp to the next checkpoint. Start your climbs from unlocked warp points on the Goals screen by clicking them." },
+];
+/** The hints revealed: Checkpoint Clears once Tower II is open, Checkpoint
+ * Mastery once Unlock Warp is claimed; all of them with Access to Everything. */
+export const hintsRevealed = (save: Save) => HINTS.filter((h) => h.open(save) || seesAll(save)).map((h) => h.id);
+
+/** Tips revealed as the game opens up: only those revealed are listed, each
+ * collapsed to its name, with a dot until it is first expanded. */
+function hints(src: CodexSource): CodexCategory {
+  const s = src.save, shown = new Set(hintsRevealed(s)), all = seesAll(s);
+  const entries = HINTS.filter((h) => shown.has(h.id)).map((h): CodexEntry => ({
+    id: h.id, icon: { kind: "kit", id: "ui-codex-help" }, name: h.name, brief: "", lines: [h.text],
+    ...(!all && !s.codex.hints.read.includes(h.id) ? { fresh: true } : {}),
+  }));
+  return { id: "hints", name: "Hints", icon: { kind: "kit", id: "ui-codex-help" }, open: entries.length > 0, links: [],
+    summary: "Tips for the climb, revealed as the game opens up.", sections: [{ id: "hints", title: "Hints", entries }] };
 }
 
 // —— Story ———————————————————————————————————————————————————————————
@@ -713,8 +746,14 @@ function archives(src: CodexSource): CodexCategory {
 
 /** Every category, in the order the Codex's tabs list them. */
 export function codexCategories(src: CodexSource): CodexCategory[] {
-  return [
-    general(src), story(src), currencies(src), elements(src), cards(src), badges(src), skillTree(src, "inspiration"), skillTree(src, "breakthrough"),
+  const s = src.save, all = seesAll(s), told = new Set(s.codex.hints.told);
+  const categories = [
+    general(src), hints(src), story(src), currencies(src), elements(src), cards(src), badges(src), skillTree(src, "inspiration"), skillTree(src, "breakthrough"),
     training(src), arcana(src), familiars(src), equipment(src), enemies(src), combat(src), shrines(src), environments(src), catacombs(src), archives(src),
   ];
+  if (!all)
+    for (const c of categories)
+      if (c.open && !FRESH_OPEN.includes(c.id) && (!s.codex.seen.includes(c.id) || (c.id === "hints" && hintsRevealed(s).some((h) => !told.has(h)))))
+        c.fresh = true;
+  return categories;
 }

@@ -1225,4 +1225,5 @@ _Avoid_: known tiles, visit map
 - **Builders' room**: the narrative floor 999999, not generated as floors are: a walled room with a torch in each corner and the Divine Relic's chest in the middle.
 - **Story**: the Codex category telling the tale so far, a chapter a section, starting with the Intro once the first climb ends.
 - **Codex**: the in-game reference, opened from the menu, a category a tab; what the player hasn't reached shows as ???.
+- **Hint**: a tip in the Codex's Hints category, revealed as the game opens up (Checkpoint Clears, Checkpoint Mastery); collapsed to its name, with a dot until first read.
 - **Story**: the forest's first lesson after the first climb, telling the world's premise in notes tapped through.

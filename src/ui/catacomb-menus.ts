@@ -151,7 +151,7 @@ export class CatacombMenus {
       `</div></section>`);
     bindCardsScroll(el("catacomb-panel"));
     nav.insertAdjacentHTML("beforeend", `<div id="catacomb-tabs" class="catacomb-tabs catacomb-only" role="tablist" aria-label="Catacomb menus">` +
-      MENUS.map((m) => `<button type="button" role="tab" data-menu="${m.id}">${kitIcon(catacombMenuSprite(m.id), "", "catacomb-tab-icon")}<small>${m.name}</small></button>`).join("") + `</div>`);
+      MENUS.map((m) => `<button type="button" role="tab" data-menu="${m.id}" aria-label="${m.name}">${kitIcon(catacombMenuSprite(m.id), "", "catacomb-tab-icon")}<small class="catacomb-tab-name">${m.name}</small></button>`).join("") + `</div>`);
     el("catacomb-menus").onclick = el("catacomb-tabs").onclick = (e) => this.press(e.target as Element);
     // Hovering an ability, or holding it, shows what it does.
     const abilities = el("catacomb-abilities");

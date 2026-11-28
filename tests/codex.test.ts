@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults, decode } from "../src/save/save.ts";
-import { codexCategories, costToReach, enemiesKnown, GENERAL_TOPICS, type CodexSource } from "../src/codex/codex.ts";
-import { decodeCodex, defaultCodex, noteDiscoveries } from "../src/codex/discovery.ts";
+import { codexCategories, costToReach, enemiesKnown, FRESH_OPEN, GENERAL_TOPICS, hintsRevealed, type CodexSource } from "../src/codex/codex.ts";
+import { decodeCodex, defaultCodex, noteDiscoveries, noteHintRead, noteShown } from "../src/codex/discovery.ts";
+import { unlockAt } from "../src/goals.ts";
 import { CARD_BRIEFS, ARCANUM_BRIEFS, FAMILIAR_BRIEFS, STRENGTH_BRIEFS, TRAIT_BRIEFS, UNDEAD_BRIEFS } from "../src/codex/briefs.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { cost, UPGRADES } from "../src/progression/upgrades.ts";
@@ -20,6 +21,38 @@ const entries = (src: CodexSource) => codexCategories(src).flatMap((c) => c.sect
 test("a new profile opens only the categories it has reached", () => {
   const open = codexCategories(source()).filter((c) => c.open).map((c) => c.id);
   assert.deepEqual(open, ["general", "currencies", "elements", "cards", "enemies", "combat"]);
+  assert.deepEqual(open, FRESH_OPEN);
+  assert.deepEqual(codexCategories(source()).filter((c) => c.fresh), [], "nothing a new profile opens wears a dot");
+});
+
+test("a category opened later wears a dot until it is shown", () => {
+  const src = source();
+  src.save.tutorials.chamber = true;
+  const story = () => codexCategories(src).find((c) => c.id === "story")!;
+  assert.equal(story().fresh, true);
+  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save)), true);
+  assert.equal(story().fresh, undefined);
+  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save)), false);
+});
+
+test("hints reveal with Tower II and Unlock Warp, each with a dot until expanded, the Hints tab until shown", () => {
+  const src = source(), save = src.save;
+  const tab = () => codexCategories(src).find((c) => c.id === "hints")!;
+  assert.equal(tab().open, false);
+  save.tower.tiersOpen = 2;
+  assert.deepEqual(tab().sections[0]!.entries.map((e) => [e.name, e.fresh]), [["Checkpoint Clears", true]]);
+  assert.equal(tab().fresh, true);
+  noteShown(save.codex, "hints", hintsRevealed(save));
+  assert.equal(tab().fresh, undefined);
+  const warp = unlockAt("warp");
+  (save.goals.claimed[warp.tower] ??= []).push(warp.floor);
+  assert.equal(tab().fresh, true, "a new hint brings the tab's dot back");
+  assert.deepEqual(tab().sections[0]!.entries.map((e) => e.name), ["Checkpoint Clears", "Checkpoint Mastery"]);
+  assert.equal(noteHintRead(save.codex, "checkpointClears"), true);
+  assert.deepEqual(tab().sections[0]!.entries.map((e) => e.fresh), [undefined, true]);
+  const hint = tab().sections[0]!.entries[1]!;
+  assert.equal(hint.brief, "", "collapsed to its name");
+  assert.match(hint.lines![0]!, /without taking any damage/);
 });
 
 test("Access to Everything opens every category and reveals every entry, saving nothing", () => {
@@ -121,7 +154,7 @@ test("the Codex remembers arcana offered or lent, and Uniques owned, after they 
   save.equipment.items.push({ id: "1", def: "raptorBlade", rarity: "epic", level: 0, slots: [] });
   save.equipment.items.push({ id: "2", def: "knightsSword", rarity: "common", level: 0, slots: [] });
   assert.equal(noteDiscoveries(save.codex, save, ["phantasm"]), true);
-  assert.deepEqual(save.codex, { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"] });
+  assert.deepEqual(save.codex, { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] } });
   save.arcana.offer = [];
   save.equipment.items = [];
   assert.equal(noteDiscoveries(save.codex, save), false);
@@ -223,9 +256,11 @@ test("the stylesheets hold no control characters, as an escape read as octal lea
 test("the Codex's save decodes defensively and round-trips", () => {
   assert.deepEqual(decodeCodex(undefined), defaultCodex());
   assert.deepEqual(decodeCodex({ arcana: ["voidwell", "nope", "phantasm", "voidwell"], uniques: ["raptorBlade", "knightsSword", 3, "raptorBlade"] }),
-    { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"] });
+    { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] } });
+  assert.deepEqual(decodeCodex({ seen: ["story", 4, "story"], hints: { told: ["checkpointClears"], read: "x" } }).seen, ["story"]);
+  assert.deepEqual(decodeCodex({ hints: { told: ["checkpointClears"], read: "x" } }).hints, { told: ["checkpointClears"], read: [] });
   const save = defaults();
-  save.codex = { arcana: ["overseer"], uniques: ["soulReaper"] };
+  save.codex = { arcana: ["overseer"], uniques: ["soulReaper"], seen: ["story"], hints: { told: ["checkpointClears"], read: ["checkpointClears"] } };
   assert.deepEqual(decode(JSON.stringify(save)).codex, save.codex);
 });
 

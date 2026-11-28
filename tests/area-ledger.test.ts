@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AreaLedger, clearedInspiration } from "../src/tower/area-ledger.ts";
+import { AreaLedger, clearedInspiration, towerInspiration } from "../src/tower/area-ledger.ts";
 import { TowerClimb } from "../src/tower/climb.ts";
 import { RoomWorld } from "../src/tower/room-world.ts";
 import { ENTRY } from "../src/tower/embedder.ts";
@@ -155,4 +155,15 @@ test("an area that would pay no Inspiration is never cleared: no reward, chest o
   const save = defaults(), { run, board } = climbed(10);
   run.height = 1100;
   assert.deepEqual(new AreaLedger(save).enter(run, board), ["cleared"], "a hundredth floor's area still pays 1");
+});
+
+test("a tower's Inspiration counts its highest floor completed and each area cleared in it", () => {
+  const save = defaults();
+  assert.equal(towerInspiration(save, 1), 0);
+  save.tower.reached = 120;
+  save.goals.cleared[1] = [10, 20];
+  assert.equal(towerInspiration(save, 1), 102 + 2);
+  save.tower.tierRecords[2] = { best: 30, reached: 30 };
+  save.goals.cleared[2] = [30];
+  assert.equal(towerInspiration(save, 2), 31);
 });

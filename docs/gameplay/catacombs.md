@@ -27,6 +27,7 @@ An undead's HP bar shows over it once it is struck, as in a climb.
 The Catacombs play on while you are elsewhere in the game.
 
 **Skills.** The Catacomb screen has four menus, tabs along the bottom in place of the hand: Skills, Spirit, Forge and Academy.
+Each tab shows its icon, and the open one its name beside it, as a climb's Training buttons do.
 Each Magic level past the first gives a magic skill point.
 Level 2 takes 240 MXP, and each level after takes a fifth more than the one before.
 In Skills, tap a skill to open it: − and + move a point out of it or into it, at any time, and its lines show what a point gives and, in brackets once a point is in, what the skill gives in all.

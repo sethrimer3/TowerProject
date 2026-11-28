@@ -29,6 +29,13 @@ Its Training chapter (`STORY_TRAINING`) shows once the Trainers skill is owned, 
 The adventurer's thoughts are set in italics (`thought`, an `<em>`) in every chapter.
 
 The Catacombs category (`catacombs` in codex.ts) opens with the Catacombs (`catacombsOpen`): how they work, and each undead (`UNDEAD_BRIEFS`, its base stats as facts, an `undead` icon drawn from its shared native PNG, `undeadSprite`) once any Catacomb's deepest hall reaches its first; the Currencies list Spirit and Ingots then too.
+The Hints category (`hints` in codex.ts) lists only the hints revealed (`HINTS`, each with its `open`; `hintsRevealed`): Checkpoint Clears once Tower II is open, Checkpoint Mastery once Unlock Warp is claimed; each is an entry with no brief whose text is its one `lines` entry, so it starts collapsed.
+
+**Dots.**
+A category open now that `FRESH_OPEN` (what a new profile opens) doesn't list, and not in `save.codex.seen`, is `fresh`: the page draws a `.codex-dot` on its tab; the Hints are `fresh` too while a hint revealed isn't in `save.codex.hints.told`.
+A hint entry is `fresh` until it is in `save.codex.hints.read`.
+The page's render marks the category it shows (`noteShown`: into `seen`, and every revealed hint into `told` for the Hints), and a hint's first expanding marks it read (`noteHintRead`), removing its dot in place; Access to Everything shows no dots and marks nothing.
+
 The Familiars category opens with Events (or a familiar hatched) and shows each with its brief (`FAMILIAR_BRIEFS`), a hatched one its levels.
 
 **Adding to it.**
