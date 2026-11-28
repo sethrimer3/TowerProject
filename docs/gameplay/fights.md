@@ -60,6 +60,7 @@ A shot that costs HP costs the area's mastery, and one that leaves the hero no H
 The hand and Automove don't plan around shots.
 Shots resolve in the order they fire through the turn: a monster an arrow fells shoots no more, and a shot that fells the hero ends the turn there; when the hero's arrow and a monster's shot are ready at the same moment, the arrow lands first.
 A dash is one turn, taken all at once: its shots fire from where it stops.
+A dash that goes on into its fight ends its turn once that fight is over.
 A Ranged monster pays 1 Gold more, and one both Fast and Ranged 2 more.
 From Tower V and Delve V on, some monsters are **Flying** (as many as are Ranged: 12.75% at first, growing as Fast does; never a boss or a Shielded monster): named *Flying …*, with a wing at the top right of their tile, they hover a little above it.
 A Flying monster shoots the hero as a Ranged one does, from the same reach and as often, but it is never Fast or Ranged as well, and no fight can reach it: the hero walks under it as over open floor, and no card but **Flying Enemy** heads for it.

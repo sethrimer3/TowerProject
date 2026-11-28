@@ -153,7 +153,11 @@ export class CatacombBoard {
       this.movedAt = now;
     }
     // A round: the hero leans in and strikes, Barrage strikes the rest, and the undead, standing, strikes back.
+    // After a dash in the same turn, the strike waits for the hero to arrive.
     if (event?.kind === "round") {
+      const turnNow = now;
+      now = event.dashed && !reduceMotion ? turnNow + MOVE_MS : turnNow;
+      if (now > turnNow) this.lands[event.slot] = now;
       this.popups.hit(slotTile(event.slot), event.heroHit, "hero", now, { crit: event.crit });
       for (const b of event.barrage ?? []) {
         this.popups.hit(slotTile(b.slot), b.hit, "hero", now);
@@ -165,9 +169,10 @@ export class CatacombBoard {
       this.struckBackAt = event.killed ? -Infinity : now + STRIKE_BACK_MS;
       this.hitAt = now;
       this.hitSlot = event.slot;
-      this.cue("punch");
-      if (event.killed || event.barrage?.some((b) => b.killed)) this.cue("bodyFall");
-      if (!event.killed) this.cue("punch", STRIKE_BACK_MS);
+      const wait = now - turnNow;
+      this.cue("punch", wait || undefined);
+      if (event.killed || event.barrage?.some((b) => b.killed)) this.cue("bodyFall", wait || undefined);
+      if (!event.killed) this.cue("punch", wait + STRIKE_BACK_MS);
     }
     // A pickup rises from its tile as a run's does: Lore's tablet or the Ingot's bar, after its amount.
     if (event?.kind === "pickup") {

@@ -40,7 +40,6 @@ export function tapLine(event: TapEvent, slotName: string) {
 export function turnLine(event: TurnEvent | null, slotName: (slot: number) => string) {
   if (!event) return "The Magician gathers strength.";
   switch (event.kind) {
-    case "dash": return "The Magician dashes on.";
     case "round": return event.killed ? `The ${slotName(event.slot)} is banished.`
       : event.heroHit === 0 ? `The ${slotName(event.slot)} shrugs off the spell.`
       : event.barrage ? "An Arcane Barrage strikes every undead." : event.crit ? `A critical spell strikes the ${slotName(event.slot)}.` : `The Magician strikes the ${slotName(event.slot)}.`;

@@ -6120,7 +6120,7 @@ html.reduce-motion .card-level-up-glow::after { animation: card-level-glow 3s st
    it is open, and the run's pieces it has no use for step aside. */
 html:not(.catacombs) .catacomb-only { display: none !important; }
 html.catacombs :is(#auto, #auto-speed, #enter-run, #section-pick, #stuck-end-run, #end-run, #run-shop, #catacombs-button,
-  #hand, .hand-more, #run-drills, #training-bar, #drill-tip, #shield-readout, #shroud-stat, #combo-stat, #shrine-bar, #wings-ready, #overheal,
+  #hand, nav .hand-more, #run-drills, #training-bar, #drill-tip, #shield-readout, #shroud-stat, #combo-stat, #shrine-bar, #wings-ready, #overheal,
   #run-earned, #best-reward, .silver-stat, #gold-bonus, nav button[data-tab], #inspect-box, #route-box, #tile-highlight, #free-training-box, #boost-table,
   #tier-prev, #tier-next, #forest-sign, #review-prompt, #gem-ad, #gold-ad,
   #focus-stat, #ignore-stat, #target-stat, #bomb-stat, #heal-stat, #edge-stat, #guard-stat, #yellowKey-stat, #spark-stat, #skeleton-key) { display: none !important; }
@@ -6160,28 +6160,38 @@ html.catacombs .xp-track i { background: linear-gradient(90deg, #6b3fb0, #c99aff
    their panel scrolling what doesn't fit. */
 html.catacombs:not(.layout-landscape) #board.active { flex: 0 1 auto; aspect-ratio: 1; }
 html.catacombs:not(.layout-landscape) .catacomb-menus { flex: 1 1 0; min-height: 0; }
-html.catacombs:not(.layout-landscape) .catacomb-panel { flex: 1 1 auto; height: auto; min-height: 0; }
+html.catacombs:not(.layout-landscape) .catacomb-panel-frame { flex: 1 1 auto; min-height: 0; }
+html.catacombs:not(.layout-landscape) .catacomb-panel { height: 100%; }
 .catacomb-tabs { display: flex; flex: 1; min-width: 0; }
 html.catacombs nav .catacomb-tabs button { display: flex; }
 .catacomb-tabs button + button { margin-left: -1px; }
 .catacomb-tabs > button:first-of-type { border-radius: 8px 0 0 8px; }
 .catacomb-tabs > button:last-of-type { border-radius: 0 8px 8px 0; }
-.catacomb-panel { box-sizing: border-box; height: 132px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: stretch; gap: 6px; }
-.catacomb-table-button { min-width: 34px; font-size: 16px; padding: 0 6px; }
+.catacomb-panel-frame { position: relative; display: flex; flex-direction: column; }
+.catacomb-panel { box-sizing: border-box; height: 132px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+/* Each menu's cards in one row, as a run's hand: the cards keep their size and
+   a row wider than the screen scrolls sideways (swiped, or wheel-turned from
+   catacomb-menus.ts), with no scrollbar, an arrow over each side it scrolls to. */
+.catacomb-cards { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: nowrap; align-items: stretch; gap: 6px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.catacomb-cards::-webkit-scrollbar { display: none; }
+.catacomb-cards > * { flex: none; }
+.catacomb-panel-frame .hand-more[hidden] { display: none; }
+.catacomb-skills-side { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+.catacomb-table-button { min-width: 34px; min-height: 34px; font-size: 16px; padding: 0 6px; }
 .catacomb-stat { display: flex; align-items: stretch; border: 1px solid #5a4a7c; border-radius: 3px; background: #120e1c; }
 .catacomb-stat-head { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-width: 64px; padding: 6px 8px; border: 0; background: none; }
 .catacomb-stat-head small { color: #d7a8ff; font-size: 13px; }
-.catacomb-stat.open { flex: 1 1 220px; border-color: #9a7ad9; }
+.catacomb-stat.open { flex: none; width: 230px; border-color: #9a7ad9; }
 .catacomb-stat-body { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 0; }
 .catacomb-stat-buttons { display: flex; gap: 4px; }
 .catacomb-point { min-width: 34px; min-height: 30px; font-size: 16px; padding: 0 8px; border-radius: 2px; }
 .catacomb-stat-lines { margin: 0; padding: 0; list-style: none; font-size: 10px; line-height: 14px; color: #e6d6ff; }
 .catacomb-free { align-self: center; color: #d7a8ff; font-size: 10px; }
-.catacomb-later, .catacomb-held { margin: 2px 4px; font-size: 11px; line-height: 15px; }
-.catacomb-held { color: #e6d6ff; }
-.catacomb-panel[data-shows="spirit"] .catacomb-held { flex: 1 1 100%; }
+.catacomb-held { flex: none; margin: 2px 4px; font-size: 11px; line-height: 15px; color: #e6d6ff; }
+.catacomb-upgrade.catacomb-later { width: 260px; }
 /* The Spirit menu's upgrades: name, level and what a level does, beside the price. */
-.catacomb-upgrade { flex: 1 1 220px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px;
+.catacomb-upgrade { flex: none; box-sizing: border-box; width: 210px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px;
   border: 1px solid #5a4a7c; border-radius: 3px; background: #120e1c; }
 .catacomb-upgrade b { font-size: 11px; }
 .catacomb-upgrade small { color: #d7a8ff; font-size: 10px; }
@@ -6192,7 +6202,7 @@ html.catacombs nav .catacomb-tabs button { display: flex; }
 .catacomb-upgrade.reveal-more { justify-content: center; }
 .catacomb-upgrade.reveal-more p { margin: 0; color: #d7a8ff; }
 /* Hide Maxed, on the list's left once an upgrade is maxed. */
-.catacomb-hide-maxed { flex: 1 1 100%; display: flex; align-items: center; gap: 4px; margin: 0 4px; font-size: 10px; color: #e6d6ff; }
+.catacomb-hide-maxed { flex: none; display: flex; align-items: center; gap: 4px; margin: 0 4px; font-size: 10px; color: #e6d6ff; }
 .catacomb-hide-maxed input { margin: 0; }
 .catacomb-buy { flex: none; min-width: 64px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; }
 /* The abilities over the tabs: a slim Auto toggle over each button, the turns to its next charge under it. */

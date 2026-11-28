@@ -166,13 +166,14 @@ test("entering: the same number keeps the run, another starts at Hall 1 there", 
   assert.equal(c.number, 3);
 });
 
-test("a turn dashes, then fights rounds with the hero striking first", () => {
+test("a turn dashes to the enemy and strikes it, then fights rounds with the hero striking first", () => {
   const c = fresh();
   c.run!.slots = [slot("wisp"), null, null, null, null, null];
-  assert.deepEqual(catacombTurn(c), { kind: "dash", x: 1, y: 8 });
-  // 10 MAtk into a Wisp's 100 MHP: ten rounds, the last unanswered.
+  // 10 MAtk into a Wisp's 100 MHP: ten rounds, the first on the dash's turn, the last unanswered.
   const round = { kind: "round", slot: 0, heroHit: 10, crit: false, strikes: 1 };
-  for (let i = 0; i < 9; i++) assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false });
+  assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false, dashed: true });
+  assert.deepEqual([c.run!.hero.x, c.run!.hero.y], [1, 8]);
+  for (let i = 0; i < 8; i++) assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false });
   // The last round says what the Wisp paid, for the board's drops.
   assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 0, killed: true, paid: { mxp: 1, spirit: 1, rarity: "common", mhp: 0 } });
   assert.equal(c.run!.hero.mhp, 910);
@@ -201,7 +202,6 @@ test("an invincible enemy fights on until the hero falls, then a restart keeps w
   c.spirit.rare = 2;
   c.run!.hall = 30;
   c.run!.slots = [slot("skeleton", "normal", 30), null, null, null, null, null];
-  catacombTurn(c);
   let rounds = 0;
   while (!c.run!.fell) { const e = catacombTurn(c)!; assert.equal(e.kind, "round"); assert.equal((e as { heroHit: number }).heroHit, 0); rounds++; }
   assert.equal(rounds, 100);
@@ -221,8 +221,7 @@ test("when neither side can hurt the other the run restarts that same turn", () 
     const c = fresh();
     c.run!.hall = 30;
     c.run!.slots = [slot("skeleton", "normal", 30), null, null, null, null, null];
-    catacombTurn(c);
-    assert.deepEqual(catacombTurn(c), { kind: "restart", stalemate: true });
+    assert.deepEqual(catacombTurn(c), { kind: "restart", stalemate: true }, "on the dash's turn");
     assert.equal(c.run!.hall, 1);
   } finally { UNDEAD.skeleton.matk = matk; }
 });

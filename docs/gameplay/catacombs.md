@@ -16,7 +16,7 @@ It is not offered in the Proving Grounds.
 
 **The Catacomb screen.** Entering, or pressing the Catacomb button, opens the Catacomb your run is in.
 Your climb plays on behind it at its own speed, unseen and unheard, and **Switch Back** (or Escape) returns to it as it stands now.
-The Magician walks each hall left to right, a turn a second: a dash to the next undead, then a round of spells, the Magician first; then the Lore tablet in the middle, any Ingots in the treasure rooms, the rest of the undead, and the stairs down.
+The Magician walks each hall left to right, a turn a second: a dash to the next undead and its first round of spells in the same turn, then a round a turn, the Magician first; then the Lore tablet in the middle, any Ingots in the treasure rooms, the rest of the undead, and the stairs down.
 Deeper halls bring stronger undead: Skeletons from Hall 11, Ghouls from 25, Vampires from 49, Liches from 80 and Demons from 200.
 Some halls are always the same, such as Hall 45's six Wisps and Hall 395's one of each from Ghost to Demon.
 A fall starts the run again at Hall 1 with full MHP; MXP, Lore, Spirit and Ingots are kept.
@@ -29,7 +29,8 @@ The Catacombs play on while you are elsewhere in the game.
 **Skills.** The Catacomb screen has four menus, tabs along the bottom in place of the hand: Skills, Spirit, Forge and Academy.
 Each Magic level past the first gives a magic skill point.
 Level 2 takes 240 MXP, and each level after takes a fifth more than the one before.
-In Skills, tap a skill to open it: − and + move a point out of it or into it, at any time, and its lines show what a point gives and what the skill gives in all.
+In Skills, tap a skill to open it: − and + move a point out of it or into it, at any time, and its lines show what a point gives and, in brackets once a point is in, what the skill gives in all.
+Each menu's cards sit in one row; swipe it sideways, or turn the mouse wheel, to see the rest.
 Each skill takes up to its cap of points, and each point gives three things:
 
 | Skill | Each point | Cap |

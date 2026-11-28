@@ -20,12 +20,15 @@ test("a closed box shows its name and points of its cap; an open one its buttons
   assert.match(closed, /Focus<\/b><small>2\/25</);
   assert.doesNotMatch(closed, /catacomb-point/);
   const open = skillBoxHtml(c, "focus", true);
-  assert.match(open, /MXP gain \+5% a point · <b>\+10%/);
-  assert.match(open, /MXP Drop chance \+0.3% a point · <b>\+0.6%/);
+  assert.match(open, /MXP gain \+5% <b>\(\+10%\)<\/b>/);
+  assert.match(open, /MXP Drop chance \+0.3% <b>\(\+0.6%\)<\/b>/);
+  assert.doesNotMatch(open, /a point ·/, "compact: no \"a point\"");
   assert.match(open, /data-delta="-1" aria-label="Take a point from Focus">/, "a point to take back");
   assert.match(open, /data-delta="1" aria-label="Put a point in Focus" disabled>/, "no point free");
   c.points.focus = 0;
-  assert.match(skillBoxHtml(c, "focus", true), /Take a point from Focus" disabled>/);
+  const none = skillBoxHtml(c, "focus", true);
+  assert.match(none, /Take a point from Focus" disabled>/);
+  assert.match(none, /<li>MXP gain \+5%<\/li>/, "no total without a point in");
   // A full skill takes no more.
   c.mxp = mxpForLevel(40);
   c.points.focus = 25;
@@ -40,7 +43,9 @@ test("the Skills panel lists every skill and the points free; Spirit sells its u
   assert.match(skills, /3 free/);
   assert.match(skills, /id="catacomb-stats-table"/);
   c.ingots.iron = 4;
-  assert.match(menuPanelHtml(c, "forge", null), /Ingots to upgrade the Blacksmith's forge[\s\S]*Iron 4/);
+  assert.match(menuPanelHtml(c, "forge", null), /Iron 4[\s\S]*catacomb-cards[\s\S]*Ingots to upgrade the Blacksmith's forge/);
+  // Every menu's cards sit in one row that scrolls sideways.
+  for (const m of ["skills", "spirit", "forge", "academy"] as const) assert.match(menuPanelHtml(c, m, null), /<div class="catacomb-cards" role="list">/);
   const spirit = menuPanelHtml(c, "spirit", null);
   assert.match(spirit, /No Spirit yet/);
   assert.match(spirit, /Unlock Ability[\s\S]*MHP \+10[\s\S]*Magic ATK \+1/);

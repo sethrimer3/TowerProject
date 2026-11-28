@@ -1,5 +1,5 @@
-// One Catacomb turn (docs/CATACOMBS.md): a dash, a round of combat, a
-// pickup, a descent or a restart, chosen by the hero's next target. Pure:
+// One Catacomb turn (docs/CATACOMBS.md): a round of combat (dashing to its
+// enemy first when the hero isn't beside it), a pickup, a descent or a restart, chosen by the hero's next target. Pure:
 // it changes only the CatacombSave it is given and reports what it earned,
 // so the game credits the Lore (`save.cells`) and draws what happened.
 import { snap } from "../exact.ts";
@@ -15,11 +15,11 @@ export { noGains, type CatacombGains, type Paid } from "./combat.ts";
 
 /** A round: the hits the Magician struck its target with (summed), whether
  * any crit, how many strikes it had, what the undead struck back, whether
- * the target fell (and what it `paid`), and Arcane Barrage's hit on each
- * other undead (and what each it beat paid). */
+ * the target fell (and what it `paid`), Arcane Barrage's hit on each
+ * other undead (and what each it beat paid), and whether the hero dashed
+ * to the target first (a dash and the first round are one turn). */
 export type TurnEvent =
-  | { kind: "dash"; x: number; y: number }
-  | { kind: "round"; slot: number; heroHit: number; enemyHit: number; killed: boolean; crit: boolean; strikes: number; paid?: Paid; barrage?: { slot: number; hit: number; killed: boolean; paid?: Paid }[] }
+  | { kind: "round"; slot: number; heroHit: number; enemyHit: number; killed: boolean; crit: boolean; strikes: number; paid?: Paid; barrage?: { slot: number; hit: number; killed: boolean; paid?: Paid }[]; dashed?: boolean }
   | { kind: "pickup"; target: Extract<Target, { kind: "lore" | "ingot" }> }
   | { kind: "descend"; hall: number }
   | { kind: "fall" }
@@ -64,13 +64,12 @@ function act(c: CatacombSave, gains: CatacombGains): TurnEvent {
     run.target++;
     return { kind: "pickup", target };
   }
-  // An enemy: dash to the tile before it, or fight a round beside it.
-  if (run.hero.x !== target.x - 1 || run.hero.y !== target.y) {
-    run.hero.x = target.x - 1;
-    run.hero.y = target.y;
-    return { kind: "dash", x: run.hero.x, y: run.hero.y };
-  }
-  return round(c, target.slot, gains);
+  // An enemy: dash to the tile before it and strike the same turn, or fight a round beside it.
+  const dashed = run.hero.x !== target.x - 1 || run.hero.y !== target.y;
+  run.hero.x = target.x - 1;
+  run.hero.y = target.y;
+  const event = round(c, target.slot, gains);
+  return dashed && event.kind === "round" ? { ...event, dashed } : event;
 }
 
 /** A round beside slot `i`'s undead: the Magician strikes first, once a

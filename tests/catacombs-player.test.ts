@@ -25,7 +25,7 @@ test("a turn a second on the wall clock, stepped at most 15 times a second", () 
   assert.equal(p.step(save, 1_001_000, 10), null, "too soon after the last step");
   const due = p.step(save, 1_001_000, 1000 / DRAWN_PER_SECOND)!;
   assert.equal(due.gains.turns, 1);
-  assert.equal(due.last?.kind, "dash");
+  assert.equal(due.last?.kind, "round", "the dash to the first undead strikes it");
   let turns = 1, frame = 1000 / DRAWN_PER_SECOND;
   for (let ms = 1_001_000; ms <= 1_009_000; ms += 100) { frame += 100; turns += p.step(save, ms, frame)?.gains.turns ?? 0; }
   assert.equal(turns, 9);

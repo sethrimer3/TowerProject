@@ -81,16 +81,38 @@ test("a dash ending on its item scales it with Effective, and stops before it wi
   assert.deepEqual(at(skip), [4, 0], "the item's own step rolls Skip");
 });
 
-test("a dash crosses an opened chest, and stops before a monster", () => {
+test("a dash crosses an opened chest, and with a tile left fights its target monster that same turn", () => {
   const g = toKey(10);
   (g.world as RoomWorld).cells.set("2,0", { kind: "openedChest" });
   g.autoTurn();
   assert.deepEqual(at(g), [5, 0], "the opened chest doesn't stop it");
-  const m = toKey(10);
-  (m.world as RoomWorld).cells.set("5,0", { kind: "enemy", enemy: { name: "rat", hp: 1, attack: 0, defense: 0, tier: 0, strength: "normal" } });
-  m.run.hand = ["monster"];
+  const withRat = (levels: number) => {
+    const m = toKey(levels);
+    (m.world as RoomWorld).cells.set("5,0", { kind: "enemy", enemy: { name: "rat", hp: 1, attack: 0, defense: 0, tier: 0, strength: "normal" } });
+    m.run.hand = ["monster"];
+    return m;
+  };
+  const m = withRat(10);
   m.autoTurn();
-  assert.deepEqual(at(m), [4, 0], "a fight is a step of its own");
+  assert.equal((m.world as RoomWorld).tile(5, 0).kind, "floor", "the rat is fought and felled on the dash's turn");
+  assert.deepEqual(at(m), [5, 0]);
+  assert.deepEqual(m.dash?.end, { x: 4, y: 0, dx: 1, dy: 0 }, "the dash itself ends before the rat");
+  // An animated fight plays out after the dash, as any fight does, and counts once it settles.
+  const shown = withRat(10);
+  shown.fights.playsFights = true;
+  shown.autoTurn();
+  assert.ok(shown.fights.encounter, "the fight plays out");
+  assert.deepEqual(at(shown), [4, 0]);
+  shown.fights.finish();
+  assert.equal((shown.world as RoomWorld).tile(5, 0).kind, "floor");
+  assert.deepEqual(at(shown), [5, 0]);
+  // No tile left to reach it: the dash stops before the rat, and the fight is next turn.
+  const short = withRat(3);
+  short.autoTurn();
+  assert.deepEqual(at(short), [4, 0]);
+  assert.equal((short.world as RoomWorld).tile(5, 0).kind, "enemy");
+  short.autoTurn();
+  assert.equal((short.world as RoomWorld).tile(5, 0).kind, "floor");
 });
 
 test("each Dash level adds a tile dashed across, after the step's own", () => {

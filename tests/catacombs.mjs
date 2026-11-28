@@ -58,7 +58,7 @@ try {
   await expect(page.locator("#hand")).toBeHidden();
   await expect(page.locator("#catacomb-bank")).toBeVisible();
   // A turn a second: the status line follows the Magician.
-  await expect(page.locator("#message")).toContainText(/dashes|strikes|Down to Hall|Lore found|banished|shrugs/, { timeout: 4000 });
+  await expect(page.locator("#message")).toContainText(/strikes|Down to Hall|Lore found|banished|shrugs/, { timeout: 4000 });
   // A tap on the crosshair: a free hit, said on the status line.
   const world = await page.locator("#world").boundingBox();
   await page.mouse.click(world.x + (([2, 4, 6, 10, 12, 14][marked] + 0.5) / 17) * world.width, world.y + (8.5 / 17) * world.height);
@@ -87,7 +87,7 @@ try {
   await page.locator('.catacomb-stat-head[data-skill="might"]').click();
   await page.locator('.catacomb-point[data-skill="might"][data-delta="1"]').click();
   await expect(page.locator("#attack")).not.toHaveText("10");
-  await expect(page.locator(".catacomb-stat-lines")).toContainText("MAtk +1 a point · +1");
+  await expect(page.locator(".catacomb-stat-lines")).toContainText("MAtk +1 (+1)");
   await page.locator('.catacomb-point[data-skill="might"][data-delta="-1"]').click();
   await expect(page.locator("#attack")).toHaveText("10");
   // Spirit: Unlock Ability opens Spirit Potion, whose lesson a tap dismisses, then Spell Surge, which casts and counts down its cooldown.
@@ -108,6 +108,17 @@ try {
   await expect(page.locator(".catacomb-cooldown")).toHaveText(/^\d+$/);
   await page.locator('.catacomb-auto[data-auto="surge"]').click();
   await expect(page.locator('.catacomb-auto[data-auto="surge"]')).toHaveAttribute("aria-pressed", "true");
+  // The Spirit cards sit in one row that scrolls sideways, as a run's hand does: the wheel turns it, an arrow at each side left to see.
+  const row = page.locator("#catacomb-panel .catacomb-cards");
+  const rowScroll = () => row.evaluate((r) => ({ left: r.scrollLeft, wide: r.scrollWidth > r.clientWidth + 1, rows: new Set([...r.children].map((c) => c.getBoundingClientRect().top)).size }));
+  const before = await rowScroll();
+  if (!before.wide || before.rows !== 1) throw new Error(`the Spirit cards don't make one sideways row: ${JSON.stringify(before)}`);
+  await expect(page.locator("#catacomb-more-right")).toBeVisible();
+  await expect(page.locator("#catacomb-more-left")).toBeHidden();
+  await row.hover();
+  await page.mouse.wheel(0, 300);
+  await expect.poll(async () => (await rowScroll()).left).toBeGreaterThan(0);
+  await expect(page.locator("#catacomb-more-left")).toBeVisible();
   // The stats table, put away by a tap.
   await page.locator('[role=tab][data-menu="skills"]').click();
   await page.locator("#catacomb-stats-table").click();

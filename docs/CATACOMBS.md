@@ -235,16 +235,15 @@ The Catacombs keep their own clock: one turn a real second, whatever the screen,
 
 Each turn is exactly one of these, decided by the hero's next target in the hall's order (E1, E2, E3, Lore, the treasure rooms' ingots, E4, E5, E6, stairs; empty slots skipped):
 
-1. **Dash.** The next target is an enemy and the hero isn't beside it: the hero arrives on the tile left of it.
-   Dashing always takes one turn, however far.
-2. **Round.** The hero is beside its target enemy: the hero strikes first, `max(0, hero MAtk − enemy MDef)`; if the enemy lives, it strikes back, `max(0, enemy MAtk − hero MDef)`.
-   An enemy reaching 0 MHP pays its MXP and one Spirit of its rarity (times its strength's factor) and the hero dashes to the next target on the next turn.
+1. **Round.** The next target is an enemy: the hero strikes first, `max(0, hero MAtk − enemy MDef)`; if the enemy lives, it strikes back, `max(0, enemy MAtk − hero MDef)`.
+   A hero not beside it dashes to the tile left of it first, however far, and the round is fought that same turn, so no turn is spent only dashing.
+   An enemy reaching 0 MHP pays its MXP and one Spirit of its rarity (times its strength's factor) and the hero goes on to the next target on the next turn.
    If neither side can hurt the other, the run ends and restarts at once, this same turn.
    If the hero can't hurt the enemy but the enemy can hurt the hero (an invincible enemy), rounds go on until the hero falls.
-3. **Pickup.** The next target is a Lore or ingot tile: the hero dashes onto it and takes it.
+2. **Pickup.** The next target is a Lore or ingot tile: the hero dashes onto it and takes it.
    Ingots are reached only once E1 to E3 are beaten, since the rooms open off the corridor's middle.
-4. **Descend.** Every target is done: the hero takes the stairs and stands at the next hall's entrance.
-5. **Restart.** The hero fell last turn: a new run starts at Hall 1 of the same number, MHP full; MXP, levels, skill points, Lore, Spirit and Ingots are kept.
+3. **Descend.** Every target is done: the hero takes the stairs and stands at the next hall's entrance.
+4. **Restart.** The hero fell last turn: a new run starts at Hall 1 of the same number, MHP full; MXP, levels, skill points, Lore, Spirit and Ingots are kept.
 
 - The hero's MHP carries from hall to hall: nothing heals it but a restart.
 - The best hall reached is kept per number.
@@ -279,8 +278,9 @@ Each turn is exactly one of these, decided by the hero's next target in the hall
 
 A row of four tabs replaces the hand and Training bar on the Catacomb screen: **Skills**, **Spirit**, **Forge**, **Academy**, with the abilities over them.
 
+- Each menu's cards sit in one row that scrolls sideways when it is wider than the screen, as a run's hand does (swiped or wheel-turned, an arrow at each side it scrolls further to).
 - **Skills**: a row of skill boxes, each its name and its points of its cap.
-  Tapped, a box widens to show rectangular − and + buttons and, beside them, a line for each effect, per point and in total (*MAtk +1% a point · +17%*).
+  Tapped, a box widens to show rectangular − and + buttons and, beside them, a line for each effect, per point and, once a point is in, in total (*MAtk +1% (+17%)*).
   Points move freely at any time, never below 0, past a skill's cap or past the points earned.
 - **Spirit**: the Spirit held, and the Spirit upgrades, each its level, what a level does and its next price.
 - **Forge** and **Academy** show their names and a line saying they open later; their TODOs are below.

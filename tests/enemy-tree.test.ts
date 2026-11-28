@@ -121,25 +121,21 @@ test("ENEMY's Surprise Attack doubles the first strike's ATK of a fight right af
     return g;
   };
   const g = corridor({ monster: { surpriseAttack: 500 } });
-  g.autoTurn();
-  assert.deepEqual([g.run.player.x, g.run.player.y], [4, 0], "the dash stops before the rat");
+  // The dash reaches the rat with tiles to spare: the fight is that same turn.
   g.autoTurn();
   assert.equal(g.world.tile(5, 0).kind, "floor");
   assert.match(g.message, /^Surprise Attack · /);
   assert.equal(g.run.player.hp, g.run.player.maxHp, "felled by the first strike, before it struck back");
   const plain = corridor({});
   plain.autoTurn();
-  plain.autoTurn();
   assert.doesNotMatch(plain.message, /Surprise/);
   assert.ok(plain.run.player.hp < plain.run.player.maxHp, "two strikes, and one back");
   // A Fast rat loses its first strike to a Surprise Attack.
   const quick = corridor({ monster: { surpriseAttack: 500 } }, true);
   quick.autoTurn();
-  quick.autoTurn();
   assert.match(quick.message, /^Surprise Attack · /);
   assert.equal(quick.run.player.hp, quick.run.player.maxHp, "the hero struck first, and the rat fell");
   const quickPlain = corridor({}, true);
-  quickPlain.autoTurn();
   quickPlain.autoTurn();
   assert.ok(quickPlain.run.player.hp < plain.run.player.hp, "without it the Fast rat strikes first, then back");
   // A fight not right after a dash is no surprise.

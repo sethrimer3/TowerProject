@@ -1249,9 +1249,10 @@ export class Game {
       this.turnFrom = null;
       return void (this.cardPlan = null);
     }
-    const dashed = dashes ? this.dashOn(plan, id, { ...from, dx: step.dx, dy: step.dy }, dash) : true;
-    if (dashes) this.endTurn();
-    if (!dashed) return;
+    const dashed = dashes ? this.dashOn(plan, id, { ...from, dx: step.dx, dy: step.dy }, dash) : { moved: true, fights: false };
+    // A dash into its enemy ends its turn as that fight's step does.
+    if (dashes && !dashed.fights) this.endTurn();
+    if (!dashed.moved) return;
     if (this.cardPlan) return;
     // The card's last step reaches its target: a press on it is done, and
     // it activates (once a fight into its target has played out). FLYING
@@ -1286,9 +1287,11 @@ export class Game {
    * unless that is the card's target item and a tile of the dash is left:
    * then it ends on the item, taking it (Effective or Dampen scaling it as
    * on any card's last step; with Skip, which may make it vanish, it stops
-   * before it, so the item's own step rolls). One turn.
+   * before it, so the item's own step rolls), or a target enemy and a tile
+   * left: then it steps into the fight that same turn. One turn.
    * Dashed steps skip Regen but for the first `dashRegenSteps`.
-   * Returns false when a step was refused, leaving the target unreached. */
+   * `moved` is false when a step was refused, leaving the target unreached;
+   * `fights` when the dash went into its enemy, whose step ends the turn. */
   private dashOn(plan: CardPlan, id: CardId, from: Dash["tiles"][number], dash: number) {
     const p = this.run.player, tiles = [from];
     let moved = true, left = dash;
@@ -1318,7 +1321,23 @@ export class Game {
     if (tiles.length > 1) this.dash = { tiles, end, at: performance.now() };
     if (tiles.length > 1 && end) this.dashedTo = { x: end.x, y: end.y };
     if (tiles.length > 1) this.turnDashed = true;
-    return moved;
+    // A tile of the dash left and the card's target an enemy: the fight
+    // begins this same turn (Surprise Attack rolling as on the turn after a
+    // dash, and a Dash Combo starting before it), and it ends the turn, once
+    // it settles, as any step into an enemy does. With Skip it waits, so the
+    // enemy's own step rolls.
+    if (moved && !onItem && left > 0 && target && this.world.tile(target.x, target.y).kind === "enemy" && !this.handRules.rollsSkip(id, target.x, target.y)) {
+      if (tiles.length > 1 && !this.run.combo && this.save.upgrades.dashCombo) this.run.combo = { next: 1, idle: 1 };
+      plan.path.shift();
+      this.cardPlan = null;
+      // Refused (or lost), the fight ends nothing: the dash's turn ends here.
+      if (!this.move(target.dx, target.dy, true, regen(), { scale: this.handRules.scaleOf(id) })) {
+        this.endTurn();
+        return { moved: false, fights: true };
+      }
+      return { moved: true, fights: true };
+    }
+    return { moved, fights: false };
   }
   /** The hero as it takes a fight: with a Dash Combo going on, a copy
    * carrying its ATK, up to `COMBO_LIMIT`'s worth, which only the fight reads

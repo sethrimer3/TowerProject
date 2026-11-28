@@ -172,7 +172,9 @@ test("a crosshair that beats the undead being fought sends the hero on next turn
   c.run!.hero.x = 1;
   assert.equal(tapCrosshair(c, 0)!.killed, true);
   assert.equal(c.mxp, 1);
-  assert.deepEqual(catacombTurn(c), { kind: "dash", x: 3, y: 8 });
+  const next = catacombTurn(c);
+  assert.deepEqual([next?.kind, next?.kind === "round" && next.slot, next?.kind === "round" && next.dashed], ["round", 1, true]);
+  assert.deepEqual([c.run!.hero.x, c.run!.hero.y], [3, 8]);
 });
 
 test("potions: none before Spirit Potion, then they lie on free side tiles, restore 10 MHP when tapped, and are lost with the hall", () => {
