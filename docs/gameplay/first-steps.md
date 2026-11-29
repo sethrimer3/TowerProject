@@ -24,6 +24,7 @@ Reduce motion keeps the cloud shadows still too.
 World pickups and chests have thin gold pixel outlines, the hero and staircase sprites have blue outlines, and doors have black outlines.
 Square doors uses tile-filling rectangular doors with the same key and HP requirements as before.
 **Pixel-perfect scaling** (off by default) draws every art pixel on the board the same size, a little crisper on high-density phone screens, with the camera and hero moving a whole pixel at a time.
+**Display FPS** (off by default) shows at the screen's top right how many frames were drawn in the last second and how long the slowest of them took.
 Tower I sprite floors mix large slabs and smaller bricks with connected joints across neighboring tiles.
 Tower II has warm limestone walls and rectangular paving; Tower III has cool basalt walls and octagonal paving with small square insets.
 Each of these two towers keeps its own single floor-and-wall tileset throughout the climb while the Classic Game theme is selected.

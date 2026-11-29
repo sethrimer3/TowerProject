@@ -3,6 +3,7 @@ import type { Renderer } from "./render/rendering.ts";
 import { isBoard, type Tab } from "./ui/app.ts";
 import { batteryLight, batteryLightMoving, batteryPress } from "./battery-light.ts";
 import { RunTicker } from "./run-ticker.ts";
+import { FpsMeter } from "./ui/fps-meter.ts";
 
 export type FrameLoopHost = {
   game: Game;
@@ -70,6 +71,8 @@ export class FrameLoop {
   private ticker: RunTicker;
   private lastSave = 0;
   private lastArchives = 0;
+  /** The Display FPS setting's counter. */
+  private fps = new FpsMeter();
   /** Battery saver's wait for the next frame, while one is pending. */
   private waiting: ReturnType<typeof setTimeout> | null = null;
 
@@ -168,6 +171,7 @@ export class FrameLoop {
 
   private parts(time: number) {
     const { host } = this, tab = host.tab();
+    guard(() => this.fps.frame(time, host.game.save.settings.showFps));
     guard(() => this.pageWhite(performance.now()));
     if (host.background) guard(() => host.background!(time));
     let ticked = false;

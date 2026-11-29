@@ -209,6 +209,10 @@ export const SETTINGS = {
   /** The hand the controls gather under: Left mirrors the layout, so the
    * HUD's buttons, and in landscape the tabs and hand, stand at the left. */
   hand: { kind: "choice", default: "right", choices: [["right", "Right"], ["left", "Left"]], page: { id: "handedness", label: "Handedness" } },
+  /** A frames-per-second counter at the screen's top right, refreshed once a
+   * second, with the longest gap between two frames in that second
+   * (`ui/fps-meter.ts`). */
+  showFps: { kind: "toggle", default: false, page: { id: "show-fps", label: "Display FPS" } },
 } as const satisfies Record<string, Setting>;
 
 export type SettingKey = keyof typeof SETTINGS;
