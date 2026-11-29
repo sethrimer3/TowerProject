@@ -27,6 +27,8 @@ export function showCardTip(card: HTMLElement, text: string, detail?: string) {
     name.textContent = text;
     tip.replaceChildren(name, document.createElement("br"), detail);
   }
+  // A boost's tip shows in cinematic mode too, as its table does.
+  tip.classList.toggle("boost-tip", !!card.closest("#boost-table"));
   tip.hidden = false;
   const box = card.getBoundingClientRect(), width = tip.offsetWidth;
   tip.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, box.left + box.width / 2 - width / 2))}px`;

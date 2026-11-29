@@ -5736,7 +5736,7 @@ html.cinematic .shell {
   box-shadow: none !important;
   --board-cap: 100vmax;
 }
-html.cinematic :is(#stats, #currencies, nav, #training-bar, #drill-tip, #card-tip, .research-toast, #status-row, #inspect, #tile-highlight, .inspect-box, #free-training-box, .tier-arrow, #forest-sign, #review-prompt, #density-label, .board-tip, .forest-pointer, .job-pointer) {
+html.cinematic :is(#stats, #currencies, nav, #training-bar, #drill-tip, #card-tip:not(.boost-tip), .research-toast, #status-row, #inspect, .tile-highlight, .inspect-box, .catacomb-menus, .catacomb-bank, .catacomb-odds-layer, .enemy-odds-layer, #free-training-box, .tier-arrow, #forest-sign, #review-prompt, #density-label, .board-tip, .forest-pointer, .job-pointer) {
   display: none !important;
 }
 #board.walking-in :is(#inspect, #tile-highlight, .inspect-box, #free-training-box, .tier-arrow, #forest-sign, #review-prompt, #density-label, .board-tip, .forest-pointer, .job-pointer) {
@@ -5744,6 +5744,11 @@ html.cinematic :is(#stats, #currencies, nav, #training-bar, #drill-tip, #card-ti
 }
 html.cinematic .board-cell {
   align-items: center;
+}
+/* The Catacomb screen's hall fills the height its menus left, centred as a run's board is. */
+html.cinematic.catacombs #board.active {
+  flex: 1 1 auto !important;
+  aspect-ratio: auto !important;
 }
 html.cinematic .board {
   border: 0 !important;

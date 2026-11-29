@@ -70,7 +70,7 @@ test("a tapped tile's box: an undead's Magic stats, what it pays and its forecas
   assert.equal(info.title, "Ghost");
   const text = plainText(info.body);
   // MHP, MAtk with each strike back, MDef with each of the Magician's strikes, MXP (×4 Drop) and Spirit.
-  for (const piece of ["250 · 10 ( -10 ) · 5 ( -5 ) · 12 · 1", "MXP Drop: ×4 MXP", "Gold crosshair", "490 damage · Survivable", "50 hits to defeat"])
+  for (const piece of ["250 · 10 ( -10/hit ) · 5 ( -5/hit ) · 12 · 1", "MXP Drop: ×4 MXP", "Gold crosshair", "490 damage · Survivable", "50 hits to defeat"])
     assert.ok(text.includes(piece), `${piece} in: ${text}`);
   assert.ok(!text.includes("without MCrits"), "no MCrit chance, nothing to leave out");
   assert.ok(!plainTile(info));

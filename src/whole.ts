@@ -20,6 +20,12 @@ export function enemyStat(n: number) {
   const places = Math.abs(n) >= 1000 ? 1 : Math.abs(n) >= 100 ? 10 : 100;
   return String(Math.round(n * places) / places);
 }
+/** An enemy's stat in a tile's pop-up: as `enemyStat` to 9,999, then
+ * shortened as the purse is (12.3K, 4.56M), the sign kept. */
+export function popupStat(n: number) {
+  if (!Number.isFinite(n) || Math.abs(n) < 10_000) return enemyStat(n);
+  return `${n < 0 ? "-" : ""}${shortAmount(Math.abs(n))}`;
+}
 /** The units abbreviated amounts are shown in, each a thousand times the
  * last: thousands (K), millions, billions, trillions, quadrillions (q),
  * quintillions (Q), sextillions (s), septillions (S), octillions,

@@ -87,6 +87,9 @@ export class CatacombView {
   /** Stats, Spirit, Forge and Academy, under the board. A point moved shows at once and counts from the next turn. */
   private menus = new CatacombMenus(() => this.c, () => { this.decorate(); this.ctx.save(); });
   active = false;
+  /** Cinematic mode, set by the host: while it shows, a tap on the hall is
+   * one toward leaving it, as on a run's board, and Escape leaves it. */
+  cinematic: { readonly active: boolean; tap(): unknown; exit(): void } | null = null;
 
   /** `shown`: the run's board shows again on Switch Back, where the run
    * that played on behind the screen stands now. */
@@ -98,16 +101,26 @@ export class CatacombView {
         if (!this.active) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (type === "pointerdown") this.tap(e as PointerEvent);
+        if (this.cinematic?.active) {
+          if (type === "pointerup" && (e as PointerEvent).isPrimary) this.cinematic.tap();
+        } else if (type === "pointerdown") this.tap(e as PointerEvent);
       }, true);
     window.addEventListener("keydown", (e) => {
       if (!this.active || ctx.modal.open || (e.target as Element | null)?.closest?.("input,select,textarea")) return;
       e.stopImmediatePropagation();
-      if (e.key === "Escape") this.close();
+      if (e.key === "Escape") {
+        if (this.cinematic?.active) this.cinematic.exit();
+        else this.close();
+      }
     }, true);
     document.addEventListener("click", (e) => {
       if (this.active && (e.target as Element | null)?.closest?.("#base-enemy")) { e.stopImmediatePropagation(); this.toggleOdds(); }
     }, true);
+  }
+
+  /** Its turns play: the clock isn't paused. */
+  get playing() {
+    return this.c.clock.haste !== 0;
   }
 
   private get c() {
@@ -238,7 +251,7 @@ export class CatacombView {
     if (plain) this.plainTimer = window.setTimeout(() => this.hideInspect(), PLAIN_TILE_MS);
   }
 
-  private hideInspect() {
+  hideInspect() {
     clearTimeout(this.plainTimer);
     this.inspected = null;
     const box = document.getElementById("catacomb-inspect"), glow = document.getElementById("catacomb-highlight");

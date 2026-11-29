@@ -26,7 +26,7 @@ The screen (`ui/catacomb-view.ts`) runs the engine on the wall clock and credits
 
 - `catacombs/player.ts`: `CatacombPlayer.step(save, wallNow, frameNow)` runs the turns `tick` says are due, at most `DRAWN_PER_SECOND` (15) times a second of frame time, so at ×100 a step takes six or seven turns and only the last is drawn; it credits their Lore to `save.cells` (`earn`) and returns the clock's verdict, the gains and the last turn's event.
 - `FrameLoopHost.background` runs every frame on every page (`frame-loop.ts`): `main.ts` passes `CatacombView.frame`, so the Catacombs play on behind any page, and a hidden tab's gap goes to the bank (`BANK_GAP_MS`).
-- `ui/catacomb-view.ts`: `CatacombView` opens on the run under way (the Mausoleum's tap, the menu's Catacomb button) and closes with Switch Back or Escape.
+- `ui/catacomb-view.ts`: `CatacombView` opens on the run under way (the Mausoleum's tap, the menu's Catacomb button) and closes with Switch Back or Escape (Escape leaves cinematic mode first, which the screen allows: ui.md).
   While open it owns the board through `FrameLoopHost.boardFrame` (after a trial, which comes first), and its capture listeners keep the board's taps and the game's keys from the run.
   The run behind it plays on at its speed (`FrameLoopHost.runBehind`): the frame loop's `RunTicker` takes its turns, routes and fights with nothing drawn, `behind` lets go of the gains and cues each turn leaves, and the HUD isn't refreshed for it.
   Switch Back calls `Renderer.catchUp` (the hero and camera where the run is now, no stale popups or sounds) before the HUD's `update`, which shows what waited (a fall, the run's end).

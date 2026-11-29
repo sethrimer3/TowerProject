@@ -1,5 +1,6 @@
-/** Cinematic mode: inside a run, every control, stat and bar gives way to
- * the board alone. Entered by pinching the board in (fingers drawn
+/** Cinematic mode: inside a run (or on the Catacomb screen), every control,
+ * stat and bar gives way to the board alone (and the boost table, whose
+ * rows still show their tips). Entered by pinching the board in (fingers drawn
  * together), or after `CINEMATIC_IDLE_MS` without input while the hand
  * plays (dimmed, against screen burn-in); left by pinching out, a quick run
  * of taps, Escape, the Back button a single tap shows, or anything that takes the

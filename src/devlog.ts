@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-29", text: "Cinematic mode works in the Catacombs, and boost timers show their tips there. Tidier door and enemy pop-ups." },
   { date: "2026-11-29", text: "Wall lips and facades now meet cleanly at inner corners in Towers II through IX." },
   { date: "2026-11-29", text: "Walls run unbroken through closed arched doors, outline and corners included." },
   { date: "2026-11-29", text: "Dungeon crates and barrels now use crisp pixel art at every size." },

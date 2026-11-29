@@ -3,7 +3,7 @@ import { tileRandom } from "./random.ts";
 import { COLORS } from "./config.ts";
 import { HEART_DOOR_GOLD, KEY_GOLD, PICKUP_GOLD } from "./economy/kill-pay.ts";
 import type { DoorOdds, DoorRule, Player, Tile, KeyColor } from "./entities.ts";
-import { wholeChange } from "./whole.ts";
+import { keyCount, wholeChange } from "./whole.ts";
 
 export const KEY_ORDER: KeyColor[] = ["yellow", "blue", "red"];
 export const KEY_NAMES: Record<KeyColor, string> = { yellow: "Gold", blue: "Blue", red: "Red" };
@@ -136,10 +136,17 @@ export function doorName(tile: Tile) {
   // A keyed door that also drains HP: "Blue Heart Door".
   return id.endsWith("h") ? KEY_DOOR_NAMES[id.slice(0, -1) as KeyId].replace(/ Door$/, " Heart Door") : KEY_DOOR_NAMES[id as KeyId];
 }
-export function doorDescription(tile: Tile) {
+/** What a Wooden Door's key costs, as `keyScale` makes it: "Consumes 1 key
+ * (gold, then blue, then red).", or by colour when the colours differ. */
+function woodKeyText(keyScale: KeyScale) {
+  const need = KEY_ORDER.map((color) => keyNeed(keyScale, color)), shown = keyCount;
+  if (need.every((n) => n === need[0])) return `Consumes ${shown(need[0])} ${need[0] === 1 ? "key" : "keys"} (gold, then blue, then red).`;
+  return `Consumes a key: ${KEY_ORDER.map((color, i) => `${KEY_NAMES[color].toLowerCase()} ${shown(need[i])}`).join(", then ")}.`;
+}
+export function doorDescription(tile: Tile, keyScale: KeyScale = 1, tollScale = 1) {
   const rule = doorRule(tile);
   if (rule.type === "fullHp") return "Opens freely, but drains your HP to 1.";
-  if (rule.type === "wood") return `Consumes one available key (gold, then blue, then red). With none, break it down for ${wholeChange(rule.durability)} HP; DEF doesn't help.`;
+  if (rule.type === "wood") return `${woodKeyText(keyScale)} Otherwise, break it down for ${wholeChange(woodToll(rule, tollScale))} HP.`;
   if (rule.mode === "any") return "Consumes one available key (gold, then blue, then red).";
   const names = rule.keys.map((key) => KEY_NAMES[key].toLowerCase());
   const keys = `Requires ${names.join(" + ")} ${names.length === 1 ? "key" : "keys"}`;

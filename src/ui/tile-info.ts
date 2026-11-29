@@ -1,8 +1,8 @@
-import { enemyStat, keyCount, whole, wholeChange, wholeHp } from "../whole.ts";
+import { enemyStat, keyCount, popupStat, whole, wholeChange, wholeHp } from "../whole.ts";
 import type { Enemy, Kind, Player, Tile } from "../entities.ts";
 import { enemyTitle } from "../enemies/scaling.ts";
 import type { Game, RouteEffects } from "../state.ts";
-import { POTION_HEAL, potionRestores, resolveStep, shardStat } from "../step-effects.ts";
+import { doorScales, POTION_HEAL, potionRestores, resolveStep, shardStat } from "../step-effects.ts";
 import { attackForFewerHits, brokenAfter, defenseAgainst, defenseBroken, instakill, lifestealHeal, netDamage, strikeCut, predict, struckDamage, type CombatPrediction } from "../combat.ts";
 import { forecast as critForecast, type CritForecast } from "../crit-forecast.ts";
 import { arrowDamage, shotDamage } from "../enemies/ranged.ts";
@@ -45,7 +45,7 @@ const stairs: Describe = (_t, _p, g) => {
 
 /** A fight's net cost as words: "N damage", or "N Healing" when Lifesteal
  * heals the hero more than the fight hurts it. */
-const cost = (net: number | string) => (typeof net === "number" && net < 0 ? `${-net} Healing` : `${net} damage`);
+const cost = (net: number | string) => (typeof net !== "number" ? `${net} damage` : net < 0 ? `${popupStat(-net)} Healing` : `${popupStat(net)} damage`);
 
 /** Damage Prediction's line, once unlocked: what the fight costs and
  * whether the hero survives it; a fight one strike wins (the hero strikes
@@ -133,7 +133,7 @@ export const statLines = (...stats: string[]) =>
 
 /** What Armor Break has taken off `e`'s DEF so far (`broken`: a fight being
  * played out counted), to go after its DEF. */
-const brokenStat = (e: Enemy, broken = e.broken ?? 0) => (broken ? ` (<span class="hit-heal">-${enemyStat(snap(defenseBroken(e, broken)))}</span>)` : "");
+const brokenStat = (e: Enemy, broken = e.broken ?? 0) => (broken ? ` (<span class="hit-heal">-${popupStat(snap(defenseBroken(e, broken)))}</span>)` : "");
 /** Says what DEF below 0 does to the hero's next hit, the one the stat line
  * shows, once Armor Break takes it there: its DEF now, then for that hit, which
  * breaks it further first (unless the hero has no ranks to). */
@@ -150,13 +150,13 @@ function brokenLine(e: Enemy, p: Player, broken = e.broken ?? 0) {
  * strikes takes off it, and the Gold killing it would bank. */
 function enemyStats(e: Enemy, p: Player, r: CombatPrediction, gold: number, broken?: number) {
   const taken = struckDamage(e.attack, p.defense, strikeCut(p)), healed = p.lifesteal ? lifestealHeal(p, r.hit) : 0;
-  const hurt = `<span class="hit-hurt">-${enemyStat(taken)}</span>`;
-  const heal = healed ? ` <span class="hit-heal">+${enemyStat(healed)}</span>` : "";
+  const hurt = `<span class="hit-hurt">-${popupStat(taken)}/hit</span>`;
+  const heal = healed ? ` <span class="hit-heal">+${popupStat(healed)}/hit</span>` : "";
   return statLines(
-    stat(uiSprite("health", "stat-sprite"), "HP", enemyStat(e.hp)),
-    stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", enemyStat(e.attack), ` (${hurt}${heal})`),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", enemyStat(e.defense), `${brokenStat(e, broken)} (<span class="hit-hurt">-${enemyStat(r.hit)}</span>)`),
-    gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${enemyStat(gold)}</span>`) : "",
+    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp)),
+    stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", popupStat(e.attack), ` (${hurt}${heal})`),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), `${brokenStat(e, broken)} (<span class="hit-hurt">-${popupStat(r.hit)}/hit</span>)`),
+    gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
 }
 
@@ -181,10 +181,10 @@ const familiarLines = (e: Enemy) =>
 function flyerInfo(e: Enemy, p: Player, gold: number) {
   const shot = shotDamage(p, e).damage, arrow = Math.max(0, arrowDamage(p, e));
   const line = statLines(
-    stat(uiSprite("health", "stat-sprite"), "HP", enemyStat(e.hp)),
-    stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", enemyStat(e.attack), ` (<span class="hit-hurt">-${enemyStat(shot)}</span>)`),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", enemyStat(e.defense), `${brokenStat(e)} (<span class="hit-hurt">-${enemyStat(arrow)}</span>)`),
-    gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${enemyStat(gold)}</span>`) : "",
+    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp)),
+    stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", popupStat(e.attack), ` (<span class="hit-hurt">-${popupStat(shot)}/hit</span>)`),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), `${brokenStat(e)} (<span class="hit-hurt">-${popupStat(arrow)}/hit</span>)`),
+    gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
   const aggro = e.aggro ? "<br><small>Aggroed: it closes in on you as fast as it shoots</small>" : "";
   return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${necroLine(e)}${familiarLines(e)}`;
@@ -220,8 +220,8 @@ const DESCRIBE: Partial<Record<Kind, Describe>> = {
     else if (rule.type === "wood" && opened && !opened.keysSpent.length) keyLine = `<br>Break: ${hpChange}`;
     else if (rule.type === "wood" && !opened) keyLine = `<br>No key, and too weak to break it down`;
     else keyLine = `<br>${opened ? keys(opened.keysSpent) : "Locked: not enough keys"}${opened && drainsHp(rule) ? `<br>${hpChange}` : ""}`;
-    const durability = rule.type === "wood" ? `<br><small>Durability ${wholeChange(rule.durability)}</small>` : "";
-    return { title: doorName(t), body: `<span>${doorDescription(t)}</span>${keyLine}${durability}` };
+    const { keyScale, tollScale } = doorScales(t, g.stepRules);
+    return { title: doorName(t), body: `<span>${doorDescription(t, keyScale, tollScale)}</span>${keyLine}` };
   },
   key: (t, p, g) => {
     const color = t.color!, name = KEY_NAMES[color], after = resolveStep(p, t, g.stepRules);

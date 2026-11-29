@@ -2,7 +2,7 @@
 // run's inspect box (tile-info.ts), its stats the Magician's MHP, MAtk and
 // MDef, and every undead's forecast shown, since the Catacombs open long
 // after Damage Prediction and Combat Forecast.
-import { enemyStat, wholeChange } from "../whole.ts";
+import { enemyStat, popupStat, wholeChange } from "../whole.ts";
 import { snap } from "../exact.ts";
 import { KIND_COLORS, stat, statLines, type TileInfo } from "./tile-info.ts";
 import { cellIcon, ingotIcon, itemSprite, mxpIcon, spiritIcon, uiSprite } from "./dom.ts";
@@ -39,13 +39,13 @@ function undeadInfo(c: CatacombSave, i: number): Omit<TileInfo, "color"> | null 
   const r = undeadRewards(slot.id, slot.strength);
   const taken = Math.max(0, snap(foe.matk - m.mdef)), hit = hitFor(m, foe.mdef, false);
   const mxp = snap(r.mxp * hero.mxpGain * (d.mxp ?? 1)), spirit = snap(r.spirit * hero.spiritGain * lootFactor(hero, d.loot));
-  const hurt = (n: number) => ` (<span class="hit-hurt">-${enemyStat(n)}</span>)`;
+  const hurt = (n: number) => ` (<span class="hit-hurt">-${popupStat(n)}/hit</span>)`;
   const body = statLines(
-    stat(uiSprite("health", "stat-sprite"), "MHP", enemyStat(slot.mhp)),
-    stat(itemSprite("upgrade_attack", "stat-sprite"), "MAtk", enemyStat(foe.matk), hurt(taken)),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "MDef", enemyStat(foe.mdef), hurt(hit)),
-    stat(mxpIcon("mxp-icon stat-sprite"), "MXP", `<span class="hit-gold">${enemyStat(mxp)}</span>`),
-    stat(spiritIcon(r.rarity), "Spirit", `<span class="hit-gold">${enemyStat(spirit)}</span>`),
+    stat(uiSprite("health", "stat-sprite"), "MHP", popupStat(slot.mhp)),
+    stat(itemSprite("upgrade_attack", "stat-sprite"), "MAtk", popupStat(foe.matk), hurt(taken)),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "MDef", popupStat(foe.mdef), hurt(hit)),
+    stat(mxpIcon("mxp-icon stat-sprite"), "MXP", `<span class="hit-gold">${popupStat(mxp)}</span>`),
+    stat(spiritIcon(r.rarity), "Spirit", `<span class="hit-gold">${popupStat(spirit)}</span>`),
   );
   const drops = DROP_IDS.filter((id) => d[id]).map((id) => `<br><small>${DROPS[id].name}: ${dropText(id, id === "loot" ? lootFactor(hero, d[id]) : d[id]!)}</small>`).join("");
   const mark = slot.mark === "gold" ? `<br><small>Gold crosshair: tap it for a free hit, ×${GOLD_CROSSHAIR_FACTOR}</small>`

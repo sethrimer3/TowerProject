@@ -46,8 +46,9 @@ While the hero stands on the board's bottom row the status line over it turns ha
 
 A monster's inspect panel, and the messages about its fight, put its strength before its name (Weak, Strong, Elite or Boss), unless it is a normal one.
 Its inspect panel shows its HP, ATK and DEF as icons, each beside its value, and the Gold it would pay, each on a line of its own (the status row keeps them on one line).
-After its ATK, in brackets, comes what each of its strikes does to the hero, in light red (after DEF and Parry %), and with Lifesteal what each of the hero's strikes heals, in light blue: *(-4 +1.4)*.
-After its DEF, in light red, comes what each of the hero's strikes takes off it (Piercing and Giantslayer counted, crits not).
+From 10,000 its numbers are shortened, as the purse's are: 12.3K, 4.56M.
+After its ATK, in brackets, comes what each of its strikes does to the hero, in light red (after DEF and Parry %), and with Lifesteal what each of the hero's strikes heals, in light blue: *(-4/hit +1.4/hit)*.
+After its DEF, in light red, comes what each of the hero's strikes takes off it, *(-12/hit)* (Piercing and Giantslayer counted, crits not).
 Last comes the Gold killing it would bank, in yellow (every Gold bonus counted, and the Mug bonus when the hero's first strike fells it; none once it has paid).
 From Tower II and Delve II on, some monsters are **Fast** (12% at first, 1.5% more every 200 floors up and more in each tower after): named *Fast …* with a fast-forward mark at the top right of their tile, they strike before the hero, so even one the hero fells in a strike lands a blow, they hit at least 1.75 times as hard as the last tower's floor 100 monster (700 ATK in Tower II; less in Towers III, IV and V: 1,000, 2,000 and 4,000 ATK; the Delve's caves alike), and they pay 1 Gold more.
 From Tower III and Delve III on, some monsters are **Ranged** (a point and a half fewer than Fast: 11.25% at first, growing as Fast does): named *Ranged …* with an arrow at the top right of their tile (the Fast mark moving below it on a monster that is both), they shoot the hero from a distance, walls and doors no obstacle, without beginning a fight.

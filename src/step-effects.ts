@@ -155,6 +155,16 @@ export const potionRestores = (tile: Tile, maxHp: number, rules: StepRules) => {
 export const hpCeiling = (maxHp: number, rules: Pick<StepRules, "overheal">) =>
   rules.overheal && rules.overheal > 1000 ? snap((maxHp * rules.overheal) / 1000) : maxHp;
 
+/** What a door takes under `rules` at a badge's `scale`: the part of a key
+ * each colour costs (Key Efficiency and the door cards' discounts), and the
+ * share of a Wooden Door's durability breaking it costs in HP. */
+export function doorScales(tile: Tile, rules: StepRules, scale = 1) {
+  const off = doorDiscount(tile, rules.doorOff);
+  const keyScale = doorKeyScale(tile, (scale * (rules.keyCost ?? 1000)) / 1000, rules.doorOff);
+  const tollScale = snap((scale * off.toll * (doorRule(tile).type === "wood" ? rules.woodToll ?? 100 : 100)) / 100);
+  return { keyScale, tollScale };
+}
+
 /** Resolves stepping onto `tile` with stats `player`: whether the step is
  * possible, and the player's stats afterwards. Pure: movement, previews, and
  * AI planning all apply the same rules without touching game state. */
@@ -184,9 +194,7 @@ export function resolveStep(player: Player, tile: Tile, rules: StepRules = BASE_
       // a badge's scale, and a door card held makes its doors cost less
       // again (each its own factor), a key colour's tree its colour's key.
       if (rules.freeDoor) effect.free = true;
-      const off = doorDiscount(tile, rules.doorOff);
-      const keyScale = doorKeyScale(tile, (scale * (rules.keyCost ?? 1000)) / 1000, rules.doorOff);
-      const tollScale = snap((scale * off.toll * (doorRule(tile).type === "wood" ? rules.woodToll ?? 100 : 100)) / 100);
+      const { keyScale, tollScale } = doorScales(tile, rules, scale);
       const cost = rules.freeDoor ? [] : doorCost(tile, player, keyScale, tollScale);
       if (cost === null) return { blocked: "locked" };
       for (const color of cost) next.keys[color] = snap(next.keys[color] - keyNeed(keyScale, color));
@@ -198,7 +206,7 @@ export function resolveStep(player: Player, tile: Tile, rules: StepRules = BASE_
       // never grows past it; Heart Door Resilience and HEART DOOR shrink it
       // by their percents.
       if (drainsHp(rule) && !rules.freeDoor) {
-        const toll = snap((next.hp - HEART_DOOR_HP) * Math.min(1, scale) * off.toll * (rules.heartToll ?? 100) / 100);
+        const toll = snap((next.hp - HEART_DOOR_HP) * Math.min(1, scale) * doorDiscount(tile, rules.doorOff).toll * (rules.heartToll ?? 100) / 100);
         next.hp = Math.min(next.hp, snap(next.hp - toll));
       }
       effect.keysSpent = cost;

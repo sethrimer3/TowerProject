@@ -88,7 +88,7 @@ A wooden door opens with any one key: the cheapest held, gold before blue before
 | When breaking would bring HP to 0 | The door refuses, like a blocked step. Planners and the hand treat it as closed. Breaking never kills. |
 | Revive | Doesn't apply (not a fight). |
 | Effective / Dampen badges | Scale the HP cost as they scale a fight's damage, and the key cost as now. |
-| Shown | Inspect: *Wooden Door*, *Durability 38*, and without a key *Break: HP 100 → 62* (or that the hero is too weak to break it). Damage Visual shows the HP cost on the door while the hero holds no key, red when it would fell the hero. Breaking it raises the HP lost as a heart, as a Heart Door's toll does, with no fight animation; like that toll, it never costs an area's mastery. |
+| Shown | Inspect: *Wooden Door*, *Consumes 1 key (gold, then blue, then red). Otherwise, break it down for 38 HP.* (the key's cost and the HP after WOODEN DOOR's discounts), and without a key *Break: HP 100 → 62* (or that the hero is too weak to break it). Damage Visual shows the HP cost on the door while the hero holds no key, red when it would fell the hero. Breaking it raises the HP lost as a heart, as a Heart Door's toll does, with no fight animation; like that toll, it never costs an area's mastery. |
 | Cards | DOOR and WOODEN DOOR (was STEEL DOOR) head for a Wooden Door the hero holds a key for or can break down and survive, so the starting hand breaks one down when no key is held. |
 
 Possible later change (to decide after the census): `HP cost = max(0, durability − ATK)`, so a strong hero breaks it for free, with DEF still not helping.

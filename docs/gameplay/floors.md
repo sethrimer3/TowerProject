@@ -14,6 +14,7 @@ In the Tower, blue doors and keys first appear on floor 51 of Tower I and five f
 Each starts at about one door in ten floors and grows: blue by a hundredth of a door a floor every five floors, to about two a floor by floor 1,000; red and Heart Doors by as much every ten floors, to about one a floor.
 Later on, a door often takes two or three colours of key at once (an Gold + Blue, Blue + Red or Triune door), and a Heart Door's drain may come on top of a coloured door's keys (an Blue Heart Door takes a blue key and drains HP to 1).
 **Wooden Doors** take any one key, the cheapest held; a hero with none breaks one down, losing HP equal to its durability (twice the floor's normal monster's ATK, more in each tower; DEF doesn't help, and it never takes the last HP: with too little HP it stays shut).
+Its inspect panel says what its key costs and the HP breaking it would take, both after any discounts.
 Every gold-key door on Tower I's first floors is wooden, one in a hundred fewer every ten floors (none past floor 1,000), and each later tower starts ten in a hundred lower (Tower IX's are gone past floor 200).
 Breaking one down is a toll, not fight damage, so it never costs an area's mastery.
 Each key colour starts with more keys than its doors need and grows scarcer floor by floor and tower by tower, red the scarcest; the first floor where blue keys appear holds one by the entrance, and the same for red.

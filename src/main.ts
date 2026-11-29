@@ -203,15 +203,19 @@ function followCodex(to: CodexTarget) {
 // root, so it reaches what sits on the body too (the research toasts).
 const cinematic = new Cinematic({
   settings: () => game.save.settings,
+  // The Catacomb screen allows it too, while no lesson of its own waits.
   allowed: () =>
-    isBoard(tab) && !provingGrounds.active && !game.run.outside && !game.fallen && !deck.teaching && !game.boardLesson && !game.teachesSpeed && !document.querySelector("dialog[open]"),
-  playing: () => game.auto,
+    isBoard(tab) && !provingGrounds.active && !deck.teaching && !document.querySelector("dialog[open]") &&
+    (catacombView.active ? !document.querySelector(".catacomb-lesson") : !game.run.outside && !game.fallen && !game.boardLesson && !game.teachesSpeed),
+  playing: () => (catacombView.active ? catacombView.playing : game.auto),
   now: () => game.clock(),
   show: (look) => {
     const root = document.documentElement;
     if (look.active && !root.classList.contains("cinematic")) {
       closeRunMenu();
       overlay.hide();
+      catacombView.hideInspect();
+      document.querySelector(".catacomb-odds-layer")?.remove();
     }
     root.classList.toggle("cinematic", look.active);
     root.classList.toggle("cinematic-dimmed", look.dimmed);
@@ -219,6 +223,7 @@ const cinematic = new Cinematic({
     renderCinematicGems();
   },
 });
+catacombView.cinematic = cinematic;
 /** The ad's Gems in cinematic mode, with its option on, while they can be claimed. */
 function renderCinematicGems() {
   el("cinematic-gems").hidden = !(cinematic.active && game.save.settings.cinematicGems && game.gemFinder.adReady);
