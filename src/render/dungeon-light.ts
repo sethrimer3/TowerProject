@@ -38,6 +38,8 @@ export type LitBoard = {
   hero(ctx: CanvasRenderingContext2D): void;
   /** Called after the hero; null when nothing stands in front of it. */
   foreground(): Foreground | null;
+  /** The walls' outlines, drawn again over every sprite. */
+  wallOutlines?(): void;
   /** The board's frame, under the vignette. */
   edge(): void;
 };
@@ -76,13 +78,15 @@ export class DungeonLight {
     board.floor();
     this.terrain.draw(f);
     this.entities.drawShadows(f, () => this.pass.wallMask(f), board.shadowCasters?.());
-    const spriteDark = this.drawContents(f, board);
-    board.torches();
+    // Sprites stay off the walls: a wall, and its outline, stand over any
+    // sprite or sprite outline that reaches past its tile.
+    const spriteDark = withinOpenTiles(f, () => this.drawContents(f, board));
+    withinOpenTiles(f, () => board.torches());
     this.pass.drawLightmap(f, this.entities.shadows);
     board.route();
     this.drawHalo(f, board);
-    if (spriteDark) this.drawHeroInDarkness(f, spriteDark, board);
-    else this.drawHeroInLight(f, board);
+    withinOpenTiles(f, () => (spriteDark ? this.drawHeroInDarkness(f, spriteDark, board) : this.drawHeroInLight(f, board)));
+    board.wallOutlines?.();
     board.edge();
     this.pass.drawVignette(f);
   }
@@ -157,6 +161,24 @@ export class DungeonLight {
     this.drawHero(f, c, board);
     c.restore();
     board.foreground()?.draw(c);
+  }
+}
+
+/** Runs `draw` clipped to the tiles in view that aren't walls, so nothing
+ * it draws lands on a wall. */
+export function withinOpenTiles<T>(f: FrameContext, draw: () => T): T {
+  const c = f.c, s = f.s;
+  c.save();
+  c.beginPath();
+  forEachViewTile(f, (x, y) => {
+    if (f.world.tile(x, y).kind === "wall") return;
+    c.rect((x - f.left) * s, (f.n - 1 - (y - f.bottom)) * s, s, s);
+  });
+  c.clip();
+  try {
+    return draw();
+  } finally {
+    c.restore();
   }
 }
 
