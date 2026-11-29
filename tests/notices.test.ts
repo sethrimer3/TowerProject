@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { decode, defaults } from "../src/save/save.ts";
 import { Game } from "../src/state.ts";
 import { xpForLevel } from "../src/progression/xp.ts";
+import { hintsRevealed } from "../src/codex/codex.ts";
+import { noteHintRead, noteShown } from "../src/codex/discovery.ts";
 
 /** A game in the forest, its Deck lessons done. */
 function forest() {
@@ -52,6 +54,8 @@ test("a first provision opened shows the provisions lesson in the forest, its ha
 test("a level-up with points to spend dots the run's Research button and hamburger until the page shows, and the next brings it back", () => {
   const g = forest();
   g.save.xp = xpForLevel(1);
+  // The Codex's Training tab, opened by the level, already shown: its dot would hold the hamburger's.
+  g.save.codex.seen.push("training");
   assert.ok(g.notices.waiting("research"), "the Research tab shows points to spend");
   assert.equal(g.notices.waiting("run-research"), false, "the run's button is never dotted in the forest");
   assert.ok(g.enterRun());
@@ -140,4 +144,21 @@ test("the first training points to spend lead to the Research tab in the forest,
   assert.ok(g.finishTrainingLesson());
   assert.ok(g.save.tutorials.training && !g.trainingLesson);
   assert.notEqual(g.boardLesson, "trainingPoints", "done for good");
+});
+
+test("the Codex button and the hamburger wear a dot while anything in the Codex does", () => {
+  const g = forest();
+  assert.equal(g.notices.waiting("codex"), false);
+  g.save.tutorials.chamber = true;
+  assert.ok(g.notices.waiting("codex") && g.notices.waiting("run-menu"), "the Story opened");
+  noteShown(g.save.codex, "story", hintsRevealed(g.save));
+  assert.equal(g.notices.waiting("codex"), false);
+  g.save.tower.tiersOpen = 2;
+  assert.ok(g.notices.waiting("codex"), "a hint revealed");
+  noteShown(g.save.codex, "hints", hintsRevealed(g.save));
+  assert.ok(g.notices.waiting("codex"), "the hint still unread");
+  noteHintRead(g.save.codex, "checkpointClears");
+  assert.ok(!g.notices.waiting("codex") && !g.notices.waiting("run-menu"));
+  g.save.settings.accessAll = true;
+  assert.equal(g.notices.waiting("codex"), false, "no dots with Access to Everything");
 });

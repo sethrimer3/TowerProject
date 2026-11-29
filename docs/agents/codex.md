@@ -34,6 +34,7 @@ The Hints category (`hints` in codex.ts) lists only the hints revealed (`HINTS`,
 **Dots.**
 A category open now that `FRESH_OPEN` (what a new profile opens) doesn't list, and not in `save.codex.seen`, is `fresh`: the page draws a `.codex-dot` on its tab; the Hints are `fresh` too while a hint revealed isn't in `save.codex.hints.told`.
 A hint entry is `fresh` until it is in `save.codex.hints.read`.
+Which later categories are open is one table, `LATER_OPENS` (a category's own `open` reads it, `tests/codex.test.ts` checks they agree), cheap enough for `codexNews`: whether any dot shows (a category `fresh`, or a hint unread), which the Notices' `codex` spot reads (`game/notice-desk.ts`) for the menu's `#codex-button` (`renderRunButtons` in `hud.ts`) and the hamburger (`run-menu`).
 The page's render marks the category it shows (`noteShown`: into `seen`, and every revealed hint into `told` for the Hints), and a hint's first expanding marks it read (`noteHintRead`), removing its dot in place; Access to Everything shows no dots and marks nothing.
 
 The Familiars category opens with Events (or a familiar hatched) and shows each with its brief (`FAMILIAR_BRIEFS`), a hatched one its levels.

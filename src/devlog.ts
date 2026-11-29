@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-28", text: "The Codex button and the menu wear a dot while something new waits in the Codex." },
   { date: "2026-11-28", text: "Codex Hints, with dots on what is new; slimmer Catacomb tabs; tap a tower's floor on Goals for its Inspiration." },
   { date: "2026-11-28", text: "A dash that reaches its enemy fights it that turn; Catacomb menus scroll sideways with shorter skill lines." },
   { date: "2026-11-28", text: "Run boosts count down only while a run plays; your climb plays on behind the Catacombs, whose hall is now full size." },

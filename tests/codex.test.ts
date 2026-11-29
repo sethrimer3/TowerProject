@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults, decode } from "../src/save/save.ts";
-import { codexCategories, costToReach, enemiesKnown, FRESH_OPEN, GENERAL_TOPICS, hintsRevealed, type CodexSource } from "../src/codex/codex.ts";
+import { codexCategories, codexNews, costToReach, enemiesKnown, FRESH_OPEN, GENERAL_TOPICS, hintsRevealed, LATER_OPENS, type CodexSource } from "../src/codex/codex.ts";
 import { decodeCodex, defaultCodex, noteDiscoveries, noteHintRead, noteShown } from "../src/codex/discovery.ts";
 import { unlockAt } from "../src/goals.ts";
 import { CARD_BRIEFS, ARCANUM_BRIEFS, FAMILIAR_BRIEFS, STRENGTH_BRIEFS, TRAIT_BRIEFS, UNDEAD_BRIEFS } from "../src/codex/briefs.ts";
@@ -297,4 +297,19 @@ test("the Story tells Training once Trainers is owned and the Archives once the 
   assert.deepEqual(ids(save), ["intro", "training", "archives"]);
   const training = story(save).sections.find((s) => s.id === "training")!.prose!;
   assert.ok(training.some((p) => p.startsWith("<em>\"I appreciate not dying")));
+});
+
+test("each later category opens as LATER_OPENS says, and codexNews follows the dots", () => {
+  const plain = source(), rich = source({ events: true, tournament: true, held: ["phantasm"] });
+  Object.assign(rich.save.upgrades, { cardBadges: 1, trainers: 1, archives: 1, catacombs: 1 });
+  Object.assign(rich.save.tutorials, { chamber: true });
+  rich.save.tower.tiersOpen = 2;
+  rich.save.profile.earned.inspiration = 3;
+  rich.save.equipment.unlocked = true;
+  for (const src of [plain, rich])
+    for (const c of codexCategories(src))
+      if (c.id in LATER_OPENS) assert.equal(c.open, LATER_OPENS[c.id as keyof typeof LATER_OPENS](src), c.id);
+  assert.equal(codexNews(plain), false);
+  assert.equal(codexNews(rich), true);
+  assert.equal(codexNews(rich), codexCategories(rich).some((c) => c.fresh || c.sections.some((s) => s.entries.some((e) => e.fresh))));
 });

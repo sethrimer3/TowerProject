@@ -228,6 +228,7 @@ function renderRunButtons(game: Game) {
   renderEventsButtons(game);
   el("run-shop").hidden = !!game.run.outside;
   el("run-research").classList.toggle("notify", game.notices.waiting("run-research"));
+  el("codex-button").classList.toggle("notify", game.notices.waiting("codex"));
   renderAdButton(game);
 }
 

@@ -17,14 +17,16 @@ import type { MailDesk } from "./mail-desk.ts";
 import type { MissionDesk } from "./mission-desk.ts";
 import type { ResearchDesk } from "./research-desk.ts";
 import type { TournamentDesk } from "./tournament-desk.ts";
+import type { ArcanaDesk } from "./arcana-desk.ts";
+import { codexNews } from "../codex/codex.ts";
 
 /** Where a Notice can show: the tabs (`upgrades`, `gear`, `research`,
- * `deck`, `shop`), the forest's Goals button, the run's Research button
- * and the hamburger (`run-menu`), and the tabs inside pages (the
+ * `deck`, `shop`), the forest's Goals button, the run's Research button,
+ * the menu's Codex button (`codex`) and the hamburger (`run-menu`), and the tabs inside pages (the
  * Inspiration and Breakthrough trees', the Research page's Training tab and the
  * Gear page's Equipment and Arcana tabs). */
 export type NoticeSpot =
-  | "upgrades" | "gear" | "research" | "deck" | "shop" | "goals" | "run-research" | "run-menu"
+  | "upgrades" | "gear" | "research" | "deck" | "shop" | "goals" | "run-research" | "codex" | "run-menu"
   | "inspiration" | "breakthrough" | "training" | "equipment" | "arcana";
 
 /** What the player can be shown, clearing the Notices it answers: a page
@@ -36,8 +38,9 @@ export type NoticeView = "upgrades" | "gear" | "equipment" | "research" | "train
 export interface NoticeHost extends DeskHost {
   readonly research: Pick<ResearchDesk, "idle" | "events">;
   readonly missions: Pick<MissionDesk, "waiting">;
-  readonly events: Pick<EventDesk, "waiting">;
-  readonly tournament: Pick<TournamentDesk, "waiting">;
+  readonly events: Pick<EventDesk, "waiting" | "unlocked">;
+  readonly tournament: Pick<TournamentDesk, "waiting" | "unlocked">;
+  readonly arcana: Pick<ArcanaDesk, "held">;
   readonly mail: Pick<MailDesk, "recent" | "unread">;
   readonly skills: Pick<SkillDesk, "canBuy">;
 }
@@ -75,10 +78,12 @@ export class NoticeDesk {
       }
       case "goals": return goalsWaiting(save);
       case "run-research": return !host.run.outside && this.researchNews;
+      // The Codex's dots: a category opened and not yet shown, a hint not yet read.
+      case "codex": return codexNews({ save, inside: !host.run.outside, tournament: host.tournament.unlocked, events: host.events.unlocked, held: host.arcana.held.map((h) => h.id) });
       // The hamburger wears the dots of the buttons folded away in its menu:
-      // Missions always; inside a run Research, the Tournament's and Events';
-      // in the forest Mail.
-      case "run-menu": return host.missions.waiting || (host.run.outside
+      // Missions and the Codex always; inside a run Research, the Tournament's
+      // and Events'; in the forest Mail.
+      case "run-menu": return host.missions.waiting || this.waiting("codex") || (host.run.outside
         ? host.mail.recent.length > 0 && host.mail.unread
         : this.waiting("run-research") || host.tournament.waiting || host.events.waiting);
       case "inspiration": case "breakthrough": return this.tree(spot);

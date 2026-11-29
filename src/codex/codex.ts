@@ -92,7 +92,9 @@ export type CodexCategoryId =
  * isn't, and not yet shown (the Hints, a hint revealed since they last were). */
 export type CodexCategory = { id: CodexCategoryId; name: string; icon: CodexIcon; open: boolean; summary: string; links: CodexLink[]; sections: CodexSection[]; fresh?: boolean };
 /** The categories a new profile opens: they never wear a new category's dot. */
-export const FRESH_OPEN: readonly CodexCategoryId[] = ["general", "currencies", "elements", "cards", "enemies", "combat"];
+export const FRESH_OPEN = ["general", "currencies", "elements", "cards", "enemies", "combat"] as const satisfies readonly CodexCategoryId[];
+/** A category a new profile doesn't open. */
+type LaterCategoryId = Exclude<CodexCategoryId, (typeof FRESH_OPEN)[number]>;
 
 /** What the Codex reads: the save, whether a climb is under way (forest-only
  * pages can't open from it), and the run's arcana, lent ones too. */
@@ -128,6 +130,45 @@ const towerReached = (save: Save, floor: (tier: number) => number) => {
   for (let t = 1; t <= save.tower.tiersOpen; t++) if (towerBest(save, t) >= floor(t)) return true;
   return false;
 };
+
+/** When each category a new profile doesn't open opens, Access to
+ * Everything aside: cheap enough for the HUD to ask on every refresh
+ * (`codexNews`), and what each category's own `open` reads. */
+export const LATER_OPENS: Record<LaterCategoryId, (src: CodexSource) => boolean> = {
+  hints: (src) => HINTS.some((h) => h.open(src.save)),
+  story: ({ save: s }) => s.tutorials.chamber || s.upgrades.trainers > 0 || s.upgrades.archives > 0,
+  badges: ({ save: s }) => s.upgrades.cardBadges > 0,
+  inspiration: ({ save: s }) => s.profile.earned.inspiration > 0,
+  breakthrough: ({ save: s }) => treeOpen(TREES.find((t) => t.id === "breakthrough")!, s.upgrades),
+  training: ({ save: s }) => researchOpen(s),
+  arcana: (src) => arcanaOpen(src.save) || src.held.length > 0,
+  familiars: (src) => src.events || Object.keys(src.save.familiars).length > 0,
+  equipment: ({ save: s }) => s.equipment.unlocked,
+  shrines: ({ save: s }) => shrinesOpen(s),
+  environments: (src) => Object.values(environmentsKnown(src)).some(Boolean),
+  catacombs: ({ save: s }) => catacombsOpen(s),
+  archives: ({ save: s }) => s.upgrades.archives > 0,
+};
+/** Whether later category `id` is open: reached, or Access to Everything. */
+const opens = (src: CodexSource, id: LaterCategoryId) => LATER_OPENS[id](src) || seesAll(src.save);
+
+/** Whether category `id` wears its dot: opened since a new profile, and not
+ * yet shown (the Hints, a hint revealed since they last were). Never with
+ * Access to Everything. */
+function fresh(src: CodexSource, id: CodexCategoryId) {
+  const s = src.save;
+  if (seesAll(s) || (FRESH_OPEN as readonly string[]).includes(id) || !LATER_OPENS[id as LaterCategoryId](src)) return false;
+  return !s.codex.seen.includes(id) || (id === "hints" && hintsRevealed(s).some((h) => !s.codex.hints.told.includes(h)));
+}
+
+/** Whether anything in the Codex wears a dot: a category opened and not yet
+ * shown, or a hint not yet read. The menu's Codex button, and the hamburger
+ * holding it, wear a dot while so. */
+export function codexNews(src: CodexSource) {
+  const s = src.save;
+  if (seesAll(s)) return false;
+  return hintsRevealed(s).some((h) => !s.codex.hints.read.includes(h)) || (Object.keys(LATER_OPENS) as LaterCategoryId[]).some((id) => fresh(src, id));
+}
 
 // —— General ——————————————————————————————————————————————————————————
 
@@ -218,7 +259,7 @@ function hints(src: CodexSource): CodexCategory {
     id: h.id, icon: { kind: "kit", id: "ui-codex-help" }, name: h.name, brief: "", lines: [h.text],
     ...(!all && !s.codex.hints.read.includes(h.id) ? { fresh: true } : {}),
   }));
-  return { id: "hints", name: "Hints", icon: { kind: "kit", id: "ui-codex-help" }, open: entries.length > 0, links: [],
+  return { id: "hints", name: "Hints", icon: { kind: "kit", id: "ui-codex-help" }, open: opens(src, "hints"), links: [],
     summary: "Tips for the climb, revealed as the game opens up.", sections: [{ id: "hints", title: "Hints", entries }] };
 }
 
@@ -266,7 +307,7 @@ function story(src: CodexSource): CodexCategory {
     [s.upgrades.archives > 0, { id: "archives", title: "Archives", entries: [], prose: STORY_ARCHIVES }],
   ];
   const sections = chapters.filter(([told]) => told || all).map(([, section]) => section);
-  return { id: "story", name: "Story", icon: { kind: "kit", id: "relic-divine-chrono-anchor" }, open: sections.length > 0, links: [],
+  return { id: "story", name: "Story", icon: { kind: "kit", id: "relic-divine-chrono-anchor" }, open: opens(src, "story"), links: [],
     summary: "The tale of the tower, and of the adventurer who climbs it.",
     sections };
 }
@@ -384,7 +425,7 @@ function badges(src: CodexSource): CodexCategory {
   const drawable = BADGE_IDS.filter((id) => !ownedLevel(m, id) && pooled(id)).map(entry);
   const locked = BADGE_IDS.filter((id) => !ownedLevel(m, id) && !pooled(id)).map((id) => seesAll(s) ? entry(id) : hidden(id));
   return {
-    id: "badges", name: "Card Badges", icon: { kind: "kit", id: "badge-star" }, open: s.upgrades.cardBadges > 0 || seesAll(s),
+    id: "badges", name: "Card Badges", icon: { kind: "kit", id: "badge-star" }, open: opens(src, "badges"),
     summary: "Buy and place badges on your cards to grant them special powers, such as managing how they are triggered and what effect they produce.",
     links: [forestLink(src, "Deck", { page: "deck" })],
     sections: [
@@ -430,7 +471,7 @@ function skillTree(src: CodexSource, treeId: "inspiration" | "breakthrough"): Co
   const name = tree.name;
   return {
     id: treeId, name, icon: { kind: "ui", id: treeId },
-    open: treeId === "inspiration" ? s.profile.earned.inspiration > 0 || all : treeOpen(tree, levels) || all,
+    open: opens(src, treeId),
     summary: treeId === "inspiration"
       ? "Gain inspiration points by reaching higher floors. Use the points to unlock new abilities."
       : "Gain a Breakthrough point for each Goal reward you claim. Use them to break through your limits.",
@@ -480,7 +521,7 @@ function training(src: CodexSource): CodexCategory {
     hint: "None open yet.",
   }));
   return {
-    id: "training", name: "Training", icon: { kind: "kit", id: "hourglass" }, open: researchOpen(s),
+    id: "training", name: "Training", icon: { kind: "kit", id: "hourglass" }, open: LATER_OPENS.training(src),
     summary: "Pay gold to spend time training. Permanently increase your hero's power level when starting a climb.",
     links: [anywhereLink("Training", { page: "research", tab: "training" })],
     sections: [{ id: "how", title: "How it works", entries: TRAINING_HOW }, ...sections],
@@ -503,7 +544,7 @@ function arcana(src: CodexSource): CodexCategory {
     return entry;
   });
   return {
-    id: "arcana", name: "Arcana", icon: { kind: "arcanum", id: "overseer" }, open: arcanaOpen(s) || src.held.length > 0 || seesAll(s),
+    id: "arcana", name: "Arcana", icon: { kind: "arcanum", id: "overseer" }, open: opens(src, "arcana"),
     summary: "Arcane powers, bought with Arcanite, that act on their own in every climb. Raise their attributes to make them stronger.",
     links: [forestLink(src, "Arcana", { page: "gear", screen: "arcana" })],
     sections: [{ id: "arcana", title: "Arcana", entries }],
@@ -513,7 +554,7 @@ function arcana(src: CodexSource): CodexCategory {
 // —— Familiars ————————————————————————————————————————————————————————
 
 function familiars(src: CodexSource): CodexCategory {
-  const s = src.save, open = src.events || Object.keys(s.familiars).length > 0 || seesAll(s);
+  const s = src.save, open = opens(src, "familiars");
   const entries = FAMILIAR_IDS.map((id): CodexEntry => {
     if (!open) return hidden(id);
     const { name, summary } = FAMILIARS[id], owned = s.familiars[id];
@@ -539,7 +580,7 @@ function equipment(src: CodexSource): CodexCategory {
     entries: uniquesOf(c).map((d) => found.has(d.id) || all ? { id: d.id, icon: { kind: "equip", id: d.id } as CodexIcon, name: d.name, brief: `${d.identity}.` } : hidden(d.id, { kind: "equipCategory", id: c })),
   }));
   return {
-    id: "equipment", name: "Equipment", icon: { kind: "equipCategory", id: "weapon" }, open: s.equipment.unlocked || all,
+    id: "equipment", name: "Equipment", icon: { kind: "equipCategory", id: "weapon" }, open: opens(src, "equipment"),
     summary: "Buy and discover equipment to strengthen and protect your hero. Spend materials to permanently upgrade your equipment. Find unique pieces that provide special powers!",
     links: [forestLink(src, "Equipment", { page: "gear", screen: "equipment" })],
     sections,
@@ -659,7 +700,7 @@ const BOON_KINDS: readonly [BoonDef["kind"], string][] = [["standard", "Standard
 function shrines(src: CodexSource): CodexCategory {
   const s = src.save;
   return {
-    id: "shrines", name: "Shrines", icon: { kind: "kit", id: "shrine" }, open: shrinesOpen(s) || seesAll(s),
+    id: "shrines", name: "Shrines", icon: { kind: "kit", id: "shrine" }, open: opens(src, "shrines"),
     summary: "As you climb, Shrines offer a choice of boons that strengthen your hero for the rest of the climb.",
     links: [forestLink(src, "Shrine Boons", { page: "shrines" })],
     sections: BOON_KINDS.map(([kind, title]) => ({
@@ -677,15 +718,20 @@ const ENVIRONMENT_BRIEFS: Record<EnvironmentId, string> = {
   stellar: "Multiplies all Gold and Silver found on it ten times.",
 };
 
-function environments(src: CodexSource): CodexCategory {
+/** Which floor environments the player has come across. */
+function environmentsKnown(src: CodexSource): Record<EnvironmentId, boolean> {
   const s = src.save, bloom = !!s.arcana.owned.aurumBloom || src.held.includes("aurumBloom");
-  const known: Record<EnvironmentId, boolean> = {
+  return {
     treasure: levelIn(s, "chest").level >= firstLevelOf("epic"),
     golden: bloom || researched(s.archives, "goldenFloorChance") > 0,
     stellar: bloom,
   };
+}
+
+function environments(src: CodexSource): CodexCategory {
+  const s = src.save, known = environmentsKnown(src);
   const entries = ENVIRONMENT_IDS.map((id) => shownIf(src, known[id], { id, icon: { kind: "environment", id }, name: ENVIRONMENTS[id].name, brief: ENVIRONMENT_BRIEFS[id] }));
-  return { id: "environments", name: "Environments", icon: { kind: "currency", id: "gold" }, open: ENVIRONMENT_IDS.some((id) => known[id]) || seesAll(s), links: [],
+  return { id: "environments", name: "Environments", icon: { kind: "currency", id: "gold" }, open: opens(src, "environments"), links: [],
     summary: "Some floors have an environment, a rule for the whole floor that changes what it holds or pays.", sections: [{ id: "environments", title: "Environments", entries }] };
 }
 
@@ -715,7 +761,7 @@ function catacombs(src: CodexSource): CodexCategory {
       ["First hall", u.from === null ? "Not yet" : n(u.from)],
     ] };
   });
-  return { id: "catacombs", name: "Catacombs", icon: { kind: "kit", id: "catacomb-menu-catacombs" }, open: open || all, links: [],
+  return { id: "catacombs", name: "Catacombs", icon: { kind: "kit", id: "catacomb-menu-catacombs" }, open: opens(src, "catacombs"), links: [],
     summary: "An endless crypt under the forest. The Magician fights undead there, even while you play elsewhere. Stats are Catacomb I's: each higher number multiplies them.",
     sections: [{ id: "how", title: "How it works", entries: CATACOMBS_HOW }, { id: "undead", title: "Undead", entries }] };
 }
@@ -732,7 +778,7 @@ function archives(src: CodexSource): CodexCategory {
     else open.push(entry);
   }
   return {
-    id: "archives", name: "Archives", icon: { kind: "kit", id: "book" }, open: s.upgrades.archives > 0 || all,
+    id: "archives", name: "Archives", icon: { kind: "kit", id: "book" }, open: opens(src, "archives"),
     summary: "Pay Gold for archivists to research lasting improvements over time.",
     links: [anywhereLink("Archives", { page: "research", tab: "archives" })],
     sections: [
@@ -746,14 +792,10 @@ function archives(src: CodexSource): CodexCategory {
 
 /** Every category, in the order the Codex's tabs list them. */
 export function codexCategories(src: CodexSource): CodexCategory[] {
-  const s = src.save, all = seesAll(s), told = new Set(s.codex.hints.told);
   const categories = [
     general(src), hints(src), story(src), currencies(src), elements(src), cards(src), badges(src), skillTree(src, "inspiration"), skillTree(src, "breakthrough"),
     training(src), arcana(src), familiars(src), equipment(src), enemies(src), combat(src), shrines(src), environments(src), catacombs(src), archives(src),
   ];
-  if (!all)
-    for (const c of categories)
-      if (c.open && !FRESH_OPEN.includes(c.id) && (!s.codex.seen.includes(c.id) || (c.id === "hints" && hintsRevealed(s).some((h) => !told.has(h)))))
-        c.fresh = true;
+  for (const c of categories) if (fresh(src, c.id)) c.fresh = true;
   return categories;
 }
