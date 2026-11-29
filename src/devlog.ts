@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-29", text: "Doors split open and fade, moss grows under them, and plants and vines no longer get cut off at tile edges." },
   { date: "2026-11-29", text: "Crates, barrels, plants, mushrooms and rocks are back to their original look." },
   { date: "2026-11-28", text: "The Codex button and the menu wear a dot while something new waits in the Codex." },
   { date: "2026-11-28", text: "Codex Hints, with dots on what is new; slimmer Catacomb tabs; tap a tower's floor on Goals for its Inspiration." },

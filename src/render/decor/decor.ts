@@ -172,6 +172,9 @@ const isWall = (k: Kind) => k === "wall";
 const isFixture = (k: Kind) => k === "door" || k === "stairs" || k === "oneway";
 /** Tiles decor may cover: open ground, including under items and enemies. */
 const isGround = (k: Kind) => !isWall(k) && !isFixture(k);
+/** Tiles moss may grow on: open ground, and under doors, so a door opened
+ * shows the moss that was beneath it all along. */
+const isMossy = (k: Kind) => isGround(k) || k === "door";
 
 /** A tile's 8 neighbours as [dx, dy, weight]: diagonals count half. */
 const NEIGHBORS = [-1, 0, 1].flatMap((dy) =>
@@ -493,7 +496,7 @@ function mossTone({ src, x, y }: At, i: number, j: number) {
 /** Moss on ground or wall. Returns the ground's overgrowth grid, which the
  * water planner uses to keep pools out of dense growth. */
 function planMoss(at: At, kind: Kind, d: TileDecor): Float32Array | null {
-  if (isGround(kind)) return planGroundMoss(at, kind, d);
+  if (isMossy(kind)) return planGroundMoss(at, kind, d);
   if (isWall(kind)) d.moss = wallMoss(at);
   return null;
 }
@@ -533,7 +536,7 @@ const wrapPx = (v: number) => (v + TILE_PX) % TILE_PX;
  * direction opposite `dir`. */
 function mossFace(at: At, dir: (typeof DIRS)[number], moss: Uint8Array) {
   const { src, x, y } = at, fx = x - dir.dx, fy = y - dir.dy;
-  if (!isGround(src.kind(fx, fy))) return;
+  if (!isMossy(src.kind(fx, fy))) return;
   const floorWalls = wallNeighbors(src, fx, fy);
   for (let t = 0; t < TILE_PX; t++) {
     // The floor pixel just across the face.

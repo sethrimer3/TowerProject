@@ -60,9 +60,11 @@ try {
     const samples = [[12, 12, "deep"], [2, 12, "shore"], [3, 12, "mid"], [12, 2, "bank"]]
       .map(([x, y, kind]) => [rgba(on, x, y), rgba(environmentPixels(`env-water-${kind}`).data, x, y)]);
     const offAgain = read(baker.bake(src, 0, 0, d, false)), restored = read(baker.bake(src, 0, 0, d, true));
-    const vine = read(new DecorBaker().bake(src, 0, 0, { ...d, vines: [{ i: 1, j: 12, c: 2 }] }, true));
+    // Leaves bake in the objects layer, which reaches 8 pixels past the tile.
+    const leaves = new DecorBaker().bake(src, 0, 0, { ...d, vines: [{ i: 1, j: 12, c: 2 }] }, true, "objects");
+    const vine = [...leaves.getContext("2d").getImageData(8, 8, 24, 24).data];
     let waterChangedByLeaves = 0;
-    for (let k = 0; k < 576; k++) if (d.water[k] === 1 && on.slice(k * 4, k * 4 + 4).some((v, n) => v !== vine[k * 4 + n])) waterChangedByLeaves++;
+    for (let k = 0; k < 576; k++) if (d.water[k] === 1 && vine[k * 4 + 3]) waterChangedByLeaves++;
     const moss = MOSS_SPRITES.map((id, variant) => {
       const mask = new Uint8Array(576); mask[12 * 24 + 12] = variant === 1 ? 7 : 3;
       const mossSrc = { ...src, kind: () => variant === 2 ? "wall" : "floor" };

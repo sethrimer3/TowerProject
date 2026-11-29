@@ -2,7 +2,7 @@ import type { Board } from "../../board.ts";
 import type { BoardView } from "../render-frame.ts";
 import { tileRandom } from "../../random.ts";
 import { decorSourceFor, FLOWER_COLORS, TILE_PX, tileDecor, tileKey, waterAt, type DecorSource, type Flower, type Plant, type TileDecor } from "./decor.ts";
-import { DecorBaker, paintKitFlower, paintKitPlant, paintPlantBody } from "./decor-bake.ts";
+import { DecorBaker, OBJECT_MARGIN, paintKitFlower, paintKitPlant, paintPlantBody, type DecorLayerKind } from "./decor-bake.ts";
 import type { ShadowCaster } from "../entity-lighting.ts";
 import { DecorEffects, type EffectFrame, type TileAt } from "./decor-effects.ts";
 import { WaterReflections, type MirroredSprites, type ReflectionScene, type Wave } from "./decor-reflections.ts";
@@ -94,18 +94,22 @@ export class DecorLayer {
     this.src = src;
   }
 
-  /** Paints tile (x, y)'s baked moss, water, vines, and plants, in tile
-   * units (0..24), for the renderer's cached ground. False while the tile
-   * is still waiting to be planned. */
-  bakeTile(c: CanvasRenderingContext2D, x: number, y: number, styled = false) {
+  /** Paints tile (x, y)'s baked `layer`, in tile units (0..24), for the
+   * renderer's cached decor: its surface (moss, water) inside the tile, or
+   * its objects (vines, flowers, plants), which may spill OBJECT_MARGIN
+   * past each edge. Every tile's surface goes down before any tile's
+   * objects, so no seam cuts an object off. False while the tile is still
+   * waiting to be planned. */
+  bakeTile(c: CanvasRenderingContext2D, x: number, y: number, styled = false, layer: DecorLayerKind = "surface") {
     if (styled && this.world?.tile(x, y)?.kind === "wall" && dungeonWallDepth(this.world, x, y) === 2) return true;
     const d = this.plan(x, y);
     if (!d) return false;
     if (d.empty) return true;
-    const img = this.baker.bake(this.src!, x, y, d, styled);
+    const img = this.baker.bake(this.src!, x, y, d, styled, layer);
     if (img) {
+      const m = layer === "objects" ? OBJECT_MARGIN : 0;
       c.save(); c.imageSmoothingEnabled = false;
-      c.drawImage(img, 0, 0, TILE_PX, TILE_PX);
+      c.drawImage(img, -m, -m, TILE_PX + 2 * m, TILE_PX + 2 * m);
       c.restore();
     }
     return true;
@@ -441,11 +445,11 @@ function bloom(px: PixelBatch, [x, y, d]: DecorTile, glow: GlowFrame, c: CanvasR
   }
 }
 
-/** Emission follows the PNG itself rather than painting an older star/cap over it. */
+/** Emission follows the PNG itself rather than painting an older star/cap
+ * over it, unclipped, as the baked objects spill past their tile. */
 function kitBloom(c: CanvasRenderingContext2D, x: number, y: number, strength: number, paint: () => boolean) {
   c.save();
   c.translate(x * TILE_PX, -y * TILE_PX);
-  c.beginPath(); c.rect(0, 0, TILE_PX, TILE_PX); c.clip();
   c.globalAlpha *= Math.min(1, strength) * 0.6;
   const drawn = paint();
   c.restore();

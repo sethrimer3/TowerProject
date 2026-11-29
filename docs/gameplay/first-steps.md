@@ -39,6 +39,9 @@ The default interface uses custom pixel lettering, with button frames that leave
 The Classic board kit also uses pixel lettering for damage, rewards and other annotations, plus matching Target, Ignore, skipped and blocked tile marks. Torch lighting follows the active sprite shapes.
 With environmental decoration enabled, the Classic sprite kit also gives pools, vine leaves, flowers and glowing mushrooms matching PNG artwork, preserving their locations, water movement and interactions.
 Moss uses continuous world-space pixel detail across tile edges, and Classic sprites retain native pixel detail at every board size.
+Moss grows under doors too, so an opened doorway shows the moss that was beneath it.
+Plants, flowers and vine leaves near a tile's edge spill onto the next tile whole, rather than being cut off at the seam.
+In the Classic Game theme, a door that opens splits down its middle, and its halves slide apart and fade out in about a quarter of a second.
 In the forest, the Classic sprite kit shows the enormous lower bases of the Tower and Delve mountain extending beyond the top of the view.
 Oak, birch and pine crowns span several tiles above smaller trees, bushes, ferns, rocks, logs, stumps, flowers and mushrooms, with paths, entrances, building yards and the mode sign kept clear.
 The whole 20-column Tower clearing is walkable wherever grass or dirt is clear of trees, rocks and buildings, including the path and grass on the right.

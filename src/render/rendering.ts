@@ -4,7 +4,7 @@ import { FISHERMAN, LakeWorld } from "../lakeside.ts";
 import { drawLakeGround, drawLakeObjects } from "./lakeside.ts";
 import { forestArrivalPose } from "../forest-arrival.ts";
 import { drawBoardMark } from "../sprites/board-marks.ts";
-import { CHUNK, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
+import { CHUNK, DOOR_OPEN_MS, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
 import { drawFlyers } from "./flyer-art.ts";
 import type { Game, WalkIn } from "../state.ts";
 import type { Tile, Torch } from "../entities.ts";
@@ -41,6 +41,7 @@ import { DEFEAT_MS, drawStruckDown } from "./effects/struck-down.ts";
 import { drawPhoenixSpark, SPARK_MS } from "./effects/phoenix-spark.ts";
 import { AREA_BURST_MS, drawAreaBurst, preloadAreaBurst, drawLevelUp, drawRevive, drawWingedRevive, drawWarpLoot, LEVEL_UP_MS, POINTS_MS, REVIVE_MS, WARP_LOOT_MS } from "./effects/level-up.ts";
 import { drawPoof, POOF_MS } from "./effects/poof.ts";
+import { drawDoorsOpening } from "./effects/door-open.ts";
 import { drawLifespring } from "./effects/lifespring.ts";
 import { drawDilationField } from "./effects/time-dilation.ts";
 import { drawPhantasms } from "./effects/phantasm.ts";
@@ -109,9 +110,13 @@ export class Renderer {
    * until the view leaves it or the board changes. Art still loading is
    * retried for a few seconds. */
   groundCache = new TileLayerCache(4, 250, 8000);
-  /** The decor's baked moss, water, vines, and plants, cached the same way
+  /** The decor's baked surface (moss and water), cached the same way
    * (retried every frame until all of it is planned). */
   decorCache = new TileLayerCache(2, 0);
+  /** The decor's baked objects (vines, flowers, plants), a layer of their
+   * own over every tile's surface (and under the crates and wall outlines),
+   * so one spilling past its tile is never cut off by its neighbour. */
+  decorObjectCache = new TileLayerCache(2, 0);
   private worldIds = new WeakMap<object, number>();
   private nextWorldId = 1;
   private light = new DungeonLight();
@@ -386,7 +391,11 @@ export class Renderer {
       glow: () => { if (decor) this.decor.drawGlow(f.c, decor, f.darkness); },
       underContents: () => { this.drawFloorFields(f); this.drawEnemyShadows(f); },
       contents: (ctx) => this.drawEachContents(f, ctx),
-      torches: () => { for (const t of f.torches) this.drawTorchSprite(f.c, f, t); },
+      torches: () => {
+        // A door just opened splits apart over the floor it stood on, under the torches and hero.
+        drawDoorsOpening(f, this.game.doorsOpening, (c, t, x, y) => this.tile(c, f, t, x, y, 1));
+        for (const t of f.torches) this.drawTorchSprite(f.c, f, t);
+      },
       route: () => this.drawRoute(f),
       // Only while the hero has just reached a new floor.
       halo: POSITION_HALOS_ENABLED && f.now - this.arrived < ARRIVAL_GLOW_MS ? (ctx) => this.drawArrivalGlow(ctx, f.now) : undefined,
@@ -650,6 +659,7 @@ export class Renderer {
     if (!this.decorOn || !this.decor.key) return;
     const key = this.decor.key + (f.look.styledSprites ? `:kit:${spriteRevision()}` : "");
     this.decorCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites));
+    this.decorObjectCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites, "objects"));
     this.decor.drawGround(f.c, this.decorFrame(f), this.mirroredSprites(f));
     this.drawWallOutlines(f);
   }
@@ -1097,6 +1107,8 @@ export class Renderer {
       now - g.levelUpAt >= LEVEL_UP_MS + POINTS_MS && g.fights.revivedAt.every((at) => now - at >= REVIVE_MS) && g.fights.struckDown.every((at) => now - at >= DEFEAT_MS) && g.fights.sparkedAt.every((at) => now - at >= SPARK_MS) &&
       g.areaBursts.every((b) => now - b.at >= AREA_BURST_MS) && (!g.warpLooted || now - g.warpLooted.at >= WARP_LOOT_MS) &&
       (!g.summoned || now - g.summoned.at >= POOF_MS) && g.smitten.every((s) => now - s.at >= SMITE_MS) && (!g.vanished || now - g.vanished.at >= POOF_MS) && (!g.bombed || now - g.bombed.at >= EXPLOSION_MS) &&
+      g.doorsOpening.every((d) => now - d.at >= DOOR_OPEN_MS) &&
+      
       (!sparkle || now - sparkle.at >= GEM_SPARKLE_MS) && (!scarab || now - scarab.at >= GEM_SPARKLE_MS) && (!g.volley || volleyOver(g.volley, now)) && this.inFlight.over(now) &&
       (!POSITION_HALOS_ENABLED || g.save.settings.reduceMotion || !this.boosts.length) &&
       this.familiars.over(now, g.familiarView, g.save.settings.reduceMotion) &&

@@ -30,7 +30,7 @@ import { freeLevelRow, freeTrainingLines, rollFreeTraining, type FreeGroup } fro
 import { doorBlockedMessage, doorName, doorRule, drainsHp, KEY_ORDER, keyWord, pickupGold, type DoorDiscounts } from "./doors.ts";
 import type { SettingKey } from "./save/settings.ts";
 import { routeTo, type Step } from "./pathfinding.ts";
-import { MAX_MOVE_RATE, TOWER_START_X, TOWER_SECTION } from "./config.ts";
+import { DOOR_OPEN_MS, MAX_MOVE_RATE, TOWER_START_X, TOWER_SECTION } from "./config.ts";
 import { xpForKill, levelForXp } from "./progression/xp.ts";
 import { TRAINING_PER_LEVEL, isStatRow, trainedAmount, type TrainingId, type StatTrainingRow } from "./progression/training.ts";
 import { PROVISION_BOOSTS, PROVISION_KEY_FLOORS, provisionBoost, type UsedProvision } from "./economy/provisions.ts";
@@ -390,6 +390,9 @@ export class Game {
   /** The enemies Avenging Angel last smote, for the board's slashes and
    * poofs. */
   smitten: Smitten[] = [];
+  /** The doors opened lately, each as it stood, where, and when
+   * (performance.now()), for the board's doors splitting open. */
+  doorsOpening: { x: number; y: number; tile: Tile; at: number }[] = [];
   /** Where the last Bomb went off and when (performance time), for its explosion. */
   bombed: { x: number; y: number; at: number } | null = null;
   /** Where Skip last made a card's target vanish, and when
@@ -3378,7 +3381,8 @@ export class Game {
    * Wooden Door; and, for a drain paid (not on a door opened for nothing,
    * `free`), HEART DOOR's Shroud Growth more shroud for the run. */
   private doorOpened(x: number, y: number, t: Tile, free: boolean) {
-    const tree = this.powerBonus, p = this.run.player, rule = doorRule(t);
+    const tree = this.powerBonus, p = this.run.player, rule = doorRule(t), now = performance.now();
+    this.doorsOpening = [...this.doorsOpening.filter((d) => now - d.at < DOOR_OPEN_MS), { x, y, tile: { ...t }, at: now }];
     this.leaveChest(x, y, DOOR_CHEST_SALT, DOOR_CHEST_KIND_SALT, doorStat(tree, t, "Chest"));
     if (rule.type === "wood" && this.tileRolls(x, y, DRUID_KEY_SALT, tree.druidKey)) {
       p.keys.yellow = snap(p.keys.yellow + 1);
