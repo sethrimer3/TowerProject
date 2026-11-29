@@ -10,6 +10,8 @@ Each pays more Gold: ×2 in Tower II, ×3.1 in III, ×4.3 in IV, then ×5.6, ×7
 Silver stays the same, so a run buys about the same run training, while potions stay the same too (only upgrades will raise those).
 ATK and DEF shards raise their stat by 1 in Tower I and by 2.75 times as much in each tower after (2.75 in II, 7.56 in III, …).
 Each tower has its own interior artwork: Tower I’s masonry, II’s limestone, III’s basalt, IV’s overgrown blocks, V’s red brick, VI’s blue stone, VII’s marble, VIII’s brass-inlaid stone and IX’s violet crystal.
+The board's frame takes on the colour of the tower's floor, fading to the next as the hero climbs into a new stretch of Tower I, moves to another tower, or steps out to the forest's grass or the lake's water.
+Only the Classic interface tints its frame, and the other interface themes keep their own.
 The floors are laid out as in Tower I, but blue, red and Heart Doors (and blue and red keys) come earlier in each tower.
 Once a second one is open, arrows on either side of the board in the Tower's forest choose which the next run enters; its numeral glows over the doorway, and the board's subtitle names it with its Gold & XP bonus.
 The Delve's forest has no arrows: it always shows the cave its tournament run will play, its league's (*Delve 3+* in Silver).

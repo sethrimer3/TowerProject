@@ -46,6 +46,7 @@ import { buildShell } from "./ui/shell.ts";
 import { drawSelectsUnder } from "./ui/game-select.ts";
 import { BoardOverlay } from "./ui/board-overlay.ts";
 import { CardLevelUps } from "./ui/card-level-up.ts";
+import { renderFrameTint } from "./ui/frame-tint.ts";
 import { boardHeadingStale, flashRed, renderAdButton, renderEventsButtons, renderMailButton, renderMissionsButton, renderShopDot, renderTournamentButton, renderBoardHeading, renderHud, renderHandMore, renderVitals, purseFrame, togglePurseRates } from "./ui/hud.ts";
 import { ResearchPage } from "./ui/research-page.ts";
 import { confirmAction, RunEndDialog } from "./ui/dialogs.ts";
@@ -256,6 +257,8 @@ function update() {
   renderPortrait();
   followMode();
   if (boardHeadingStale(game)) renderBoardHeading(game, overlay);
+  renderFrameTint(el("board-frame"), { mode: game.mode, outside: !!game.run.outside, atLake: game.atLake, tier: game.run.tier ?? 1,
+    height: game.run.height, seed: game.run.seed, x: game.run.player.x, y: game.run.player.y });
   // Walking in through the entrance, the board's notes and buttons step aside for the view closing in.
   el("board").classList.toggle("walking-in", !!game.walkIn);
   // Inside a run the tabs give way to an empty row, kept for the hand.
