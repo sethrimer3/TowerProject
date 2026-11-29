@@ -15,12 +15,15 @@ const GOLDEN = new URL("./fixtures/decor-plan.golden.json", import.meta.url);
 
 const TOWER = Array.from({ length: 8 }, (_, s) => Array.from({ length: 12 }, (_, room) => [s + 1, room * 7] as const)).flat();
 const DELVE = [11, 12, 13, 14];
+/** Tower II's sandstone halls, which plan sand and props instead of moss. */
+const SANDSTONE = Array.from({ length: 4 }, (_, s) => Array.from({ length: 6 }, (_, room) => [s + 21, room * 9] as const)).flat();
 
 const plain = (d: TileDecor) => JSON.stringify(d, (_, v) => (v instanceof Uint8Array ? [...v].join("") : v));
 
 function boards(): [string, Board, number, [number, number], [number, number]][] {
   return [
     ...TOWER.map(([seed, room]) => [`tower:${seed}:${room}`, new RoomWorld(seed, room, {}), seed, [-1, 17], [-1, 17]] as [string, Board, number, [number, number], [number, number]]),
+    ...SANDSTONE.map(([seed, room]) => [`sandstone:${seed}:${room}`, new RoomWorld(seed, room, {}, 0, 2), seed, [-1, 17], [-1, 17]] as [string, Board, number, [number, number], [number, number]]),
     ...DELVE.map((seed) => [`delve:${seed}`, new World({ seed, changes: {}, floor: 0, milestone: 0 }), seed, [-1, 30], [0, 80]] as [string, Board, number, [number, number], [number, number]]),
   ];
 }
@@ -63,7 +66,33 @@ test("the decor corpus exercises every feature", () => {
     if (d.vines.length) seen.add("vines");
     for (const c of d.crates) seen.add(c.lift ? "stacked" : c.kind);
     for (const p of d.plants) seen.add(p.kind);
+    if (d.sand?.includes(3)) seen.add("drift");
+    for (const p of d.props ?? []) seen.add(p.kind);
   });
-  const want = ["moss", "water", "thicket", "drip", "glints", "flowers", "vines", "crate", "barrel", "stacked", "tuft", "fern", "sprout", "mushrooms", "pebbles", "web"];
+  const want = ["moss", "water", "thicket", "drip", "glints", "flowers", "vines", "crate", "barrel", "stacked", "tuft", "fern", "sprout", "mushrooms", "pebbles", "web",
+    "drift", "rubble", "shards", "urn", "scrub", "skull", "bone"];
   assert.deepEqual(want.filter((f) => !seen.has(f)), []);
+});
+
+test("Tower II's sandstone halls drift sand instead of growing moss, vines or pools", () => {
+  clearDecorCache();
+  let sandy = 0, props = 0, tiles = 0;
+  for (const [seed, room] of SANDSTONE) {
+    const src = decorSourceFor(new RoomWorld(seed, room, {}, 0, 2), seed)!;
+    assert.ok(src.sand && src.key.endsWith(":sand"));
+    for (let y = 0; y < 17; y++)
+      for (let x = 0; x < 17; x++) {
+        const d = tileDecor(src, x, y);
+        assert.ok(!d.moss && !d.water && !d.vines.length && !d.thicket && !d.plants.some((p) => p.kind !== "web"));
+        tiles++;
+        if (d.sand) sandy++;
+        props += d.props?.length ?? 0;
+      }
+  }
+  assert.ok(sandy > tiles * 0.2, `sand on ${sandy} of ${tiles} tiles`);
+  assert.ok(props > SANDSTONE.length * 4, `${props} props`);
+  // Other towers never plan sand.
+  const plain = decorSourceFor(new RoomWorld(1, 3, {}, 0, 3), 1)!;
+  assert.ok(!plain.sand);
+  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) assert.ok(!tileDecor(plain, x, y).sand && !tileDecor(plain, x, y).props);
 });

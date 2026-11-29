@@ -1,6 +1,7 @@
 import { tileRandom } from "../../random.ts";
 import { drawKit, kitImage, spriteRevision } from "../../sprites/kit.ts";
 import { environmentPixels, FLOWER_SPRITES, GLOWCAP_SPRITES, VINE_SPRITES, WATER_SPRITES, type SpritePixels } from "../../sprites/environment.ts";
+import { paintSand, paintSandProps } from "./decor-sand.ts";
 import { FLOWER_COLORS, TILE_PX, tileKey, valueNoise, type DecorSource, type Flower, type Plant, type PlantKind, type TileDecor } from "./decor.ts";
 
 /** Bakes a tile's static decor into images once, so the renderer can cache
@@ -89,11 +90,11 @@ export class DecorBaker {
 
 /** One tile's RGBA pixels, with the tile's world position for the noise
  * that textures moss and water. */
-class TilePixels {
+export class TilePixels {
   private textures = new Map<string, SpritePixels | null>();
   /** The buffer's side: the tile and `margin` pixels past each edge. */
   private side: number;
-  constructor(private px: Uint8ClampedArray, readonly src: DecorSource, private x: number, private y: number, private styled: boolean,
+  constructor(private px: Uint8ClampedArray, readonly src: DecorSource, readonly x: number, readonly y: number, private styled: boolean,
     private margin = 0) {
     this.side = TILE_PX + 2 * margin;
   }
@@ -151,21 +152,23 @@ class TilePixels {
 
 const inTile = (i: number, j: number) => i >= 0 && j >= 0 && i < TILE_PX && j < TILE_PX;
 
-/** Paints the surface (water, then moss); false when nothing was drawn. */
+/** Paints the surface (sand, water, then moss); false when nothing was drawn. */
 function paintSurface(tp: TilePixels, d: TileDecor) {
+  const sand = d.sand ? paintSand(tp, d.sand) : false;
   const water = d.water ? paintWater(tp, d.water) : false;
   const moss = d.moss ? paintMoss(tp, d.moss) : false;
-  return water || moss;
+  return sand || water || moss;
 }
 
-/** Paints the objects (vines, flowers, plants), which may spill past the
+/** Paints the objects (vines, flowers, plants, sandstone props), which may spill past the
  * tile; false when there are none. The PNG flowers and plants in
  * `replacements` and `flowers` are drawn afterwards, by the baker. */
 function paintObjects(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, flowers: Set<Flower>) {
   paintVines(tp, d);
   for (const f of d.flowers) if (!flowers.has(f)) paintFlower(tp, f);
   for (const p of d.plants) if (!replacements.has(p)) PLANTS[p.kind](tp, p);
-  return d.vines.length + d.flowers.length + d.plants.length > 0;
+  if (d.props) paintSandProps(tp, d.props);
+  return d.vines.length + d.flowers.length + d.plants.length + (d.props?.length ?? 0) > 0;
 }
 
 /** Twelve native pixels, painted 1:1 on the tile's existing 24-pixel grid. */
