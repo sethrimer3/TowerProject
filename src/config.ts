@@ -21,3 +21,6 @@ export const TARGET_PER_RUN = 1;
 /** New floors a run climbs to regain one Ignore or Target use (Ignore
  * More, Target More), before research shortens it. */
 export const REGAIN_FLOORS = 100;
+/** How long (ms) an opened door takes to split down its middle, its halves
+ * sliding apart and fading out. */
+export const DOOR_OPEN_MS = 240;

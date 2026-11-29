@@ -135,14 +135,18 @@ test("moss fades continuously across tile seams", () => {
   assert.ok(jumps / seams < 0.05, `moss jumps at ${jumps} of ${seams} seam pixels`);
 });
 
-test("doors and stairs stay clean", () => {
+test("stairs stay clean, and doors carry only the moss beneath them", () => {
+  let mossyDoors = 0;
   for (let room = 0; room < 60; room++) {
     const src = decorSourceFor(fakeRoom(room), 99)!;
-    for (const [x, y] of [[8, 8], [14, 14]]) {
-      const d = tileDecor(src, x, y);
-      assert.ok(d.empty, `decor on a door or stairs in room ${room}`);
-    }
+    assert.ok(tileDecor(src, 14, 14).empty, `decor on the stairs in room ${room}`);
+    const door = tileDecor(src, 8, 8);
+    assert.equal(door.water, null, `water under a door in room ${room}`);
+    assert.equal(door.thicket, false);
+    assert.equal(door.crates.length + door.plants.length + door.vines.length + door.flowers.length, 0, `things on a door in room ${room}`);
+    if (door.moss) mossyDoors++;
   }
+  assert.ok(mossyDoors > 0, "moss grows under some doors, to show once they open");
 });
 
 test("stepping onto crates splinters them, and the pieces stay out of the walls", () => {

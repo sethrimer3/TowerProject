@@ -83,7 +83,7 @@ test("decor keeps loading fallbacks and refreshes cached pixels after load and t
   Object.defineProperty(globalThis, "Image", { configurable: true, value: LoadingImage });
   Object.defineProperty(globalThis, "document", { configurable: true, value: { createElement() {
     const draws: string[] = [];
-    const ctx = { createImageData: () => ({ data: new Uint8ClampedArray(24 * 24 * 4) }), putImageData() {}, save() {}, restore() {},
+    const ctx = { createImageData: () => ({ data: new Uint8ClampedArray(24 * 24 * 4) }), putImageData() {}, save() {}, restore() {}, translate() {},
       drawImage: (img: LoadingImage) => draws.push(img.src) };
     const canvas = { draws, getContext: () => ctx };
     canvases.push(canvas);
@@ -93,17 +93,17 @@ test("decor keeps loading fallbacks and refreshes cached pixels after load and t
     const src = { kind: () => "floor", seed: 1 } as DecorSource;
     const decor = { water: null, moss: null, vines: [], flowers: [], plants: [{ kind: "tuft", i: 12, j: 20, variant: 0 }] } as unknown as TileDecor;
     const baker = new DecorBaker();
-    const original = baker.bake(src, 0, 0, decor);
+    const original = baker.bake(src, 0, 0, decor, false, "objects");
     assert.equal(made.length, 0, "off never requests a replacement");
-    const loading = baker.bake(src, 0, 0, decor, true);
+    const loading = baker.bake(src, 0, 0, decor, true, "objects");
     assert.notEqual(loading, original);
     assert.equal(canvases.at(-1)?.draws.length, 0, "loading keeps procedural pixels");
-    assert.equal(baker.bake(src, 0, 0, decor, true), loading, "unchanged tiles stay cached");
+    assert.equal(baker.bake(src, 0, 0, decor, true, "objects"), loading, "unchanged tiles stay cached");
     made[0].complete = true; made[0].naturalWidth = 12; made[0].onload?.();
-    const ready = baker.bake(src, 0, 0, decor, true);
+    const ready = baker.bake(src, 0, 0, decor, true, "objects");
     assert.notEqual(ready, loading);
     assert.ok(canvases.at(-1)?.draws[0].endsWith("/tuft.png"));
-    const off = baker.bake(src, 0, 0, decor, false);
+    const off = baker.bake(src, 0, 0, decor, false, "objects");
     assert.notEqual(off, ready);
     assert.equal(canvases.at(-1)?.draws.length, 0);
   } finally {
