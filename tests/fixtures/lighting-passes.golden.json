@@ -1,43 +1,43 @@
 {
   "tower 1/0": {
-    "frames": "a0c5e25c0b4d",
-    "canvas": "76270cf48191"
+    "frames": "c2ae1905b3cf",
+    "canvas": "482b2c9d8b4c"
   },
   "tower 7/3": {
-    "frames": "fa54e392c314",
-    "canvas": "0f4e9a7dd808"
+    "frames": "4aaded5d9b39",
+    "canvas": "5bcb681dd404"
   },
   "tower 42/8": {
-    "frames": "6058258722b3",
-    "canvas": "361768abf2c0"
+    "frames": "30ab16be02e6",
+    "canvas": "7730a02b688a"
   },
   "tower 5/14": {
-    "frames": "6d383a7a4c7c",
-    "canvas": "5031b7389510"
+    "frames": "859bb27111ef",
+    "canvas": "427f217db887"
   },
   "tower 99/27": {
-    "frames": "d9546d6258d2",
-    "canvas": "e0d6ae08ac4f"
+    "frames": "0469dea19469",
+    "canvas": "771ed33a6bb7"
   },
   "delve 1/12": {
-    "frames": "8036840bac3c",
-    "canvas": "66305359ce1a"
+    "frames": "fe9e492d9ee0",
+    "canvas": "ac503fd642fd"
   },
   "delve 7/30": {
-    "frames": "49a7087ee17d",
-    "canvas": "bd8835366ed6"
+    "frames": "5e6d9561c6c6",
+    "canvas": "ba03599c977a"
   },
   "delve 42/55": {
-    "frames": "8ddf2b32ed89",
-    "canvas": "b93f5ec74c42"
+    "frames": "9353d9cbfc27",
+    "canvas": "b9b6eca5c950"
   },
   "delve 500/20": {
-    "frames": "1b2cbf5e18b7",
-    "canvas": "6a105bfd9cab"
+    "frames": "0452f5a2a3e1",
+    "canvas": "d463f1ca1ac6"
   },
   "degraded": {
     "out": "dbc107f5bf1b",
-    "canvas": "092f05c66b99"
+    "canvas": "3c3c2e5392e7"
   },
   "darkened regions": "3df4d0351e9c",
   "polygons 1": "62948ff9bb0e",

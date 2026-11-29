@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Tile, Torch } from "../src/entities.ts";
-import { TerrainShadows, terrainShadowField } from "../src/render/terrain-shadows.ts";
+import { SHADOW_PIECE_TILES, TerrainShadows, shadowPiecePixels, terrainShadowField } from "../src/render/terrain-shadows.ts";
 import { insidePolygon, torchReaches } from "../src/render/floor-relief.ts";
 import { EntityLighting, torchShadowCaster, type ShadowCaster } from "../src/render/entity-lighting.ts";
 import { DecorLayer } from "../src/render/decor/decor-render.ts";
@@ -31,6 +31,91 @@ test("walls and closed doors cast shadows only on open ground within the torch r
   assert.equal(sample(field, 4.5, 4.5), 0, "the door itself is masked out");
   assert.equal(sample(field, 4.5, 2.5), 0, "the wall top is masked out");
   assert.equal(sample(field, 8.8, 0.2), 0, "no cast shadow beyond the light's reach");
+});
+
+test("a shadow piece stays off walls, softens its edge and meets its neighbour without a seam", () => {
+  const { world, prepare } = room(), torches = prepare();
+  const k = SHADOW_PIECE_TILES, left = shadowPiecePixels(torches, world, 0, 0), right = shadowPiecePixels(torches, world, k, 0);
+  const side = left.side, art = side / k;
+  // Art pixel (x, y) in world art pixels from (0, 0), y up.
+  const at = (x: number, y: number) => {
+    const piece = x < side ? left : right, col = x % side;
+    return piece.values[(side - 1 - y) * side + col]!;
+  };
+  for (let y = 0; y < side; y++) assert.equal(at(4 * art + 12, y), 0, "nothing on the wall or the door");
+  assert.ok(at(5 * art + 12, 4 * art + 12) > 0.1, "the door shadows the floor behind it");
+  for (let y = 0; y < side; y++)
+    assert.ok(Math.abs(at(side - 1, y) - at(side, y)) < 0.12, `no seam between pieces at art row ${y}`);
+});
+
+test("the camera gliding across tiles bakes each piece once, and a door opening rebakes only the pieces it lights", () => {
+  const { world, tiles, terrain, prepare } = room();
+  let bakes = 0, blits = 0;
+  const ctx = { createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => bakes++ };
+  const g = globalThis as { document?: unknown };
+  const before = g.document;
+  g.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
+  try {
+    const c = { save() {}, restore() {}, drawImage: () => blits++ } as unknown as CanvasRenderingContext2D;
+    const frame = (left: number) => terrain.draw({ c, dpr: 2, left, bottom: 0, n: 9, s: 24, darkness: 0, world, torches: prepare() } as unknown as FrameContext);
+    for (let left = -3; left <= 3; left += 0.25) frame(left);
+    const pieces = bakes;
+    assert.ok(pieces > 0 && pieces <= 6, `each piece the view crossed baked once (${pieces})`);
+    assert.ok(blits > 0);
+    for (let left = 3; left >= -3; left -= 0.25) frame(left);
+    assert.equal(bakes, pieces, "gliding back bakes nothing");
+    tiles.set("4,4", { kind: "floor" });
+    frame(0);
+    frame(0);
+    assert.ok(bakes > pieces, "the door's light rebakes the pieces it reaches");
+  } finally {
+    g.document = before;
+  }
+});
+
+test("a sprite's shadow silhouette is baked once; only one whose art had not drawn yet is tried again", () => {
+  let reads = 0, solid = false;
+  const ctx = {
+    getImageData: () => { reads++; const data = new Uint8ClampedArray(24 * 24 * 4); if (solid) data[3] = 255; return { data }; },
+    putImageData() {},
+  };
+  const g = globalThis as { document?: unknown };
+  const before = g.document;
+  g.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
+  try {
+    const lighting = new EntityLighting(), silhouette = (now: number) => lighting["silhouette"]("sprite", () => {}, now);
+    silhouette(0);
+    silhouette(1000);
+    assert.equal(reads, 1, "an empty one waits before trying again");
+    solid = true;
+    silhouette(2000);
+    assert.equal(reads, 2, "then tries again");
+    for (const now of [4000, 60_000, 600_000]) silhouette(now);
+    assert.equal(reads, 2, "one with a body is never rebaked on a timer");
+  } finally {
+    g.document = before;
+  }
+});
+
+test("light through an open door leaves a soft-edged shadow, not a hard line", () => {
+  const { world, tiles, prepare } = room();
+  tiles.set("4,4", { kind: "floor" });
+  const piece = shadowPiecePixels(prepare(), world, 0, 0), side = piece.side, art = side / SHADOW_PIECE_TILES;
+  const at = (x: number, y: number) => piece.values[(side - 1 - y) * side + x]!;
+  const floor = (x: number, y: number) => x < side && y < side && world.tile(Math.floor(x / art), Math.floor(y / art)).kind === "floor";
+  // Neighbouring floor pixels never differ by much: the beam's edges fade
+  // over a few pixels (sampled per pixel without the blur, they jump by
+  // about half the shadow's strength).
+  let most = 0, jump = 0;
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      if (!floor(x, y)) continue;
+      most = Math.max(most, at(x, y));
+      if (floor(x + 1, y)) jump = Math.max(jump, Math.abs(at(x + 1, y) - at(x, y)));
+      if (floor(x, y + 1)) jump = Math.max(jump, Math.abs(at(x, y + 1) - at(x, y)));
+    }
+  assert.ok(most > 0.3, "the floor beside the beam is in shadow");
+  assert.ok(jump < 0.1, `a soft edge, not a hard line (largest step ${jump.toFixed(3)})`);
 });
 
 test("opening and restoring a door updates the shared visibility and keeps unchanged bakes warm", () => {

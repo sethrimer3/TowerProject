@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-29", text: "Smoother runs on phones: no more hitch every second or two, and torch shadows now fade at their edges." },
   { date: "2026-11-29", text: "New Display FPS setting under Visual Settings shows frames a second and the longest frame at the top right." },
   { date: "2026-11-29", text: "Enemy pop-ups show your damage per hit by its HP; Catacomb crosshairs and potions work in cinematic mode." },
   { date: "2026-11-29", text: "Cinematic mode works in the Catacombs, and boost timers show their tips there. Tidier door and enemy pop-ups." },

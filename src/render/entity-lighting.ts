@@ -58,9 +58,9 @@ export function torchShadowCaster(t: Torch): ShadowCaster {
  * layer are then read by drawSpriteLighting and the lighting pass. */
 export class EntityLighting {
   private spriteState = "";
-  /** Black cut-outs of item/enemy/hero sprites used for torch-cast shadows.
-   * Rebaked after a short while so sprites that finish loading are picked up. */
-  private silhouettes = new Map<string, { canvas: HTMLCanvasElement; at: number }>();
+  /** Black cut-outs of item/enemy/hero sprites used for torch-cast shadows,
+   * and whether each has any solid pixel (see silhouette). */
+  private silhouettes = new Map<string, { canvas: HTMLCanvasElement; at: number; solid: boolean }>();
   /** Directional torchlight masks per silhouette (see spriteLightFor). */
   private spriteLightMasks = new Map<string, { at: number; masks: LightMasks }>();
   /** Items, enemies, and the hero in torchlight this frame, with how much
@@ -287,19 +287,23 @@ export class EntityLighting {
 
   /** A solid, crisp silhouette of whatever `draw` paints into a 24x24 tile.
    * Faint pixels (ground ellipses, glows, sparkles) are dropped so only the
-   * body of the sprite casts a shadow. */
+   * body of the sprite casts a shadow. A silhouette with a body is kept
+   * until the art changes (`spriteState` clears them all as images load or
+   * the style changes); only an empty one, whose art had not drawn yet, is
+   * tried again, after `EMPTY_RETRY_MS`. Rebaking every silhouette on a
+   * timer made one frame redo them all at once, a hitch every 1.5 s. */
   private silhouette(key: string, draw: (c: CanvasRenderingContext2D) => void, now: number) {
     const cached = this.silhouettes.get(key);
-    if (cached && now - cached.at < 1500) return cached.canvas;
+    if (cached && (cached.solid || now - cached.at < EMPTY_RETRY_MS)) return cached.canvas;
     const canvas = cached?.canvas ?? document.createElement("canvas");
     canvas.width = canvas.height = 24;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return null;
     draw(ctx);
     const img = ctx.getImageData(0, 0, 24, 24);
-    toShadow(img.data);
+    const solid = toShadow(img.data);
     ctx.putImageData(img, 0, 0);
-    this.silhouettes.set(key, { canvas, at: now });
+    this.silhouettes.set(key, { canvas, at: now, solid });
     if (this.silhouettes.size > 512) {
       const oldest = this.silhouettes.keys().next().value!;
       this.silhouettes.delete(oldest);
@@ -351,10 +355,24 @@ function lightMasks(sil: HTMLCanvasElement, reuse?: LightMasks): LightMasks {
   return masks;
 }
 
-/** Turns sprite pixels into shadow: solid where fairly opaque, clear elsewhere. */
+/** How long an empty silhouette (its art not drawn yet) waits before it is
+ * tried again. */
+const EMPTY_RETRY_MS = 1500;
+
+/** Turns sprite pixels into shadow: solid where fairly opaque, clear
+ * elsewhere. Returns whether any pixel came out solid. */
 function toShadow(data: Uint8ClampedArray) {
   const [r, g, b] = LIGHTING_CONFIG.shadow.color;
-  for (let i = 0; i < data.length; i += 4) data.set([r, g, b, data[i + 3] > 140 ? 255 : 0], i);
+  let any = false;
+  for (let i = 0; i < data.length; i += 4) {
+    const solid = data[i + 3] > 140;
+    any ||= solid;
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+    data[i + 3] = solid ? 255 : 0;
+  }
+  return any;
 }
 
 /** Whether (x, y) is a pixel of a 24x24 sprite. */
