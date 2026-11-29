@@ -1,6 +1,6 @@
 {
   "image": "assets/atlases/world.png",
-  "revision": "9e4da0b04c1e8ea1",
+  "revision": "94743dc1c13a425c",
   "width": 2048,
   "height": 8192,
   "padding": 2,
@@ -71,6 +71,24 @@
       "x": 2,
       "y": 4078
     },
+    "assets/style/barrel-7.png": {
+      "width": 7,
+      "height": 9,
+      "x": 405,
+      "y": 4106
+    },
+    "assets/style/barrel-8.png": {
+      "width": 8,
+      "height": 10,
+      "x": 380,
+      "y": 4106
+    },
+    "assets/style/barrel-9.png": {
+      "width": 9,
+      "height": 11,
+      "x": 353,
+      "y": 4106
+    },
     "assets/style/blacksmith-base.png": {
       "width": 48,
       "height": 48,
@@ -100,6 +118,30 @@
       "height": 144,
       "x": 686,
       "y": 3578
+    },
+    "assets/style/crate-10.png": {
+      "width": 10,
+      "height": 10,
+      "x": 366,
+      "y": 4106
+    },
+    "assets/style/crate-11.png": {
+      "width": 11,
+      "height": 11,
+      "x": 338,
+      "y": 4106
+    },
+    "assets/style/crate-8.png": {
+      "width": 8,
+      "height": 8,
+      "x": 416,
+      "y": 4106
+    },
+    "assets/style/crate-9.png": {
+      "width": 9,
+      "height": 9,
+      "x": 392,
+      "y": 4106
     },
     "assets/style/dungeon-blends.png": {
       "width": 96,

@@ -24,7 +24,9 @@ export const CONTROL_SPRITES = ["undo", "redo", "play", "pause", "arrow-up", "ar
 export const SPELL_ICON_SPRITES = ["phoenix-spark", "gem-golden", "gem-stellar", "respec-training", "respec-arcana", "status-shock", "status-dilation-guard"] as const;
 export const DETAIL_SPRITES = [
   "hammer", "merge", "lock", "pointer", "relic-rare", "relic-epic", "cart", "deck",
-  "fern", "mushrooms", "tuft", "sprout", "crate-broken", "barrel-broken", "pebbles", "web",
+  "fern", "mushrooms", "tuft", "sprout", "pebbles", "web",
+  "crate-broken", "barrel-broken",
+  "crate-8", "crate-9", "crate-10", "crate-11", "barrel-7", "barrel-8", "barrel-9",
 ] as const;
 export const NAMED_ENEMY_SPRITES = ["amethyst-golem", "armored-knight", "assassin", "bat", "berserker", "blackstone-colossus", "celestial-guardian", "coral-knight", "crystal-savant", "cultist", "demon", "dragon-whelp", "drowned-marauder", "gargoyle", "goblin", "golem", "mage", "obsidian-revenant", "ogre", "orc", "shadow-stalker", "skeleton", "slime", "spore-colossus", "sporeling", "starfire-adept", "stone-warden", "temple-wraith", "thief", "troll"] as const;
 /** A compact blue spark and a larger brass/ivory flash on equal native canvases. */

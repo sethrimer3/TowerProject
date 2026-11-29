@@ -23,7 +23,11 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
     assert.equal(width, asset.width, id);
     assert.equal(height, asset.height, id);
     const detail = (DETAIL_SPRITES as readonly string[]).indexOf(id);
-    if (detail >= 0) assert.equal(width, detail < 8 ? 24 : 12, id);
+    const container = /^(crate|barrel)-(\d+)$/.exec(id);
+    if (container) {
+      const size = Number(container[2]);
+      assert.deepEqual([width, height], [size, size + (container[1] === "barrel" ? 2 : 0)], id);
+    } else if (detail >= 0) assert.equal(width, detail < 8 ? 24 : 12, id);
     assert.equal(png[24], 8, "8-bit channels");
     assert.equal(png[25], 6, "RGBA");
     const chunks: Buffer[] = [];
@@ -56,6 +60,17 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
         assert.ok(colors.has([...pixels.subarray(i, i + 3)].join(",")), `${id}: off-palette pixel`);
       } else transparent++;
     }
+    if (container) {
+      const barrel = container[1] === "barrel";
+      assert.deepEqual([left, right, top, bottom], [0, width - 1, 0, height - 1], id);
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const corner = (y === 0 || y === height - 1) && (x === 0 || x === width - 1);
+        assert.equal(pixels[(y * width + x) * 4 + 3], barrel && corner ? 0 : 255, id);
+        if (!(barrel && corner)) {
+          assert.notEqual(pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 3).toString("hex"), "0c1016", id);
+        }
+      }
+    }
     if (id.startsWith("badge-frame-")) {
       assert.ok(right - left >= 21 && bottom - top >= 21, `${id}: frame alpha must reach all four sides`);
     }
@@ -74,7 +89,7 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
         else assert.deepEqual([...pixels.subarray(at, at + 4)], [27, 36, 48, 255], "Equipment centers stay flat slate behind item art");
       }
     }
-    assert.ok(opaque > 10 && (asset.tile || transparent > 10), `${id}: visible subject on transparency`);
+    assert.ok(opaque > 10 && (asset.tile || container || transparent > 10), `${id}: visible subject on transparency`);
   }
 });
 
@@ -137,6 +152,41 @@ test("plants keep 1:1 pixels, webs follow corners and broken crates use their PN
     }
     drawCrates(c, 0, 0, [{ x: 1, y: 2, w: 12, h: 12, lift: 0, tone: 0, kind: "crate" }], true, true);
     assert.deepEqual(calls.at(-1), ["crate-broken.png", 1, 4, 12, 12]);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "Image", original);
+    else Reflect.deleteProperty(globalThis, "Image");
+  }
+});
+
+test("decor selects native containers by both dimensions and keeps kit fallbacks", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "Image");
+  const requested: string[] = [];
+  class MockImage {
+    src = "";
+    get complete() { return !this.src.endsWith("/barrel-9.png"); }
+    naturalWidth = 24;
+    constructor() { requested.push(""); }
+  }
+  Object.defineProperty(globalThis, "Image", { configurable: true, value: MockImage });
+  const draws: unknown[][] = [];
+  const c = {
+    save() {}, restore() {}, fillRect() {},
+    drawImage(img: MockImage, ...args: number[]) { draws.push([img.src.split("/").at(-1), ...args]); },
+  } as unknown as CanvasRenderingContext2D;
+  try {
+    for (const [kind, w, h, file] of [
+      ["crate", 8, 8, "crate-8"], ["crate", 9, 9, "crate-9"],
+      ["crate", 10, 10, "crate-10"], ["crate", 11, 11, "crate-11"],
+      ["barrel", 7, 9, "barrel-7"], ["barrel", 8, 10, "barrel-8"],
+      ["barrel", 9, 11, "barrel"], ["crate", 24, 24, "crate"],
+    ] as const) {
+      drawCrates(c, 0, 0, [{ x: 2, y: 6, w, h, lift: 5, kind, tone: 0 }], false, true, false);
+      assert.deepEqual(draws.at(-1), [`${file}.png`, 2, 1, w, h]);
+    }
+    const before = requested.length;
+    drawCrates(c, 0, 0, [{ x: 2, y: 6, w: 8, h: 10, lift: 0, kind: "crate", tone: 0 }], false, true, false);
+    assert.equal(requested.length, before, "a mismatched footprint uses the already loaded full-size kit");
+    assert.deepEqual(draws.at(-1), ["crate.png", 2, 6, 8, 10]);
   } finally {
     if (original) Object.defineProperty(globalThis, "Image", original);
     else Reflect.deleteProperty(globalThis, "Image");

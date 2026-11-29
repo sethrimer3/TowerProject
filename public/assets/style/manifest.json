@@ -4708,6 +4708,41 @@
       "file": "sand-bone-2.png",
       "width": 12,
       "height": 12
+    },
+    "crate-8": {
+      "file": "crate-8.png",
+      "width": 8,
+      "height": 8
+    },
+    "crate-9": {
+      "file": "crate-9.png",
+      "width": 9,
+      "height": 9
+    },
+    "crate-10": {
+      "file": "crate-10.png",
+      "width": 10,
+      "height": 10
+    },
+    "crate-11": {
+      "file": "crate-11.png",
+      "width": 11,
+      "height": 11
+    },
+    "barrel-7": {
+      "file": "barrel-7.png",
+      "width": 7,
+      "height": 9
+    },
+    "barrel-8": {
+      "file": "barrel-8.png",
+      "width": 8,
+      "height": 10
+    },
+    "barrel-9": {
+      "file": "barrel-9.png",
+      "width": 9,
+      "height": 11
     }
   }
 }

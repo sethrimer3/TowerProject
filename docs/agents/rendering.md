@@ -425,7 +425,11 @@ Keys are old keys in their colour, doors a dark plank door with a band in each k
 
 Optional PNG dressing is baked by `DecorBaker` at the existing seeded plant positions, using 12-pixel accents on the 24-pixel grid.
 Both the tile bake and ground cache include effective sprite style and image revision, so toggles and late image loads replace cached plants.
-Glowing mushrooms keep their procedural caps and lighting; broken containers use matching PNG wrecks.
+Glowing mushrooms keep their procedural caps and lighting.
+Decor crates (8–11 pixels square) and barrels (7×9, 8×10 and 9×11) use the exact native footprint PNGs from `tools/prepare-decor-crates.mjs`.
+Their contact shadows, orthogonal outlines and physical shadow silhouettes share the existing draw pass, including stacked crates and reflections.
+A missing native PNG falls back to the full-size kit subject and then procedural art.
+The 24-pixel kit containers and 12-pixel wrecks keep their existing art.
 **Potion colours.** Every board draws a regular potion red, like the HP bar it fills, and a percent potion blue (or its theme's nearest), like the Overheal bar, by asking `potionShade` (`entities.ts`).
 A percent potion's tile keeps the mark generation and saves use, `color: "red"`; only the drawing reads it as blue.
 The native kit follows it: `potion-red` and `potion-blue` swap places in `ITEM_KIT` and `paintKitContents`.

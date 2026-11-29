@@ -1,5 +1,5 @@
 import { TILE_PX, waterAt, type Blade, type Crate, type DecorSource, type Drip } from "./decor.ts";
-import { drawKit } from "../../sprites/kit.ts";
+import { drawKit, kitImage } from "../../sprites/kit.ts";
 import { drawPixelOutline } from "../../sprites/pixel-outline.ts";
 
 /** Painting shared by decor's live passes (ground, foreground, and the
@@ -71,9 +71,15 @@ export function drawCrates(c: CanvasRenderingContext2D, x: number, y: number, cr
       c.fillStyle = "rgba(0,0,0,0.32)";
       c.fillRect(at.bx + 1, at.top + k.h - 1, k.w, 2);
     }
-    const id = k.kind === "barrel" ? "barrel" : "crate";
-    if (styled && outline) drawPixelOutline(c, id, "black", { x: at.bx, y: at.top, w: k.w, h: k.h });
-    if (styled && drawKit(c, id, at.bx, at.top, k.w, k.h)) continue;
+    if (styled) {
+      const { kind, w, h } = k;
+      const nativeSize = Number.isInteger(w) &&
+        (kind === "crate" ? w >= 8 && w <= 11 && h === w : w >= 7 && w <= 9 && h === w + 2);
+      const nativeId = `${kind}-${w}`;
+      const id = nativeSize && kitImage(nativeId) ? nativeId : kind;
+      if (outline) drawPixelOutline(c, id, "black", { x: at.bx, y: at.top, w, h });
+      if (drawKit(c, id, at.bx, at.top, w, h)) continue;
+    }
     if (k.kind === "barrel") drawBarrel(c, k, at, wood);
     else drawCrate(c, k, at, wood);
   }
