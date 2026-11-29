@@ -134,11 +134,11 @@ function paintKitContents(c: CanvasRenderingContext2D, t: Tile, outline: boolean
   const door = rule.type === "keys" && rule.mode === "any" ? "door-steel" : "door-wood";
   if (outline) drawPixelOutline(c, door, "black");
   if (!drawKit(c, door)) return false;
-  if (drainsHp(rule)) drawKit(c, "heart", 8, 7, 8);
+  if (drainsHp(rule)) drawKit(c, "heart", 8, 5, 8);
   // Keep every colored-key requirement visible on mixed doors.
   if (rule.type !== "wood" && "keys" in rule) {
     const colors = rule.keys;
-    colors.forEach((color, i) => drawKit(c, `key-${color}`, 3 + i * 6, 14, 7));
+    colors.forEach((color, i) => drawKit(c, `key-${color}`, 3 + i * 6, 12, 7));
   }
   return true;
 }

@@ -27,6 +27,7 @@ This library is not connected to gameplay; relic numbers identify artwork only a
 
 **Default shared PNG kit.** `sprites/style.ts` selects the native kit for Classic; alternate Game themes retain their own renderers.
 `BoardLook.styledSprites` passes this choice to tiles, pickups, all named enemies, four-direction heroes, torches, rising rewards and forest buildings.
+The arched `door-wood` and `door-steel` PNGs fill their tile's width and reach its top (body x 1–22, y 1–23), so their outline meets the neighbouring walls; their heart and key marks sit at y 5 and 12.
 `sprites/options.ts` provides six full-tile square door PNGs and a four-frame torch strip, controlled by the saved `squareDoors` and `spriteAnimations` settings only while the effective Game kit is active.
 Square doors retain live key and HP requirement marks, including mixed locks; startup preloading prevents gameplay from starting with missing PNGs.
 Torch frames share the original stationary hardware, advance at 130 milliseconds with spatial phase, and freeze when Reduce motion is on.
