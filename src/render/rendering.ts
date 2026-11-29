@@ -1133,12 +1133,14 @@ export class Renderer {
         t.y < this.bottom + n + pad,
     );
   }
-  /** Wall tiles in view, in the same order as the tile passes, so the
+  /** Wall and closed door tiles in view, in the same order as the tile passes, so the
    * darkness and shadow masks can exclude them. */
   private visibleWallTiles(): [number, number][] {
     const walls: [number, number][] = [];
     forEachViewTile({ n: this.density, left: this.left, bottom: this.bottom }, (x, y) => {
-      if (this.game.world.tile(x, y)?.kind === "wall") walls.push([x, y]);
+      // A closed door is part of the wall it stands in, and lit like it.
+      const kind = this.game.world.tile(x, y)?.kind;
+      if (kind === "wall" || kind === "door") walls.push([x, y]);
     });
     return walls;
   }
