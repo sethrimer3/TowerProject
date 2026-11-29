@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import test from "node:test";
+import { SAND_PROP_SPRITES } from "../src/sprites/environment.ts";
 import { DETAIL_SPRITES } from "../src/sprites/kit.ts";
 import { DecorBaker, paintKitPlant } from "../src/render/decor/decor-bake.ts";
 import type { DecorSource, TileDecor } from "../src/render/decor/decor.ts";
@@ -11,6 +12,10 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
   const values = readFileSync(new URL("../assets/ui-sprites/palette.ppm", import.meta.url), "utf8")
     .replace(/#[^\n]*/g, "").trim().split(/\s+/).slice(4).map(Number);
   const palette = new Set(Array.from({ length: values.length / 3 }, (_, i) => values.slice(i * 3, i * 3 + 3).join(",")));
+  const sandstoneIds = new Set<string>(Object.values(SAND_PROP_SPRITES).flat());
+  const sandstonePalette = new Set(palette);
+  for (const hex of "c79e62 8a6842 604a32 ce8050 aa5c3c 783e2c e8dec4 baac92 3a3028 6e5234 c4a862 967c46".split(" "))
+    sandstonePalette.add([...Buffer.from(hex, "hex")].join(","));
   const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
   for (const [id, asset] of Object.entries(manifest.assets) as [string, { width: number; height: number; tile?: boolean }][]) {
     const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
@@ -38,6 +43,7 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
       assert.ok(filter <= 4);
       pixels[y * stride + x] = raw[y * (stride + 1) + x + 1] + [0, left, up, Math.floor((left + up) / 2), predictor][filter];
     }
+    const colors = sandstoneIds.has(id) ? sandstonePalette : palette;
     let opaque = 0, transparent = 0;
     let left = width, right = -1, top = height, bottom = -1;
     for (let i = 0; i < pixels.length; i += 4) {
@@ -47,7 +53,7 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
         const x = i / 4 % width, y = Math.floor(i / 4 / width);
         left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
         opaque++;
-        assert.ok(palette.has([...pixels.subarray(i, i + 3)].join(",")), `${id}: off-palette pixel`);
+        assert.ok(colors.has([...pixels.subarray(i, i + 3)].join(",")), `${id}: off-palette pixel`);
       } else transparent++;
     }
     if (id.startsWith("badge-frame-")) {

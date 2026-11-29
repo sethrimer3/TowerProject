@@ -4628,6 +4628,86 @@
       "width": 24,
       "height": 24,
       "tile": true
+    },
+    "sand-rubble-0": {
+      "file": "sand-rubble-0.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-rubble-1": {
+      "file": "sand-rubble-1.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-rubble-2": {
+      "file": "sand-rubble-2.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-shards-0": {
+      "file": "sand-shards-0.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-shards-1": {
+      "file": "sand-shards-1.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-shards-2": {
+      "file": "sand-shards-2.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-urn-0": {
+      "file": "sand-urn-0.png",
+      "width": 12,
+      "height": 16
+    },
+    "sand-urn-1": {
+      "file": "sand-urn-1.png",
+      "width": 12,
+      "height": 16
+    },
+    "sand-urn-2": {
+      "file": "sand-urn-2.png",
+      "width": 16,
+      "height": 12
+    },
+    "sand-scrub-0": {
+      "file": "sand-scrub-0.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-scrub-1": {
+      "file": "sand-scrub-1.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-scrub-2": {
+      "file": "sand-scrub-2.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-skull-0": {
+      "file": "sand-skull-0.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-bone-0": {
+      "file": "sand-bone-0.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-bone-1": {
+      "file": "sand-bone-1.png",
+      "width": 12,
+      "height": 12
+    },
+    "sand-bone-2": {
+      "file": "sand-bone-2.png",
+      "width": 12,
+      "height": 12
     }
   }
 }

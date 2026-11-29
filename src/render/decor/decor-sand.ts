@@ -61,6 +61,7 @@ const TEMPLATES: Record<SandPropKind, string[][]> = {
 const OUTLINED: ReadonlySet<SandPropKind> = new Set(["rubble", "urn", "skull", "bone"]);
 /** Props that may lie either way round (lit sandstone keeps its light on the left). */
 const FLIPS: ReadonlySet<SandPropKind> = new Set(["shards", "scrub", "bone"]);
+export const sandPropFlipped = (p: Pick<SandProp, "kind" | "flip">) => p.flip && FLIPS.has(p.kind);
 
 type Cell = { a: number; b: number; c: Rgba };
 
@@ -69,7 +70,7 @@ type Cell = { a: number; b: number; c: Rgba };
 const propCache = new Map<string, { shadow: [number, number][]; outline: [number, number][]; body: Cell[] }>();
 export function propPixels(p: Pick<SandProp, "kind" | "variant" | "flip">) {
   const variants = TEMPLATES[p.kind], rows = variants[p.variant % variants.length];
-  const flip = p.flip && FLIPS.has(p.kind), key = `${p.kind}:${p.variant % variants.length}:${flip}`;
+  const flip = sandPropFlipped(p), key = `${p.kind}:${p.variant % variants.length}:${flip}`;
   let px = propCache.get(key);
   if (px) return px;
   const h = rows.length, w = Math.max(...rows.map((r) => r.length)), x0 = -(w >> 1), y0 = -(h - 1);

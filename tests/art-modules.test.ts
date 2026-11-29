@@ -7,6 +7,7 @@ import { World } from "../src/delve/world.ts";
 import type { Board } from "../src/board.ts";
 import { TreeParticles } from "../src/render/effects/tree-particles.ts";
 import { withStream } from "../src/random.ts";
+import { DecorBaker } from "../src/render/decor/decor-bake.ts";
 import { DecorLayer, type DecorFrame, type MirroredSprites } from "../src/render/decor/decor-render.ts";
 import type { BoardView } from "../src/render/render-frame.ts";
 import { decorSourceFor, tileDecor, type TileDecor } from "../src/render/decor/decor.ts";
@@ -73,9 +74,16 @@ class FakeCanvas {
 /** How the next images come out: loaded, still loading, or broken. */
 let imageState: "loaded" | "loading" | "broken" = "loaded";
 class FakeImage {
-  complete = imageState !== "loading";
-  naturalWidth = imageState === "loaded" ? 24 : 0;
+  get complete() { return imageState !== "loading"; }
   src = "";
+  private size(offset: number) {
+    const file = this.src.split("/").at(-1) ?? "";
+    return /^sand-.*\.png$/.test(file)
+      ? readFileSync(new URL(`../public/assets/style/${file}`, import.meta.url)).readUInt32BE(offset)
+      : 24;
+  }
+  get naturalWidth() { return imageState === "loaded" ? this.size(16) : 0; }
+  get naturalHeight() { return imageState === "loaded" ? this.size(20) : 0; }
   toString() { return `img:${this.src.split("/").pop()}`; }
 }
 
@@ -325,6 +333,26 @@ function budgeted(): string {
   return digest();
 }
 
+/** A tall urn and a flipped bone share the native objects bake. */
+function sandstoneBake() {
+  canvasIds = 0;
+  const seed = 7, src = decorSourceFor(new RoomWorld(seed, 3, {}, 0, 2), seed)!;
+  const tile: TileDecor = {
+    ...tileDecor(src, 3, 4), vines: [], plants: [], flowers: [],
+    props: [
+      { kind: "urn", variant: 0, i: 6, j: 3, flip: true },
+      { kind: "bone", variant: 1, i: 18, j: 20, flip: true },
+    ],
+  };
+  const baker = new DecorBaker();
+  imageState = "loading";
+  baker.bake(src, 3, 4, tile, true, "objects");
+  imageState = "loaded";
+  baker.clear();
+  baker.bake(src, 3, 4, tile, true, "objects");
+  return digest();
+}
+
 async function record() {
   const out: Record<string, string> = {};
   for (const seed of [1, 2, 3, 7]) out[`tree ${seed}`] = treeRun(seed);
@@ -340,6 +368,7 @@ async function record() {
   for (const s of scenes) out[s.name] = decorRun(s);
   out["no decor"] = noDecor();
   out.budgeted = budgeted();
+  out["sandstone sprites and fallback"] = sandstoneBake();
   return out;
 }
 
