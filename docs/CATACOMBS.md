@@ -22,7 +22,8 @@ The designer chose floor 20, ancestral as the seventh rarity, the XP curve in 7,
 6. **"The tower's gold bonus".**
    Default: the tier's Gold bonus only (`TIER_BONUS_TENTHS`: ×1, ×2, ×3.1, ×4.3 …, via `tierGold`), not every Gold multiplier; Lore stays fractional (`snap`), as `save.cells` already allows, and the HUD rounds down.
 7. **Magic XP curve.**
-   Decided: from level L to L + 1 takes 200 × 1.2^(L − 1) MXP, rounded (200, 240, 288, 346, 415 …; level 3 at 440 in all), one magic skill point per level.
+   Decided: from level L to L + 1 takes 240 × 1.2^(L − 1) MXP, rounded (240, 288, 346, 415, 498 …; level 3 at 528 in all), one magic skill point per level.
+   It was 200 × 1.2^(L − 1), then briefly 12 × (question 37).
 8. **What a magic skill point buys.**
    First built as three stat boxes (Force, Ward, Vitality); the designer's five Magic skills replaced them (step 8, **Magic skills** below).
 9. **Strong, Elite and Boss drops.**
@@ -54,10 +55,10 @@ Step 8 (the designer's spawn table, set halls, Magic skills, drops, crosshairs, 
 21. **The "Luck" skill** that opens Gold Crosshairs is Fortune, whose third effect is the Gold Crosshair chance.
 22. **"(n pts)" in the skill table** means percentage points: a chance or factor adds that many points a point (Might's +3% MCrit factor takes ×1.5 to ×1.53).
 23. **Might's MAtk +1%** multiplies the whole MAtk (base, Might's flat points and Magic ATK +1).
-24. **MCrits** multiply MAtk before MDef, as the Tower's crits do; Spell Surge's +100% MCrit damage adds 1 to the factor.
+24. **MCrits** multiply what gets past MDef ((MAtk − MDef) × factor), as the Tower's crits do; Spell Surge's +100% MCrit damage adds 1 to the factor, and its +20% MAtk comes before MDef.
 25. **Armor Penetration** takes the percent of MDef first, then the flat amount, never below 0.
 26. **Attack speed** is strikes a round: one, plus one while Speed Drop attacks are left, plus one while Renewing Rush lasts (bonuses add, so ×3 with both). An "attack" is a round; each round spends one of each buff and one Speed Drop attack.
-27. **Arcane Barrage** hits every undead standing, the one being fought too, after the Magician's strikes; it never MCrits. A barrage kill pays as any other.
+27. **Arcane Barrage** hits every undead standing, the one being fought too, after the Magician's strikes, for 20% of a hit past that undead's MDef (0.2 × (MAtk − MDef)); it never MCrits. A barrage kill pays as any other.
 28. **Crosshairs** stay on their undead until tapped, the undead is beaten, or the hall is left (lasting one turn, they could not be tapped at ×100). They roll after each turn, on each undead without one. A tap may hit any marked undead, not only the one being fought, and benefits from Spell Surge without spending its attacks.
 29. **Potions** lie on the corridor's side rows (7 and 9), not the slots' walls nor the column to the treasure rooms; several can lie at once, one a tile.
 30. **Drops and amounts** are rolled together as the hall is made and saved with it, so a reload never rerolls them.
@@ -67,6 +68,16 @@ Step 8 (the designer's spawn table, set halls, Magic skills, drops, crosshairs, 
 34. **Ability cooldowns** count turns (a second each, hasted turns too), only while an ability is short of a charge; each holds one charge.
 35. **Speed Drops and buffs** are kept through a fall; a restart ends nothing but the run.
 36. **Randomness.** Drops, MCrits, crosshairs and potions each draw from their own saved stream, as spawns do, seeded once from `catacombDrops`, `catacombCrits`, `crosshairs` and `potions`.
+
+The designer's Spirit upgrades and level table settled these:
+
+37. **The MXP curve** follows the designer's table's 1.2 growth from a base of 240 (the table's 12, ×20), multiplied out in order. No level cap is set.
+38. **Spirit Potion and Zap** are unlocks, not abilities: they take no ability slot or cooldown, and before them no potion or crosshair appears, nor does either stream draw.
+39. **Stacking.** The Spirit upgrades' flat amounts, chances, Armor Penetration and MCrit damage add to the Skills' (MCrit damage onto the MCrit factor as Might's does); MXP Gain is a different kind of bonus from Focus's, so the two multiply.
+40. **Loot Drop Gain** adds 0.3 a level to a Loot Drop's factor as it pays (×2 to ×5 becomes ×2.3 to ×5.3); the rolled amount saved with the hall is unchanged.
+41. **MXP Gain's level 7** is 296 Uncommon Spirit as given, though the series would give 299.
+42. **Hall gates** go by the deepest hall reached in any Catacomb (`maxHall`, the largest of `best`), so changing Catacomb never shuts one; they gate buying, not levels already bought.
+43. **Spell Surge's upgrade** adds 2 percentage points to Spell Surge's own MAtk (×1.2 to ×1.22) and MCrit damage (+1 to +1.02 on the factor) a level, and takes a turn off its 60-turn cooldown; it changes nothing else. Its prices follow 600 × 1.2^(level − 1): the table's levels 4 to 15 (10,368 … 77,035) were a digit long.
 
 ## Unlock
 
@@ -106,7 +117,7 @@ The Catacomb screen is a view over the board, not a third `Mode`: `Game.mode` st
 | Level and XP bar | Magic level and a purple MXP bar; the unspent magic skill points with a purple training arrow (`pointsIcon` recoloured) in the portrait's top-right corner |
 | Wayfarer / Pathfinder / Archer | MAGICIAN |
 | TOWER VI · FLOOR 37 | CATACOMB VI · HALL 37 |
-| Gold bonus | Lore bonus (question 6); its tooltip says where the factor comes from |
+| Gold bonus | The Spirit held, two columns of three; the Lore bonus (question 6) moved to the undead table, which says where the factor comes from |
 | Base enemy (ATK, DEF, HP) | The Wisp at this number and hall (MAtk, MDef, MHP); pressed, the hall's enemy table |
 | Inspiration earned, best reward | hidden; the hall's tooltip gives the deepest hall in this number |
 | Auto, play/pause, speed | none: the Catacombs keep their own clock |
@@ -115,7 +126,7 @@ The Catacomb screen is a view over the board, not a third `Mode`: `Game.mode` st
 | Provisions, Familiars, Arcana, Equipment, Shrine | hidden |
 
 - The **enemy table** (`ui/catacomb-odds.ts`, styled as `enemy-odds-box.ts`'s) lists each type that can appear in the current hall: its chance per slot, MHP, MAtk, MDef, MXP and Spirit rarity, with a row for the hall's Strong, Elite or Boss when it has one.
-- The **bank** sits over the board's top-right wall tiles while a second is banked or haste is on: a clock icon, the time (`45s`, `12m 05s`, `3h 12m`) and a dropdown, ×1 ×5 ×10 ×100 (`select#catacomb-haste`).
+- The **bank** sits over the board's top-right wall tiles while a second is banked or haste is on: a clock icon, the time (`45s`, `12m 05s`, `3h 12m`) and a dropdown, ×1 ×2 ×5 ×10 ×25 ×100 (`select#catacomb-haste`).
 - A **stats table** button left of the Skills row opens every Catacomb stat in one table (MHP, MAtk, MDef, MCrit, Armor Penetration, the gains, each Drop's chance and effect, Magic level, MXP to next, points spent and free, Lore bonus, current hall, best hall, number), dismissed by a tap anywhere.
 
 ## A hall
@@ -133,15 +144,17 @@ The corridor is rows 7 to 9, columns 0 to 16, laid out left to right:
 
 | Every | Room | Tiles | Opening | Ingot | Torch |
 |---|---|---|---|---|---|
-| 5th hall | upper centre | x 7–9, rows 3–5 | (8, 6) to the corridor | Brass at (8, 4) | above it, (8, 2) |
-| 10th hall | lower centre | x 7–9, rows 11–13 | (8, 10) | Iron at (8, 12) | below it, (8, 14) |
-| 15th hall | upper left | x 2–4, rows 3–5 | (5, 4) and (6, 4) to the upper centre room | Steel at (3, 4) | left of it, (1, 4) |
-| 20th hall | lower left | x 2–4, rows 11–13 | (5, 12) and (6, 12) to the lower centre room | Nickel at (3, 12) | left of it, (1, 12) |
+| 5th hall | upper centre | x 7–9, rows 3–5 | (8, 6) to the corridor | Brass at (8, 4) | (8, 3) |
+| 10th hall | lower centre | x 7–9, rows 11–13 | (8, 10) | Iron at (8, 12) | (8, 13) |
+| 15th hall | upper left | x 2–4, rows 3–5 | (5, 4) and (6, 4) to the upper centre room | Steel at (3, 4) | (2, 4) |
+| 20th hall | lower left | x 2–4, rows 11–13 | (5, 12) and (6, 12) to the lower centre room | Nickel at (3, 12) | (2, 12) |
 
+- Each room's torch stands inside it, on its far edge (beyond the Ingot from the opening).
+- Every hall has a torch up and right of the Lore tile, at (9, 7); no potion lies there.
 - Every 15th hall is also a 5th, and every 20th a 10th, so a left room always has its centre room to open from.
 - An ingot tile's amount is its nth appearance in the run times the number: Brass `hall / 5 × N`, Iron `hall / 10 × N`, Steel `hall / 15 × N`, Nickel `hall / 20 × N`, so it follows from the hall alone.
 - The Lore tile shows its amount on the board (`1 × Lore bonus`), as the forest entrance shows the Gold bonus.
-- Torches use the existing wall torches and lighting (`torches.ts`); a hall is dark crypt stone (`CatacombLook`, new tiles `crypt-floor`, `crypt-wall`, `stairs-down`).
+- Torches use the existing torches (`paintTorch`), standing on the room's floor; a hall is dark crypt stone (`CatacombLook`, new tiles `crypt-floor`, `crypt-wall`, `stairs-down`).
 - Decor may dress a hall but, as everywhere, never alters a tile.
 
 ### Enemies
@@ -222,16 +235,15 @@ The Catacombs keep their own clock: one turn a real second, whatever the screen,
 
 Each turn is exactly one of these, decided by the hero's next target in the hall's order (E1, E2, E3, Lore, the treasure rooms' ingots, E4, E5, E6, stairs; empty slots skipped):
 
-1. **Dash.** The next target is an enemy and the hero isn't beside it: the hero arrives on the tile left of it.
-   Dashing always takes one turn, however far.
-2. **Round.** The hero is beside its target enemy: the hero strikes first, `max(0, hero MAtk − enemy MDef)`; if the enemy lives, it strikes back, `max(0, enemy MAtk − hero MDef)`.
-   An enemy reaching 0 MHP pays its MXP and one Spirit of its rarity (times its strength's factor) and the hero dashes to the next target on the next turn.
+1. **Round.** The next target is an enemy: the hero strikes first, `max(0, hero MAtk − enemy MDef)`; if the enemy lives, it strikes back, `max(0, enemy MAtk − hero MDef)`.
+   A hero not beside it dashes to the tile left of it first, however far, and the round is fought that same turn, so no turn is spent only dashing.
+   An enemy reaching 0 MHP pays its MXP and one Spirit of its rarity (times its strength's factor) and the hero goes on to the next target on the next turn.
    If neither side can hurt the other, the run ends and restarts at once, this same turn.
    If the hero can't hurt the enemy but the enemy can hurt the hero (an invincible enemy), rounds go on until the hero falls.
-3. **Pickup.** The next target is a Lore or ingot tile: the hero dashes onto it and takes it.
+2. **Pickup.** The next target is a Lore or ingot tile: the hero dashes onto it and takes it.
    Ingots are reached only once E1 to E3 are beaten, since the rooms open off the corridor's middle.
-4. **Descend.** Every target is done: the hero takes the stairs and stands at the next hall's entrance.
-5. **Restart.** The hero fell last turn: a new run starts at Hall 1 of the same number, MHP full; MXP, levels, skill points, Lore, Spirit and Ingots are kept.
+3. **Descend.** Every target is done: the hero takes the stairs and stands at the next hall's entrance.
+4. **Restart.** The hero fell last turn: a new run starts at Hall 1 of the same number, MHP full; MXP, levels, skill points, Lore, Spirit and Ingots are kept.
 
 - The hero's MHP carries from hall to hall: nothing heals it but a restart.
 - The best hall reached is kept per number.
@@ -266,8 +278,9 @@ Each turn is exactly one of these, decided by the hero's next target in the hall
 
 A row of four tabs replaces the hand and Training bar on the Catacomb screen: **Skills**, **Spirit**, **Forge**, **Academy**, with the abilities over them.
 
+- Each menu's cards sit in one row that scrolls sideways when it is wider than the screen, as a run's hand does (swiped or wheel-turned, an arrow at each side it scrolls further to).
 - **Skills**: a row of skill boxes, each its name and its points of its cap.
-  Tapped, a box widens to show rectangular − and + buttons and, beside them, a line for each effect, per point and in total (*MAtk +1% a point · +17%*).
+  Tapped, a box widens to show rectangular − and + buttons and, beside them, a line for each effect, per point and, once a point is in, in total (*MAtk +1% (+17%)*).
   Points move freely at any time, never below 0, past a skill's cap or past the points earned.
 - **Spirit**: the Spirit held, and the Spirit upgrades, each its level, what a level does and its next price.
 - **Forge** and **Academy** show their names and a line saying they open later; their TODOs are below.
@@ -314,26 +327,39 @@ The active part of a run: something to tap while watching, worth most early on.
 
 ## Abilities
 
-Three limited-use spells (`abilities.ts`), opened in order by Unlock Ability.
+Three limited-use spells (`abilities.ts`), opened by Unlock Ability's levels 2, 4 and 5 (levels 1 and 3 are Spirit Potion and Zap, which let potions and crosshairs appear).
 Each holds one charge; cast, its charge comes back after its cooldown in turns, and its buff lasts the next 5 attacks.
 
 | Ability | Effect | Cooldown |
 |---|---|---|
 | Spell Surge | Next 5 attacks: +20% MAtk, +100% MCrit damage | 60 |
 | Renewing Rush | Next 5 attacks: +100% attack speed; +50 MHP on cast | 120 |
-| Arcane Barrage | Next 5 attacks: hits at 20% MAtk to every undead too | 90 |
+| Arcane Barrage | Next 5 attacks: every undead also takes 20% of a hit past its MDef | 90 |
 
 - Each unlocked ability's button sits over the menus, the turns until its charge (or *Ready*) under it, and a tooltip on hover or hold.
 - A slim **Auto** toggle above each, saved, casts it by itself at the start of any turn it is ready.
 
 ## Spirit upgrades
 
-The Spirit menu's purchases (`spirit-upgrades.ts`); more come later.
+The Spirit menu's purchases (`spirit-upgrades.ts`), in the menu's order; each level's price is in `spirit-upgrades.ts`.
 
-| Upgrade | Level | Price |
-|---|---|---|
-| Unlock Ability | 1, 2, 3 | 10 Uncommon, 75 Rare, 150 Epic Spirit |
-| Magic ATK +1 | 1 to 25 | 50, 60, 72, 86, 104, 124, 149, 179, 215, 258, 310, 372, 446, 535, 642, 770, 924, 1,109, 1,331, 1,597, 1,917, 2,300, 2,760, 3,312, 3,975 Uncommon Spirit (question 19) |
+| Upgrade | Levels | Each level | Price |
+|---|---|---|---|
+| Unlock Ability | 5 | Spirit Potion, Spell Surge, Zap, Renewing Rush, Arcane Barrage | 10 Common, 20 Uncommon, 100 Common, 75 Rare, 150 Epic Spirit |
+| MHP +10 | 35 | +10 Max MHP | 25 to 24,611 Common Spirit |
+| Magic ATK +1 | 25 | +1 MAtk | 50 to 3,975 Uncommon Spirit (question 19) |
+| Magic Armor Pierce +1 | 25 | +1 flat Armor Penetration | 75 to 5,962 Uncommon Spirit |
+| MXP Gain +2% | 25 | +2% MXP, its own factor | 100 to 7,950 Uncommon Spirit |
+| MCrit Chance +0.25%, MCrit Damage +1% | 25 | +0.25% MCrit chance, +0.01 MCrit factor | 200 to 15,899 Uncommon Spirit |
+| Max MHP +20, MHP Drop Chance +0.05% | 20 | +20 Max MHP, +0.05% MHP Drop chance | 200 to 6,390 Rare Spirit |
+| Magic ATK +2 | 20 | +2 MAtk | 300 to 9,584 Rare Spirit |
+| Loot Drop Gain +0.3× | 10 | +0.3 on a Loot Drop's factor | 450 to 2,322 Rare Spirit |
+| Spell Surge: MAtk & MCrit Damage +2%, Cooldown -1 turn | 15 | Spell Surge's MAtk and MCrit damage +2 points, cooldown −1 turn | 600 to 7,704 Rare Spirit (question 43) |
+
+Magic Armor Pierce opens at Hall 5, MXP Gain at 9, MCrit Chance and Damage at 13, Max MHP +20 at 17, Magic ATK +2 at 21, Loot Drop Gain at 23 and Spell Surge's upgrade at 25 (`UNLOCK_HALL`; question 42).
+The menu lists the open upgrades, then the locked ones of the next hall with *Unlocks at Hall N*, then *Reveal More With Next Unlock* while more lie past it; Hide Maxed (`hideMaxed`, saved) shows once one is maxed.
+
+Unlocking Spirit Potion or Zap shows its lesson over the hall, a run's board-lesson note, until tapped (`taught` in the save).
 
 ## Save
 
@@ -372,7 +398,7 @@ type CatacombRun = {
 ## Currencies
 
 - The currencies dialog (`currencyRows`) and the Codex's Currencies gain the seven Spirits and four Ingots after Lore, once the Catacombs are open (all in Dev mode).
-- Icons: seven Spirit wisps tinted by rarity, four ingot bars, drawn in CSS until their PNGs.
+- Icons: seven native Spirit subjects distinguished by shape and rarity color, matching Ingot inventory bars, four menu subjects and the Catacomb button.
 - They aren't Shop currencies, so `CurrencyId` is unchanged.
 
 ## Art and sound
@@ -397,7 +423,7 @@ All seven steps are built, each with its tests, docs and DEVLOG line; docs/agent
 
 ## Follow-ups
 
-- **Art.** PNGs for the Mausoleum, the seven undead, Spirit and Ingot icons, the purple training arrow and the Catacomb button (now the Mausoleum and undead in code-drawn pixels, the icons in CSS, the button the torch); see Art and sound.
+- **Art.** The Mausoleum, seven undead, Spirit, board and UI Ingots, menu tabs, Catacomb button and enemy Drop marks now have native PNGs. The dedicated terrain set and purple training arrow remain separate future work; see Art and sound.
 - **Sound.** The Catacomb screen is silent: fight, pickup and stairs cues for drawn turns.
 - **Codex discovery.** An undead counts as seen once a hall it can stand in is reached; once Spirit can be spent, keep sightings in `save.codex` instead.
 

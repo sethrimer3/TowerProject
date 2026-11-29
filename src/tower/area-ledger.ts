@@ -16,7 +16,7 @@ import type { ChestTier, Tile } from "../entities.ts";
 import type { Save } from "../save/shape.ts";
 import type { TowerRun } from "../runs.ts";
 import { TOWER_SECTION } from "../config.ts";
-import { checkpoint } from "../goals.ts";
+import { checkpoint, floorsCompleted } from "../goals.ts";
 import { milestonePoints } from "../modes.ts";
 import { earn } from "../save/profile.ts";
 import { ENTRY } from "./embedder.ts";
@@ -31,6 +31,11 @@ const CLEARED_MAX = 1;
  * 10,000, then none. */
 export const clearedInspiration = (last: number) =>
   Math.min(CLEARED_MAX, milestonePoints(last) - milestonePoints(Math.max(0, last - TOWER_SECTION)));
+/** The Inspiration tower `tower` has paid in all: its highest floor
+ * completed on the milestone schedule, and each area cleared in it. */
+export function towerInspiration(save: Save, tower: number) {
+  return milestonePoints(floorsCompleted(save, tower)) + (save.goals.cleared[tower] ?? []).reduce((sum, floor) => sum + clearedInspiration(floor), 0);
+}
 /** How long an area reward's burst and its words last on the board. */
 export const AREA_BURST_MS = 3200;
 /** Each reward's chest. */

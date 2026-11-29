@@ -30,7 +30,7 @@ import { freeLevelRow, freeTrainingLines, rollFreeTraining, type FreeGroup } fro
 import { doorBlockedMessage, doorName, doorRule, drainsHp, KEY_ORDER, keyWord, pickupGold, type DoorDiscounts } from "./doors.ts";
 import type { SettingKey } from "./save/settings.ts";
 import { routeTo, type Step } from "./pathfinding.ts";
-import { MAX_MOVE_RATE, TOWER_START_X, TOWER_SECTION } from "./config.ts";
+import { DOOR_OPEN_MS, MAX_MOVE_RATE, TOWER_START_X, TOWER_SECTION } from "./config.ts";
 import { xpForKill, levelForXp } from "./progression/xp.ts";
 import { TRAINING_PER_LEVEL, isStatRow, trainedAmount, type TrainingId, type StatTrainingRow } from "./progression/training.ts";
 import { PROVISION_BOOSTS, PROVISION_KEY_FLOORS, provisionBoost, type UsedProvision } from "./economy/provisions.ts";
@@ -95,6 +95,7 @@ import { GearDesk } from "./game/gear-desk.ts";
 import { GemFinder } from "./game/gem-finder.ts";
 import { ScarabFinder } from "./game/scarab-finder.ts";
 import { boostFactor, boostPlus } from "./boosts/boosts.ts";
+import { HELD_GAP_MS, holdRunBoosts } from "./boosts/hold.ts";
 import type { BoostId } from "./boosts/catalog.ts";
 import { BadgeDesk } from "./game/badge-desk.ts";
 import { CardDesk } from "./game/card-desk.ts";
@@ -389,6 +390,9 @@ export class Game {
   /** The enemies Avenging Angel last smote, for the board's slashes and
    * poofs. */
   smitten: Smitten[] = [];
+  /** The doors opened lately, each as it stood, where, and when
+   * (performance.now()), for the board's doors splitting open. */
+  doorsOpening: { x: number; y: number; tile: Tile; at: number }[] = [];
   /** Where the last Bomb went off and when (performance time), for its explosion. */
   bombed: { x: number; y: number; at: number } | null = null;
   /** Where Skip last made a card's target vanish, and when
@@ -1248,9 +1252,10 @@ export class Game {
       this.turnFrom = null;
       return void (this.cardPlan = null);
     }
-    const dashed = dashes ? this.dashOn(plan, id, { ...from, dx: step.dx, dy: step.dy }, dash) : true;
-    if (dashes) this.endTurn();
-    if (!dashed) return;
+    const dashed = dashes ? this.dashOn(plan, id, { ...from, dx: step.dx, dy: step.dy }, dash) : { moved: true, fights: false };
+    // A dash into its enemy ends its turn as that fight's step does.
+    if (dashes && !dashed.fights) this.endTurn();
+    if (!dashed.moved) return;
     if (this.cardPlan) return;
     // The card's last step reaches its target: a press on it is done, and
     // it activates (once a fight into its target has played out). FLYING
@@ -1285,9 +1290,11 @@ export class Game {
    * unless that is the card's target item and a tile of the dash is left:
    * then it ends on the item, taking it (Effective or Dampen scaling it as
    * on any card's last step; with Skip, which may make it vanish, it stops
-   * before it, so the item's own step rolls). One turn.
+   * before it, so the item's own step rolls), or a target enemy and a tile
+   * left: then it steps into the fight that same turn. One turn.
    * Dashed steps skip Regen but for the first `dashRegenSteps`.
-   * Returns false when a step was refused, leaving the target unreached. */
+   * `moved` is false when a step was refused, leaving the target unreached;
+   * `fights` when the dash went into its enemy, whose step ends the turn. */
   private dashOn(plan: CardPlan, id: CardId, from: Dash["tiles"][number], dash: number) {
     const p = this.run.player, tiles = [from];
     let moved = true, left = dash;
@@ -1317,7 +1324,23 @@ export class Game {
     if (tiles.length > 1) this.dash = { tiles, end, at: performance.now() };
     if (tiles.length > 1 && end) this.dashedTo = { x: end.x, y: end.y };
     if (tiles.length > 1) this.turnDashed = true;
-    return moved;
+    // A tile of the dash left and the card's target an enemy: the fight
+    // begins this same turn (Surprise Attack rolling as on the turn after a
+    // dash, and a Dash Combo starting before it), and it ends the turn, once
+    // it settles, as any step into an enemy does. With Skip it waits, so the
+    // enemy's own step rolls.
+    if (moved && !onItem && left > 0 && target && this.world.tile(target.x, target.y).kind === "enemy" && !this.handRules.rollsSkip(id, target.x, target.y)) {
+      if (tiles.length > 1 && !this.run.combo && this.save.upgrades.dashCombo) this.run.combo = { next: 1, idle: 1 };
+      plan.path.shift();
+      this.cardPlan = null;
+      // Refused (or lost), the fight ends nothing: the dash's turn ends here.
+      if (!this.move(target.dx, target.dy, true, regen(), { scale: this.handRules.scaleOf(id) })) {
+        this.endTurn();
+        return { moved: false, fights: true };
+      }
+      return { moved: true, fights: true };
+    }
+    return { moved, fights: false };
   }
   /** The hero as it takes a fight: with a Dash Combo going on, a copy
    * carrying its ATK, up to `COMBO_LIMIT`'s worth, which only the fight reads
@@ -1328,11 +1351,12 @@ export class Game {
   }
   /** The hero as it strikes (arrows, Bombs and the arcana): with Ricochet Shock
    * researched, a copy carrying Shock Multiplier (`Player.shock`), which
-   * `attackAgainst` reads on a shocked enemy. Previews and planners take the
+   * `attackAgainst` reads on a shocked enemy, and with crits, the arcana's
+   * average of them (`Player.arcaneCrit`). Previews and planners take the
    * plain hero, the worst case. */
   get striker(): Player {
-    const shock = this.arcana.shock, guard = this.dilationGuard, tags = !!this.save.familiars.wolf;
-    return shock || guard || tags ? { ...this.run.player, ...(shock ? { shock: shock.factor } : {}), ...(guard ? { dilationGuard: guard } : {}), ...(tags ? { tags: true as const } : {}) } : this.run.player;
+    const shock = this.arcana.shock, guard = this.dilationGuard, tags = !!this.save.familiars.wolf, crit = this.arcana.critAverage;
+    return shock || guard || tags || crit !== 1 ? { ...this.run.player, ...(shock ? { shock: shock.factor } : {}), ...(guard ? { dilationGuard: guard } : {}), ...(tags ? { tags: true as const } : {}), ...(crit !== 1 ? { arcaneCrit: crit } : {}) } : this.run.player;
   }
   /** The percent Time Dilation's Damage Reduction cuts what strikes the hero by
    * (`Player.dilationGuard`): while its field stands, once researched; else 0. */
@@ -2939,9 +2963,9 @@ export class Game {
     return shots;
   }
   /** What the Dragon multiplies the hero's ATK by: its Damage (in tenths) as
-   * Arcanum Damage is worked out, the crits averaged. */
+   * Arcanum Damage is worked out, the crits averaged past DEF (`striker`). */
   private dragonDamage(tenths: number) {
-    return arcanumBoost(tenths / 10, this.crit);
+    return arcanumBoost(tenths / 10);
   }
   /** The burns as the turn ends, while the Dragon is on: pays what they fell and returns their shots. */
   private burnTurn(beams: Beams | undefined): Shot[] {
@@ -3357,7 +3381,8 @@ export class Game {
    * Wooden Door; and, for a drain paid (not on a door opened for nothing,
    * `free`), HEART DOOR's Shroud Growth more shroud for the run. */
   private doorOpened(x: number, y: number, t: Tile, free: boolean) {
-    const tree = this.powerBonus, p = this.run.player, rule = doorRule(t);
+    const tree = this.powerBonus, p = this.run.player, rule = doorRule(t), now = performance.now();
+    this.doorsOpening = [...this.doorsOpening.filter((d) => now - d.at < DOOR_OPEN_MS), { x, y, tile: { ...t }, at: now }];
     this.leaveChest(x, y, DOOR_CHEST_SALT, DOOR_CHEST_KIND_SALT, doorStat(tree, t, "Chest"));
     if (rule.type === "wood" && this.tileRolls(x, y, DRUID_KEY_SALT, tree.druidKey)) {
       p.keys.yellow = snap(p.keys.yellow + 1);
@@ -3888,8 +3913,22 @@ export class Game {
    * offline, which owes Offline Gold once the skill is owned. Returns the
    * grant owed, if any. */
   arriveOffline(): OfflineGrant | null {
-    const tower = this.save.tower.run;
-    return arrive(this.save, this.clock(), !!tower && !tower.outside);
+    const tower = this.save.tower.run, now = this.clock();
+    // The app was closed: the run boosts didn't count down meanwhile.
+    if (this.save.offline.seenAt) holdRunBoosts(this.save, this.save.offline.seenAt, now);
+    this.boostsAt = now;
+    return arrive(this.save, now, !!tower && !tower.outside);
+  }
+  /** When `holdBoosts` last looked (wall clock ms); 0 before it has. */
+  private boostsAt = 0;
+  /** Each frame: the time since the last counted toward the run boosts
+   * only while the run played all through it (`playing`, as the frame loop
+   * judges it); otherwise, or across a gap the app wasn't running, they
+   * are held (`boosts/hold.ts`). */
+  holdBoosts(playing: boolean) {
+    const now = this.clock(), from = this.boostsAt || now;
+    this.boostsAt = now;
+    holdRunBoosts(this.save, from, now, playing && now - from <= HELD_GAP_MS ? this.mode : undefined);
   }
   /** Banks the Offline Gold owed; returns the Gold. */
   claimOfflineGold() {

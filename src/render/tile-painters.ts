@@ -10,8 +10,10 @@ import { drawDungeonGround, dungeonDiagonals, dungeonMaterial, towerTileset } fr
 import { dungeonWallProfile } from "./wall-depth.ts";
 import { dungeonDetail } from "./dungeon-details.ts";
 import { drawAnimatedTorch, drawSquareDoor } from "../sprites/options.ts";
+import { paintLitTorch } from "./torch-fire.ts";
 import { drawPickupAnimation, drawSpriteFrame } from "../sprites/animations.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
+import { paintShadowRows, shadowRows } from "./enemy-shadow.ts";
 
 // Everything here paints in 24x24 tile space: the caller translates and
 // scales the context to the tile first.
@@ -172,7 +174,6 @@ onSpritesLoaded(() => bakedEnemies.clear());
 
 export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false) {
   const e = t.enemy!;
-  groundShadow(c, 12, 21, 8, 2.6, 0.4);
   const key = `${kitEnemy(e, legacy)}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}`;
   let baked = bakedEnemies.get(key);
   if (!baked) bakedEnemies.set(key, (baked = bakeEnemy(e, legacy)));
@@ -182,15 +183,76 @@ export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false)
   c.restore();
 }
 
+/** Enemy ground shadows by sprite and whether the enemy flies. */
+const enemyShadows = new Map<string, HTMLCanvasElement | null>();
+onSpritesLoaded(() => enemyShadows.clear());
+
+/** An enemy's pixel-art ground shadow (render/enemy-shadow.ts), multiplied
+ * onto the ground under it. Drawn in its own pass before the contents and
+ * after the room's darkness, so it darkens the lit floor rather than taking
+ * the sprites' lighter share of the darkness. */
+export function paintEnemyShadow(c: CanvasRenderingContext2D, e: Enemy, legacy = false) {
+  const key = `${kitEnemy(e, legacy)}|${!!e.flying}`;
+  let shadow = enemyShadows.get(key);
+  if (shadow === undefined) enemyShadows.set(key, (shadow = bakeShadow(e, legacy)));
+  if (!shadow) return;
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.globalCompositeOperation = "multiply";
+  c.drawImage(shadow, -ENEMY_MARGIN, -ENEMY_MARGIN);
+  c.restore();
+}
+
+function bakeShadow(e: Enemy, legacy: boolean) {
+  const body = square(24), bc = body.getContext("2d")!;
+  drawKit(bc, kitEnemy(e, legacy));
+  const alpha = bc.getImageData(0, 0, 24, 24)?.data.filter((_, i) => i % 4 === 3);
+  if (!alpha) return null;
+  const out = square(24 + 2 * ENEMY_MARGIN);
+  paintShadowRows(out.getContext("2d")!, shadowRows(alpha, !!e.flying), ENEMY_MARGIN);
+  return out;
+}
+
 /** An enemy with its glow, outline, chevrons and a Fast enemy's mark, on a canvas ENEMY_MARGIN
  * wider than the tile on every side. The rings go on from the outside in,
  * each cutting out what lies inside it first, so every band keeps exactly
  * its own opacity; the sprite goes on last. */
 function bakeEnemy(e: Enemy, legacy: boolean) {
+  const m = ENEMY_MARGIN, out = ringed(kitEnemy(e, legacy), e.strength), oc = out.getContext("2d")!;
+  const rank = RANK_CHEVRONS[e.strength];
+  const rankId = rank.down ? COMBAT_MARKS.rankDown : COMBAT_MARKS.rankUp;
+  for (let i = 0; i < rank.count; i++) drawKit(oc, rankId, m, m + i * 4, 7, 6);
+  if (e.flying) drawKit(oc, COMBAT_MARKS.flying, m + 15, m, 9, 8);
+  if (e.ranged) drawKit(oc, COMBAT_MARKS.ranged, m + 15, m, 9, 8);
+  if (e.fast) drawKit(oc, COMBAT_MARKS.fast, m + 12, m + (e.ranged ? 8 : 0), 12, 8);
+  if (e.armored) drawKit(oc, COMBAT_MARKS.armored, m + 15, m + 16, 9, 8);
+  return out;
+}
+
+/** Ringed bodies by sprite and strength, for `paintRingedSprite`. */
+const ringedSprites = new Map<string, HTMLCanvasElement>();
+onSpritesLoaded(() => ringedSprites.clear());
+
+/** A 24-pixel enemy sprite `id` (an undead in a Catacomb hall) with the
+ * glow and black outline a run's enemy of `strength` wears, at (x, y) on
+ * `c`: the same rings, without the run's marks. */
+export function paintRingedSprite(c: CanvasRenderingContext2D, id: string, strength: EnemyStrength, x = 0, y = 0) {
+  const key = `${id}|${strength}`;
+  let baked = ringedSprites.get(key);
+  if (!baked) ringedSprites.set(key, (baked = ringed(id, strength)));
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(baked, x - ENEMY_MARGIN, y - ENEMY_MARGIN);
+  c.restore();
+}
+
+/** Sprite `id` with `strength`'s rings and the black outline round it, on a
+ * canvas ENEMY_MARGIN wider than the tile on every side. */
+function ringed(id: string, strength: EnemyStrength) {
   const m = ENEMY_MARGIN, body = square(24), bc = body.getContext("2d")!;
-  drawKit(bc, kitEnemy(e, legacy));
+  drawKit(bc, id);
   const out = square(24 + 2 * m), oc = out.getContext("2d")!;
-  const look = ENEMY_LOOK[e.strength];
+  const look = ENEMY_LOOK[strength];
   for (const ring of [...look.rings, ENEMY_OUTLINE]) {
     const band = dilated(body, ring, m);
     oc.globalAlpha = 1;
@@ -202,13 +264,6 @@ function bakeEnemy(e: Enemy, legacy: boolean) {
   }
   oc.globalAlpha = 1;
   oc.drawImage(body, m, m);
-  const rank = RANK_CHEVRONS[e.strength];
-  const rankId = rank.down ? COMBAT_MARKS.rankDown : COMBAT_MARKS.rankUp;
-  for (let i = 0; i < rank.count; i++) drawKit(oc, rankId, m, m + i * 4, 7, 6);
-  if (e.flying) drawKit(oc, COMBAT_MARKS.flying, m + 15, m, 9, 8);
-  if (e.ranged) drawKit(oc, COMBAT_MARKS.ranged, m + 15, m, 9, 8);
-  if (e.fast) drawKit(oc, COMBAT_MARKS.fast, m + 12, m + (e.ranged ? 8 : 0), 12, 8);
-  if (e.armored) drawKit(oc, COMBAT_MARKS.armored, m + 15, m + 16, 9, 8);
   return out;
 }
 
@@ -240,24 +295,13 @@ export function paintHero(c: CanvasRenderingContext2D, facing = { dx: 0, dy: -1 
   else drawKit(c, `hero-${direction}`);
 }
 
+/** The torch on its tile, in tile space: the sprite's stand and bowl with a
+ * live pixel-art fire burning in it (render/torch-fire.ts). Without the
+ * outline (the lighting's silhouettes), the plain sprite, baked flame and all. */
 export function paintTorch(c: CanvasRenderingContext2D, t: Torch, now: number, reduceMotion: boolean, animated = false, outline = true) {
-  if (animated && drawAnimatedTorch(c, t.x, t.y, now, reduceMotion, outline)) return;
-  if (outline) drawPixelOutline(c, "torch", "black");
-  drawKit(c, "torch");
-}
-
-/** Cheap, restrained grounding shadow: a soft dark ellipse under a sprite's
- * feet. No blur filter — a two-stop radial gradient reads as soft at this
- * tile scale for near-zero cost. */
-function groundShadow(c: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, alpha: number) {
-  const gr = c.createRadialGradient(cx, cy, 0, cx, cy, rx);
-  gr.addColorStop(0, `rgba(0,0,0,${alpha})`);
-  gr.addColorStop(0.7, `rgba(0,0,0,${alpha * 0.55})`);
-  gr.addColorStop(1, "rgba(0,0,0,0)");
-  c.save();
-  c.fillStyle = gr;
-  c.beginPath();
-  c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  c.fill();
-  c.restore();
+  if (!outline) {
+    if (!animated || !drawAnimatedTorch(c, t.x, t.y, now, reduceMotion, false)) drawKit(c, "torch");
+    return;
+  }
+  paintLitTorch(c, t.x, t.y, now, reduceMotion);
 }

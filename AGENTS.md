@@ -136,6 +136,10 @@ Read the area's doc before changing code there or answering questions about it; 
 - Percent bonuses from the same kind of source (cards, badges, equipment, themes, research levels, copies of one standard boon) add into one factor, and the kinds' factors multiply: sum(cards) × sum(badges) × sum(equipment) × ….
   Only two exceptions multiply within their kind, on purpose: the Gold bundles (each its own Gold and training factor, as the Shop says) and Shrine boons of different types (a trade-off's benefit and cost multiply each other and the standard boons' totals).
   Anything else that should compound says so where it is defined.
+- Damage is ATK less DEF first, then the damage bonuses: a bonus to ATK or MAtk (training, cards, boss and enemy-kind ATK, Shot ATK, Dash Combo, Power Strike, Overseer's beams, Shock Multiplier, the Hunting Wolf's tag, an arcanum's ATK Mult, Spell Surge's MAtk) raises ATK before DEF comes off, and a bonus to damage (critical hits and Super Criticals, the arcana's crit average, MCrits, Gold Crosshairs, Arcane Barrage's share) multiplies only what gets past DEF.
+  So ATK at or under DEF does nothing without Piercing, Armor Break or Armor Penetration, however it crits.
+  A multiplier is either kind; what decides is whether it is named and shown as ATK or as damage.
+  Bombs and Necrotic Frost's decay ignore DEF, on purpose.
 - Gem purchases (anything paid in Gems: hand slots, trainers, archivists, finishing training, resets) always look active and prominent, never `disabled` or greyed out for lack of Gems.
   A button short of Gems gets the `short` class, which turns only its price red, and a press while short opens `askForGems(ctx, price)` (`ui/dialogs.ts`), which says how many more Gems the price needs and offers the Shop (on the Shop page itself, a Gem-priced offer short of Gems points to the Gem packs instead).
   Only a purchase that can't happen at all (sold out, all hired, locked) may look unavailable.
@@ -164,7 +168,7 @@ While iterating, run only the tests for the area you touched, then `npm test` on
 | Economy (`progression/upgrades.ts`, `progression/training.ts`, `progression/xp.ts`, `economy/kill-pay.ts`, `economy/prices.ts`, `economy/provisions.ts`, `progression/loadout.ts`, gear, skill trees, `progression/archives.ts`, `modes.ts`) | `tests/archives.test.ts tests/loadout.test.ts tests/progression.test.ts tests/loot.test.ts tests/skill-trees.test.ts tests/modes.test.ts tests/step-trace.test.ts tests/level-skips.test.ts tests/esoteric.test.ts` |
 | Goals, Missions and Events (`goals.ts`, `src/missions/`, `src/events/`) | `tests/goals.test.ts tests/missions.test.ts tests/events.test.ts tests/shop.test.ts` |
 | Shop and Champion Status (`src/shop/`, `offline-gold.ts`) | `tests/shop.test.ts tests/shop-premium.test.ts tests/champion.test.ts tests/offline-gold.test.ts tests/gold-multipliers.test.ts tests/save.test.ts` |
-| Golden Scarabs and boosts (`src/boosts/`, `game/scarab-finder.ts`, `economy/timed-drop.ts`) | `tests/boosts.test.ts tests/gems.test.ts tests/gold-multipliers.test.ts tests/archives.test.ts tests/save.test.ts` |
+| Golden Scarabs and boosts (`src/boosts/`, `game/scarab-finder.ts`, `economy/timed-drop.ts`) | `tests/boosts.test.ts tests/boost-hold.test.ts tests/gems.test.ts tests/gold-multipliers.test.ts tests/archives.test.ts tests/save.test.ts` |
 | Shrines (`shrines.ts`, `game/shrine-desk.ts`) | `tests/shrines.test.ts tests/goals.test.ts tests/archives.test.ts tests/save.test.ts` |
 | Arcana (`arcana/`, `game/arcana-desk.ts`, `volley.ts`, `proving-grounds/trial-arcana.ts`) | `tests/arcana.test.ts tests/arcana-boons.test.ts tests/overseer.test.ts tests/thunderbolt.test.ts tests/thunderbolt-research.test.ts tests/ricochet-shock.test.ts tests/lifespring.test.ts tests/time-dilation.test.ts tests/phantasm.test.ts tests/phantasm-research.test.ts tests/necrotic-frost.test.ts tests/necrotic-frost-research.test.ts tests/voidwell.test.ts tests/volley.test.ts tests/shrines.test.ts tests/save.test.ts` |
 | Familiars (`familiars/`, `game/familiar-desk.ts`) | `tests/familiar*.test.ts tests/marks-reload.test.ts tests/engine-independence.test.ts tests/save.test.ts` |
@@ -172,8 +176,8 @@ While iterating, run only the tests for the area you touched, then `npm test` on
 | Divine Portal and Relics (`divine.ts`, `tower/divine-room.ts`) | `tests/divine.test.ts tests/game-commands.test.ts tests/codex.test.ts tests/save.test.ts tests/sounds.test.ts` |
 | Board drawing, camera, lighting, decor art | `tests/render-calls.test.ts tests/camera.test.ts tests/lighting-passes.test.ts tests/art-modules.test.ts tests/decor.test.ts tests/themed-boards.test.ts` |
 | Outside and weather | `tests/outside*.test.ts tests/outdoor-art.test.ts tests/torch-light.test.ts` |
-| Catacombs (`src/catacombs/`, `game/catacomb-desk.ts`, `ui/catacomb-*.ts`, `render/catacomb-board.ts`) | `tests/catacombs-*.test.ts tests/engine-independence.test.ts tests/random-streams.test.ts tests/codex.test.ts tests/save.test.ts` (and `node tests/catacombs.mjs` with the dev server) |
-| Sound and ambience (`sound.ts`, `sound-files.ts`, `ambience.ts`, `render/board-sounds.ts`) | `tests/sounds.test.ts tests/outdoor-art.test.ts tests/settings.test.ts tests/save.test.ts` |
+| Catacombs (`src/catacombs/`, `game/catacomb-desk.ts`, `ui/catacomb-*.ts`, `render/catacomb-board.ts`) | `tests/catacombs-*.test.ts tests/board-fx.test.ts tests/engine-independence.test.ts tests/random-streams.test.ts tests/codex.test.ts tests/save.test.ts` (and `node tests/catacombs.mjs` with the dev server) |
+| Sound and ambience (`sound.ts`, `sound-files.ts`, `ambience.ts`, `render/board-sounds.ts`) | `tests/sounds.test.ts tests/board-fx.test.ts tests/outdoor-art.test.ts tests/settings.test.ts tests/save.test.ts` |
 
 ## Agent docs
 

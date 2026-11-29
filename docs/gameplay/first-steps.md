@@ -5,7 +5,8 @@
 The game uses matching pixel-art controls, icons, cards, heroes, enemies, pickups, terrain, buildings and dungeon decorations by default.
 A loading screen, a little tower room building itself under the loading text, waits for the artwork and fonts before the game appears; if loading fails, use Retry after checking your connection.
 Settings offers **Animations** and **Square doors** as independent checkboxes; both start off and remember your choices.
-Animations enables matching torch frames, subtle potion bubbles, occasional key shines and a small idle motion after the hero stops.
+Animations enables subtle potion bubbles, occasional key shines and a small idle motion after the hero stops.
+Torches always burn with a live, flickering pixel-art fire; Reduce motion holds it still.
 In Classic dungeons, walls and closed doors block torchlight and cast shadows; opening a door lets the light through.
 Items, monsters, the hero, mushrooms, wooden crates, barrels, small standing plants and torch stands cast shadows only from torches that can reach them.
 Broken crates stop casting shadows, and a torch's flame never casts its own shadow.
@@ -38,6 +39,10 @@ The default interface uses custom pixel lettering, with button frames that leave
 The Classic board kit also uses pixel lettering for damage, rewards and other annotations, plus matching Target, Ignore, skipped and blocked tile marks. Torch lighting follows the active sprite shapes.
 With environmental decoration enabled, the Classic sprite kit also gives pools, vine leaves, flowers and glowing mushrooms matching PNG artwork, preserving their locations, water movement and interactions.
 Moss uses continuous world-space pixel detail across tile edges, and Classic sprites retain native pixel detail at every board size.
+Moss grows under doors too, so an opened doorway shows the moss that was beneath it.
+Tower II's halls are dry sandstone: sand drifts against the walls instead of moss, and fallen stone, broken pottery, old urns, dry scrub and bones lie about.
+Plants, flowers and vine leaves near a tile's edge spill onto the next tile whole, rather than being cut off at the seam.
+In the Classic Game theme, a door that opens splits down its middle, and its halves slide apart and fade out in about a quarter of a second.
 In the forest, the Classic sprite kit shows the enormous lower bases of the Tower and Delve mountain extending beyond the top of the view.
 Oak, birch and pine crowns span several tiles above smaller trees, bushes, ferns, rocks, logs, stumps, flowers and mushrooms, with paths, entrances, building yards and the mode sign kept clear.
 The whole 20-column Tower clearing is walkable wherever grass or dirt is clear of trees, rocks and buildings, including the path and grass on the right.
@@ -140,6 +145,8 @@ Monsters on manual routes are fought even when lethal.
 Missing keys stop movement at the necessary door, with a fading red X; unreachable wall targets get the same feedback at the tapped spot.
 Routing prefers an available detour over a door for which no key is held.
 Inside a run, where the hand moves the hero, a tap on a tile highlights it and shows what's there (a monster's stats, an item, a door's keys); it leaves the hand playing.
+The highlight is three fine gold lines that trace round the tile from 12 o'clock, clockwise, each at its own pace, pale at the front and settling to gold, then glowing softly.
+Settings → Legacy highlight and path brings back the old glowing box, which Battery saver always uses.
 With Dev mode on, the hero can also walk by hand inside a run: a second tap on the highlighted tile walks there, fighting monsters and collecting items along the route.
 A pickup's box shows what it gives with every bonus counted, as its icon and +N (a key's keys, a potion's full heal, a shard's ATK or DEF), and a lit torch's says Torch.
 Pressing play clears the highlight.
@@ -157,7 +164,7 @@ It starts off, remembers your choice and reloads the game when changed; turn it 
 
 ### Preview experimental tilesets
 
-Open **Settings → Visual Settings → Tileset Lab** to compare three experimental designs with the nine current tower tilesets.
+Open **Settings → Visual Settings → Tileset Lab** to compare three experimental designs with all nine current Tower tilesets, the additional Tower I palettes, and all ten Delve palettes.
 Every slide shows the same example room, hero and props; the preview never changes your run or equipped theme.
 Use the left/right buttons or arrow keys to move between slides, and Home/End to jump to the first/last.
 Copy example name gives you an ID such as **EXP-A: Iron Citadel** to share through Discord or text.

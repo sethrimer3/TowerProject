@@ -1,7 +1,17 @@
-import type { Tile } from "./entities.ts";
+import type { Mode, Tile } from "./entities.ts";
 import type { DungeonTileset } from "./sprites/dungeon.ts";
+import { THEMES } from "./render/themes.ts";
 
-export type TilesetExample = { id: string; name: string; description: string; tier: number; experimental: boolean; material?: DungeonTileset };
+export type TilesetExample = {
+  id: string;
+  name: string;
+  description: string;
+  mode: Mode;
+  tier: number;
+  experimental: boolean;
+  material?: DungeonTileset;
+  tone?: number;
+};
 const references = [
   ["I", "Weathered Keep", "The original fitted masonry and mixed flagstones."],
   ["II", "Limestone Hall", "Warm ashlar blocks and rectangular paving."],
@@ -14,15 +24,26 @@ const references = [
   ["IX", "Violet Geode", "Triangular crystal paving and faceted masonry."],
 ] as const;
 export const TILESET_EXAMPLES: readonly TilesetExample[] = [
-  ...references.map(([numeral, name, description],i)=>({id:`T-${numeral}`,name,description,tier:i+1,experimental:false})),
+  ...references.map(([numeral, name, description],i)=>({id:`T-${numeral}`,name,description,mode:"tower" as const,tier:i+1,experimental:false})),
+  ...THEMES.slice(1).map(({ name }, i) => ({
+    id: `T-I-${i + 2}`, name: `Tower I · ${name}`,
+    description: "Tower I masonry in another floor palette.", mode: "tower" as const,
+    tier: 1, tone: i + 1, experimental: false,
+  })),
+  ...THEMES.map(({ name }, tone) => ({
+    id: `D-${tone + 1}`, name: `Delve · ${name}`,
+    description: tone === 9 ? "Shares the Weathered Keep stone and earth artwork." :
+      "Delve stone and packed earth with the same material joins used in runs.",
+    mode: "delve" as const, tier: 1, tone, experimental: false,
+  })),
   ...[
     ["A","iron","Iron Citadel","Riveted iron plates, deep bevels and restrained brass joints."],
     ["B","tideglass","Tideglass Mosaic","Blue-green diamond mosaics and carved wave-stone blocks."],
     ["C","reliquary","Bone Reliquary","Ivory hexagonal paving and pointed arches with wine-red recesses."],
-  ].map(([letter,key,name,description])=>({id:`EXP-${letter}`,name,description,tier:1,experimental:true,
+  ].map(([letter,key,name,description])=>({id:`EXP-${letter}`,name,description,mode:"tower" as const,tier:1,experimental:true,
     material:{floor:`dungeon-lab-${key}-floor`,walls:`dungeon-lab-${key}-walls`}})),
 ];
-export const DEFAULT_TILESET_EXAMPLE = 9;
+export const DEFAULT_TILESET_EXAMPLE = TILESET_EXAMPLES.findIndex(example => example.id === "EXP-A");
 export const exampleIndex = (index: number) => ((Math.trunc(index) % TILESET_EXAMPLES.length) + TILESET_EXAMPLES.length) % TILESET_EXAMPLES.length;
 export const LAB_SIZE = 13;
 export const LAB_SEED = 1103;

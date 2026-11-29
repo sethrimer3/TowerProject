@@ -1,13 +1,16 @@
-// The Catacomb screen's bottom row (docs/CATACOMBS.md): Skills, Spirit,
-// Forge and Academy in place of the hand and the Training bar, with the
-// abilities over them. Skills spends magic skill points, Spirit buys
+// The Catacomb screen's menus (docs/CATACOMBS.md): Skills, Spirit, Forge
+// and Academy as tabs in the tab bar, in place of the hand, with the open
+// menu's panel over them and the abilities over that, as a run's hand sits
+// over its tabs. Skills spends magic skill points, Spirit buys
 // upgrades with Spirit; Forge and Academy open in later updates.
+import { kitIcon, pngIcon } from "../sprites/kit.ts";
+import { catacombMenuSprite } from "../sprites/catacombs.ts";
 import { el, spiritIcon } from "./dom.ts";
 import { controlIcon } from "./control-icon.ts";
 import { MAGIC_SKILL_IDS, MAGIC_SKILLS, movePoint, pointsEarned, pointsSpent, skillLines, type MagicSkillId } from "../catacombs/magic.ts";
 import { INGOTS, SPIRIT_RARITIES } from "../catacombs/catalog.ts";
-import { ABILITIES, ABILITY_IDS, abilityUnlocked, canCast, castAbility, type AbilityId } from "../catacombs/abilities.ts";
-import { buyUpgrade, SPIRIT_UPGRADE_IDS, SPIRIT_UPGRADES, upgradePrice, type SpiritUpgradeId } from "../catacombs/spirit-upgrades.ts";
+import { ABILITIES, ABILITY_IDS, abilityBrief, abilityUnlocked, canCast, castAbility, cooldownOf, type AbilityId } from "../catacombs/abilities.ts";
+import { buyUpgrade, SPIRIT_UPGRADE_IDS, SPIRIT_UPGRADES, UNLOCK_HALL, upgradeOpen, upgradePrice, type SpiritUpgradeId } from "../catacombs/spirit-upgrades.ts";
 import { catacombStatRows } from "../catacombs/summary.ts";
 import type { CatacombSave } from "../catacombs/state.ts";
 
@@ -26,12 +29,13 @@ const n = (v: number) => Math.floor(v).toLocaleString("en-US");
 const amount = (v: number, percent: boolean) => (percent ? `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}%` : n(v));
 
 /** A skill box: its name and points of its cap; open, the − and + buttons
- * and a line for each effect, a point's worth and the total. */
+ * and a line for each effect, a point's worth and, with any points in, the total. */
 export function skillBoxHtml(c: CatacombSave, id: MagicSkillId, open: boolean) {
   const points = c.points[id], free = pointsEarned(c.mxp) - pointsSpent(c.points), { name, cap } = MAGIC_SKILLS[id];
   const head = `<button type="button" class="catacomb-stat-head" data-skill="${id}" aria-expanded="${open}"><b>${name}</b><small>${n(points)}/${n(cap)}</small></button>`;
   if (!open) return `<div class="catacomb-stat" data-skill="${id}">${head}</div>`;
-  const lines = skillLines(id, points).map((l) => `<li>${l.name} +${amount(l.per, l.percent)} a point · <b>+${amount(l.total, l.percent)}</b></li>`).join("");
+  // Compact: what a point adds, then the total in brackets once a point is in.
+  const lines = skillLines(id, points).map((l) => `<li>${l.name} +${amount(l.per, l.percent)}${points > 0 ? ` <b>(+${amount(l.total, l.percent)})</b>` : ""}</li>`).join("");
   return `<div class="catacomb-stat open" data-skill="${id}">${head}<div class="catacomb-stat-body">` +
     `<div class="catacomb-stat-buttons"><button type="button" class="catacomb-point" data-skill="${id}" data-delta="-1" aria-label="Take a point from ${name}"${points < 1 ? " disabled" : ""}>−</button>` +
     `<button type="button" class="catacomb-point" data-skill="${id}" data-delta="1" aria-label="Put a point in ${name}"${free < 1 || points >= cap ? " disabled" : ""}>+</button></div>` +
@@ -48,18 +52,64 @@ export function upgradeHtml(c: CatacombSave, id: SpiritUpgradeId) {
   return `<div class="catacomb-upgrade" data-upgrade="${id}"><div><b>${u.name}</b> <small>${n(level)}/${n(u.prices.length)}</small><p>${u.brief}</p></div>${buy}</div>`;
 }
 
+/** A Spirit upgrade not open yet: its name and what it does, and the hall that opens it in place of a price. */
+export function lockedUpgradeHtml(id: SpiritUpgradeId) {
+  const u = SPIRIT_UPGRADES[id];
+  return `<div class="catacomb-upgrade locked" data-locked="${id}"><div><b>${u.name}</b><p>${u.brief}</p></div>` +
+    `<span class="catacomb-unlocks-at">Unlocks at Hall ${n(UNLOCK_HALL[id]!)}</span></div>`;
+}
+
+/** The Spirit menu's cards: every open upgrade (less the maxed ones while
+ * Hide Maxed is on), then the upgrades the next unlock hall opens, then, if
+ * more wait past that hall, one card saying so. Hide Maxed shows once any
+ * upgrade is maxed. */
+export function spiritUpgradesHtml(c: CatacombSave) {
+  const maxed = (id: SpiritUpgradeId) => upgradePrice(c, id) === null, anyMaxed = SPIRIT_UPGRADE_IDS.some(maxed);
+  const open = SPIRIT_UPGRADE_IDS.filter((id) => upgradeOpen(c, id) && !(anyMaxed && c.hideMaxed && maxed(id)));
+  const locked = SPIRIT_UPGRADE_IDS.filter((id) => !upgradeOpen(c, id)), next = Math.min(...locked.map((id) => UNLOCK_HALL[id]!));
+  const hide = anyMaxed
+    ? `<label class="catacomb-hide-maxed"><input type="checkbox" data-hide-maxed${c.hideMaxed ? " checked" : ""}> Hide Maxed</label>` : "";
+  return hide + cardsRow(open.map((id) => upgradeHtml(c, id)).join("") +
+    locked.filter((id) => UNLOCK_HALL[id] === next).map(lockedUpgradeHtml).join("") +
+    (locked.some((id) => UNLOCK_HALL[id]! > next) ? `<div class="catacomb-upgrade locked reveal-more"><p>Reveal More With Next Unlock</p></div>` : ""));
+}
+
+/** A menu's cards in one row that scrolls sideways, as a run's hand does. */
+const cardsRow = (cards: string) => `<div class="catacomb-cards" role="list">${cards}</div>`;
+
 /** The panel under the tabs for menu `menu`. */
 export function menuPanelHtml(c: CatacombSave, menu: CatacombMenu, open: MagicSkillId | null) {
   if (menu === "skills") {
     const free = pointsEarned(c.mxp) - pointsSpent(c.points);
-    return `<button type="button" id="catacomb-stats-table" class="catacomb-table-button" aria-label="All Catacomb stats" title="All Catacomb stats">≡</button>` +
-      MAGIC_SKILL_IDS.map((id) => skillBoxHtml(c, id, id === open)).join("") +
-      `<small class="catacomb-free" title="Magic skill points to spend">${n(free)} free</small>`;
+    return cardsRow(`<div class="catacomb-skills-side"><button type="button" id="catacomb-stats-table" class="catacomb-table-button" aria-label="All Catacomb stats" title="All Catacomb stats">≡</button>` +
+      `<small class="catacomb-free" title="Magic skill points to spend">${n(free)} free</small></div>` +
+      MAGIC_SKILL_IDS.map((id) => skillBoxHtml(c, id, id === open)).join(""));
   }
   const spirit = SPIRIT_RARITIES.filter((r) => c.spirit[r] >= 1).map((r) => `${spiritIcon(r)}${n(c.spirit[r])}`).join(" · ") || "No Spirit yet.";
-  if (menu === "spirit") return `<p class="catacomb-held">${spirit}</p>` + SPIRIT_UPGRADE_IDS.map((id) => upgradeHtml(c, id)).join("");
+  if (menu === "spirit") return `<p class="catacomb-held">${spirit}</p>` + spiritUpgradesHtml(c);
   const held = menu === "forge" ? INGOTS.map((i) => `${titled(i)} ${n(c.ingots[i])}`).join(" · ") : spirit;
-  return `<p class="catacomb-later">${LATER[menu]} It opens in a later update.</p><p class="catacomb-held">${held}</p>`;
+  return `<p class="catacomb-held">${held}</p>` + cardsRow(`<div class="catacomb-upgrade catacomb-later"><p>${LATER[menu]} It opens in a later update.</p></div>`);
+}
+
+/** Sideways scrolling for the cards row: the mouse wheel turns it (there is
+ * no scrollbar), and an arrow shows at each side it scrolls further to. */
+function bindCardsScroll(panel: HTMLElement) {
+  panel.addEventListener("wheel", (e) => {
+    const row = (e.target as Element).closest<HTMLElement>(".catacomb-cards");
+    if (!row || !e.deltaY || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+  // Scroll events don't bubble: listen as they pass down.
+  panel.addEventListener("scroll", () => cardsMore(panel), true);
+  window.addEventListener("resize", () => cardsMore(panel));
+}
+
+/** Shows the arrow at each side the cards row scrolls further to. */
+function cardsMore(panel: HTMLElement) {
+  const row = panel.querySelector<HTMLElement>(".catacomb-cards"), end = row ? row.scrollWidth - row.clientWidth : 0;
+  el("catacomb-more-left").hidden = !row || row.scrollLeft <= 1;
+  el("catacomb-more-right").hidden = !row || row.scrollLeft >= end - 1;
 }
 
 /** One ability's slot: a slim Auto toggle over its button, and under it the
@@ -89,16 +139,20 @@ export class CatacombMenus {
 
   constructor(private catacombs: () => CatacombSave, private changed: () => void) {}
 
-  /** Puts the row in place of the tab bar's (once). */
+  /** Puts the tabs in the tab bar and the panel over it (once). */
   mount() {
     if (el("catacomb-menus")) return;
-    document.querySelector("nav")!.insertAdjacentHTML("afterend",
+    const nav = document.querySelector("nav")!;
+    nav.insertAdjacentHTML("beforebegin",
       `<section id="catacomb-menus" class="catacomb-menus catacomb-only" aria-label="Catacomb menus">` +
-      `<div id="catacomb-abilities" class="catacomb-abilities" aria-label="Abilities"></div><div class="catacomb-tabs" role="tablist">` +
-      MENUS.map((m) => `<button type="button" role="tab" data-menu="${m.id}">${m.name}</button>`).join("") +
-      `</div><div id="catacomb-panel" class="catacomb-panel" role="tabpanel"></div></section>`);
-    const row = el("catacomb-menus");
-    row.onclick = (e) => this.press(e.target as Element);
+      `<div id="catacomb-abilities" class="catacomb-abilities" aria-label="Abilities"></div>` +
+      `<div class="catacomb-panel-frame"><div id="catacomb-panel" class="catacomb-panel" role="tabpanel"></div>` +
+      (["left", "right"] as const).map((side) => `<span id="catacomb-more-${side}" class="hand-more ${side}" aria-hidden="true" hidden>${pngIcon(`ui-chevron-${side}`, "hand-overflow-icon")}</span>`).join("") +
+      `</div></section>`);
+    bindCardsScroll(el("catacomb-panel"));
+    nav.insertAdjacentHTML("beforeend", `<div id="catacomb-tabs" class="catacomb-tabs catacomb-only" role="tablist" aria-label="Catacomb menus">` +
+      MENUS.map((m) => `<button type="button" role="tab" data-menu="${m.id}" aria-label="${m.name}">${kitIcon(catacombMenuSprite(m.id), "", "catacomb-tab-icon")}<small class="catacomb-tab-name">${m.name}</small></button>`).join("") + `</div>`);
+    el("catacomb-menus").onclick = el("catacomb-tabs").onclick = (e) => this.press(e.target as Element);
     // Hovering an ability, or holding it, shows what it does.
     const abilities = el("catacomb-abilities");
     abilities.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") this.tip(e.target as Element); });
@@ -117,6 +171,12 @@ export class CatacombMenus {
     const point = target.closest<HTMLButtonElement>(".catacomb-point"), buy = target.closest<HTMLButtonElement>(".catacomb-buy[data-upgrade]");
     const cast = target.closest<HTMLButtonElement>(".catacomb-cast"), auto = target.closest<HTMLElement>(".catacomb-auto");
     const c = this.catacombs();
+    // Hide Maxed: the box itself (a tap on its label reaches it too).
+    if (target instanceof HTMLInputElement && target.matches("[data-hide-maxed]")) {
+      c.hideMaxed = target.checked;
+      this.changed();
+      return this.render(true);
+    }
     if (cast || auto) {
       // A hold showed the tooltip: it casts nothing.
       if (this.held) { this.held = false; return; }
@@ -130,6 +190,9 @@ export class CatacombMenus {
     } else if (head) {
       const id = head.dataset.skill as MagicSkillId;
       this.open = this.open === id ? null : id;
+      this.render(true);
+      // A box opened past the row's edge scrolls into view.
+      return el("catacomb-panel").querySelector(".catacomb-stat.open")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     } else if (target.closest("#catacomb-stats-table")) return this.showTable();
     else return;
     this.render(true);
@@ -145,16 +208,26 @@ export class CatacombMenus {
     }
     if (!force && html === this.shown) return;
     this.shown = html;
-    el("catacomb-panel").innerHTML = html;
-    el("catacomb-panel").dataset.shows = this.menu;
-    for (const b of el("catacomb-menus").querySelectorAll<HTMLElement>("[role=tab][data-menu]")) b.setAttribute("aria-selected", String(b.dataset.menu === this.menu));
+    const panel = el("catacomb-panel"), same = panel.dataset.shows === this.menu;
+    // The same menu redrawn (a point moved, Spirit earned) stays where it was scrolled to.
+    const left = same ? panel.querySelector(".catacomb-cards")?.scrollLeft ?? 0 : 0, top = same ? panel.scrollTop : 0;
+    panel.innerHTML = html;
+    panel.dataset.shows = this.menu;
+    const row = panel.querySelector<HTMLElement>(".catacomb-cards");
+    if (row) row.scrollLeft = left;
+    panel.scrollTop = top;
+    cardsMore(panel);
+    for (const b of el("catacomb-tabs").querySelectorAll<HTMLElement>("[role=tab][data-menu]")) {
+      b.setAttribute("aria-selected", String(b.dataset.menu === this.menu));
+      b.classList.toggle("selected", b.dataset.menu === this.menu);
+    }
   }
 
   /** An ability's tooltip, over its slot. */
   private tip(target: Element) {
     const slot = target.closest<HTMLElement>(".catacomb-ability");
     if (!slot) return;
-    const id = slot.dataset.ability as AbilityId, a = ABILITIES[id];
+    const id = slot.dataset.ability as AbilityId, a = ABILITIES[id], c = this.catacombs();
     let tip = document.querySelector<HTMLElement>(".catacomb-tip");
     if (!tip) {
       tip = document.createElement("div");
@@ -162,7 +235,7 @@ export class CatacombMenus {
       tip.setAttribute("role", "tooltip");
       document.body.append(tip);
     }
-    tip.innerHTML = `<b>${a.name}</b><span>${a.brief}</span><small>Cooldown: ${a.cooldown} turns.</small>`;
+    tip.innerHTML = `<b>${a.name}</b><span>${abilityBrief(c, id)}</span><small>Cooldown: ${cooldownOf(c, id)} turns.</small>`;
     const box = slot.getBoundingClientRect();
     tip.style.left = `${Math.max(8, Math.min(innerWidth - 228, box.left + box.width / 2 - 110))}px`;
     tip.style.top = `${Math.max(8, box.top - 8)}px`;

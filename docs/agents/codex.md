@@ -28,7 +28,15 @@ Its Intro (`STORY_INTRO`) shows, and the tab opens, once the first Tower climb h
 Its Training chapter (`STORY_TRAINING`) shows once the Trainers skill is owned, and its Archives chapter (`STORY_ARCHIVES`) once the Archives skill is; any chapter told opens the tab.
 The adventurer's thoughts are set in italics (`thought`, an `<em>`) in every chapter.
 
-The Catacombs category (`catacombs` in codex.ts) opens with the Catacombs (`catacombsOpen`): how they work, and each undead (`UNDEAD_BRIEFS`, its base stats as facts, an `undead` icon drawn from its pixel art, `undeadIconUrl`) once any Catacomb's deepest hall reaches its first; the Currencies list Spirit and Ingots then too.
+The Catacombs category (`catacombs` in codex.ts) opens with the Catacombs (`catacombsOpen`): how they work, and each undead (`UNDEAD_BRIEFS`, its base stats as facts, an `undead` icon drawn from its shared native PNG, `undeadSprite`) once any Catacomb's deepest hall reaches its first; the Currencies list Spirit and Ingots then too.
+The Hints category (`hints` in codex.ts) lists only the hints revealed (`HINTS`, each with its `open`; `hintsRevealed`): Checkpoint Clears once Tower II is open, Checkpoint Mastery once Unlock Warp is claimed; each is an entry with no brief whose text is its one `lines` entry, so it starts collapsed.
+
+**Dots.**
+A category open now that `FRESH_OPEN` (what a new profile opens) doesn't list, and not in `save.codex.seen`, is `fresh`: the page draws a `.codex-dot` on its tab; the Hints are `fresh` too while a hint revealed isn't in `save.codex.hints.told`.
+A hint entry is `fresh` until it is in `save.codex.hints.read`.
+Which later categories are open is one table, `LATER_OPENS` (a category's own `open` reads it, `tests/codex.test.ts` checks they agree), cheap enough for `codexNews`: whether any dot shows (a category `fresh`, or a hint unread), which the Notices' `codex` spot reads (`game/notice-desk.ts`) for the menu's `#codex-button` (`renderRunButtons` in `hud.ts`) and the hamburger (`run-menu`).
+The page's render marks the category it shows (`noteShown`: into `seen`, and every revealed hint into `told` for the Hints), and a hint's first expanding marks it read (`noteHintRead`), removing its dot in place; Access to Everything shows no dots and marks nothing.
+
 The Familiars category opens with Events (or a familiar hatched) and shows each with its brief (`FAMILIAR_BRIEFS`), a hatched one its levels.
 
 **Adding to it.**
@@ -39,3 +47,5 @@ Briefs say what a thing is or is for in a line, never its numbers in full.
 **Tests.**
 `tests/codex.test.ts` covers the Catacombs category, which categories a new profile opens, Access to Everything, hidden entries, brief length, links inside a climb, `costToReach`, skill grouping, ascension links, enemy discovery, `noteDiscoveries` and decoding.
 `node tests/codex.mjs` (dev server, or `TEST_URL`) opens the page in the browser at phone width, checks locked tabs, the Free Daily Gems link landing on its Shop offer, Access to Everything and overflow, with screenshots in `test-results/codex/`.
+
+The Catacombs category uses the native mausoleum menu subject, native undead portraits and matching Magic skills, Ingot and Drop subjects; its Drops brief names the four enemy marks.

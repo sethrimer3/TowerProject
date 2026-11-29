@@ -1,9 +1,10 @@
 import type { AppContext } from "./app.ts";
 import { INGOTS, SPIRIT_RARITIES, type UndeadId } from "../catacombs/catalog.ts";
-import { undeadIconUrl } from "../render/catacomb-board.ts";
+import { undeadSprite } from "../sprites/catacombs.ts";
 import { ingotIcon, spiritIcon } from "./dom.ts";
-import { codexCategories, type CodexCategory, type CodexDoor, type CodexCategoryId, type CodexEntry, type CodexIcon, type CodexLink, type CodexSection, type CodexTarget } from "../codex/codex.ts";
-import { noteDiscoveries } from "../codex/discovery.ts";
+import { codexCategories, hintsRevealed, type CodexCategory, type CodexDoor, type CodexCategoryId, type CodexEntry, type CodexIcon, type CodexLink, type CodexSection, type CodexTarget } from "../codex/codex.ts";
+import { noteDiscoveries, noteHintRead, noteShown } from "../codex/discovery.ts";
+import { seesAll } from "../access.ts";
 import { controlIcon } from "./control-icon.ts";
 import { arcaniteIcon, cellIcon, clockIcon, redoIcon, el, equipTicketIcon, escapeHtml, gemIcon, goldenGemIcon, goldIcon, itemSprite, medalIcon, pointsIcon, rubyIcon, skillSprite, stellarGemIcon, ticketIcon, uiSprite, vipIcon, type UiSprite } from "./dom.ts";
 import { kitIcon, pngIcon } from "../sprites/kit.ts";
@@ -39,6 +40,9 @@ const TRIAL_ART: Record<string, string> = { "light-elemental": "crystal", keymas
 const ENVIRONMENT_ICONS: Record<string, () => string> = {
   treasure: () => itemSprite("chest_treasure"), golden: () => goldenGemIcon("ui-sprite"), stellar: () => stellarGemIcon("ui-sprite"),
 };
+
+/** The dot on a category newly opened, or a hint not yet read. */
+const DOT = `<span class="codex-dot" role="img" aria-label="New"></span>`;
 
 /** Each pictured door's tile. */
 const DOOR_TILES: Record<CodexDoor, Tile> = {
@@ -90,7 +94,7 @@ function iconHtml(icon: CodexIcon): string {
     case "familiar": return pngIcon(`familiar-${id}-icon`, "codex-kit");
     case "trial": return kitIcon(TRIAL_ART[id] ?? "trophy", "", "codex-kit");
     case "environment": return ENVIRONMENT_ICONS[id]?.() ?? "";
-    case "undead": return `<img class="codex-kit codex-undead" src="${undeadIconUrl(id as UndeadId)}" alt="" aria-hidden="true">`;
+    case "undead": return kitIcon(undeadSprite(id as UndeadId), "", "codex-kit codex-undead");
   }
 }
 
@@ -126,8 +130,11 @@ export class CodexPage {
       current = categories[0]!;
       this.category = current.id;
     }
+    // The category shown loses its dot (the Hints's, until another hint is revealed).
+    const save = this.ctx.game.save;
+    if (!seesAll(save) && noteShown(save.codex, current.id, hintsRevealed(save))) this.ctx.save();
     const tab = (c: CodexCategory) => c.open
-      ? `<button type="button" class="codex-tab" data-codex-tab="${c.id}" aria-pressed="${c.id === current.id}"><span class="codex-tab-icon">${iconHtml(c.icon)}</span><span>${c.name}</span></button>`
+      ? `<button type="button" class="codex-tab" data-codex-tab="${c.id}" aria-pressed="${c.id === current.id}"><span class="codex-tab-icon">${iconHtml(c.icon)}</span><span>${c.name}</span>${c.fresh && c.id !== current.id ? DOT : ""}</button>`
       : `<button type="button" class="codex-tab locked" disabled aria-label="Not yet discovered"><span class="codex-tab-icon">${controlIcon("lock")}</span><span>???</span></button>`;
     el("codex").innerHTML =
       `<button class="missions-close" id="codex-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
@@ -155,7 +162,7 @@ export class CodexPage {
   private entryHtml(category: CodexCategory, e: CodexEntry) {
     if (e.hidden) return `<li class="codex-entry codex-hidden"><span class="codex-icon">${e.icon ? iconHtml(e.icon) : controlIcon("lock")}</span><span class="codex-name">???</span></li>`;
     const status = e.status ? ` <span class="codex-status">${e.status}</span>` : "";
-    const head = `<span class="codex-icon">${iconHtml(e.icon)}${e.beside ? iconHtml(e.beside) : ""}</span><span class="codex-text"><b class="codex-name">${escapeHtml(e.name)}${status}</b><span class="codex-brief">${e.brief}</span></span>`;
+    const head = `<span class="codex-icon">${iconHtml(e.icon)}${e.beside ? iconHtml(e.beside) : ""}</span><span class="codex-text"><b class="codex-name">${escapeHtml(e.name)}${status}${e.fresh ? DOT : ""}</b>${e.brief ? `<span class="codex-brief">${e.brief}</span>` : ""}</span>`;
     const more = (e.tips?.length ? `<ul class="codex-tips">${e.tips.map((t) => `<li>${t}</li>`).join("")}</ul>` : "")
       + (e.closing ? `<p class="codex-closing">${e.closing}</p>` : "");
     const details = (e.facts?.length ? `<dl class="codex-facts">${e.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` : "")
@@ -193,6 +200,11 @@ export class CodexPage {
         const differs = section ? d.open !== !s?.collapsed : d.open;
         if (differs) this.expanded.add(key);
         else this.expanded.delete(key);
+        // A hint expanded for the first time loses its dot.
+        if (!section && d.open && current.id === "hints") {
+          d.querySelector(".codex-dot")?.remove();
+          if (!seesAll(this.ctx.game.save) && noteHintRead(this.ctx.game.save.codex, key.slice("hints/".length))) this.ctx.save();
+        }
       }));
     const links = new Map<string, CodexLink>();
     current.links.forEach((l, i) => links.set(`c${i}`, l));

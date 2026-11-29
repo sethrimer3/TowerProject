@@ -104,3 +104,29 @@ test("Battery saver draws a frame for every turn Automove takes, however fast it
     assert.ok(frames < hz * 10 * 0.6, `and still well under the display's rate (${frames} frames)`);
   }
 });
+
+test("behind a screen that lets it (the Catacombs), the run plays on at its speed with nothing drawn", () => {
+  const frames: ((time: number) => void)[] = [];
+  const g = globalThis as any;
+  g.requestAnimationFrame = (f: (time: number) => void) => frames.push(f);
+  g.document = { hidden: false };
+  let turns = 0, draws = 0, updates = 0, behind = 0;
+  const played: boolean[] = [];
+  const game = { auto: true, paused: false, lessonHolds: false, fallen: false, playing: true, handStuck: false, fights: {}, route: [], moveRate: 2,
+    save: { settings: { batterySaver: false } }, autoTurn: () => turns++ };
+  const host = {
+    tab: () => "tower", game, modal: { open: false }, boardFrame: () => true, runBehind: () => true, behind: () => behind++,
+    boosts: (playing: boolean) => played.push(playing),
+    renderer: { draw: () => draws++ }, update: () => updates++, purse() {}, highlight() {}, archivesTick() {}, save() {},
+  } as unknown as FrameLoopHost;
+  new FrameLoop(host).start();
+  for (let time = 0; time <= 10_000; time += 50) frames.shift()!(time);
+  assert.ok(Math.abs(turns - 20) <= 1, `2 steps a second for 10 s took ${turns} turns`);
+  assert.equal(draws, 0, "the board is never drawn");
+  assert.equal(updates, 0, "nor the run's HUD refreshed");
+  assert.equal(behind, turns, "each turn lets go of what it left to show");
+  assert.ok(played.every(Boolean), "and its time counts toward the run boosts");
+  game.auto = false;
+  frames.shift()!(10_050);
+  assert.equal(played.at(-1), false, "paused, it doesn't");
+});

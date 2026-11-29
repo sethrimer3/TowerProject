@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catacombStatRows, defaultCatacombs, enterCatacomb, mxpForLevel, skillLines } from "../src/catacombs/index.ts";
-import { abilitiesHtml, menuPanelHtml, skillBoxHtml, upgradeHtml } from "../src/ui/catacomb-menus.ts";
+import { abilitiesHtml, menuPanelHtml, skillBoxHtml, spiritUpgradesHtml, upgradeHtml } from "../src/ui/catacomb-menus.ts";
 import { seedAll } from "./catacombs-seed.ts";
 
 test("a skill's lines: each effect, a point's worth and the total", () => {
@@ -20,12 +20,15 @@ test("a closed box shows its name and points of its cap; an open one its buttons
   assert.match(closed, /Focus<\/b><small>2\/25</);
   assert.doesNotMatch(closed, /catacomb-point/);
   const open = skillBoxHtml(c, "focus", true);
-  assert.match(open, /MXP gain \+5% a point · <b>\+10%/);
-  assert.match(open, /MXP Drop chance \+0.3% a point · <b>\+0.6%/);
+  assert.match(open, /MXP gain \+5% <b>\(\+10%\)<\/b>/);
+  assert.match(open, /MXP Drop chance \+0.3% <b>\(\+0.6%\)<\/b>/);
+  assert.doesNotMatch(open, /a point ·/, "compact: no \"a point\"");
   assert.match(open, /data-delta="-1" aria-label="Take a point from Focus">/, "a point to take back");
   assert.match(open, /data-delta="1" aria-label="Put a point in Focus" disabled>/, "no point free");
   c.points.focus = 0;
-  assert.match(skillBoxHtml(c, "focus", true), /Take a point from Focus" disabled>/);
+  const none = skillBoxHtml(c, "focus", true);
+  assert.match(none, /Take a point from Focus" disabled>/);
+  assert.match(none, /<li>MXP gain \+5%<\/li>/, "no total without a point in");
   // A full skill takes no more.
   c.mxp = mxpForLevel(40);
   c.points.focus = 25;
@@ -40,17 +43,41 @@ test("the Skills panel lists every skill and the points free; Spirit sells its u
   assert.match(skills, /3 free/);
   assert.match(skills, /id="catacomb-stats-table"/);
   c.ingots.iron = 4;
-  assert.match(menuPanelHtml(c, "forge", null), /Ingots to upgrade the Blacksmith's forge[\s\S]*Iron 4/);
+  assert.match(menuPanelHtml(c, "forge", null), /Iron 4[\s\S]*catacomb-cards[\s\S]*Ingots to upgrade the Blacksmith's forge/);
+  // Every menu's cards sit in one row that scrolls sideways.
+  for (const m of ["skills", "spirit", "forge", "academy"] as const) assert.match(menuPanelHtml(c, m, null), /<div class="catacomb-cards" role="list">/);
   const spirit = menuPanelHtml(c, "spirit", null);
   assert.match(spirit, /No Spirit yet/);
-  assert.match(spirit, /Unlock Ability[\s\S]*Magic ATK \+1/);
+  assert.match(spirit, /Unlock Ability[\s\S]*MHP \+10[\s\S]*Magic ATK \+1/);
   assert.match(menuPanelHtml(c, "academy", null), /boosts outside the Catacombs/);
+});
+
+test("Spirit's cards: the open ones, then the next hall's locked ones, then Reveal More while more wait", () => {
+  const c = defaultCatacombs();
+  const cards = () => [...spiritUpgradesHtml(c).matchAll(/data-(?:upgrade|locked)="(\w+)"|(reveal-more)/g)].map((m) => m[1] ?? m[2]).filter((v, i, a) => a.indexOf(v) === i);
+  assert.deepEqual(cards(), ["unlock", "mhp", "matk", "pierce", "reveal-more"]);
+  assert.match(spiritUpgradesHtml(c), /data-locked="pierce"[\s\S]*Unlocks at Hall 5<\/span>[\s\S]*Reveal More With Next Unlock/);
+  assert.doesNotMatch(spiritUpgradesHtml(c), /data-locked="pierce"[^]*?<button/, "a locked card has no button");
+  c.best[1] = 20;
+  assert.deepEqual(cards(), ["unlock", "mhp", "matk", "pierce", "mxp", "crit", "vitality", "matk2", "reveal-more"]);
+  c.best[2] = 23;
+  assert.deepEqual(cards(), ["unlock", "mhp", "matk", "pierce", "mxp", "crit", "vitality", "matk2", "loot", "surge"], "the last locked card, with none past it");
+  c.best[2] = 25;
+  assert.doesNotMatch(spiritUpgradesHtml(c), /locked/);
+  // Hide Maxed: only once an upgrade is maxed; on, the maxed cards go.
+  assert.doesNotMatch(spiritUpgradesHtml(c), /Hide Maxed/);
+  c.upgrades.unlock = 5;
+  assert.match(spiritUpgradesHtml(c), /<input type="checkbox" data-hide-maxed> Hide Maxed/);
+  assert.ok(cards().includes("unlock"));
+  c.hideMaxed = true;
+  assert.match(spiritUpgradesHtml(c), /data-hide-maxed checked/);
+  assert.ok(!cards().includes("unlock") && cards().includes("mhp"));
 });
 
 test("a Spirit upgrade shows its level and price, off while short, MAX once maxed", () => {
   const c = defaultCatacombs();
-  assert.match(upgradeHtml(c, "unlock"), /0\/3[\s\S]*aria-label="Buy Unlock Ability for 10 Uncommon Spirit" disabled>.*spirit-uncommon.*<b>10</);
-  c.spirit.uncommon = 10;
+  assert.match(upgradeHtml(c, "unlock"), /0\/5[\s\S]*aria-label="Buy Unlock Ability for 10 Common Spirit" disabled>.*spirit-common.*<b>10</);
+  c.spirit.common = 10;
   assert.doesNotMatch(upgradeHtml(c, "unlock"), /disabled/);
   c.upgrades.matk = 25;
   assert.match(upgradeHtml(c, "matk"), /25\/25[\s\S]*disabled>MAX/);
@@ -60,8 +87,9 @@ test("abilities show once unlocked: Auto over each, Ready or the turns left unde
   const c = defaultCatacombs();
   seedAll(c, 1);
   enterCatacomb(c, 1);
-  assert.equal(abilitiesHtml(c), "");
-  c.upgrades.unlock = 2;
+  c.upgrades.unlock = 1;
+  assert.equal(abilitiesHtml(c), "", "Spirit Potion takes no slot");
+  c.upgrades.unlock = 4;
   c.abilities.rush = { charges: 0, cooldown: 42, auto: true };
   const html = abilitiesHtml(c);
   assert.match(html, /data-auto="surge" aria-pressed="false"[\s\S]*Spell Surge<\/button><small class="catacomb-cooldown">Ready/);
@@ -85,7 +113,11 @@ test("the stats table: the Magician, the drops, the run, Lore and every Spirit a
   assert.equal(rows["Speed Drop chance"], "0.2%: +10 to +110 attacks at ×2 attack speed");
   assert.equal(rows["Gold Crosshair chance"], "0.5%: ×3 damage");
   assert.equal(rows["Magic level"], "2");
-  assert.equal(rows["MXP to next level"], "10 / 240");
+  assert.equal(rows["MXP to next level"], "10 / 288");
+  assert.equal(rows["Max hall reached"], "1");
+  assert.equal(rows["Loot Drop chance"], "0.2%: ×2 to ×5 Spirit from this undead");
+  c.upgrades.loot = 1;
+  assert.equal(Object.fromEntries(catacombStatRows(c, 0))["Loot Drop chance"], "0.2%: ×2.3 to ×5.3 Spirit from this undead");
   assert.equal(rows["Magic skill points"], "0 free of 1");
   assert.equal(rows["Catacomb"], "III");
   assert.equal(rows["Hall"], "1");

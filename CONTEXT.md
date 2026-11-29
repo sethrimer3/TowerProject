@@ -451,7 +451,7 @@ A monster that appears on a floor during a run rather than being made with it, l
 _Avoid_: summon, added enemy
 
 **Level-up Boost**:
-Gold ×3 for 10 minutes of real time from each level the hero reaches inside a run, a further level starting the time over; it ends with the run.
+Gold ×3 for 10 minutes of play from each level the hero reaches inside a run, a further level starting the time over; it ends with the run. A run boost.
 _Avoid_: level bonus, XP boost
 
 **Golden Scarab**:
@@ -459,8 +459,12 @@ A find that turns up on a floor every 15 minutes of real time (less with Golden 
 _Avoid_: beetle, bug
 
 **Boost**:
-A temporary speed-up of progress, never of the hero's strength, counting down in real time: a Golden Scarab's (Gold, XP, Card XP, Research Speed, Training Speed, Game Speed, End Rush, Equipment Drops, Gem Bank Refill, Rubies, Lore), shown with the Level-up Boost and the Gold ad's in the boost table. More of a boost running adds its time.
+A temporary speed-up of progress, never of the hero's strength: a Golden Scarab's (Gold, XP, Card XP, Research Speed, Training Speed, Game Speed, End Rush, Equipment Drops, Gem Bank Refill, Rubies, Lore), shown with the Level-up Boost and the Gold ad's in the boost table. More of a boost running adds its time. Research Speed, Training Speed and Gem Bank Refill count down in real time; the rest are run boosts.
 _Avoid_: buff, power-up
+
+**Run boost**:
+A boost whose time counts down only while a run plays (the app open and in view, inside a run, the hand playing or a fight playing out): the Gold ad's boost, the Level-up Boost and every Golden Scarab boost but Research Speed, Training Speed and Gem Bank Refill. Time that doesn't count is held, never lost.
+_Avoid_: paused boost, frozen boost
 
 **Gold multiplier**:
 A factor on every Gold banked: the tower's, the Gold ad's boost or Ad-Disable (one slot), the Ad Reward while it runs, the Level-up Boost while it lasts, a Golden Scarab's Gold boost while it runs, each coin pack, the Event Collection, the Gold Bonus relics, the equipment's Gold found and the run's Gold boons. The player sees them together as *All Gold Bonuses*; Gold Bonus training is none of them, since it raises only a kill's, a chest's, an item's and a floor's Gold.
@@ -516,7 +520,7 @@ Tower II's floor 10 checkpoint unlock: Damage Visual's numbers coloured by the s
 _Avoid_: damage gradient
 
 **Critical hit**:
-A hero strike that lands with its ATK multiplied by the **critical factor** (Crit x training and research, ×1.2 to start) before the enemy's DEF comes off. Each strike is critical with the **critical chance** (Crit % training and research, Critical skill): a fixed roll per run, floor, tile and strike, so taking a fight back and fighting it again lands the same crits. At 100% or more that many applications are certain and the rest rolls for one more; applications add to the strike's ATK (ATK × (1 + n × (factor − 1))). Fights are forecast by expected damage: the damage line shows the mean and, in the inspect panel, the range 90% of fights fall in and the chance to survive; Survivable and LETHAL stay certain (worst and best case).
+A hero strike whose damage past the enemy's DEF is multiplied by the **critical factor** (Crit x training and research, ×1.2 to start), so a crit never gets ATK past a DEF it can't pass. Each strike is critical with the **critical chance** (Crit % training and research, Critical skill): a fixed roll per run, floor, tile and strike, so taking a fight back and fighting it again lands the same crits. At 100% or more that many applications are certain and the rest rolls for one more; applications add to the strike's damage ((ATK − DEF) × (1 + n × (factor − 1))). Fights are forecast by expected damage: the damage line shows the mean and, in the inspect panel, the range 90% of fights fall in and the chance to survive; Survivable and LETHAL stay certain (worst and best case).
 Predictions count critical strikes only once the Critical Prediction skill is owned; before it they show the fight without crits.
 
 **Super Critical hit**:
@@ -1130,7 +1134,7 @@ One of the Magician's attributes (Might, Weaving, Resonance, Focus, Fortune), ea
 _Avoid_: stat box, talent
 
 **MCrit**:
-A Magician's critical strike: MCrit chance to land, its MAtk times the MCrit factor (×1.5 to start) before MDef.
+A Magician's critical strike: MCrit chance to land, its MAtk less MDef times the MCrit factor (×1.5 to start).
 _Avoid_: magic crit, spell crit
 
 **Armor Penetration**:
@@ -1142,16 +1146,20 @@ A bonus an undead rolls as its hall is made, shown as a pip on it and paid when 
 _Avoid_: loot roll, bonus drop
 
 **Crosshair**:
-A mark that appears on an undead now and then; tapped, the undead takes a free hit without a turn passing. A **Gold Crosshair** hits three times as hard.
+A mark that appears on an undead now and then, once **Zap** is unlocked; tapped, the undead takes a free hit without a turn passing. A **Gold Crosshair** hits three times as hard.
 _Avoid_: target, weak spot
 
 **Potion**:
-A flask that appears on a hall's side tile now and then; tapped, it restores MHP; it is lost when the hall is left.
+A flask that appears on a hall's side tile now and then, once **Spirit Potion** is unlocked; tapped, it restores MHP; it is lost when the hall is left.
 _Avoid_: health pickup, flask
 
 **Ability**:
-One of the Magician's three limited-use spells (Spell Surge, Renewing Rush, Arcane Barrage), unlocked with Spirit, each a charge that comes back a cooldown of turns after it is cast, its buff lasting the next few attacks.
+One of the Magician's three limited-use spells (Spell Surge, Renewing Rush, Arcane Barrage), unlocked with Spirit by Unlock Ability, each a charge that comes back a cooldown of turns after it is cast, its buff lasting the next few attacks.
 _Avoid_: spell, skill, power
+
+**Tap unlock** (Spirit Potion, Zap):
+What Unlock Ability's first and third levels open: not a spell but the potions (Spirit Potion) or crosshairs (Zap) a watching player taps, each taught by a lesson over the hall.
+_Avoid_: passive ability
 
 **Spirit upgrade**:
 A purchase in the Catacomb screen's Spirit menu, each level priced in one rarity of Spirit.
@@ -1217,4 +1225,5 @@ _Avoid_: known tiles, visit map
 - **Builders' room**: the narrative floor 999999, not generated as floors are: a walled room with a torch in each corner and the Divine Relic's chest in the middle.
 - **Story**: the Codex category telling the tale so far, a chapter a section, starting with the Intro once the first climb ends.
 - **Codex**: the in-game reference, opened from the menu, a category a tab; what the player hasn't reached shows as ???.
+- **Hint**: a tip in the Codex's Hints category, revealed as the game opens up (Checkpoint Clears, Checkpoint Mastery); collapsed to its name, with a dot until first read.
 - **Story**: the forest's first lesson after the first climb, telling the world's premise in notes tapped through.

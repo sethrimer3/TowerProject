@@ -9,8 +9,12 @@ A category you haven't reached shows as ??? and can't be chosen, and inside an o
 With the Dev setting Access to Everything on, every category and entry shows.
 Pressing a section's heading collapses or expands it, the chevron at its right showing which.
 An entry with more to tell expands under a + (a − once open); one with a single stat or rank shows it after its name instead.
+A category that opens later than a new profile's first ones wears a red dot on its tab until you open it.
+While anything in the Codex wears a dot, so do the menu's Codex button and the hamburger that holds it.
 
 - **General**: the game's big ideas (the Tower, its floors, cards and ascension, keys and doors, Goals, new towers, the Delve, the Proving Grounds, Missions, Events, Relics, the Shop), Free Daily Gems, with a button to that offer in the Shop, and How to progress, a list of tips for when you're stuck.
+- **Hints**: tips revealed as the game opens up, each collapsed to its name, with a red dot until you first expand it; the tab wears a dot whenever a new hint joins.
+  **Checkpoint Clears** joins once Tower II is open, and **Checkpoint Mastery** once Unlock Warp is claimed.
 - **Story**: the tale so far, a chapter a collapsible section, opened once the first climb has ended: its **Intro** tells of the towers and dungeons, the young adventurer delving to raise their family out of debt, and the Chrono Anchor.
   Its **Training** chapter, the adventurer hiring a trainer with the family's help, joins it once the Trainers skill is owned, and its **Archives** chapter, the adventurer's first look at the Royal Archives, once the Archives skill is; the adventurer's thoughts are in italics.
 - **Currencies**: every currency you've earned, what it's for and, after its name, how much you hold, as *(Have 120)* (Silver only inside a climb).

@@ -50,6 +50,9 @@ export interface DecorSource {
   damp(x: number, y: number): number;
   /** 0..1: how much storage clutter (crates, barrels) is left here. */
   clutter(x: number, y: number): number;
+  /** Tower II's sandstone halls: dry, with drifted sand and old ruins'
+   * leavings (decor-sand.ts) instead of moss, vines and pools. */
+  sand?: boolean;
 }
 
 export type Crate = {
@@ -64,6 +67,10 @@ export type PlantKind = "tuft" | "fern" | "mushrooms" | "sprout" | "pebbles" | "
 export type Plant = { kind: PlantKind; i: number; j: number; variant: number; glow?: boolean; corner?: number };
 export type Blade = { i: number; j: number; h: number; color: number; phase: number; lean: number };
 export type Flower = { i: number; j: number; color: number };
+/** The sandstone halls' leavings: fallen sandstone, broken pottery, an old
+ * urn, dry scrub, a skull or a bone. (i, j) is the root, the bottom middle. */
+export type SandPropKind = "rubble" | "shards" | "urn" | "scrub" | "skull" | "bone";
+export type SandProp = { kind: SandPropKind; i: number; j: number; variant: number; flip: boolean };
 /** A pixel of a vine: tile-local position and palette index (see VINE_COLORS). */
 export type VinePixel = { i: number; j: number; c: number };
 export type Drip = { i: number; j: number; period: number; phase: number };
@@ -83,6 +90,10 @@ export type TileDecor = {
   drip: Drip | null;
   /** Water pixels that catch a moving glint. */
   glints: [number, number][];
+  /** Sandstone halls only (absent elsewhere): per-pixel drifted sand,
+   * level 0..3, and the props lying on it. */
+  sand?: Uint8Array;
+  props?: SandProp[];
   /** Anything to draw at all. */
   empty: boolean;
 };
@@ -120,7 +131,7 @@ export function decorSourceFor(world: Board, seed: number): DecorSource | null {
   return terrain && { ...terrain, seed, torch: torchLookup(world) };
 }
 
-type Terrain = Pick<DecorSource, "key" | "kind" | "lush" | "damp" | "clutter">;
+type Terrain = Pick<DecorSource, "key" | "kind" | "lush" | "damp" | "clutter" | "sand">;
 
 function towerTerrain(world: RoomWorld, seed: number): Terrain {
   const { room, cells, width, height } = world;
@@ -129,10 +140,13 @@ function towerTerrain(world: RoomWorld, seed: number): Terrain {
   const r = (salt: number) => tileRandom(room, salt, seed ^ 0x3ec0);
   const l = 0.08 + 0.84 * Math.pow(r(1), 1.15), d = r(2) < 0.4 ? 0.3 + r(3) * 0.7 : 0, c = 0.25 + r(4) * 0.75;
   const outside = (x: number, y: number) => x < 0 || y < 0 || x >= width || y >= height;
+  // Tower II's sandstone halls are dry: sand drifts in where moss and pools would be.
+  const sand = world.tier === 2;
   return {
-    key: `t:${seed}:${room}`,
+    key: `t:${seed}:${room}${sand ? ":sand" : ""}`,
     kind: (x, y) => (outside(x, y) ? "wall" : cells.get(point(x, y))?.kind ?? "wall"),
-    lush: () => l, damp: () => d, clutter: () => c,
+    lush: () => (sand ? 0 : l), damp: () => (sand ? 0 : d), clutter: () => (sand ? c * 0.6 : c),
+    ...(sand ? { sand } : {}),
   };
 }
 
@@ -172,6 +186,9 @@ const isWall = (k: Kind) => k === "wall";
 const isFixture = (k: Kind) => k === "door" || k === "stairs" || k === "oneway";
 /** Tiles decor may cover: open ground, including under items and enemies. */
 const isGround = (k: Kind) => !isWall(k) && !isFixture(k);
+/** Tiles moss may grow on: open ground, and under doors, so a door opened
+ * shows the moss that was beneath it all along. */
+const isMossy = (k: Kind) => isGround(k) || k === "door";
 
 /** A tile's 8 neighbours as [dx, dy, weight]: diagonals count half. */
 const NEIGHBORS = [-1, 0, 1].flatMap((dy) =>
@@ -467,6 +484,7 @@ function planTile(src: DecorSource, x: number, y: number): TileDecor {
   const at: At = { src, x, y }, kind = src.kind(x, y), lush = src.lush(x, y);
   const d = emptyPlan();
   const grid = lush > 0.02 ? planMoss(at, kind, d) : null;
+  if (src.sand && isMossy(kind)) planSand(at, d);
   if (isGround(kind)) planWater(at, grid, d);
   if (lush > 0.05 && !isFixture(kind)) planVines(at, d);
   if (kind === "floor" && !src.torch(x, y)) planStanding(at, d);
@@ -475,8 +493,8 @@ function planTile(src: DecorSource, x: number, y: number): TileDecor {
 }
 
 function nothingToDraw(d: TileDecor) {
-  const lists = d.crates.length + d.plants.length + d.vines.length + d.flowers.length;
-  return !d.moss && !d.water && !d.thicket && !lists;
+  const lists = d.crates.length + d.plants.length + d.vines.length + d.flowers.length + (d.props?.length ?? 0);
+  return !d.moss && !d.water && !d.thicket && !d.sand && !lists;
 }
 
 /** Moss level 0..3 for a field value, ordered-dithered into the stone. */
@@ -493,7 +511,7 @@ function mossTone({ src, x, y }: At, i: number, j: number) {
 /** Moss on ground or wall. Returns the ground's overgrowth grid, which the
  * water planner uses to keep pools out of dense growth. */
 function planMoss(at: At, kind: Kind, d: TileDecor): Float32Array | null {
-  if (isGround(kind)) return planGroundMoss(at, kind, d);
+  if (isMossy(kind)) return planGroundMoss(at, kind, d);
   if (isWall(kind)) d.moss = wallMoss(at);
   return null;
 }
@@ -533,7 +551,7 @@ const wrapPx = (v: number) => (v + TILE_PX) % TILE_PX;
  * direction opposite `dir`. */
 function mossFace(at: At, dir: (typeof DIRS)[number], moss: Uint8Array) {
   const { src, x, y } = at, fx = x - dir.dx, fy = y - dir.dy;
-  if (!isGround(src.kind(fx, fy))) return;
+  if (!isMossy(src.kind(fx, fy))) return;
   const floorWalls = wallNeighbors(src, fx, fy);
   for (let t = 0; t < TILE_PX; t++) {
     // The floor pixel just across the face.
@@ -690,7 +708,8 @@ function planStanding(at: At, d: TileDecor) {
     d.blades = thicketBlades(rng);
     return;
   }
-  d.plants = floorPlants(at, d, rng);
+  if (at.src.sand) d.props = sandProps(at, d, rng);
+  else d.plants = floorPlants(at, d, rng);
   const web = cobweb(at, rng);
   if (web) d.plants.push(web);
 }
@@ -778,4 +797,55 @@ export function waterAt(src: DecorSource, gx: number, gy: number) {
   if (!d.water) return false;
   const i = gx - x * TILE_PX, j = gy + y * TILE_PX;
   return d.water[j * TILE_PX + i] === 1;
+}
+
+// ---------------------------------------------------------------- sand
+
+/** Sand field thresholds: scattered grains, a thin skin, a deep drift. */
+const SAND_LEVELS = [0.38, 0.5, 0.72];
+
+/** Drifted sand on a sandstone hall's ground: a world-space field that
+ * piles up against walls and in corners, ordered-dithered at its edges. */
+function planSand({ src, x, y }: At, d: TileDecor) {
+  const near = proximityGrid(wallNeighbors(src, x, y)), sand = new Uint8Array(AREA);
+  let any = false;
+  for (let j = 0; j < TILE_PX; j++)
+    for (let i = 0; i < TILE_PX; i++) {
+      const fx = x + (i + 0.5) / TILE_PX, fy = -y + (j + 0.5) / TILE_PX;
+      const field = (fbm(fx / 2.3, fy / 2.3, src.seed ^ 0x5a4d) - 0.6) * 3 + near[j * TILE_PX + i] * 1.1;
+      const v = field + (BAYER[(j & 3) * 4 + (i & 3)] / 16 - 0.5) * 0.12;
+      const level = v > SAND_LEVELS[2] ? 3 : v > SAND_LEVELS[1] ? 2 : v > SAND_LEVELS[0] ? 1 : 0;
+      sand[j * TILE_PX + i] = level;
+      if (level) any = true;
+    }
+  if (any) d.sand = sand;
+}
+
+/** Root positions keep a prop mostly on its tile; the object layer lets a
+ * few pixels spill over a seam. Rubble falls from a wall, so it lies
+ * against one. */
+function sandProps(at: At, d: TileDecor, rng: () => number) {
+  const props: SandProp[] = [];
+  const sides = wallSides(at.src, at.x, at.y), walls = DIRS.filter((q) => sides[q.name]);
+  const sandAt = (i: number, j: number) => d.sand?.[j * TILE_PX + i] ?? 0;
+  const tries = walls.length ? 2 : 1;
+  for (let k = 0; k < tries; k++) {
+    let i = 4 + Math.floor(rng() * 16), j = 7 + Math.floor(rng() * 14);
+    const r = rng(), variant = Math.floor(rng() * 3), flip = rng() < 0.5;
+    let kind: SandPropKind | null = null;
+    if (walls.length && r < 0.16) {
+      kind = "rubble";
+      const wall = walls[Math.floor(rng() * walls.length)];
+      if (wall.name === "n") j = 6 + Math.floor(rng() * 2);
+      else if (wall.name === "s") j = 21 + Math.floor(rng() * 2);
+      else if (wall.name === "w") i = 3 + Math.floor(rng() * 2);
+      else i = 19 + Math.floor(rng() * 2);
+    } else if (r < 0.22) kind = "shards";
+    else if (walls.length && r < 0.27) kind = "urn";
+    else if (sandAt(i, j) >= 2 && r < 0.38) kind = "scrub";
+    else if (r < 0.41) kind = variant ? "bone" : "skull";
+    if (!kind || occupied(d, i, j) || props.some((p) => Math.abs(p.i - i) < 7 && Math.abs(p.j - j) < 6)) continue;
+    props.push({ kind, i, j, variant, flip });
+  }
+  return props.sort((a, b) => a.j - b.j);
 }

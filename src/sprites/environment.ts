@@ -1,3 +1,4 @@
+import type { SandPropKind } from "../render/decor/decor.ts";
 import { kitImage } from "./kit.ts";
 
 /** Native materials and small plants for the optional Classic board kit. */
@@ -6,7 +7,15 @@ export const WATER_SPRITES = ["env-water-deep", "env-water-mid", "env-water-shor
 export const FLOWER_SPRITES = ["env-flower-cyan", "env-flower-violet", "env-flower-rose", "env-flower-gold"] as const;
 export const GLOWCAP_SPRITES = ["env-glowcap-small", "env-glowcap-pair", "env-glowcap-cluster"] as const;
 export const VINE_SPRITES = ["env-vine-leaves", "env-vine-tip"] as const;
-export const ENVIRONMENT_SPRITES = [...MOSS_SPRITES, ...WATER_SPRITES, ...FLOWER_SPRITES, ...GLOWCAP_SPRITES, ...VINE_SPRITES];
+export const SAND_PROP_SPRITES = {
+  rubble: ["sand-rubble-0", "sand-rubble-1", "sand-rubble-2"],
+  shards: ["sand-shards-0", "sand-shards-1", "sand-shards-2"],
+  urn: ["sand-urn-0", "sand-urn-1", "sand-urn-2"],
+  scrub: ["sand-scrub-0", "sand-scrub-1", "sand-scrub-2"],
+  skull: ["sand-skull-0"],
+  bone: ["sand-bone-0", "sand-bone-1", "sand-bone-2"],
+} as const satisfies Record<SandPropKind, readonly string[]>;
+export const ENVIRONMENT_SPRITES = [...MOSS_SPRITES, ...WATER_SPRITES, ...FLOWER_SPRITES, ...GLOWCAP_SPRITES, ...VINE_SPRITES, ...Object.values(SAND_PROP_SPRITES).flat()];
 export const FLOWER_LIGHTS: readonly (readonly number[])[] = [[136, 197, 219], [128, 96, 142], [214, 138, 134], [225, 187, 120]];
 export const GLOWCAP_LIGHT: readonly number[] = [136, 197, 219];
 

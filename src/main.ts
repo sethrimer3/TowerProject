@@ -170,8 +170,8 @@ const mailDialog = new MailDialog(ctx, mail, refreshMail);
 // Tapping the forest's Blacksmith opens the Equipment screen, its Tournament Hall the Tournament page.
 const cardLevelUps = new CardLevelUps(game);
 const overlay = new BoardOverlay(game, renderer, openBlacksmith, () => navigate("tournament"), () => update(), () => enterFromMausoleum(ctx, () => catacombView.open()));
-/** The Catacomb screen, which owns the board while it shows. */
-const catacombView = new CatacombView(ctx, () => overlay.hide());
+/** The Catacomb screen, which owns the board while it shows; the run plays on unseen behind it. */
+const catacombView = new CatacombView(ctx, () => overlay.hide(), () => renderer.catchUp());
 const skillTree = new SkillTreePage(ctx);
 const research = new ResearchPage(ctx);
 const gear = new GearPage(ctx);
@@ -760,6 +760,13 @@ const loop = new FrameLoop({
   background: (time) => {
     catacombView.frame(time);
   },
+  // Behind the Catacombs the run plays on at its speed, drawn and heard by nothing.
+  runBehind: () => catacombView.active && !provingGrounds.active,
+  behind: () => {
+    game.gains.length = 0;
+    game.cues.length = 0;
+  },
+  boosts: (playing) => game.holdBoosts(playing),
   tab: () => tab,
   upgradesFrame: (time) => skillTree.drawParticles(time),
   researchFrame: (time) => research.frame(time),

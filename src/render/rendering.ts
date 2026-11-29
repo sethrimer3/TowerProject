@@ -4,7 +4,7 @@ import { FISHERMAN, LakeWorld } from "../lakeside.ts";
 import { drawLakeGround, drawLakeObjects } from "./lakeside.ts";
 import { forestArrivalPose } from "../forest-arrival.ts";
 import { drawBoardMark } from "../sprites/board-marks.ts";
-import { CHUNK, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
+import { CHUNK, DOOR_OPEN_MS, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
 import { drawFlyers } from "./flyer-art.ts";
 import type { Game, WalkIn } from "../state.ts";
 import type { Tile, Torch } from "../entities.ts";
@@ -25,8 +25,8 @@ import { ambience, surroundingLevels, type Surroundings } from "../ambience.ts";
 import { CloudShadows } from "./cloud-shadows.ts";
 import { MODES } from "../modes.ts";
 import { torchAnimationFrame } from "../sprites/options.ts";
-import { towerTileset } from "../sprites/dungeon.ts";
-import { paintHero, paintTile, paintTorch, type BoardLook } from "./tile-painters.ts";
+import { drawWallOutline, towerTileset } from "../sprites/dungeon.ts";
+import { paintEnemyShadow, paintHero, paintTile, paintTorch, type BoardLook } from "./tile-painters.ts";
 import type { AtmosphereConfig } from "./lighting-pass.ts";
 import { DungeonLight, type LitBoard } from "./dungeon-light.ts";
 import { drawThemedBoard, themedBoardOf } from "./boards/themed-boards.ts";
@@ -41,6 +41,7 @@ import { DEFEAT_MS, drawStruckDown } from "./effects/struck-down.ts";
 import { drawPhoenixSpark, SPARK_MS } from "./effects/phoenix-spark.ts";
 import { AREA_BURST_MS, drawAreaBurst, preloadAreaBurst, drawLevelUp, drawRevive, drawWingedRevive, drawWarpLoot, LEVEL_UP_MS, POINTS_MS, REVIVE_MS, WARP_LOOT_MS } from "./effects/level-up.ts";
 import { drawPoof, POOF_MS } from "./effects/poof.ts";
+import { drawDoorsOpening } from "./effects/door-open.ts";
 import { drawLifespring } from "./effects/lifespring.ts";
 import { drawDilationField } from "./effects/time-dilation.ts";
 import { drawPhantasms } from "./effects/phantasm.ts";
@@ -67,8 +68,9 @@ import { volleyOver } from "../volley.ts";
 import { drawShields } from "./shield-art.ts";
 import { drawChestMarks } from "./chest-marks.ts";
 import type { Dash, ShownTurn } from "../shown.ts";
-import { darknessOf, forEachViewTile, tileTransform, toTileSpace, type FrameContext } from "./render-frame.ts";
+import { contentsAt, darknessOf, forEachViewTile, tileTransform, toTileSpace, type FrameContext } from "./render-frame.ts";
 import { ART_PX, artPixelScale, onArtGrid } from "./pixel-scale.ts";
+import { artScreenPixels, stepZoom, zoomForScale, zoomLook, anchorOffset, clampOffset, zoomSteps } from "./dev-zoom.ts";
 import { gameLook } from "../theme-collection.ts";
 import { usesGameSprites } from "../sprites/style.ts";
 import { spriteRevision } from "../sprites/kit.ts";
@@ -108,9 +110,13 @@ export class Renderer {
    * until the view leaves it or the board changes. Art still loading is
    * retried for a few seconds. */
   groundCache = new TileLayerCache(4, 250, 8000);
-  /** The decor's baked moss, water, vines, and plants, cached the same way
+  /** The decor's baked surface (moss and water), cached the same way
    * (retried every frame until all of it is planned). */
   decorCache = new TileLayerCache(2, 0);
+  /** The decor's baked objects (vines, flowers, plants), a layer of their
+   * own over every tile's surface (and under the crates and wall outlines),
+   * so one spilling past its tile is never cut off by its neighbour. */
+  decorObjectCache = new TileLayerCache(2, 0);
   private worldIds = new WeakMap<object, number>();
   private nextWorldId = 1;
   private light = new DungeonLight();
@@ -143,6 +149,13 @@ export class Renderer {
    * Drawn via the same line as an in-progress walk whenever no walk is
    * actually underway (game.route takes priority when both are set). */
   previewRoute: Array<{ x: number; y: number }> | null = null;
+  /** Dev zoom (render/dev-zoom.ts): screen pixels an art pixel, 0 unzoomed,
+   * and the scale the canvas wears now. */
+  private devZoom = 0;
+  private zoomScale = 1;
+  /** Dev zoom's offset of the canvas in its frame, in CSS pixels. */
+  private zoomX = 0;
+  private zoomY = 0;
   /** The dungeon atmosphere (tint, vignette, torch haze), tunable per renderer. */
   get atmosphere(): AtmosphereConfig {
     return this.light.atmosphere;
@@ -354,6 +367,7 @@ export class Renderer {
       this.drawWeather(f);
       return;
     }
+    this.drawEnemyShadows(f);
     this.drawEachContents(f, f.c);
     const forest = f.look.styledSprites && this.game.world instanceof OutsideWorld && forestSpritesReady();
     if (forest) {
@@ -375,9 +389,13 @@ export class Renderer {
         ...(this.game.world.torches ?? []).filter((t) => t.active && t.x >= f.left - 1 && t.x <= f.left + f.n && t.y >= f.bottom - 1 && t.y <= f.bottom + f.n).map(torchShadowCaster),
       ],
       glow: () => { if (decor) this.decor.drawGlow(f.c, decor, f.darkness); },
-      underContents: () => this.drawFloorFields(f),
+      underContents: () => { this.drawFloorFields(f); this.drawEnemyShadows(f); },
       contents: (ctx) => this.drawEachContents(f, ctx),
-      torches: () => { for (const t of f.torches) this.drawTorchSprite(f.c, f, t); },
+      torches: () => {
+        // A door just opened splits apart over the floor it stood on, under the torches and hero.
+        drawDoorsOpening(f, this.game.doorsOpening, (c, t, x, y) => this.tile(c, f, t, x, y, 1));
+        for (const t of f.torches) this.drawTorchSprite(f.c, f, t);
+      },
       route: () => this.drawRoute(f),
       // Only while the hero has just reached a new floor.
       halo: POSITION_HALOS_ENABLED && f.now - this.arrived < ARRIVAL_GLOW_MS ? (ctx) => this.drawArrivalGlow(ctx, f.now) : undefined,
@@ -395,7 +413,9 @@ export class Renderer {
   private beginFrame(now: number): FrameContext {
     const g = this.game, n = this.density;
     this.snapOnNewBoard(n, now);
-    const battery = g.save.settings.batterySaver, pixelPerfect = g.save.settings.pixelPerfect && !battery, nativePixels = !battery && (pixelPerfect || this.look().styledSprites), box = this.canvas.getBoundingClientRect();
+    const battery = g.save.settings.batterySaver, rect = this.canvas.getBoundingClientRect(), box = { width: rect.width / this.zoomScale };
+    const zoom = this.zoomNow(box.width, n);
+    const pixelPerfect = (g.save.settings.pixelPerfect || !!zoom) && !battery, nativePixels = !battery && (pixelPerfect || this.look().styledSprites);
     // Native sprites always get whole backing pixels per source texel,
     // including on small boards. Pixel-perfect additionally snaps motion
     // to the art grid and allows the higher density cap.
@@ -403,14 +423,21 @@ export class Renderer {
       // Battery saver draws whole canvas pixels a pixel of its art at about
       // one canvas pixel a CSS pixel, a quarter of a phone's usual count.
       width = battery && box.width ? n * BATTERY_GRID * Math.max(1, Math.round(box.width / (n * BATTERY_GRID)))
+        : zoom ? n * ART_PX * zoom.perArtPixel
         : nativePixels && box.width ? n * ART_PX * artPixelScale(box.width * screen, n) : Math.round(box.width * screen),
-      dpr = (nativePixels || battery) && box.width ? width / box.width : screen;
+      // Zoomed, the frame is drawn in canvas pixels (one a CSS pixel), so the
+      // light, glow and shadow layers made at the frame's width are as sharp
+      // as the canvas, and their edges move by a canvas pixel, not a blurred
+      // CSS one, as the torches flicker.
+      dpr = zoom ? 1 : (nativePixels || battery) && box.width ? width / box.width : screen,
+      drawn = zoom ? width : box.width;
     if (this.canvas.width !== width) {
       this.canvas.width = width;
       this.canvas.height = this.canvas.width;
     }
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.size = box.width / n;
+    // A tile's size as shown, which the overlays and taps follow.
+    this.size = rect.width / n;
     const dt = Math.min(0.1, (now - this.last) / 1000 || 0.016);
     this.last = now;
     this.follow(n, dt, now);
@@ -422,9 +449,9 @@ export class Renderer {
     ambience.set("board", battery ? {} : surroundingLevels(this.surroundings()));
     const lunge = lunges(g.fights.encounter, now, g.save.settings.reduceMotion || battery);
     this.enemyLunge = { ...(g.fights.encounter?.to ?? { x: 0, y: 0 }), ...lunge.enemy };
-    const c = this.ctx, s = this.size, outside = !!g.run.outside, settings = g.save.settings;
+    const c = this.ctx, s = drawn / n, outside = !!g.run.outside, settings = g.save.settings;
     c.fillStyle = battery ? "#000" : "#0b1017";
-    c.fillRect(0, 0, box.width, box.width);
+    c.fillRect(0, 0, drawn, drawn);
     const look = this.look(), p = g.run.player;
     const idle = look.styledSprites && look.spriteAnimations && !look.reduceMotion && !g.route.length && !g.fights.encounter && p.hp > 0
       && Math.abs(this.playerX - p.x) < .01 && Math.abs(this.playerY - p.y) < .01;
@@ -432,9 +459,10 @@ export class Renderer {
     const heroIdleFrame = this.heroIdle.frame(now, !!idle, idleKey);
     const snap = (v: number) => (battery ? Math.round(v * BATTERY_GRID) / BATTERY_GRID : pixelPerfect ? onArtGrid(v) : v);
     const f: FrameContext = {
-      c, now, dt, dpr, width: box.width, n, s, left: snap(this.left), bottom: snap(this.bottom),
+      c, now, dt, dpr, width: drawn, n, s, left: snap(this.left), bottom: snap(this.bottom),
       playerX: snap(this.playerX + lunge.hero.dx), playerY: snap(this.playerY + lunge.hero.dy), heroFacing: g.facing,
       world: this.inFlight.board(g.world), look, heroIdleFrame, darkness: darknessOf(g), torches: [], walls: [], glows: [],
+      lunge: this.enemyLunge,
     };
     f.torches = outside ? [] : this.visibleTorches();
     f.walls = outside ? [] : this.visibleWallTiles();
@@ -444,7 +472,85 @@ export class Renderer {
       this.decor.update({ dt, now, hx: this.playerX, hy: this.playerY, tileAt: this.tileAt, reduceMotion: f.look.reduceMotion });
       f.glows.push(...this.decor.glows(f, f.look.styledSprites));
     }
+    this.placeZoom(box.width, zoom?.scale ?? 1);
     return f;
+  }
+  /** Dev zoom's steps for the board as it is laid out now, or null in
+   * Battery saver (or in a test that turns it off). */
+  private zoomBasis(width = this.canvas.getBoundingClientRect().width / this.zoomScale, n = this.density) {
+    const s = this.game.save.settings;
+    if (s.batterySaver || !width || (globalThis as { __noDevZoom?: boolean }).__noDevZoom) return null;
+    return artScreenPixels(width, devicePixelRatio || 1, n);
+  }
+  /** This frame's dev zoom, its step kept within the board's own steps. */
+  private zoomNow(width: number, n: number) {
+    const a = this.zoomBasis(width, n);
+    if (a === null || !this.devZoom) return (this.devZoom = 0), null;
+    const { min, max } = zoomSteps(a);
+    this.devZoom = this.devZoom < min ? 0 : Math.min(max, this.devZoom);
+    return this.devZoom ? zoomLook(this.devZoom, a, n) : null;
+  }
+  /** A client point in CSS pixels from the board frame's inner corner, where the canvas sits unzoomed. */
+  private framePoint(clientX: number, clientY: number) {
+    const frame = this.canvas.parentElement, r = frame?.getBoundingClientRect();
+    return r ? { x: clientX - r.left - frame!.clientLeft, y: clientY - r.top - frame!.clientTop } : { x: clientX, y: clientY };
+  }
+  /** Zooms to `level` keeping the board's point under `clientX, clientY` there. */
+  private zoomAbout(level: number, a: number, clientX: number, clientY: number) {
+    const from = this.devZoom ? this.devZoom / a : 1, to = level ? level / a : 1, p = this.framePoint(clientX, clientY);
+    this.zoomX = anchorOffset(this.zoomX, p.x, from, to);
+    this.zoomY = anchorOffset(this.zoomY, p.y, from, to);
+    this.devZoom = level;
+  }
+  /** Dev zoom one step in (1) or out (-1) about the pointer, as the mouse wheel turns. */
+  zoomStep(dir: 1 | -1, clientX: number, clientY: number) {
+    const a = this.zoomBasis();
+    if (a !== null) this.zoomAbout(stepZoom(this.devZoom, dir, a), a, clientX, clientY);
+  }
+  /** A setter for a pinch: the step nearest `scale` times the zoom it began
+   * from, the board's point first under the fingers' midpoint kept under it
+   * as they move (so two fingers pan too). */
+  zoomPinch(startX: number, startY: number) {
+    const a = this.zoomBasis();
+    if (a === null) return null;
+    const from = this.devZoom ? this.devZoom / a : 1, p = this.framePoint(startX, startY);
+    const u = { x: (p.x - this.zoomX) / from, y: (p.y - this.zoomY) / from };
+    return (scale: number, clientX: number, clientY: number) => {
+      this.devZoom = zoomForScale(from * scale, a);
+      const to = this.devZoom ? this.devZoom / a : 1, q = this.framePoint(clientX, clientY);
+      this.zoomX = q.x - u.x * to;
+      this.zoomY = q.y - u.y * to;
+    };
+  }
+  /** Pans the zoomed board by a drag of `dx, dy` CSS pixels. */
+  panBy(dx: number, dy: number) {
+    this.zoomX += dx;
+    this.zoomY += dy;
+  }
+  /** Whether the wheel and pinches zoom the board (outside Battery saver). */
+  get zoomable() {
+    return this.zoomBasis() !== null;
+  }
+  /** Whether the board is zoomed in, so a drag pans it. */
+  get zoomed() {
+    return this.devZoom > 0;
+  }
+  /** Scales and places the canvas for Dev zoom, inside its frame. */
+  private placeZoom(width: number, scale: number) {
+    const style = this.canvas.style;
+    if (!style) return;
+    this.canvas.parentElement?.classList.toggle("dev-zoom", scale !== 1);
+    const dpr = devicePixelRatio || 1;
+    this.zoomX = clampOffset(this.zoomX, width, scale, dpr);
+    this.zoomY = clampOffset(this.zoomY, width, scale, dpr);
+    if (scale === 1) {
+      if (this.zoomScale !== 1) style.transform = style.transformOrigin = "";
+      this.zoomScale = 1;
+      return;
+    }
+    style.transformOrigin = "0 0";
+    style.transform = `translate(${this.zoomX}px, ${this.zoomY}px) scale(${scale})`;
+    this.zoomScale = scale;
   }
   /** A new run or a step outside resets the camera and hero onto their
    * targets; reaching another Tower floor snaps the hero onto its tile there,
@@ -553,7 +659,22 @@ export class Renderer {
     if (!this.decorOn || !this.decor.key) return;
     const key = this.decor.key + (f.look.styledSprites ? `:kit:${spriteRevision()}` : "");
     this.decorCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites));
+    this.decorObjectCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites, "objects"));
     this.decor.drawGround(f.c, this.decorFrame(f), this.mirroredSprites(f));
+    this.drawWallOutlines(f);
+  }
+  /** The walls' one-pixel outlines again, over the moss and flora. */
+  private drawWallOutlines(f: FrameContext) {
+    const world = this.game.world, wallAt = (x: number, y: number) => world.tile(x, y)?.kind === "wall";
+    forEachViewTile(f, (x, y) => {
+      if (wallAt(x, y)) return;
+      const mask = (wallAt(x, y + 1) ? 1 : 0) | (wallAt(x + 1, y) ? 2 : 0) | (wallAt(x, y - 1) ? 4 : 0) | (wallAt(x - 1, y) ? 8 : 0);
+      if (!mask) return;
+      f.c.save();
+      toTileSpace(f.c, f, x, y);
+      drawWallOutline(f.c, mask);
+      f.c.restore();
+    });
   }
   /** The tiles, torches and hero, for the water to mirror. */
   private mirroredSprites(f: FrameContext): MirroredSprites {
@@ -575,14 +696,26 @@ export class Renderer {
         paint: (c) => paintHero(c, f.heroFacing, f.heroIdleFrame) },
     };
   }
+  /** Each enemy's ground shadow, at the spot it is drawn (a lunge carries it). */
+  private drawEnemyShadows(f: FrameContext) {
+    forEachViewTile(f, (x, y) => {
+      const t = f.world.tile(x, y);
+      if (t.kind !== "enemy" || !t.enemy) return;
+      const at = contentsAt(f, x, y);
+      f.c.save();
+      toTileSpace(f.c, f, at.x, at.y);
+      paintEnemyShadow(f.c, t.enemy, f.look.legacyEnemies);
+      f.c.restore();
+    });
+  }
   /** Doors, stairs, items, and enemies, drawn onto `ctx`. */
   private drawEachContents(f: FrameContext, ctx: CanvasRenderingContext2D) {
     forEachViewTile(f, (x, y) => {
       const t = f.world.tile(x, y);
       if (t.kind === "wall" || t.kind === "floor") return;
-      const lunge = this.enemyLunge, leaning = x === lunge.x && y === lunge.y;
+      const at = contentsAt(f, x, y);
       ctx.save();
-      toTileSpace(ctx, f, leaning ? x + lunge.dx : x, leaning ? y + lunge.dy : y);
+      toTileSpace(ctx, f, at.x, at.y);
       this.tile(ctx, f, t, x, y, 1);
       ctx.restore();
     });
@@ -600,12 +733,12 @@ export class Renderer {
     if (g.world instanceof OutsideWorld && g.world.blacksmith) drawBlacksmith(c, g.world.entranceX, f.look.styledSprites,
       f.now, g.save.settings.spriteAnimations && !f.look.reduceMotion);
     if (g.world instanceof OutsideWorld && g.world.hall) drawTournamentHall(c, g.world.entranceX, f.look.styledSprites);
-    if (g.world instanceof OutsideWorld && g.world.mausoleum) drawMausoleum(c, g.world.entranceX);
+    if (g.world instanceof OutsideWorld && g.world.mausoleum) drawMausoleum(c, g.world.entranceX, f.now, f.look.reduceMotion);
     c.restore();
   }
   private drawRoute(f: FrameContext) {
     this.routePath.update(this.game.shownPath, this.previewRoute, this.game.run.player, f.dt);
-    this.routePath.draw(f);
+    this.routePath.draw(f, this.game.moveRate, this.game.save.settings.legacyHighlight);
   }
   private forestFoliage = new ForestFoliage();
   private cloudShadows = new CloudShadows();
@@ -637,6 +770,26 @@ export class Renderer {
     const g = this.game, p = g.run.player, outside = !!g.run.outside;
     const board = `${g.mode}:${g.run.seed}:${outside}:${g.atLake}:${g.inDivineRoom}:${g.mode === "tower" ? g.run.height : 0}`;
     return { x: p.x, y: p.y, board, footsteps: outside || !g.autoClimbs };
+  }
+  /** Back on the board after the run played on unseen behind another
+   * screen (the Catacombs): the hero and camera stand where the run is now,
+   * and what happened meanwhile neither rises nor sounds. */
+  catchUp() {
+    const g = this.game, p = this.heroSpot, n = this.density;
+    this.playerX = p.x;
+    this.playerY = p.y;
+    this.turnSeen = g.turnShown;
+    this.turnStart = -Infinity;
+    this.dashed = g.dash;
+    this.echoes.clear();
+    if (this.followsHero) this.camera.reset({ x: p.x + 0.5, y: p.y + 0.5 }, this.cameraView(n));
+    const t = this.target(n);
+    this.bottom = t.bottom;
+    this.left = t.left;
+    g.gains.length = 0;
+    g.cues.length = 0;
+    this.popups.seen(g.lastHeal);
+    this.sounds.restart();
   }
   /** Stills the board's lasting sounds while it isn't showing. */
   hush() {
@@ -954,6 +1107,8 @@ export class Renderer {
       now - g.levelUpAt >= LEVEL_UP_MS + POINTS_MS && g.fights.revivedAt.every((at) => now - at >= REVIVE_MS) && g.fights.struckDown.every((at) => now - at >= DEFEAT_MS) && g.fights.sparkedAt.every((at) => now - at >= SPARK_MS) &&
       g.areaBursts.every((b) => now - b.at >= AREA_BURST_MS) && (!g.warpLooted || now - g.warpLooted.at >= WARP_LOOT_MS) &&
       (!g.summoned || now - g.summoned.at >= POOF_MS) && g.smitten.every((s) => now - s.at >= SMITE_MS) && (!g.vanished || now - g.vanished.at >= POOF_MS) && (!g.bombed || now - g.bombed.at >= EXPLOSION_MS) &&
+      g.doorsOpening.every((d) => now - d.at >= DOOR_OPEN_MS) &&
+      
       (!sparkle || now - sparkle.at >= GEM_SPARKLE_MS) && (!scarab || now - scarab.at >= GEM_SPARKLE_MS) && (!g.volley || volleyOver(g.volley, now)) && this.inFlight.over(now) &&
       (!POSITION_HALOS_ENABLED || g.save.settings.reduceMotion || !this.boosts.length) &&
       this.familiars.over(now, g.familiarView, g.save.settings.reduceMotion) &&
@@ -990,13 +1145,14 @@ export class Renderer {
     paintHero(c);
   }
   position(clientX: number, clientY: number) {
-    const r = this.canvas.getBoundingClientRect();
+    // The canvas's box as shown, so a tap lands right while Dev zoom scales it.
+    const r = this.canvas.getBoundingClientRect(), size = r.width / this.density || this.size;
     return {
-      x: Math.floor((clientX - r.left) / this.size + this.left),
+      x: Math.floor((clientX - r.left) / size + this.left),
       y: Math.floor(
         this.bottom +
           this.density -
-          (clientY - r.top) / this.size,
+          (clientY - r.top) / size,
       ),
     };
   }

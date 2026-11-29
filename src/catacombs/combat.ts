@@ -4,7 +4,7 @@
 import { snap } from "../exact.ts";
 import { INGOTS, SPIRIT_RARITIES, undeadRewards, type IngotId, type SpiritRarity } from "./catalog.ts";
 import { magician, type Magician } from "./magic.ts";
-import { SURGE_CRIT, SURGE_MATK } from "./abilities.ts";
+import { surgeStats } from "./abilities.ts";
 import { drawing, type CatacombSave } from "./state.ts";
 
 /** What turns and taps earned, summed: MXP, Lore (for `save.cells`), Spirit
@@ -21,37 +21,51 @@ export const noGains = (): CatacombGains => ({
 });
 
 /** The Magician as it strikes now: Spell Surge's MAtk and MCrit damage
- * while its buff lasts. */
+ * (with its Spirit upgrade) while its buff lasts. */
 export function striking(c: CatacombSave): Magician {
   const m = magician(c);
-  return c.buffs.surge > 0 ? { ...m, matk: snap(m.matk * SURGE_MATK), critFactor: snap(m.critFactor + SURGE_CRIT) } : m;
+  if (c.buffs.surge <= 0) return m;
+  const s = surgeStats(c);
+  return { ...m, matk: snap(m.matk * s.matk), critFactor: snap(m.critFactor + s.crit) };
 }
 
 /** An undead's MDef past the Magician's Armor Penetration: the percent
  * first, then the flat. */
 export const pierced = (mdef: number, m: Magician) => Math.max(0, snap((mdef * (100 - m.armorPenPercent)) / 100 - m.armorPen));
 
-/** A strike's damage on MDef `mdef`: MAtk, times the MCrit factor if it
- * crits (before MDef, as the Tower's crits), less the MDef left. */
+/** A strike's damage on MDef `mdef`: MAtk less the MDef left, then times
+ * the MCrit factor if it crits and `share` (Arcane Barrage's), as the Tower's
+ * crits multiply what gets past DEF. MAtk at or under the MDef does nothing. */
 export const hitFor = (m: Magician, mdef: number, crit: boolean, share = 1) =>
-  Math.max(0, snap(m.matk * share * (crit ? m.critFactor : 1) - pierced(mdef, m)));
+  snap(Math.max(0, snap(m.matk - pierced(mdef, m))) * share * (crit ? m.critFactor : 1));
 
 /** Rolls whether a strike crits, on the saved MCrit stream (no draw at 0%). */
 export const rollCrit = (c: CatacombSave, m: Magician) => m.critChance > 0 && drawing(c, "crits", (rng) => rng() * 100 < m.critChance);
 
+/** What a Loot Drop of `amount` (none: 1) multiplies Spirit by: its amount
+ * and Loot Drop Gain's addition. */
+export const lootFactor = (m: Magician, amount: number | undefined) => (amount ? snap(amount + m.lootGain) : 1);
+
+/** What beating an undead paid, for the board's drops: its MXP and Spirit
+ * (of `rarity`), and the MHP its MHP Drop restored. */
+export type Paid = { mxp: number; spirit: number; rarity: SpiritRarity; mhp: number };
+
 /** Slot `i`'s undead is beaten: it pays its MXP and Spirit (times its
  * strength, the Magician's gains and its MXP and Loot Drops), its Speed
  * Drop's attacks and its MHP Drop, and leaves its slot. Its slot is never
- * before the run's next target, so the target index still holds. */
-export function defeat(c: CatacombSave, i: number, gains: CatacombGains) {
+ * before the run's next target, so the target index still holds. Returns
+ * what it paid. */
+export function defeat(c: CatacombSave, i: number, gains: CatacombGains): Paid {
   const run = c.run!, slot = run.slots[i]!, r = undeadRewards(slot.id, slot.strength), m = magician(c), d = slot.drops ?? {};
-  const mxp = snap(r.mxp * m.mxpGain * (d.mxp ?? 1)), spirit = snap(r.spirit * m.spiritGain * (d.loot ?? 1));
+  const mxp = snap(r.mxp * m.mxpGain * (d.mxp ?? 1)), spirit = snap(r.spirit * m.spiritGain * lootFactor(m, d.loot));
   c.mxp = snap(c.mxp + mxp);
   gains.mxp = snap(gains.mxp + mxp);
   c.spirit[r.rarity] = snap(c.spirit[r.rarity] + spirit);
   gains.spirit[r.rarity] = snap(gains.spirit[r.rarity] + spirit);
   if (d.speed) { c.speed += d.speed; gains.speed += d.speed; }
+  const before = run.hero.mhp;
   if (d.mhp) run.hero.mhp = Math.min(m.mhp, snap(run.hero.mhp + d.mhp));
   gains.kills++;
   run.slots[i] = null;
+  return { mxp, spirit, rarity: r.rarity, mhp: snap(run.hero.mhp - before) };
 }

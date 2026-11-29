@@ -124,10 +124,12 @@ export function drawDungeonFrame(c: CanvasRenderingContext2D, image: SpriteImage
 
 const wallImages = new Map<string, HTMLCanvasElement>();
 /** Compose at native resolution before scaling: clipping directly into a
- * fractional-size ground cache can leave hairlines between pixel clusters. */
-export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[] = [], profile?: DungeonWallProfile, detail?: DungeonDetail, preview?: DungeonTileset): boolean {
-  if (!tile.wall || !profile || profile.depth === 2 || typeof document === "undefined") return paintDungeonGround(c, tile, diagonals, profile, undefined, undefined, preview);
-  const tone = themeAt(tile.mode, tile.height, tile.x, tile.y, tile.seed).decor;
+ * fractional-size ground cache can leave hairlines between pixel clusters.
+ * The Lab may pin a palette while preserving the live material joins. */
+export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[] = [], profile?: DungeonWallProfile, detail?: DungeonDetail, preview?: DungeonTileset, previewTone?: number): boolean {
+  const tone = previewTone ?? themeAt(tile.mode, tile.height, tile.x, tile.y, tile.seed).decor;
+  if (!tile.wall || !profile || profile.depth === 2 || typeof document === "undefined")
+    return paintDungeonGround(c, tile, diagonals, tone, profile, undefined, undefined, preview);
   const set = towerTileset(tile.mode, tile.tier);
   const detailImage = detail && !set && !preview ? kitImage(dungeonDetailId(dungeonMaterial(tile.mode, tile.x, tile.y, tile.seed), tone)) : null;
   const n = tile.neighbors;
@@ -138,7 +140,7 @@ export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile
   if (!canvas) {
     canvas = document.createElement("canvas"); canvas.width = canvas.height = 24;
     const ctx = canvas.getContext("2d");
-    if (!ctx || !paintDungeonGround(ctx, tile, diagonals, profile, detailImage ? detail : undefined, detailImage, preview)) return false;
+    if (!ctx || !paintDungeonGround(ctx, tile, diagonals, tone, profile, detailImage ? detail : undefined, detailImage, preview)) return false;
     if (wallImages.size >= 512) wallImages.clear();
     wallImages.set(key, canvas);
   }
@@ -149,9 +151,9 @@ export function drawDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile
 /** Four quiet floors, six variants of sixteen wall shapes, and corners.
  * South-facing facades occupy eight pixels; north/side lips are shallow.
  * Everything stays inside the existing tile and collision footprint. */
-function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[], profile?: DungeonWallProfile,
+function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diagonals: readonly DungeonDiagonal[], tone: number, profile?: DungeonWallProfile,
   detail?: DungeonDetail, detailImage?: SpriteImage | null, preview?: DungeonTileset) {
-  const { mode, height, x, y, seed } = tile, tone = themeAt(mode, height, x, y, seed).decor;
+  const { mode, x, y, seed } = tile;
   const images = imagesFor(mode, tone, tile.tier, preview);
   if (!images) return false;
   const material = dungeonMaterial(mode, x, y, seed);
@@ -198,32 +200,30 @@ function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diag
       c.clip(); surface(frame); c.restore();
     }
   } else surface(frame);
-  if (tile.wall && (!profile || profile.depth === 0)) {
-    for (let corner = 0; corner < 4; corner++) {
-      const diagonal = diagonals[corner];
-      // A diagonal opening meets either two joined sides (concave) or two
-      // exposed sides (convex); a straight side keeps its existing lip.
-      const [a, b] = [[1, 8], [1, 2], [4, 2], [4, 8]][corner];
-      if (diagonal && diagonal !== "wall" && !!(mask & a) === !!(mask & b))
-        drawDungeonFrame(c, image, DUNGEON_CORNER_FRAME + corner);
-    }
-  }
   if (!tile.wall && mask) {
     drawDungeonFrame(c, edges, DUNGEON_CONTACT_FRAME + mask);
-    // A one-pixel outline along each side a wall stands on, drawn on the
-    // floor's own side: orthogonal only, so a wall's outer corner (a wall
-    // only diagonal to this tile) is never filled, like a sprite's rim.
-    c.fillStyle = WALL_OUTLINE;
-    if (mask & 1) c.fillRect(0, 0, 24, 1);
-    if (mask & 2) c.fillRect(23, 0, 1, 24);
-    if (mask & 4) c.fillRect(0, 23, 24, 1);
-    if (mask & 8) c.fillRect(0, 0, 1, 24);
+    drawWallOutline(c, mask);
   }
   return true;
 }
 
 /** The walls' outline: the same near-black as the enemies' own. */
 const WALL_OUTLINE = "#0b0a0e";
+
+/** A one-pixel outline along each side of a floor tile that a wall stands
+ * on (`mask`: 1 north, 2 east, 4 south, 8 west), drawn on the floor's own
+ * side in tile space: orthogonal only, so a wall's outer corner (a wall
+ * only diagonal to this tile) is never filled, like a sprite's rim. The
+ * ground draws it, and the board draws it again over the decor, so moss
+ * and flora never cover it. */
+export function drawWallOutline(c: CanvasRenderingContext2D, mask: number) {
+  if (!mask) return;
+  c.fillStyle = WALL_OUTLINE;
+  if (mask & 1) c.fillRect(0, 0, 24, 1);
+  if (mask & 2) c.fillRect(23, 0, 1, 24);
+  if (mask & 4) c.fillRect(0, 23, 24, 1);
+  if (mask & 8) c.fillRect(0, 0, 1, 24);
+}
 
 const floorImages = new Map<string, HTMLCanvasElement>();
 /** The literal selected floor PNG texels for torch relief, not the old

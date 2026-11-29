@@ -63,6 +63,17 @@ export class BoardSounds {
 
   constructor(private play: (cue: BoardCue) => void) {}
 
+  /** Hears the board afresh, as when it first shows: whatever is on it
+   * then has already happened (the run played on unseen). */
+  restart() {
+    this.started = false;
+    this.fight = null;
+    this.volley = null;
+    this.queued = [];
+    this.timed = [];
+    this.hero = null;
+  }
+
   update(heard: Heard, now: number) {
     if (!this.started) {
       // Whatever is on the board as it first shows has already happened.

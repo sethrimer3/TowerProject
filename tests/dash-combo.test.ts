@@ -13,12 +13,12 @@ const rat = (hp = 1): Enemy => ({ name: "rat", hp, attack: 1, defense: 0, tier: 
 const foe = (hp?: number): Tile => ({ kind: "enemy", enemy: rat(hp) });
 
 /** A Tower corridor along the bottom row, the hero at its west end with ATK
- * 10: `cells` puts what stands on it by x, the rest is floor. Dash and its
- * research are owned, and Dash Combo unless `skill` is false. */
-function corridor(cells: Record<number, Tile>, skill = true) {
+ * 10: `cells` puts what stands on it by x, the rest is floor. Dash and
+ * `levels` of its research are owned, and Dash Combo unless `skill` is false. */
+function corridor(cells: Record<number, Tile>, skill = true, levels = 25) {
   const g = new Game(playedSave());
   g.save.upgrades.dash = 1;
-  g.save.archives.levels.dash = 25;
+  g.save.archives.levels.dash = levels;
   if (skill) g.save.upgrades.dashCombo = 1;
   const w = g.world as RoomWorld;
   w.cells = new Map();
@@ -40,9 +40,24 @@ test("Dash Combo is a 1 Breakthrough skill split off Dash, down and left of it",
   assert.ok(skillAvailable("dashCombo", { ...levels, dash: 1 }));
 });
 
-test("a dash that lands beside an enemy starts the combo, and the fight next turn strikes at +20%", () => {
+test("a dash that reaches its enemy starts the combo, and the fight that same turn strikes at +20%", () => {
   // 11 HP takes 2 strikes of ATK 10, and 1 of ATK 12.
   const g = corridor({ 5: foe(11) });
+  g.autoTurn();
+  assert.equal(g.world.tile(5, 0).kind, "floor", "the dash goes on into the rat");
+  assert.equal(g.run.player.hp, 100, "felled by the first strike, before it struck back");
+  assert.equal(g.run.player.attack, 10, "the hero's own ATK is untouched");
+  assert.equal(g.comboShown, 1);
+  assert.deepEqual(g.run.combo, { next: 2, idle: 0 });
+  const plain = corridor({ 5: foe(11) }, false);
+  plain.autoTurn();
+  assert.equal(plain.run.combo, undefined, "nothing without the skill");
+  assert.ok(plain.run.player.hp < 100, "two strikes, and one back");
+});
+
+test("a dash with no tile left that lands beside an enemy starts the combo, and the fight next turn strikes at +20%", () => {
+  // Three tiles dashed after the first step end on x = 4, beside the rat.
+  const g = corridor({ 5: foe(11) }, true, 3);
   g.autoTurn();
   assert.equal(g.run.player.x, 4, "the dash stops before the rat");
   assert.deepEqual(g.run.combo, { next: 1, idle: 1 });
@@ -53,7 +68,7 @@ test("a dash that lands beside an enemy starts the combo, and the fight next tur
   assert.equal(g.run.player.attack, 10, "the hero's own ATK is untouched");
   assert.equal(g.comboShown, 1);
   assert.deepEqual(g.run.combo, { next: 2, idle: 0 });
-  const plain = corridor({ 5: foe(11) }, false);
+  const plain = corridor({ 5: foe(11) }, false, 3);
   plain.autoTurn();
   plain.autoTurn();
   assert.equal(plain.run.combo, undefined, "nothing without the skill");
@@ -62,7 +77,7 @@ test("a dash that lands beside an enemy starts the combo, and the fight next tur
 
 test("a fight within two turns of the last raises the Combo, and two turns without one end it", () => {
   // Next turn, then the second turn after: each fight's ATK rises with the Combo.
-  const g = corridor({ 5: foe(11), 6: foe(13), 8: foe(15), 11: foe() });
+  const g = corridor({ 5: foe(11), 6: foe(13), 8: foe(15), 11: foe() }, true, 3);
   g.autoTurn();
   g.autoTurn();
   step(g);
@@ -112,7 +127,7 @@ test("only a dash starts a combo: a walked fight doesn't", () => {
 });
 
 test("a dash beside an enemy the hero then leaves alone is gone after that turn, never shown", () => {
-  const g = corridor({ 5: foe() });
+  const g = corridor({ 5: foe() }, true, 3);
   g.autoTurn();
   assert.ok(g.run.combo);
   step(g, -1);
@@ -120,7 +135,8 @@ test("a dash beside an enemy the hero then leaves alone is gone after that turn,
 });
 
 test("a dash that lands beside an enemy on a chain's last turn starts it again at 1", () => {
-  const g = corridor({ 1: foe(), 8: foe() });
+  // From x = 2, a step and four dashed tiles end on x = 7, beside the rat.
+  const g = corridor({ 1: foe(), 8: foe() }, true, 4);
   g.run.combo = { next: 4, idle: 1 };
   step(g);
   assert.equal(g.run.combo?.next, 5);

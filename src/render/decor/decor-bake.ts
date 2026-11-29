@@ -1,11 +1,25 @@
 import { tileRandom } from "../../random.ts";
-import { drawKit, kitImage, spriteRevision } from "../../sprites/kit.ts";
-import { environmentPixels, FLOWER_SPRITES, GLOWCAP_SPRITES, VINE_SPRITES, WATER_SPRITES, type SpritePixels } from "../../sprites/environment.ts";
-import { FLOWER_COLORS, TILE_PX, tileKey, valueNoise, type DecorSource, type Flower, type Plant, type PlantKind, type TileDecor } from "./decor.ts";
+import { drawKit, kitImage, spriteRevision, type SpriteImage } from "../../sprites/kit.ts";
+import { environmentPixels, FLOWER_SPRITES, GLOWCAP_SPRITES, SAND_PROP_SPRITES, VINE_SPRITES, WATER_SPRITES, type SpritePixels } from "../../sprites/environment.ts";
+import { paintSand, paintSandProps, sandPropFlipped } from "./decor-sand.ts";
+import { FLOWER_COLORS, TILE_PX, tileKey, valueNoise, type DecorSource, type Flower, type Plant, type PlantKind, type SandProp, type TileDecor } from "./decor.ts";
 
-/** Bakes a tile's static decor (moss, water, vines, flowers, plants) into a
- * 24x24 image once, so the renderer can cache it with the rest of the
- * ground. Only the live parts (decor-render.ts) are drawn every frame. */
+/** Bakes a tile's static decor into images once, so the renderer can cache
+ * it with the rest of the ground. Only the live parts (decor-render.ts) are
+ * drawn every frame.
+ *
+ * A tile bakes in two layers. The surface (moss, water) fills exactly its
+ * own 24x24 square. Its objects (vines' leaves, flowers, plants, cobwebs)
+ * bake onto a larger canvas reaching OBJECT_MARGIN pixels past each edge,
+ * so a plant rooted near a seam spills onto its neighbour instead of being
+ * cut off. The renderer lays every tile's surface first and every tile's
+ * objects after, so no neighbour's moss paints over the overhang. */
+
+/** How far past each edge of its tile an object may spill, in tile pixels. */
+export const OBJECT_MARGIN = 8;
+/** The side of an object layer's canvas. */
+export const OBJECT_SIDE = TILE_PX + 2 * OBJECT_MARGIN;
+export type DecorLayerKind = "surface" | "objects";
 
 export type Rgba = readonly [number, number, number, number];
 /** Moss by [tone][level]: yellow-green and blue-green mats. */
@@ -27,7 +41,7 @@ const WATER_BANK: Rgba = [12, 34, 52, 0.94];
 const WATER_SHEEN: Rgba = [96, 160, 190, 0.7];
 const WET_STONE: Rgba = [0, 0, 0, 0.22];
 
-/** Caches each tile's baked image (null when it has nothing to draw). */
+/** Caches each tile's baked layers (null when one has nothing to draw). */
 export class DecorBaker {
   private bakes = new Map<number, HTMLCanvasElement | null>();
   private styleKey = "";
@@ -36,29 +50,52 @@ export class DecorBaker {
     this.bakes.clear();
   }
 
-  bake(src: DecorSource, x: number, y: number, d: TileDecor, styled = false) {
+  /** Tile (x, y)'s `layer`: the surface is TILE_PX square, the objects
+   * OBJECT_SIDE square with the tile's own square OBJECT_MARGIN in. */
+  bake(src: DecorSource, x: number, y: number, d: TileDecor, styled = false, layer: DecorLayerKind = "surface") {
     const styleKey = styled ? `kit:${spriteRevision()}` : "original";
     if (this.styleKey !== styleKey) { this.clear(); this.styleKey = styleKey; }
-    const key = tileKey(x, y);
+    const key = tileKey(x, y) * 2 + (layer === "objects" ? 1 : 0);
     if (this.bakes.has(key)) return this.bakes.get(key)!;
     if (typeof document === "undefined") return null;
+    const objects = layer === "objects", margin = objects ? OBJECT_MARGIN : 0, side = TILE_PX + 2 * margin;
     const cv = document.createElement("canvas");
-    cv.width = cv.height = TILE_PX;
+    cv.width = cv.height = side;
     const ctx = cv.getContext("2d");
     if (!ctx) return null;
-    const img = ctx.createImageData(TILE_PX, TILE_PX);
+    const img = ctx.createImageData(side, side);
     // Keep the procedural plant until its replacement really is ready.
     // Image loads change the revision and invalidate both bake caches.
-    const replacements = new Set(styled ? d.plants.filter(p => kitImage(kitPlantId(p))) : []);
-    const flowers = new Set(styled ? d.flowers.filter(f => kitImage(FLOWER_SPRITES[f.color])) : []);
-    if (!paintTile(new TilePixels(img.data, src, x, y, styled), d, replacements, flowers)) {
+    const replacements = new Set(styled && objects ? d.plants.filter(p => kitImage(kitPlantId(p))) : []);
+    const flowers = new Set(styled && objects ? d.flowers.filter(f => kitImage(FLOWER_SPRITES[f.color])) : []);
+    const sandSprites = new Map<SandProp, SpriteImage>();
+    if (styled && objects) for (const prop of d.props ?? []) {
+      const variants = SAND_PROP_SPRITES[prop.kind];
+      const image = kitImage(variants[prop.variant % variants.length]!);
+      if (image) sandSprites.set(prop, image);
+    }
+    const tp = new TilePixels(img.data, src, x, y, styled, margin);
+    const drew = objects ? paintObjects(tp, d, replacements, flowers, sandSprites) : paintSurface(tp, d);
+    if (!drew) {
       this.bakes.set(key, null);
       return null;
     }
     ctx.putImageData(img, 0, 0);
-    for (const f of flowers) paintKitFlower(ctx, f);
-    for (const p of replacements) paintKitPlant(ctx, p);
-    if (this.bakes.size > 3000) this.bakes.clear();
+    if (objects) {
+      ctx.save();
+      ctx.translate(margin, margin);
+      for (const f of flowers) paintKitFlower(ctx, f);
+      for (const p of replacements) paintKitPlant(ctx, p);
+      if (sandSprites.size) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        notOnWalls(ctx, src, x, y, margin);
+        for (const [prop, image] of sandSprites) paintKitSandProp(ctx, prop, image);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    if (this.bakes.size > 6000) this.bakes.clear();
     this.bakes.set(key, cv);
     return cv;
   }
@@ -66,9 +103,20 @@ export class DecorBaker {
 
 /** One tile's RGBA pixels, with the tile's world position for the noise
  * that textures moss and water. */
-class TilePixels {
+export class TilePixels {
   private textures = new Map<string, SpritePixels | null>();
-  constructor(private px: Uint8ClampedArray, readonly src: DecorSource, private x: number, private y: number, private styled: boolean) {}
+  /** The buffer's side: the tile and `margin` pixels past each edge. */
+  private side: number;
+  constructor(private px: Uint8ClampedArray, readonly src: DecorSource, readonly x: number, readonly y: number, private styled: boolean,
+    private margin = 0) {
+    this.side = TILE_PX + 2 * margin;
+  }
+
+  /** Whether tile-local pixel (i, j) lies in the buffer. */
+  private inside(i: number, j: number) {
+    const m = this.margin;
+    return i >= -m && j >= -m && i < TILE_PX + m && j < TILE_PX + m;
+  }
 
   texture(id: string) {
     if (!this.styled) return null;
@@ -85,17 +133,17 @@ class TilePixels {
   stamp(texture: SpritePixels, x: number, y: number, water: Uint8Array | null) {
     for (let j = 0; j < texture.height; j++) for (let i = 0; i < texture.width; i++) {
       const k = (j * texture.width + i) * 4, a = texture.data[k + 3];
-      if (!a || !inTile(x + i, y + j) || water?.[(y + j) * TILE_PX + x + i] === 1) continue;
+      if (!a || !this.inside(x + i, y + j) || (inTile(x + i, y + j) && water?.[(y + j) * TILE_PX + x + i] === 1)) continue;
       this.blend(x + i, y + j, [texture.data[k], texture.data[k + 1], texture.data[k + 2], a / 255]);
     }
   }
 
-  /** Source-over blend of color `c` into pixel (i, j); off-tile pixels are skipped. */
+  /** Source-over blend of color `c` into pixel (i, j); pixels off the buffer are skipped. */
   blend(i: number, j: number, c: Rgba, alpha = 1) {
-    if (!inTile(i, j)) return;
+    if (!this.inside(i, j)) return;
     const a = c[3] * alpha;
     if (a <= 0) return;
-    const px = this.px, k = (j * TILE_PX + i) * 4, da = px[k + 3] / 255, oa = a + da * (1 - a);
+    const px = this.px, k = ((j + this.margin) * this.side + i + this.margin) * 4, da = px[k + 3] / 255, oa = a + da * (1 - a);
     for (let ch = 0; ch < 3; ch++) px[k + ch] = (c[ch] * a + px[k + ch] * da * (1 - a)) / oa;
     px[k + 3] = oa * 255;
   }
@@ -117,14 +165,54 @@ class TilePixels {
 
 const inTile = (i: number, j: number) => i >= 0 && j >= 0 && i < TILE_PX && j < TILE_PX;
 
-/** Paints every static layer; false when nothing was drawn. */
-function paintTile(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, flowers: Set<Flower>) {
+/** Paints the surface (sand, water, then moss); false when nothing was drawn. */
+function paintSurface(tp: TilePixels, d: TileDecor) {
+  const sand = d.sand ? paintSand(tp, d.sand) : false;
   const water = d.water ? paintWater(tp, d.water) : false;
   const moss = d.moss ? paintMoss(tp, d.moss) : false;
+  return sand || water || moss;
+}
+
+/** Paints the objects (vines, flowers, plants, sandstone props), which may spill past the
+ * tile; false when there are none. The PNG flowers and plants in
+ * the replacement sets are drawn afterwards, by the baker. */
+function paintObjects(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, flowers: Set<Flower>, sandSprites: ReadonlyMap<SandProp, SpriteImage>) {
   paintVines(tp, d);
   for (const f of d.flowers) if (!flowers.has(f)) paintFlower(tp, f);
   for (const p of d.plants) if (!replacements.has(p)) PLANTS[p.kind](tp, p);
-  return water || moss || d.vines.length + d.flowers.length + d.plants.length > 0;
+  if (d.props) paintSandProps(tp, d.props.filter(prop => !sandSprites.has(prop)));
+  return d.vines.length + d.flowers.length + d.plants.length + (d.props?.length ?? 0) > 0;
+}
+
+/** Clips to the tile and the margin strips of its neighbours that aren't
+ * walls, so a prop spilling over a seam tucks under a wall instead of
+ * lying on it. Tile-local coordinates, `margin` pixels past each edge. */
+function notOnWalls(c: CanvasRenderingContext2D, src: DecorSource, x: number, y: number, margin: number) {
+  const span = (d: number): [number, number] => (d < 0 ? [-margin, margin] : d > 0 ? [TILE_PX, margin] : [0, TILE_PX]);
+  c.beginPath();
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) {
+      // Screen rows grow southward while world y grows north.
+      if ((dx || dy) && src.kind(x + dx, y - dy) === "wall") continue;
+      const [left, w] = span(dx), [top, h] = span(dy);
+      c.rect(left, top, w, h);
+    }
+  c.clip();
+}
+
+/** One image pixel per tile pixel, with its padded baseline on the planned root. */
+function paintKitSandProp(c: CanvasRenderingContext2D, prop: SandProp, image: SpriteImage) {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const top = prop.j - height + 1;
+  if (!sandPropFlipped(prop)) {
+    c.drawImage(image, prop.i - width / 2, top);
+    return;
+  }
+  c.save();
+  c.translate(prop.i, top);
+  c.scale(-1, 1);
+  c.drawImage(image, -width / 2, 0);
+  c.restore();
 }
 
 /** Twelve native pixels, painted 1:1 on the tile's existing 24-pixel grid. */

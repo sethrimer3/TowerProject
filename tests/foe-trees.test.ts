@@ -158,11 +158,10 @@ test("an enemy card's Surprise Attack adds to ENEMY's chance against its enemies
     return g;
   };
   const g = corridor({ nonBossEnemy: { nonBossEnemySurpriseAttack: 100 } });
-  g.autoTurn();
+  // The dash reaches the rat, so the fight is that same turn.
   g.autoTurn();
   assert.match(g.message, /^Surprise Attack · /);
   const other = corridor({ nonBossEnemy: { nonBossEnemySurpriseAttack: 100 } }, "boss");
-  other.autoTurn();
   other.autoTurn();
   assert.doesNotMatch(other.message, /Surprise/, "NON-BOSS's chance is against non-boss enemies only");
 });

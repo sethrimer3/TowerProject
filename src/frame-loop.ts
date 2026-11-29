@@ -2,6 +2,7 @@ import type { Game } from "./state.ts";
 import type { Renderer } from "./render/rendering.ts";
 import { isBoard, type Tab } from "./ui/app.ts";
 import { batteryLight, batteryLightMoving, batteryPress } from "./battery-light.ts";
+import { RunTicker } from "./run-ticker.ts";
 
 export type FrameLoopHost = {
   game: Game;
@@ -10,6 +11,15 @@ export type FrameLoopHost = {
   tab(): Tab;
   /** A separate encounter may own the shared board for this frame. */
   boardFrame?(time: number): boolean;
+  /** While another screen owns the board: whether the run behind it plays
+   * on unseen (the Catacombs), its turns taken without drawing them. */
+  runBehind?(): boolean;
+  /** The run behind another screen changed: what a turn leaves for the
+   * board to show or play is let go, and nothing else is drawn. */
+  behind?(): void;
+  /** Each frame: whether the run played through it, which counts its time
+   * toward the run boosts (`Game.holdBoosts`). */
+  boosts?(playing: boolean): void;
   /** Each frame, whatever page shows: the Catacombs take the turns their
    * clock says are due (ui/catacomb-view.ts). */
   background?(time: number): void;
@@ -32,12 +42,6 @@ export type FrameLoopHost = {
   save(): void;
 };
 
-/** Whether a page has asked the hand never to take its turns, playing or
- * not (`globalThis.__handHeld`): the UI snapshot suite, so pressing play
- * or a card's Focus changes the HUD but never moves the board under a
- * snapshot. */
-const handHeld = () => !!(globalThis as { __handHeld?: boolean }).__handHeld;
-
 /** Runs `part` of a frame, reporting an error it throws instead of
  * letting it end the frame. */
 function guard(part: () => void) {
@@ -48,10 +52,6 @@ function guard(part: () => void) {
   }
 }
 
-/** Walked routes advance one tile per this many ms. */
-const ROUTE_STEP_MS = 130;
-/** The walk in through the forest's entrance takes a turn per this many ms. */
-const WALK_IN_TURN_MS = 260;
 /** Battery saver: a frame at most every this many ms while anything on the
  * board moves (about 15 a second), or sooner when Automove's next turn is
  * due first, so every turn it takes is drawn... */
@@ -59,10 +59,6 @@ const BATTERY_BUSY_MS = 66;
 /** ...and every this many ms while all is still. A press or a change to the
  * game asks for the next frame at once. */
 const BATTERY_IDLE_MS = 400;
-/** A frame up to this many ms short of a turn's due time takes it, since a
- * display frame's time may fall just before the timer that asked for it
- * ran out; the turns after it stay on their schedule. */
-const TURN_SLACK_MS = 1;
 const AUTOSAVE_MS = 10000;
 const ARCHIVES_TICK_MS = 1000;
 
@@ -70,14 +66,16 @@ const ARCHIVES_TICK_MS = 1000;
  * out, walks queued routes, runs Automove at its chosen speed, and
  * autosaves. */
 export class FrameLoop {
-  private lastAuto = 0;
-  private lastRoute = 0;
+  /** Moves the run on, apart from drawing it. */
+  private ticker: RunTicker;
   private lastSave = 0;
   private lastArchives = 0;
   /** Battery saver's wait for the next frame, while one is pending. */
   private waiting: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private host: FrameLoopHost) {}
+  constructor(private host: FrameLoopHost) {
+    this.ticker = new RunTicker(() => host.game, () => !!host.modal?.open);
+  }
 
   start() {
     requestAnimationFrame(this.frame);
@@ -139,18 +137,15 @@ export class FrameLoop {
   }
 
   /** Ms until Automove's next turn is due (0 once it is), while it plays and
-   * the game is live; undefined otherwise (a fight, a dialog or a pause
-   * waits as the rest of the board does). */
+   * the game is live; undefined otherwise. */
   private untilTurn(now: number) {
-    const game = this.host.game;
-    if (!game.auto || handHeld() || !this.canAct() || !(game.moveRate > 0)) return undefined;
-    return Math.max(0, this.lastAuto + 1000 / game.moveRate - TURN_SLACK_MS - now);
+    return this.ticker.untilTurn(now);
   }
 
   /** Restarts Automove's step timer, e.g. when the page becomes visible
    * again, so it does not take a burst of catch-up steps. */
   resetAutoTimer() {
-    this.lastAuto = performance.now();
+    this.ticker.resetAutoTimer(performance.now());
   }
 
   /** Each frame's parts run apart, and the next frame is asked for whatever
@@ -175,15 +170,17 @@ export class FrameLoop {
     const { host } = this, tab = host.tab();
     guard(() => this.pageWhite(performance.now()));
     if (host.background) guard(() => host.background!(time));
+    let ticked = false;
     if (!document.hidden) {
       if (tab === "upgrades") guard(() => host.upgradesFrame(time));
       if (tab === "research") guard(() => host.researchFrame(time));
       if (isBoard(tab)) {
-        guard(() => this.boardFrame(time));
+        guard(() => (ticked = this.boardFrame(time)));
         guard(() => host.purse(time));
         guard(() => host.highlight());
       }
     }
+    if (host.boosts) guard(() => host.boosts!(ticked && this.ticker.plays()));
     // Off the board (or hidden), the forest's wind dies away.
     if (document.hidden || !isBoard(tab)) guard(() => host.renderer.hush?.());
     if (time - this.lastArchives > ARCHIVES_TICK_MS) {
@@ -196,64 +193,22 @@ export class FrameLoop {
     }
   }
 
+  /** Draws the board and moves the run on, refreshing the HUD when it
+   * changed; or, while another screen owns the board, moves the run behind
+   * it on unseen when that screen lets it. Returns whether the run was
+   * moved on (its clock ran) this frame. */
   private boardFrame(time: number) {
-    if(this.host.boardFrame?.(time))return;
-    const game = this.host.game;
-    this.host.renderer.draw(time);
-    if (game.fights.encounter) this.playFight(time);
-    if (game.forestArrival) {
-      if (this.canAct() && game.forestArrivalFrame(time)) this.host.update();
-      return;
+    const host = this.host;
+    if (host.boardFrame?.(time)) {
+      if (!host.runBehind?.()) return false;
+      if (this.ticker.advance(time)) host.behind?.();
+      return true;
     }
-    // Through a Divine Portal: the floor fades out, then the hero arrives.
-    if (game.portalWarp) {
-      if (this.canAct() && game.portalWarpFrame(time)) this.host.update();
-      return;
-    }
-    if (game.walkIn) {
-      // Once the hero is gone, the walk in waits only on the view closing in.
-      const due = game.walkIn.stage === "gone" || time - this.lastRoute > WALK_IN_TURN_MS;
-      if (due && this.canAct() && game.walkInTurn(time)) {
-        this.lastRoute = time;
-        this.host.update();
-      }
-      return;
-    }
-    if (game.route.length && this.due(time, this.lastRoute, ROUTE_STEP_MS)) {
-      this.lastRoute = time;
-      game.routeStep();
-      this.host.update();
-    }
-    const interval = 1000 / game.moveRate;
-    if (game.auto && !handHeld() && this.canAct() && time - this.lastAuto >= interval - TURN_SLACK_MS) {
-      // Each turn falls due an interval after the last fell due, not after
-      // the frame that took it, so turns keep their rate on average whatever
-      // the display's frame rate; after a hold (a pause, a fight, a dialog)
-      // the timer starts again rather than taking catch-up turns.
-      this.lastAuto = time - this.lastAuto < 2 * interval ? this.lastAuto + interval : time;
-      game.autoTurn();
-      this.host.update();
-    }
-  }
-
-  /** Shows the HP the fight's strikes have left, and settles the fight once
-   * its last strike is done. */
-  private playFight(time: number) {
-    const fight = this.host.game.fights.encounter!;
-    if (time < fight.start + fight.bout.duration) return this.host.vitals();
-    this.host.game.fights.finish();
-    this.host.update();
-  }
-
-  /** A step may run: the interval since the last one has passed and the game is live. */
-  private due(time: number, last: number, interval: number) {
-    return this.canAct() && time - last > interval;
-  }
-
-  /** Steps only run while the game is live: not paused, held by a lesson,
-   * finished, in a fight still playing out, or behind a dialog. */
-  private canAct() {
-    const { game, modal } = this.host;
-    return !game.paused && !game.lessonHolds && !game.fallen && !game.fights.encounter && !modal.open;
+    host.renderer.draw(time);
+    const fighting = !!host.game.fights.encounter;
+    if (this.ticker.advance(time)) host.update();
+    // Shows the HP the fight's strikes have left, as they land.
+    else if (fighting) host.vitals();
+    return true;
   }
 }

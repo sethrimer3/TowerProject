@@ -9,7 +9,7 @@ import { seedAll } from "./catacombs-seed.ts";
 import {
   BANK_GAP_MS, catacombTurn, CORRIDOR_ROW, decodeCatacombs, deepFactors, defaultCatacombs, enterCatacomb, hallCell, hallStrength,
   hallTargets, magician, ingotAmount, loreOnTile, magicLevel, movePoint, mxpForLevel, mxpToNext, newCarry, noPoints, pointsEarned,
-  rollSlots, runTurns, setHaste, SLOT_XS, spawnOdds, startRun, tick, undeadRewards, undeadStats, offlineSeconds, UNDEAD,
+  rollSlots, runTurns, setHaste, SIDE_TILES, SLOT_XS, spawnOdds, startRun, tick, undeadRewards, undeadStats, offlineSeconds, UNDEAD,
   type CatacombSave, type Slot,
 } from "../src/catacombs/index.ts";
 
@@ -40,10 +40,14 @@ test("treasure rooms open by hall, each reachable from the corridor's middle", (
   assert.deepEqual(ingotsOn(15), ["brass", "steel"]);
   assert.deepEqual(ingotsOn(20), ["brass", "iron", "nickel"]);
   assert.deepEqual(ingotsOn(60), ["brass", "iron", "steel", "nickel"]);
-  assert.equal(hallCell(5, 8, 2), "torch");
-  assert.equal(hallCell(10, 8, 14), "torch");
-  assert.equal(hallCell(15, 1, 4), "torch");
-  assert.equal(hallCell(20, 1, 12), "torch");
+  // Each room's torch stands inside it, on its far edge; every hall has one up and right of the Lore.
+  assert.equal(hallCell(5, 8, 3), "torch");
+  assert.equal(hallCell(10, 8, 13), "torch");
+  assert.equal(hallCell(15, 2, 4), "torch");
+  assert.equal(hallCell(20, 2, 12), "torch");
+  assert.equal(hallCell(5, 8, 2), "wall");
+  for (const hall of [1, 5, 60]) assert.equal(hallCell(hall, 9, 7), "torch");
+  assert.ok(!SIDE_TILES.some(([x, y]) => x === 9 && y === 7), "no potion lies on the Lore's torch");
   // Walking only the corridor's middle and the rooms, every Ingot is in reach.
   const open = (x: number, y: number) => { const k = hallCell(60, x, y); return k !== "wall" && k !== "torch" && k !== "slot"; };
   const seen = new Set<string>(), todo: [number, number][] = [[8, 8]];
@@ -162,14 +166,16 @@ test("entering: the same number keeps the run, another starts at Hall 1 there", 
   assert.equal(c.number, 3);
 });
 
-test("a turn dashes, then fights rounds with the hero striking first", () => {
+test("a turn dashes to the enemy and strikes it, then fights rounds with the hero striking first", () => {
   const c = fresh();
   c.run!.slots = [slot("wisp"), null, null, null, null, null];
-  assert.deepEqual(catacombTurn(c), { kind: "dash", x: 1, y: 8 });
-  // 10 MAtk into a Wisp's 100 MHP: ten rounds, the last unanswered.
+  // 10 MAtk into a Wisp's 100 MHP: ten rounds, the first on the dash's turn, the last unanswered.
   const round = { kind: "round", slot: 0, heroHit: 10, crit: false, strikes: 1 };
-  for (let i = 0; i < 9; i++) assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false });
-  assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 0, killed: true });
+  assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false, dashed: true });
+  assert.deepEqual([c.run!.hero.x, c.run!.hero.y], [1, 8]);
+  for (let i = 0; i < 8; i++) assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 10, killed: false });
+  // The last round says what the Wisp paid, for the board's drops.
+  assert.deepEqual(catacombTurn(c), { ...round, enemyHit: 0, killed: true, paid: { mxp: 1, spirit: 1, rarity: "common", mhp: 0 } });
   assert.equal(c.run!.hero.mhp, 910);
   assert.equal(c.mxp, 1);
   assert.equal(c.spirit.common, 1);
@@ -196,7 +202,6 @@ test("an invincible enemy fights on until the hero falls, then a restart keeps w
   c.spirit.rare = 2;
   c.run!.hall = 30;
   c.run!.slots = [slot("skeleton", "normal", 30), null, null, null, null, null];
-  catacombTurn(c);
   let rounds = 0;
   while (!c.run!.fell) { const e = catacombTurn(c)!; assert.equal(e.kind, "round"); assert.equal((e as { heroHit: number }).heroHit, 0); rounds++; }
   assert.equal(rounds, 100);
@@ -216,23 +221,22 @@ test("when neither side can hurt the other the run restarts that same turn", () 
     const c = fresh();
     c.run!.hall = 30;
     c.run!.slots = [slot("skeleton", "normal", 30), null, null, null, null, null];
-    catacombTurn(c);
-    assert.deepEqual(catacombTurn(c), { kind: "restart", stalemate: true });
+    assert.deepEqual(catacombTurn(c), { kind: "restart", stalemate: true }, "on the dash's turn");
     assert.equal(c.run!.hall, 1);
   } finally { UNDEAD.skeleton.matk = matk; }
 });
 
-test("Magic levels: 200 × 1.2^(level − 1) MXP each, a point a level", () => {
-  assert.deepEqual([1, 2, 3, 4, 5].map(mxpToNext), [200, 240, 288, 346, 415]);
+test("Magic levels: 240 × 1.2^(level − 1) MXP each, a point a level", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 10].map(mxpToNext), [240, 288, 346, 415, 498, 1238]);
   assert.equal(mxpForLevel(1), 0);
-  assert.equal(mxpForLevel(2), 200);
-  assert.equal(mxpForLevel(3), 440);
+  assert.equal(mxpForLevel(2), 240);
+  assert.equal(mxpForLevel(3), 528);
   assert.equal(magicLevel(0), 1);
-  assert.equal(magicLevel(199), 1);
-  assert.equal(magicLevel(200), 2);
-  assert.equal(magicLevel(439), 2);
-  assert.equal(magicLevel(440), 3);
-  assert.equal(pointsEarned(440), 2);
+  assert.equal(magicLevel(239), 1);
+  assert.equal(magicLevel(240), 2);
+  assert.equal(magicLevel(527), 2);
+  assert.equal(magicLevel(528), 3);
+  assert.equal(pointsEarned(528), 2);
 });
 
 test("points move freely within those earned and each skill's cap, and apply on the next turn", () => {

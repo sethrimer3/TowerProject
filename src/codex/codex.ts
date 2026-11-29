@@ -78,15 +78,23 @@ export type CodexEntry = {
   link?: CodexLink;
   /** Called out (a card ready to ascend). */
   ready?: boolean;
+  /** Newly revealed and not yet read: the page puts a dot on it (a hint not yet expanded). */
+  fresh?: boolean;
 };
 /** A collapsible group of entries; `table` draws them as rows of the run's
  * enemy table instead of a list, and `prose` is a passage of paragraphs in
  * their place (the Story's chapters). */
 export type CodexSection = { id: string; title: string; entries: CodexEntry[]; hint?: string; collapsed?: boolean; table?: boolean; prose?: readonly string[] };
 export type CodexCategoryId =
-  | "general" | "story" | "currencies" | "elements" | "cards" | "badges" | "inspiration" | "breakthrough" | "training"
+  | "general" | "hints" | "story" | "currencies" | "elements" | "cards" | "badges" | "inspiration" | "breakthrough" | "training"
   | "arcana" | "familiars" | "equipment" | "enemies" | "combat" | "shrines" | "environments" | "catacombs" | "archives";
-export type CodexCategory = { id: CodexCategoryId; name: string; icon: CodexIcon; open: boolean; summary: string; links: CodexLink[]; sections: CodexSection[] };
+/** A category; `fresh` puts a dot on its tab: open, though a new profile's
+ * isn't, and not yet shown (the Hints, a hint revealed since they last were). */
+export type CodexCategory = { id: CodexCategoryId; name: string; icon: CodexIcon; open: boolean; summary: string; links: CodexLink[]; sections: CodexSection[]; fresh?: boolean };
+/** The categories a new profile opens: they never wear a new category's dot. */
+export const FRESH_OPEN = ["general", "currencies", "elements", "cards", "enemies", "combat"] as const satisfies readonly CodexCategoryId[];
+/** A category a new profile doesn't open. */
+type LaterCategoryId = Exclude<CodexCategoryId, (typeof FRESH_OPEN)[number]>;
 
 /** What the Codex reads: the save, whether a climb is under way (forest-only
  * pages can't open from it), and the run's arcana, lent ones too. */
@@ -122,6 +130,45 @@ const towerReached = (save: Save, floor: (tier: number) => number) => {
   for (let t = 1; t <= save.tower.tiersOpen; t++) if (towerBest(save, t) >= floor(t)) return true;
   return false;
 };
+
+/** When each category a new profile doesn't open opens, Access to
+ * Everything aside: cheap enough for the HUD to ask on every refresh
+ * (`codexNews`), and what each category's own `open` reads. */
+export const LATER_OPENS: Record<LaterCategoryId, (src: CodexSource) => boolean> = {
+  hints: (src) => HINTS.some((h) => h.open(src.save)),
+  story: ({ save: s }) => s.tutorials.chamber || s.upgrades.trainers > 0 || s.upgrades.archives > 0,
+  badges: ({ save: s }) => s.upgrades.cardBadges > 0,
+  inspiration: ({ save: s }) => s.profile.earned.inspiration > 0,
+  breakthrough: ({ save: s }) => treeOpen(TREES.find((t) => t.id === "breakthrough")!, s.upgrades),
+  training: ({ save: s }) => researchOpen(s),
+  arcana: (src) => arcanaOpen(src.save) || src.held.length > 0,
+  familiars: (src) => src.events || Object.keys(src.save.familiars).length > 0,
+  equipment: ({ save: s }) => s.equipment.unlocked,
+  shrines: ({ save: s }) => shrinesOpen(s),
+  environments: (src) => Object.values(environmentsKnown(src)).some(Boolean),
+  catacombs: ({ save: s }) => catacombsOpen(s),
+  archives: ({ save: s }) => s.upgrades.archives > 0,
+};
+/** Whether later category `id` is open: reached, or Access to Everything. */
+const opens = (src: CodexSource, id: LaterCategoryId) => LATER_OPENS[id](src) || seesAll(src.save);
+
+/** Whether category `id` wears its dot: opened since a new profile, and not
+ * yet shown (the Hints, a hint revealed since they last were). Never with
+ * Access to Everything. */
+function fresh(src: CodexSource, id: CodexCategoryId) {
+  const s = src.save;
+  if (seesAll(s) || (FRESH_OPEN as readonly string[]).includes(id) || !LATER_OPENS[id as LaterCategoryId](src)) return false;
+  return !s.codex.seen.includes(id) || (id === "hints" && hintsRevealed(s).some((h) => !s.codex.hints.told.includes(h)));
+}
+
+/** Whether anything in the Codex wears a dot: a category opened and not yet
+ * shown, or a hint not yet read. The menu's Codex button, and the hamburger
+ * holding it, wear a dot while so. */
+export function codexNews(src: CodexSource) {
+  const s = src.save;
+  if (seesAll(s)) return false;
+  return hintsRevealed(s).some((h) => !s.codex.hints.read.includes(h)) || (Object.keys(LATER_OPENS) as LaterCategoryId[]).some((id) => fresh(src, id));
+}
 
 // —— General ——————————————————————————————————————————————————————————
 
@@ -189,6 +236,33 @@ function general(src: CodexSource): CodexCategory {
     summary: "The big ideas of the game, and where to find them.", sections: [{ id: "topics", title: "Topics", entries }] };
 }
 
+// —— Hints ———————————————————————————————————————————————————————————
+
+/** A hint: its name, its text (shown once expanded), and when it is revealed. */
+type Hint = { id: string; name: string; text: string; open: (save: Save) => boolean };
+/** The hints, in the order the Codex lists them. */
+export const HINTS: readonly Hint[] = [
+  { id: "checkpointClears", name: "Checkpoint Clears", open: (s) => s.tower.tiersOpen > 1,
+    text: "Clearing all enemies from one tower checkpoint to the next earns you a bonus Inspiration point! Clear status is marked on tower checkpoints on the Goals screen." },
+  { id: "checkpointMastery", name: "Checkpoint Mastery", open: (s) => goalUnlocked(s, "warp"),
+    text: "Completing the floors from one tower checkpoint to the next without taking any damage unlocks the warp to the next checkpoint. Start your climbs from unlocked warp points on the Goals screen by clicking them." },
+];
+/** The hints revealed: Checkpoint Clears once Tower II is open, Checkpoint
+ * Mastery once Unlock Warp is claimed; all of them with Access to Everything. */
+export const hintsRevealed = (save: Save) => HINTS.filter((h) => h.open(save) || seesAll(save)).map((h) => h.id);
+
+/** Tips revealed as the game opens up: only those revealed are listed, each
+ * collapsed to its name, with a dot until it is first expanded. */
+function hints(src: CodexSource): CodexCategory {
+  const s = src.save, shown = new Set(hintsRevealed(s)), all = seesAll(s);
+  const entries = HINTS.filter((h) => shown.has(h.id)).map((h): CodexEntry => ({
+    id: h.id, icon: { kind: "kit", id: "ui-codex-help" }, name: h.name, brief: "", lines: [h.text],
+    ...(!all && !s.codex.hints.read.includes(h.id) ? { fresh: true } : {}),
+  }));
+  return { id: "hints", name: "Hints", icon: { kind: "kit", id: "ui-codex-help" }, open: opens(src, "hints"), links: [],
+    summary: "Tips for the climb, revealed as the game opens up.", sections: [{ id: "hints", title: "Hints", entries }] };
+}
+
 // —— Story ———————————————————————————————————————————————————————————
 
 /** The Story's Intro, told once the first Tower climb has ended. */
@@ -196,7 +270,8 @@ export const STORY_INTRO: readonly string[] = [
   "This is a land of magical adventure and dangerous dungeons. Dungeons that descend deep into the earth and mighty towers that stretch high into the sky.",
   "They have been present since the earliest history books, and nobody has reached the top of one of the towers, nor have they seen the bottom of one of the dungeons.",
   "They are full of magic, treasure, and unspeakable danger. Adventurers climb the towers and descend into the depths in search of magic and wonders, which become more potent the further they go.",
-  "Our story begins with one young adventurer, turning to delving out of necessity to support their family and raise them out of debt.",
+  "Our story begins with one young adventurer, turned to delving out of necessity to support their house and raise them out of debt.",
+  "The family invested in a single magic card, imbuing the adventurer with the power to enter and climb the stairs of the towers without restrictions.",
   "In an unprecedented stroke of luck, the adventurer obtained the Chrono Anchor, a unique divine gift. Looking at the tower, they wonder if it was all just a vision or a dream.",
 ];
 
@@ -232,7 +307,7 @@ function story(src: CodexSource): CodexCategory {
     [s.upgrades.archives > 0, { id: "archives", title: "Archives", entries: [], prose: STORY_ARCHIVES }],
   ];
   const sections = chapters.filter(([told]) => told || all).map(([, section]) => section);
-  return { id: "story", name: "Story", icon: { kind: "kit", id: "relic-divine-chrono-anchor" }, open: sections.length > 0, links: [],
+  return { id: "story", name: "Story", icon: { kind: "kit", id: "relic-divine-chrono-anchor" }, open: opens(src, "story"), links: [],
     summary: "The tale of the tower, and of the adventurer who climbs it.",
     sections };
 }
@@ -350,7 +425,7 @@ function badges(src: CodexSource): CodexCategory {
   const drawable = BADGE_IDS.filter((id) => !ownedLevel(m, id) && pooled(id)).map(entry);
   const locked = BADGE_IDS.filter((id) => !ownedLevel(m, id) && !pooled(id)).map((id) => seesAll(s) ? entry(id) : hidden(id));
   return {
-    id: "badges", name: "Card Badges", icon: { kind: "kit", id: "badge-star" }, open: s.upgrades.cardBadges > 0 || seesAll(s),
+    id: "badges", name: "Card Badges", icon: { kind: "kit", id: "badge-star" }, open: opens(src, "badges"),
     summary: "Buy and place badges on your cards to grant them special powers, such as managing how they are triggered and what effect they produce.",
     links: [forestLink(src, "Deck", { page: "deck" })],
     sections: [
@@ -396,7 +471,7 @@ function skillTree(src: CodexSource, treeId: "inspiration" | "breakthrough"): Co
   const name = tree.name;
   return {
     id: treeId, name, icon: { kind: "ui", id: treeId },
-    open: treeId === "inspiration" ? s.profile.earned.inspiration > 0 || all : treeOpen(tree, levels) || all,
+    open: opens(src, treeId),
     summary: treeId === "inspiration"
       ? "Gain inspiration points by reaching higher floors. Use the points to unlock new abilities."
       : "Gain a Breakthrough point for each Goal reward you claim. Use them to break through your limits.",
@@ -446,7 +521,7 @@ function training(src: CodexSource): CodexCategory {
     hint: "None open yet.",
   }));
   return {
-    id: "training", name: "Training", icon: { kind: "kit", id: "hourglass" }, open: researchOpen(s),
+    id: "training", name: "Training", icon: { kind: "kit", id: "hourglass" }, open: LATER_OPENS.training(src),
     summary: "Pay gold to spend time training. Permanently increase your hero's power level when starting a climb.",
     links: [anywhereLink("Training", { page: "research", tab: "training" })],
     sections: [{ id: "how", title: "How it works", entries: TRAINING_HOW }, ...sections],
@@ -469,7 +544,7 @@ function arcana(src: CodexSource): CodexCategory {
     return entry;
   });
   return {
-    id: "arcana", name: "Arcana", icon: { kind: "arcanum", id: "overseer" }, open: arcanaOpen(s) || src.held.length > 0 || seesAll(s),
+    id: "arcana", name: "Arcana", icon: { kind: "arcanum", id: "overseer" }, open: opens(src, "arcana"),
     summary: "Arcane powers, bought with Arcanite, that act on their own in every climb. Raise their attributes to make them stronger.",
     links: [forestLink(src, "Arcana", { page: "gear", screen: "arcana" })],
     sections: [{ id: "arcana", title: "Arcana", entries }],
@@ -479,7 +554,7 @@ function arcana(src: CodexSource): CodexCategory {
 // —— Familiars ————————————————————————————————————————————————————————
 
 function familiars(src: CodexSource): CodexCategory {
-  const s = src.save, open = src.events || Object.keys(s.familiars).length > 0 || seesAll(s);
+  const s = src.save, open = opens(src, "familiars");
   const entries = FAMILIAR_IDS.map((id): CodexEntry => {
     if (!open) return hidden(id);
     const { name, summary } = FAMILIARS[id], owned = s.familiars[id];
@@ -505,7 +580,7 @@ function equipment(src: CodexSource): CodexCategory {
     entries: uniquesOf(c).map((d) => found.has(d.id) || all ? { id: d.id, icon: { kind: "equip", id: d.id } as CodexIcon, name: d.name, brief: `${d.identity}.` } : hidden(d.id, { kind: "equipCategory", id: c })),
   }));
   return {
-    id: "equipment", name: "Equipment", icon: { kind: "equipCategory", id: "weapon" }, open: s.equipment.unlocked || all,
+    id: "equipment", name: "Equipment", icon: { kind: "equipCategory", id: "weapon" }, open: opens(src, "equipment"),
     summary: "Buy and discover equipment to strengthen and protect your hero. Spend materials to permanently upgrade your equipment. Find unique pieces that provide special powers!",
     links: [forestLink(src, "Equipment", { page: "gear", screen: "equipment" })],
     sections,
@@ -537,7 +612,7 @@ const TRAIT_NAMES: Record<Trait, string> = { fast: "Fast", ranged: "Ranged", shi
 /** How a fight plays out and how its damage is counted (combat.ts), in the player's words. */
 const FIGHT_BASICS: CodexEntry[] = [
   { id: "order", icon: { kind: "kit", id: "sword" }, name: "Taking turns", brief: "Step into an enemy to fight it. You strike first, then it strikes back, round after round, until one of you falls." },
-  { id: "damage", icon: { kind: "kit", id: "shield" }, name: "Damage", brief: "Each strike deals the striker's ATK minus the target's DEF, never less than 0. A fight's damage to you is every strike the enemy lands before it falls." },
+  { id: "damage", icon: { kind: "kit", id: "shield" }, name: "Damage", brief: "Each strike deals the striker's ATK minus the target's DEF, never less than 0. A critical hit multiplies what gets past DEF. A fight's damage to you is every strike the enemy lands before it falls." },
   { id: "rising", icon: { kind: "kit", id: "heart" }, name: "Rising ATK", brief: "After every round the enemy's ATK rises by 1%, so even high DEF can't hold one off forever." },
   { id: "forecast", icon: { kind: "kit", id: "scroll" }, name: "Before you fight", brief: "Tap an enemy to see its HP, ATK and DEF, and how much damage it would deal you." },
 ];
@@ -625,7 +700,7 @@ const BOON_KINDS: readonly [BoonDef["kind"], string][] = [["standard", "Standard
 function shrines(src: CodexSource): CodexCategory {
   const s = src.save;
   return {
-    id: "shrines", name: "Shrines", icon: { kind: "kit", id: "shrine" }, open: shrinesOpen(s) || seesAll(s),
+    id: "shrines", name: "Shrines", icon: { kind: "kit", id: "shrine" }, open: opens(src, "shrines"),
     summary: "As you climb, Shrines offer a choice of boons that strengthen your hero for the rest of the climb.",
     links: [forestLink(src, "Shrine Boons", { page: "shrines" })],
     sections: BOON_KINDS.map(([kind, title]) => ({
@@ -643,15 +718,20 @@ const ENVIRONMENT_BRIEFS: Record<EnvironmentId, string> = {
   stellar: "Multiplies all Gold and Silver found on it ten times.",
 };
 
-function environments(src: CodexSource): CodexCategory {
+/** Which floor environments the player has come across. */
+function environmentsKnown(src: CodexSource): Record<EnvironmentId, boolean> {
   const s = src.save, bloom = !!s.arcana.owned.aurumBloom || src.held.includes("aurumBloom");
-  const known: Record<EnvironmentId, boolean> = {
+  return {
     treasure: levelIn(s, "chest").level >= firstLevelOf("epic"),
     golden: bloom || researched(s.archives, "goldenFloorChance") > 0,
     stellar: bloom,
   };
+}
+
+function environments(src: CodexSource): CodexCategory {
+  const s = src.save, known = environmentsKnown(src);
   const entries = ENVIRONMENT_IDS.map((id) => shownIf(src, known[id], { id, icon: { kind: "environment", id }, name: ENVIRONMENTS[id].name, brief: ENVIRONMENT_BRIEFS[id] }));
-  return { id: "environments", name: "Environments", icon: { kind: "currency", id: "gold" }, open: ENVIRONMENT_IDS.some((id) => known[id]) || seesAll(s), links: [],
+  return { id: "environments", name: "Environments", icon: { kind: "currency", id: "gold" }, open: opens(src, "environments"), links: [],
     summary: "Some floors have an environment, a rule for the whole floor that changes what it holds or pays.", sections: [{ id: "environments", title: "Environments", entries }] };
 }
 
@@ -659,12 +739,12 @@ function environments(src: CodexSource): CodexCategory {
 
 /** How the Catacombs work, in a line each. */
 const CATACOMBS_HOW: CodexEntry[] = [
-  { id: "halls", icon: { kind: "kit", id: "stairs" }, name: "Halls", brief: "Each hall is a corridor of undead, a Lore tablet and stairs down." },
-  { id: "magic", icon: { kind: "kit", id: "sword" }, name: "Magic skills", brief: "Spend magic skill points on Might, Weaving, Resonance, Focus and Fortune." },
+  { id: "halls", icon: { kind: "kit", id: "catacomb-stairs-down" }, name: "Halls", brief: "Each hall is a corridor of undead, a Lore tablet and stairs down." },
+  { id: "magic", icon: { kind: "kit", id: "catacomb-menu-skills" }, name: "Magic skills", brief: "Spend magic skill points on Might, Weaving, Resonance, Focus and Fortune." },
   { id: "turns", icon: { kind: "kit", id: "hourglass" }, name: "Turns and the bank", brief: "A turn a second. Time away is banked, and haste spends it." },
-  { id: "treasure", icon: { kind: "kit", id: "torch" }, name: "Treasure rooms", brief: "Every 5th hall and more hold Ingots, worth more each time." },
-  { id: "drops", icon: { kind: "kit", id: "trophy" }, name: "Drops", brief: "Undead may carry drops, shown as pips. Beating one pays them all." },
-  { id: "crosshairs", icon: { kind: "kit", id: "shield" }, name: "Crosshairs and potions", brief: "Tap a crosshair for a free hit, or a potion for 10 MHP. Neither spends a turn." },
+  { id: "treasure", icon: { kind: "kit", id: "catacomb-ingot-ui-brass" }, name: "Treasure rooms", brief: "Every 5th hall and more hold Ingots, worth more each time." },
+  { id: "drops", icon: { kind: "kit", id: "catacomb-buff-loot" }, name: "Drops", brief: "Drop marks are a crystal (MXP), pouch (Loot), boot (Speed) or heart (MHP). Beating the undead pays its drops." },
+  { id: "crosshairs", icon: { kind: "kit", id: "shield" }, name: "Crosshairs and potions", brief: "Unlock Ability opens potions with Spirit Potion and crosshairs with Zap. Tap a crosshair for a free hit, or a potion for 10 MHP. Neither spends a turn." },
   { id: "abilities", icon: { kind: "kit", id: "book" }, name: "Abilities", brief: "Spirit unlocks three spells. Each recharges over turns, or casts itself on Auto." },
 ];
 
@@ -681,7 +761,7 @@ function catacombs(src: CodexSource): CodexCategory {
       ["First hall", u.from === null ? "Not yet" : n(u.from)],
     ] };
   });
-  return { id: "catacombs", name: "Catacombs", icon: { kind: "kit", id: "torch" }, open: open || all, links: [],
+  return { id: "catacombs", name: "Catacombs", icon: { kind: "kit", id: "catacomb-menu-catacombs" }, open: opens(src, "catacombs"), links: [],
     summary: "An endless crypt under the forest. The Magician fights undead there, even while you play elsewhere. Stats are Catacomb I's: each higher number multiplies them.",
     sections: [{ id: "how", title: "How it works", entries: CATACOMBS_HOW }, { id: "undead", title: "Undead", entries }] };
 }
@@ -698,7 +778,7 @@ function archives(src: CodexSource): CodexCategory {
     else open.push(entry);
   }
   return {
-    id: "archives", name: "Archives", icon: { kind: "kit", id: "book" }, open: s.upgrades.archives > 0 || all,
+    id: "archives", name: "Archives", icon: { kind: "kit", id: "book" }, open: opens(src, "archives"),
     summary: "Pay Gold for archivists to research lasting improvements over time.",
     links: [anywhereLink("Archives", { page: "research", tab: "archives" })],
     sections: [
@@ -712,8 +792,10 @@ function archives(src: CodexSource): CodexCategory {
 
 /** Every category, in the order the Codex's tabs list them. */
 export function codexCategories(src: CodexSource): CodexCategory[] {
-  return [
-    general(src), story(src), currencies(src), elements(src), cards(src), badges(src), skillTree(src, "inspiration"), skillTree(src, "breakthrough"),
+  const categories = [
+    general(src), hints(src), story(src), currencies(src), elements(src), cards(src), badges(src), skillTree(src, "inspiration"), skillTree(src, "breakthrough"),
     training(src), arcana(src), familiars(src), equipment(src), enemies(src), combat(src), shrines(src), environments(src), catacombs(src), archives(src),
   ];
+  for (const c of categories) if (fresh(src, c.id)) c.fresh = true;
+  return categories;
 }
