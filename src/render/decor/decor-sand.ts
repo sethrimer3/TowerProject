@@ -108,11 +108,23 @@ export function propPixels(p: Pick<SandProp, "kind" | "variant" | "flip">) {
 
 /** Paints the props, north to south, so a southern one overlaps. */
 export function paintSandProps(tp: TilePixels, props: readonly SandProp[]) {
+  // A prop spilling over a seam onto a wall tile is clipped there, so the
+  // wall stands over it, outline and shadow included.
+  const walls = new Map<number, boolean>();
+  const onWall = (i: number, j: number) => {
+    const dx = i < 0 ? -1 : i >= TILE_PX ? 1 : 0, dy = j < 0 ? 1 : j >= TILE_PX ? -1 : 0;
+    if (!dx && !dy) return false;
+    const k = (dx + 1) * 3 + dy + 1;
+    let wall = walls.get(k);
+    if (wall === undefined) walls.set(k, (wall = tp.src.kind(tp.x + dx, tp.y + dy) === "wall"));
+    return wall;
+  };
+  const put = (i: number, j: number, c: Rgba) => { if (!onWall(i, j)) tp.blend(i, j, c); };
   for (const p of props) {
     const { shadow, outline, body } = propPixels(p);
-    for (const [a, b] of shadow) tp.blend(p.i + a, p.j + b, SHADOW);
-    for (const [a, b] of outline) tp.blend(p.i + a, p.j + b, OUTLINE);
-    for (const { a, b, c } of body) tp.blend(p.i + a, p.j + b, c);
+    for (const [a, b] of shadow) put(p.i + a, p.j + b, SHADOW);
+    for (const [a, b] of outline) put(p.i + a, p.j + b, OUTLINE);
+    for (const { a, b, c } of body) put(p.i + a, p.j + b, c);
   }
 }
 

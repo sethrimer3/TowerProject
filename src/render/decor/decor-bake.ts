@@ -87,8 +87,11 @@ export class DecorBaker {
       for (const f of flowers) paintKitFlower(ctx, f);
       for (const p of replacements) paintKitPlant(ctx, p);
       if (sandSprites.size) {
+        ctx.save();
         ctx.imageSmoothingEnabled = false;
+        notOnWalls(ctx, src, x, y, margin);
         for (const [prop, image] of sandSprites) paintKitSandProp(ctx, prop, image);
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -179,6 +182,22 @@ function paintObjects(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, fl
   for (const p of d.plants) if (!replacements.has(p)) PLANTS[p.kind](tp, p);
   if (d.props) paintSandProps(tp, d.props.filter(prop => !sandSprites.has(prop)));
   return d.vines.length + d.flowers.length + d.plants.length + (d.props?.length ?? 0) > 0;
+}
+
+/** Clips to the tile and the margin strips of its neighbours that aren't
+ * walls, so a prop spilling over a seam tucks under a wall instead of
+ * lying on it. Tile-local coordinates, `margin` pixels past each edge. */
+function notOnWalls(c: CanvasRenderingContext2D, src: DecorSource, x: number, y: number, margin: number) {
+  const span = (d: number): [number, number] => (d < 0 ? [-margin, margin] : d > 0 ? [TILE_PX, margin] : [0, TILE_PX]);
+  c.beginPath();
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) {
+      // Screen rows grow southward while world y grows north.
+      if ((dx || dy) && src.kind(x + dx, y - dy) === "wall") continue;
+      const [left, w] = span(dx), [top, h] = span(dy);
+      c.rect(left, top, w, h);
+    }
+  c.clip();
 }
 
 /** One image pixel per tile pixel, with its padded baseline on the planned root. */
