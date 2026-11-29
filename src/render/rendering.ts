@@ -28,7 +28,7 @@ import { torchAnimationFrame } from "../sprites/options.ts";
 import { drawWallOutline, towerTileset } from "../sprites/dungeon.ts";
 import { paintEnemyShadow, paintHero, paintTile, paintTorch, type BoardLook } from "./tile-painters.ts";
 import type { AtmosphereConfig } from "./lighting-pass.ts";
-import { DungeonLight, type LitBoard } from "./dungeon-light.ts";
+import { DungeonLight, withinOpenTiles, type LitBoard } from "./dungeon-light.ts";
 import { drawThemedBoard, themedBoardOf } from "./boards/themed-boards.ts";
 import { batteryLight } from "../battery-light.ts";
 import { BATTERY_BOARD, BATTERY_FOREST, BATTERY_GRID, batteryLabel, dimWhite, drawBatteryRoute, monochrome } from "./boards/battery-board.ts";
@@ -225,7 +225,7 @@ export class Renderer {
       else {
         this.light.draw(f, this.litBoard(f));
         // Flying enemies hover over it all, the hero included.
-        drawFlyers(f, this.game.run.player, this.game.mode === "delve" ? this.game.world.width : 0, (c, t, x, y) => this.tile(c, f, t, x, y, 1), false);
+        withinOpenTiles(f, () => drawFlyers(f, this.game.run.player, this.game.mode === "delve" ? this.game.world.width : 0, (c, t, x, y) => this.tile(c, f, t, x, y, 1), false));
       }
     }
     this.echoes.draw(f, themed ? (c, facing) => themed.hero(c, facing) : (c) => paintHero(c, f.heroFacing));
@@ -397,6 +397,7 @@ export class Renderer {
         for (const t of f.torches) this.drawTorchSprite(f.c, f, t);
       },
       route: () => this.drawRoute(f),
+      wallOutlines: () => this.drawWallOutlines(f),
       // Only while the hero has just reached a new floor.
       halo: POSITION_HALOS_ENABLED && f.now - this.arrived < ARRIVAL_GLOW_MS ? (ctx) => this.drawArrivalGlow(ctx, f.now) : undefined,
       hero: (ctx) => paintHero(ctx, f.heroFacing, f.heroIdleFrame),
