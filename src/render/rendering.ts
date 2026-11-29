@@ -26,7 +26,7 @@ import { CloudShadows } from "./cloud-shadows.ts";
 import { MODES } from "../modes.ts";
 import { torchAnimationFrame } from "../sprites/options.ts";
 import { drawWallOutline, towerTileset } from "../sprites/dungeon.ts";
-import { paintEnemyShadow, paintHero, paintTile, paintTorch, type BoardLook } from "./tile-painters.ts";
+import { archedDoorsInWalls, paintEnemyShadow, paintHero, paintTile, paintTorch, type BoardLook } from "./tile-painters.ts";
 import type { AtmosphereConfig } from "./lighting-pass.ts";
 import { DungeonLight, withinOpenTiles, type LitBoard } from "./dungeon-light.ts";
 import { drawThemedBoard, themedBoardOf } from "./boards/themed-boards.ts";
@@ -110,6 +110,9 @@ export class Renderer {
    * until the view leaves it or the board changes. Art still loading is
    * retried for a few seconds. */
   groundCache = new TileLayerCache(4, 250, 8000);
+  /** Doors seen opening, and the newest one's time: part of the ground's cache key. */
+  private doorsOpened = 0;
+  private lastDoorOpened = -Infinity;
   /** The decor's baked surface (moss and water), cached the same way
    * (retried every frame until all of it is planned). */
   decorCache = new TileLayerCache(2, 0);
@@ -645,10 +648,12 @@ export class Renderer {
     const g = this.game;
     const anyWorld = g.world as { milestone?: number };
     if (!this.worldIds.has(g.world)) this.worldIds.set(g.world, this.nextWorldId++);
+    // Walls run on through closed arched doors, so each door opened repaints the stone round it.
+    for (const d of g.doorsOpening) if (d.at > this.lastDoorOpened) { this.lastDoorOpened = d.at; this.doorsOpened++; }
     const groundKey = [
       this.worldIds.get(g.world), g.run.seed, g.mode, g.run.height, g.run.outside ? 1 : 0, g.world.floor, anyWorld.milestone ?? 0, g.environments.goldenFloor ?? 0,
       // Without sprite art, floor under items is drawn differently, so edits matter.
-      f.look.styledSprites ? `kit:${spriteRevision()}` : "",
+      f.look.styledSprites ? `kit:${spriteRevision()}` : "", archedDoorsInWalls(f.look) ? `doors:${this.doorsOpened}` : "",
       ...(f.look.styledSprites && towerTileset(f.look.mode, f.look.tier) ? [`tower:${f.look.tier}`] : []),
     ].join("|");
     this.groundCache.draw(f.c, f, f.dpr, groundKey, f.now, CACHE_COLUMNS,
@@ -666,7 +671,9 @@ export class Renderer {
   }
   /** The walls' one-pixel outlines again, over the moss and flora. */
   private drawWallOutlines(f: FrameContext) {
-    const world = this.game.world, wallAt = (x: number, y: number) => world.tile(x, y)?.kind === "wall";
+    // A closed arched door is part of its wall, so the outline runs past it unbroken.
+    const world = this.game.world, doors = archedDoorsInWalls(f.look);
+    const wallAt = (x: number, y: number) => { const k = world.tile(x, y)?.kind; return k === "wall" || (doors && k === "door"); };
     forEachViewTile(f, (x, y) => {
       if (wallAt(x, y)) return;
       const mask = (wallAt(x, y + 1) ? 1 : 0) | (wallAt(x + 1, y) ? 2 : 0) | (wallAt(x, y - 1) ? 4 : 0) | (wallAt(x - 1, y) ? 8 : 0);
