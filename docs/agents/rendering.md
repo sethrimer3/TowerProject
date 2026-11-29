@@ -111,7 +111,11 @@ A shared 96 × 216 atlas retains the original contact-shadow masks and soil refe
 `dungeonMaterialJoins` overlays the neighboring earth PNG through those masks on both floors and exposed stone walls, reusing the selected frame and preserving blocked boundaries.
 Masked material bakes are cached with a 512-entry limit; no gradients, soft alpha or runtime color interpolation are used.
 `dungeonDiagonals` reads the four actual diagonal tiles only in the active kit; the overlays address northwest, northeast, southeast and southwest inside their existing collision tile.
-Wall corners are never cut: a diagonal opening leaves the wall tile square (the corner frames stay in the atlas, unused).
+Wall corners stay square on diagonal openings.
+Towers II–IX pack six variants per inner corner in frames 116–119, ordered northwest, northeast, southeast and southwest.
+An open diagonal between two solid cardinal neighbors gets a 3 × 3 north lip or a 3 × 9 south facade corner, with texels joined to the neighboring variants and no change to the shade bands or floor outline.
+Closed Classic arched doors count as solid for these joins through the same ground world used for the wall profile.
+Tower I, Delve and experimental sheets keep their existing wall treatment.
 Diagonal material patches draw where earth touches stone at a corner without an existing cardinal blend or a change between open floor and blocking wall.
 Walls expose shallow three-pixel north/side lips and eight-pixel south-facing facades, keeping a steep top-down angle inside the existing collision tile; joined sides have no facade.
 Exposed wall texture recedes through three hard shade levels, with connected two-pixel contours and a broad material body.

@@ -28,6 +28,30 @@ export const DUNGEON_INFILL_ATLAS = "dungeon-infill";
 export const DUNGEON_CORE_FRAME = 12;
 export const DUNGEON_CAP_FRAME = DUNGEON_CORNER_FRAME + 4;
 export const DUNGEON_SHADE_FRAME = DUNGEON_CAP_FRAME + DUNGEON_WALL_VARIANTS;
+export const TOWER_INNER_CORNER_FRAME = DUNGEON_SHADE_FRAME + DUNGEON_WALL_VARIANTS;
+
+/** Match DUNGEON_CORNERS and the four packed frames from the tier exporter. */
+const INNER_CORNER_SIDES = [9, 3, 6, 12] as const;
+
+function drawTowerInnerCorners(c: CanvasRenderingContext2D, image: SpriteImage, tile: TerrainTile, mask: number, openings: number) {
+  for (const [corner, [dx, dy]] of DUNGEON_CORNERS.entries()) {
+    const sides = INNER_CORNER_SIDES[corner]!;
+    if ((mask & sides) !== sides || !(openings & (1 << (12 + dx + 5 * dy)))) continue;
+    const left = dx < 0 ? 0 : 21, top = dy > 0 ? 0 : 15, height = dy > 0 ? 3 : 9;
+    const horizontal = dungeonWallVariant(tile.x + dx, tile.y, tile.seed);
+    const frame = TOWER_INNER_CORNER_FRAME + corner;
+    c.drawImage(image, frame % 4 * 24 + horizontal * 3, Math.floor(frame / 4) * 24, 3, height, left, top, 3, height);
+
+    // Continue the perpendicular wall's actual lip over the two inner
+    // pixels of the adjoining row. The elbow pixel itself follows the
+    // horizontal lip or facade so its highlight and shade stay level.
+    const vertical = dungeonWallVariant(tile.x, tile.y + dy, tile.seed);
+    const sideFrame = DUNGEON_WALL_FRAME + vertical * 16 + (dx < 0 ? 7 : 13);
+    const lipX = left + (dx < 0 ? 1 : 0);
+    const lipY = dy > 0 ? 0 : 23;
+    c.drawImage(image, sideFrame % 4 * 24 + lipX, Math.floor(sideFrame / 4) * 24 + 23 - lipY, 2, 1, lipX, lipY, 2, 1);
+  }
+}
 
 /** Smooth, coordinate-hashed material patches, independent of generation
  * and its random stream. Both wall and floor at a position share material. */
@@ -199,6 +223,8 @@ function paintDungeonGround(c: CanvasRenderingContext2D, tile: TerrainTile, diag
       if (!(mask & 8)) c.rect(0, 0, 3, 24);
       c.clip(); surface(frame); c.restore();
     }
+    if (!preview && towerTileset(mode, tile.tier))
+      drawTowerInnerCorners(c, image, tile, mask, profile.openings);
   } else surface(frame);
   if (!tile.wall && mask) {
     drawDungeonFrame(c, edges, DUNGEON_CONTACT_FRAME + mask);

@@ -1,3 +1,5 @@
+import { decodePng, encodePng } from "./ui-atlas-png.mjs";
+import { packTowerInnerCorners, writeTowerCornerReview } from "./tower-inner-corners.mjs";
 import { finishSeamlessFloor } from "./seamless-floor.mjs";
 // Export original Tower II–IX materials into the existing native wall layout.
 // Wall texels retain the authored material source and shared corner silhouettes.
@@ -113,6 +115,13 @@ try {
     for (let i = 0; i < 4; i++) frames.push(core);
     const wallId = `${prefix}-walls`;
     run(["montage", ...frames, "-tile", "4x30", "-geometry", "24x24+0+0", "-background", "none", "-strip", `PNG32:${join(out, `${wallId}.png`)}`]);
+    if (!set.lab) {
+      const file = join(out, `${wallId}.png`);
+      const { width, height, pixels } = decodePng(readFileSync(file));
+      packTowerInnerCorners(pixels, width);
+      writeFileSync(file, encodePng(width, height, pixels));
+      if (set.tier === 2) writeTowerCornerReview(pixels, width, join(root, "test-results/wall-inner-corners"));
+    }
     manifest.assets[wallId] = { file: `${wallId}.png`, width: 96, height: 720, tile: true };
   }
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
