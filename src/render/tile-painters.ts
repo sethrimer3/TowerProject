@@ -13,6 +13,7 @@ import { drawAnimatedTorch, drawSquareDoor } from "../sprites/options.ts";
 import { paintLitTorch } from "./torch-fire.ts";
 import { drawPickupAnimation, drawSpriteFrame } from "../sprites/animations.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
+import { environmentPixels } from "../sprites/environment.ts";
 import { paintShadowRows, shadowRows } from "./enemy-shadow.ts";
 
 // Everything here paints in 24x24 tile space: the caller translates and
@@ -62,8 +63,34 @@ export function paintTile(c: CanvasRenderingContext2D, world: TileWorld, t: Tile
   if (look.outside) return layer !== 0 || drawForestTile(c, t, { x, y, seed: look.seed, center: look.entranceX, roads: look.roads });
   if (layer === 0) return paintGround(c, world, t, x, y, look);
   if (t.kind === "wall" || t.kind === "floor") return true;
+  // An arched door is cut into the wall: the stone fills its tile round the arch.
+  if (t.kind === "door" && look.styledSprites && !look.squareDoors) wallRoundArch(c, world, t, x, y, look);
   paintContents(c, t, { x, y, time, reduceMotion: look.reduceMotion, styledSprites: look.styledSprites, squareDoors: look.squareDoors, spriteAnimations: look.spriteAnimations, seed: look.seed, legacyEnemies: look.legacyEnemies });
   return true;
+}
+
+/** Each arched door PNG's empty pixels, as one clip path (tile space). */
+const archCorners = new Map<string, Path2D | null>();
+function archCorner(id: string) {
+  if (archCorners.has(id)) return archCorners.get(id)!;
+  const px = environmentPixels(id);
+  if (!px || typeof Path2D === "undefined") return null;
+  const path = new Path2D();
+  for (let y = 0; y < px.height; y++)
+    for (let x = 0; x < px.width; x++) if (!px.data[(y * px.width + x) * 4 + 3]) path.rect(x, y, 1, 1);
+  archCorners.set(id, path);
+  return path;
+}
+
+/** The wall this door stands in, drawn only where the arch leaves the tile
+ * open, so the corners above it are stone like the walls beside it. */
+function wallRoundArch(c: CanvasRenderingContext2D, world: TileWorld, t: Tile, x: number, y: number, look: BoardLook) {
+  const rule = doorRule(t), corner = archCorner(rule.type === "keys" && rule.mode === "any" ? "door-steel" : "door-wood");
+  if (!corner) return;
+  c.save();
+  c.clip(corner);
+  paintGround(c, world, { kind: "wall" }, x, y, look);
+  c.restore();
 }
 
 function paintGround(c: CanvasRenderingContext2D, world: TileWorld, t: Tile, x: number, y: number, look: BoardLook) {

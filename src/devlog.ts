@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-29", text: "Closed arched doors are lit like the walls around them, with wall stone filling the corners above the arch." },
   { date: "2026-11-29", text: "Arched doors are wider and taller, so they now meet the walls on both sides and the top of their tile." },
   { date: "2026-11-29", text: "Walls and their outlines now always sit over the hero, doors, enemies and items, for cleaner edges." },
   { date: "2026-11-29", text: "The hero leaves faint footprints wherever it walks over sand in Tower II." },
