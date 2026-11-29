@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-29", text: "The board's frame now fades to the colour of each tower's stone, the forest's grass and the lake's water." },
   { date: "2026-11-29", text: "Tower II's fallen stone, pottery and bones now tuck under the walls instead of lying on top of them." },
   { date: "2026-11-29", text: "Tower II is now dusty sandstone: sand drifts against its walls, with fallen stone, pottery, scrub and bones." },
   { date: "2026-11-29", text: "Doors split open and fade, moss grows under them, and plants and vines no longer get cut off at tile edges." },
