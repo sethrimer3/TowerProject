@@ -1,6 +1,6 @@
 import type { Tile } from "../../entities.ts";
 import { random } from "../../random.ts";
-import { TILE_PX, waterAt, type Crate, type DecorSource, type TileDecor } from "./decor.ts";
+import { sandAt, TILE_PX, waterAt, type Crate, type DecorSource, type TileDecor } from "./decor.ts";
 import { GRASS, PixelBatch, withAlpha, WOOD } from "./decor-sprites.ts";
 import type { ShadowCaster } from "../entity-lighting.ts";
 import type { BoardView } from "../render-frame.ts";
@@ -17,6 +17,15 @@ export type Particle = {
   glow?: boolean;
 };
 export type Ripple = { gx: number; gy: number; t0: number; life: number; speed: number };
+/** A footprint pressed into sand: its world pixel and whether the hero was
+ * walking across the screen (a print two pixels wide) or up or down it
+ * (two pixels tall). */
+export type Footprint = { gx: number; gy: number; across: boolean };
+
+/** World pixels walked between one footprint and the next. */
+const STRIDE = 7;
+/** Footprints kept on a board; the oldest go first. */
+const MAX_PRINTS = 400;
 
 export type TileAt = (x: number, y: number) => Tile;
 /** One frame's update: seconds since the last, the time (ms), the hero's
@@ -34,6 +43,11 @@ export class DecorEffects {
   broken = new Set<string>();
   particles: Particle[] = [];
   ripples: Ripple[] = [];
+  /** Footprints the hero has left in sand on this board, oldest first. */
+  prints: Footprint[] = [];
+  /** World pixels walked since the last footprint, and which foot is next. */
+  private stride = 0;
+  private foot = 1;
   /** The hero's position at the last update, in tiles. */
   hero = { x: 0, y: 0 };
   /** Recent disturbance of each tall-grass tile (0..1), for its wobble. */
@@ -49,6 +63,8 @@ export class DecorEffects {
   reset() {
     this.particles = [];
     this.ripples = [];
+    this.prints = [];
+    this.stride = 0;
     this.stir.clear();
   }
 
@@ -82,6 +98,7 @@ export class DecorEffects {
     this.settleStir(f.dt);
     if (speed > WALKING) this.stirAround(f, tx, ty);
     this.wade(f, speed);
+    if (f.src.sand) this.tread(f, dir);
     this.ripples = this.ripples.filter((r) => f.now - r.t0 < r.life);
     this.stepParticles(f.dt, f.tileAt);
   }
@@ -130,6 +147,25 @@ export class DecorEffects {
       }
     }
     this.inWater = wet;
+  }
+
+  /** Footprints in sand: one every STRIDE pixels walked, left and right
+   * of the line the hero walks, wherever its feet cross a drift or a skin
+   * of sand. A jump (a new floor, a warp) lays none. Reduce motion keeps
+   * them, since they never move. */
+  private tread(f: EffectFrame, dir: { x: number; y: number }) {
+    const moved = Math.hypot(dir.x, dir.y) * TILE_PX;
+    if (moved > TILE_PX * 1.5) { this.stride = 0; return; }
+    this.stride += moved;
+    if (this.stride < STRIDE) return;
+    this.stride %= STRIDE;
+    const across = Math.abs(dir.x) >= Math.abs(dir.y);
+    this.foot = -this.foot;
+    const gx = Math.round(f.hx * TILE_PX + 12 + (across ? 0 : this.foot * 2 - 1));
+    const gy = Math.round(-f.hy * TILE_PX + 19 + (across ? this.foot * 2 - 1 : 0));
+    if (sandAt(f.src, gx, gy) < 2 || f.tileAt(Math.floor(gx / TILE_PX), -Math.floor(gy / TILE_PX)).kind === "wall") return;
+    this.prints.push({ gx, gy, across });
+    if (this.prints.length > MAX_PRINTS) this.prints.splice(0, this.prints.length - MAX_PRINTS);
   }
 
   // ---------------------------------------------------------------- spawning

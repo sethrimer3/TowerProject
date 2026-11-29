@@ -185,6 +185,7 @@ export class DecorLayer {
     // Reflections sit on the water, under its glints and ripple rings.
     this.reflections.draw(c, this.reflectionScene(f, sprites));
     this.drawRipples(px, src, f.now);
+    drawFootprints(px, this.effects.prints);
     px.flush(c);
     for (const tile of standing.crates) this.drawCratesAt(c, tile);
     for (const [x, y, d] of standing.thickets) drawBlades(px, d.blades, this.sway(x, y, t, f.reduceMotion), null);
@@ -486,4 +487,14 @@ function firefly(px: PixelBatch, [x, y]: [number, number], g: GlowFrame) {
   if (a <= 0.02) return;
   px.add(`rgba(230,255,150,${a.toFixed(2)})`, Math.round(fx), Math.round(fy));
   px.add(`rgba(200,255,120,${(a * 0.3).toFixed(2)})`, Math.round(fx) - 1, Math.round(fy) - 1, 3, 3);
+}
+
+/** A pressed dent and the lit lip on its far side, faint on purpose. */
+const PRINT = "rgba(44,30,18,0.55)", PRINT_LIP = "rgba(246,218,156,0.5)";
+function drawFootprints(px: PixelBatch, prints: readonly { gx: number; gy: number; across: boolean }[]) {
+  for (const p of prints) {
+    // Three pixels long the way the hero walked, two wide, with the lit lip below.
+    if (p.across) { px.add(PRINT, p.gx - 1, p.gy, 3, 2); px.add(PRINT_LIP, p.gx - 1, p.gy + 2, 3, 1); }
+    else { px.add(PRINT, p.gx, p.gy - 1, 2, 3); px.add(PRINT_LIP, p.gx, p.gy + 2, 2, 1); }
+  }
 }

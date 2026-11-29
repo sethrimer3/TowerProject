@@ -41,6 +41,7 @@ With environmental decoration enabled, the Classic sprite kit also gives pools, 
 Moss uses continuous world-space pixel detail across tile edges, and Classic sprites retain native pixel detail at every board size.
 Moss grows under doors too, so an opened doorway shows the moss that was beneath it.
 Tower II's halls are dry sandstone: sand drifts against the walls instead of moss, and fallen stone, broken pottery, old urns, dry scrub and bones lie about.
+The hero leaves faint footprints wherever it walks over the sand.
 Plants, flowers and vine leaves near a tile's edge spill onto the next tile whole, rather than being cut off at the seam.
 In the Classic Game theme, a door that opens splits down its middle, and its halves slide apart and fade out in about a quarter of a second.
 In the forest, the Classic sprite kit shows the enormous lower bases of the Tower and Delve mountain extending beyond the top of the view.
