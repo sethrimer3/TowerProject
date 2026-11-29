@@ -93,7 +93,19 @@ function wallRoundArch(c: CanvasRenderingContext2D, world: TileWorld, t: Tile, x
   c.restore();
 }
 
-function paintGround(c: CanvasRenderingContext2D, world: TileWorld, t: Tile, x: number, y: number, look: BoardLook) {
+/** An arched door stands in its wall, so the stone round it is drawn as one
+ * unbroken wall: the board as the ground sees it, closed arched doors read
+ * as wall. Square doors stand in an opening instead. */
+const DOOR_AS_WALL: Tile = { kind: "wall" };
+export const archedDoorsInWalls = (look: Pick<BoardLook, "styledSprites" | "squareDoors" | "outside">) =>
+  !!look.styledSprites && !look.squareDoors && !look.outside;
+function groundWorld(world: TileWorld, look: BoardLook): TileWorld {
+  if (!archedDoorsInWalls(look)) return world;
+  return { tile: (x, y) => { const t = world.tile(x, y); return t?.kind === "door" ? DOOR_AS_WALL : t; } };
+}
+
+function paintGround(c: CanvasRenderingContext2D, board: TileWorld, t: Tile, x: number, y: number, look: BoardLook) {
+  const world = groundWorld(board, look);
   const wallAt = (dx: number, dy: number) => world.tile(x + dx, y + dy)?.kind === "wall";
   const neighbors = {
     northWall: wallAt(0, 1),
