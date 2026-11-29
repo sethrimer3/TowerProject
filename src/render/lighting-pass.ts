@@ -140,7 +140,7 @@ export class LightingPass {
   private glowSprites = new Map<string, HTMLCanvasElement>();
   /** Opaque wall tiles for the current camera, used to mask darkness and
    * shadows off walls with a single blit. Rebuilt only when the view moves. */
-  private wallMaskCache: { canvas: HTMLCanvasElement; key: string; world: unknown } | null = null;
+  private wallMaskCache: { canvas: HTMLCanvasElement; view: number[]; walls: [number, number][]; world: unknown } | null = null;
   /** Each torch's glow baked with the flame nudged left and right. */
   private torchBakes = new WeakMap<Torch, { left: BakedLight; right: BakedLight } | null>();
   /** Each torch's relief baked with the light nudged left and right. */
@@ -182,9 +182,10 @@ export class LightingPass {
 
   /** Opaque squares over the wall tiles in view (see wallMaskCache). */
   wallMask(f: FrameContext) {
-    const key = `${f.left},${f.bottom},${f.s},${f.width}|${f.walls.map(([x, y]) => `${x},${y}`).join(";")}`;
-    const world = f.world;
-    if (this.wallMaskCache?.key === key && this.wallMaskCache.world === world) return this.wallMaskCache.canvas;
+    // Compared value by value: it is asked for several times a frame.
+    const view = [f.left, f.bottom, f.s, f.width], world = f.world, cached = this.wallMaskCache;
+    if (cached && cached.world === world && cached.view.every((v, i) => v === view[i]) && cached.walls.length === f.walls.length &&
+      cached.walls.every(([x, y], i) => x === f.walls[i]![0] && y === f.walls[i]![1])) return cached.canvas;
     const canvas = this.wallMaskCache?.canvas ?? document.createElement("canvas");
     canvas.width = canvas.height = f.width;
     const ctx = canvas.getContext("2d");
@@ -192,7 +193,7 @@ export class LightingPass {
     ctx.beginPath();
     for (const [wx, wy] of f.walls) ctx.rect(screenX(f, wx), screenY(f, wy + 1), f.s, f.s);
     ctx.fill();
-    this.wallMaskCache = { canvas, key, world };
+    this.wallMaskCache = { canvas, view, walls: f.walls.map(([x, y]) => [x, y] as [number, number]), world };
     return canvas;
   }
 

@@ -112,7 +112,9 @@ function boxBlur(values: Float32Array, n: number, radius: number) {
   return src;
 }
 
-type Geometry = { key: string; torch: Torch };
+/** A torch's live copy, and the blocking tiles round it (one a tile, row
+ * by row) it was made for, with its light's reach and strength. */
+type Geometry = { solid: Uint8Array; light: string; torch: Torch };
 /** A baked piece: the torches it was baked from, and its image (null when
  * none of them casts a shadow on it). */
 type Piece = { torches: Torch[]; canvas: HTMLCanvasElement | null };
@@ -137,23 +139,40 @@ export class TerrainShadows {
       // Include the extra ring used by computeVisibilityPolygon's exposed faces.
       const reach = Math.ceil(t.lightRadius) + 2, size = reach * 2 + 1;
       const left = t.x - reach, bottom = t.y - reach;
-      const solid: boolean[] = [];
-      let key = `${t.x},${t.y},${t.lightRadius},${t.baseIntensity}|`;
-      for (let y = bottom; y < bottom + size; y++)
-        for (let x = left; x < left + size; x++) {
-          const blocked = blocksTorch(f.world, x, y);
-          solid.push(blocked);
-          key += blocked ? "1" : "0";
+      // Compared tile by tile with what the copy was made for, so the
+      // common case (nothing changed) builds nothing.
+      const light = `${t.x},${t.y},${t.lightRadius},${t.baseIntensity}`;
+      let cached = this.geometry.get(t), same = cached?.light === light && cached.solid.length === size * size;
+      const solid = same ? cached!.solid : new Uint8Array(size * size);
+      for (let y = bottom, i = 0; y < bottom + size; y++)
+        for (let x = left; x < left + size; x++, i++) {
+          const blocked = blocksTorch(f.world, x, y) ? 1 : 0;
+          if (same && solid[i] !== blocked) {
+            same = false;
+            // Start a fresh record, keeping the tiles already checked.
+            const fresh = new Uint8Array(size * size);
+            fresh.set(solid.subarray(0, i));
+            return this.rebuild(t, f.world, light, fresh, i, left, bottom, size);
+          }
+          solid[i] = blocked;
         }
-      let cached = this.geometry.get(t);
-      if (cached?.key !== key) {
-        const isSolid = (x: number, y: number) => solid[(y - bottom) * size + x - left] ?? true;
-        const torch = { ...t, visibilityPolygon: computeVisibilityPolygon(t, isSolid) };
-        cached = { key, torch };
-        this.geometry.set(t, cached);
-      }
-      return cached.torch;
+      if (same) return cached!.torch;
+      return this.remake(t, light, solid, left, bottom, size);
     });
+  }
+
+  /** Finishes recording the blocking tiles from tile `i` on, then remakes the copy. */
+  private rebuild(t: Torch, world: BoardTiles, light: string, solid: Uint8Array, i: number, left: number, bottom: number, size: number) {
+    for (; i < size * size; i++) solid[i] = blocksTorch(world, left + (i % size), bottom + Math.floor(i / size)) ? 1 : 0;
+    return this.remake(t, light, solid, left, bottom, size);
+  }
+
+  /** A fresh copy of `t` with its visibility worked out over `solid`. */
+  private remake(t: Torch, light: string, solid: Uint8Array, left: number, bottom: number, size: number) {
+    const isSolid = (x: number, y: number) => x < left || y < bottom || x >= left + size || y >= bottom + size || solid[(y - bottom) * size + x - left] === 1;
+    const torch = { ...t, visibilityPolygon: computeVisibilityPolygon(t, isSolid) };
+    this.geometry.set(t, { solid, light, torch });
+    return torch;
   }
 
   /** The pieces in view, each a cached image blit anchored to world tiles.

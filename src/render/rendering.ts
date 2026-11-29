@@ -120,6 +120,11 @@ export class Renderer {
    * own over every tile's surface (and under the crates and wall outlines),
    * so one spilling past its tile is never cut off by its neighbour. */
   decorObjectCache = new TileLayerCache(2, 0);
+  /** The walls' one-pixel outlines, drawn over every sprite: they change
+   * only with the walls, so they share the ground's key. */
+  wallOutlineCache = new TileLayerCache(4, 0);
+  /** This frame's ground key (drawGround), which the wall outlines share. */
+  private groundKey = "";
   private worldIds = new WeakMap<object, number>();
   private nextWorldId = 1;
   private light = new DungeonLight();
@@ -656,6 +661,7 @@ export class Renderer {
       f.look.styledSprites ? `kit:${spriteRevision()}` : "", archedDoorsInWalls(f.look) ? `doors:${this.doorsOpened}` : "",
       ...(f.look.styledSprites && towerTileset(f.look.mode, f.look.tier) ? [`tower:${f.look.tier}`] : []),
     ].join("|");
+    this.groundKey = groundKey;
     this.groundCache.draw(f.c, f, f.dpr, groundKey, f.now, CACHE_COLUMNS,
       (ctx, x, y) => g.world instanceof LakeWorld ? drawLakeGround(ctx, x, y) : this.tile(ctx, f, g.world.tile(x, y), x, y, 0));
   }
@@ -667,21 +673,17 @@ export class Renderer {
     this.decorCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites));
     this.decorObjectCache.draw(f.c, f, f.dpr, key, f.now, CACHE_COLUMNS, (ctx, x, y) => this.decor.bakeTile(ctx, x, y, f.look.styledSprites, "objects"));
     this.decor.drawGround(f.c, this.decorFrame(f), this.mirroredSprites(f));
-    this.drawWallOutlines(f);
   }
-  /** The walls' one-pixel outlines again, over the moss and flora. */
+  /** The walls' one-pixel outlines, over the moss, flora and every sprite
+   * (the light's last step before the board's frame): opaque, so drawn
+   * once, from a cache. */
   private drawWallOutlines(f: FrameContext) {
     // A closed arched door is part of its wall, so the outline runs past it unbroken.
     const world = this.game.world, doors = archedDoorsInWalls(f.look);
     const wallAt = (x: number, y: number) => { const k = world.tile(x, y)?.kind; return k === "wall" || (doors && k === "door"); };
-    forEachViewTile(f, (x, y) => {
-      if (wallAt(x, y)) return;
-      const mask = (wallAt(x, y + 1) ? 1 : 0) | (wallAt(x + 1, y) ? 2 : 0) | (wallAt(x, y - 1) ? 4 : 0) | (wallAt(x - 1, y) ? 8 : 0);
-      if (!mask) return;
-      f.c.save();
-      toTileSpace(f.c, f, x, y);
-      drawWallOutline(f.c, mask);
-      f.c.restore();
+    this.wallOutlineCache.draw(f.c, f, f.dpr, this.groundKey, f.now, CACHE_COLUMNS, (ctx, x, y) => {
+      if (!wallAt(x, y)) drawWallOutline(ctx, (wallAt(x, y + 1) ? 1 : 0) | (wallAt(x + 1, y) ? 2 : 0) | (wallAt(x, y - 1) ? 4 : 0) | (wallAt(x - 1, y) ? 8 : 0));
+      return true;
     });
   }
   /** The tiles, torches and hero, for the water to mirror. */
@@ -1053,7 +1055,7 @@ export class Renderer {
   }
   private tileAt = (x: number, y: number) => this.game.world.tile(x, y);
   private decorFrame(f: FrameContext): DecorFrame {
-    return { view: f, now: f.now, tileAt: this.tileAt, reduceMotion: f.look.reduceMotion, styledSprites: f.look.styledSprites };
+    return { view: f, now: f.now, tileAt: this.tileAt, reduceMotion: f.look.reduceMotion, styledSprites: f.look.styledSprites, dpr: f.dpr };
   }
   private look(): BoardLook {
     const g = this.game, battery = g.save.settings.batterySaver;

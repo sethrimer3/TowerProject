@@ -165,21 +165,58 @@ export class DungeonLight {
 }
 
 /** Runs `draw` clipped to the tiles in view that aren't walls, so nothing
- * it draws lands on a wall. */
+ * it draws lands on a wall. Several passes a frame clip this way (the
+ * contents with the Brightness darkness and glows, the torches, the hero,
+ * the flyers), so the region is worked out once a frame (`openTileRects`). */
 export function withinOpenTiles<T>(f: FrameContext, draw: () => T): T {
-  const c = f.c, s = f.s;
+  const c = f.c, rects = openTileRects(f);
   c.save();
   c.beginPath();
-  forEachViewTile(f, (x, y) => {
-    if (f.world.tile(x, y).kind === "wall") return;
-    c.rect((x - f.left) * s, (f.n - 1 - (y - f.bottom)) * s, s, s);
-  });
+  for (let i = 0; i < rects.length; i += 4) c.rect(rects[i]!, rects[i + 1]!, rects[i + 2]!, rects[i + 3]!);
   c.clip();
   try {
     return draw();
   } finally {
     c.restore();
   }
+}
+
+/** The last frame's open-tile rectangles, and what they were worked out for. */
+let openTiles: { world: unknown; now: number; left: number; bottom: number; n: number; s: number; rects: number[] } | null = null;
+
+/** The tiles in view that aren't walls, as few rectangles as rows allow
+ * (x, y, w, h in screen pixels, four numbers each): each row's runs of
+ * open tiles, a run stacked onto the one above it while they line up. The
+ * same region as one rectangle a tile, in a fraction of the rectangles. */
+export function openTileRects(f: Pick<FrameContext, "world" | "now" | "left" | "bottom" | "n" | "s">): number[] {
+  const o = openTiles;
+  if (o && o.world === f.world && o.now === f.now && o.left === f.left && o.bottom === f.bottom && o.n === f.n && o.s === f.s) return o.rects;
+  const s = f.s, x0 = Math.floor(f.left) - 1, x1 = Math.floor(f.left) + f.n;
+  const rects: number[] = [];
+  // Runs still growing downward, by their columns: index into `rects`.
+  let open = new Map<string, number>();
+  for (let row = f.n; row >= -1; row--) {
+    const y = Math.floor(f.bottom) + row;
+    if (y < 0) continue;
+    const next = new Map<string, number>();
+    for (let x = x0; x <= x1; x++) {
+      if (f.world.tile(x, y).kind === "wall") continue;
+      let end = x;
+      while (end < x1 && f.world.tile(end + 1, y).kind !== "wall") end++;
+      const key = `${x},${end}`, top = (f.n - 1 - (y - f.bottom)) * s, above = open.get(key);
+      if (above !== undefined) {
+        rects[above + 3] = top + s - rects[above + 1]!;
+        next.set(key, above);
+      } else {
+        next.set(key, rects.length);
+        rects.push((x - f.left) * s, top, (end - x + 1) * s, s);
+      }
+      x = end;
+    }
+    open = next;
+  }
+  openTiles = { world: f.world, now: f.now, left: f.left, bottom: f.bottom, n: f.n, s, rects };
+  return rects;
 }
 
 /** One box around every tile with something on it (plus room for

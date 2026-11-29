@@ -8,6 +8,7 @@ import { DecorEffects, type EffectFrame, type TileAt } from "./decor-effects.ts"
 import { WaterReflections, type MirroredSprites, type ReflectionScene, type Wave } from "./decor-reflections.ts";
 import { kitImage, spriteRevision } from "../../sprites/kit.ts";
 import { dungeonWallDepth } from "../wall-depth.ts";
+import { TileLayerCache } from "../tile-cache.ts";
 import { FLOWER_LIGHTS, FLOWER_SPRITES, GLOWCAP_LIGHT, GLOWCAP_SPRITES } from "../../sprites/environment.ts";
 import { drawBlades, drawCrates, DRIP_FALL, dripNow, dripRings, PixelBatch, ring, type DripNow, type Sway } from "./decor-sprites.ts";
 
@@ -24,7 +25,9 @@ export type { MirroredSprites } from "./decor-reflections.ts";
 
 /** One frame of the board as the decor passes see it: the view, the time in
  * ms, the board's tiles, and whether motion is reduced. */
-export type DecorFrame = { view: BoardView; now: number; tileAt: TileAt; reduceMotion: boolean; styledSprites?: boolean };
+export type DecorFrame = { view: BoardView; now: number; tileAt: TileAt; reduceMotion: boolean; styledSprites?: boolean;
+  /** Device pixels a CSS pixel, for the crates' cache; without it they draw live. */
+  dpr?: number };
 /** One step of the live effects: seconds since the last, the time in ms,
  * the hero's interpolated tile position, the board's tiles, and whether
  * motion is reduced. */
@@ -53,6 +56,11 @@ export class DecorLayer {
    * tile (or while some are still waiting to be planned). */
   private visible: { key: string; tiles: DecorTile[]; complete: boolean } = { key: "", tiles: [], complete: false };
   private glowCache: DecorGlow[] | null = null;
+  /** The crates and barrels standing in view (and the tile round it), drawn
+   * once and reused until one breaks, a tile under one changes, the view
+   * moves a tile or the art changes: no margin, so its key, made from the
+   * crates in view, covers every tile it holds. */
+  private crateCache = new TileLayerCache(0, 0);
   private glowStyleKey = "";
   /** Tiles planned per frame at most, so entering a room never stalls. */
   planBudget = 60;
@@ -187,7 +195,13 @@ export class DecorLayer {
     this.drawRipples(px, src, f.now);
     drawFootprints(px, this.effects.prints);
     px.flush(c);
-    for (const tile of standing.crates) this.drawCratesAt(c, tile);
+    if (f.dpr) {
+      c.restore();
+      this.drawCachedCrates(c, f, standing.crates, f.dpr);
+      c.save();
+      this.worldSpace(c, f.view);
+      c.imageSmoothingEnabled = false;
+    } else for (const tile of standing.crates) this.drawCratesAt(c, tile);
     for (const [x, y, d] of standing.thickets) drawBlades(px, d.blades, this.sway(x, y, t, f.reduceMotion), null);
     px.flush(c);
     c.restore();
@@ -227,6 +241,26 @@ export class DecorLayer {
       ring(px, src, { gx: r.gx, gy: r.gy, r: radius }, `rgba(176,214,228,${(fade * 0.8).toFixed(2)})`);
       if (radius > 4) ring(px, src, { gx: r.gx, gy: r.gy, r: radius - 4 }, `rgba(120,168,188,${(fade * 0.5).toFixed(2)})`);
     }
+  }
+
+  /** The crates in view from their cache (screen space on `c`). */
+  private drawCachedCrates(c: CanvasRenderingContext2D, f: DecorFrame, crates: DecorTile[], dpr: number) {
+    const src = this.src!, at = new Map<string, DecorTile>();
+    let key = `${src.key}|${this.styledSprites ? `kit:${spriteRevision()}` : ""}|${Math.floor(f.view.left)},${Math.floor(f.view.bottom)},${f.view.n}`;
+    for (const tile of crates) {
+      const [x, y] = tile, broken = this.effects.isBroken(src.key, x, y);
+      at.set(`${x},${y}`, tile);
+      key += `;${x},${y}${broken ? "x" : ""}`;
+    }
+    if (!crates.length) return;
+    this.crateCache.draw(c, f.view, dpr, key, f.now, [-Infinity, Infinity], (ctx, x, y) => {
+      const tile = at.get(`${x},${y}`);
+      if (!tile) return true;
+      // drawCrates paints in world pixels: tile (x, y) starts at (24x, -24y).
+      ctx.translate(-x * TILE_PX, y * TILE_PX);
+      this.drawCratesAt(ctx, tile);
+      return true;
+    });
   }
 
   private drawCratesAt(c: CanvasRenderingContext2D, [x, y, d]: DecorTile) {
