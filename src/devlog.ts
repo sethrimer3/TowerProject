@@ -16,6 +16,7 @@ export const DEVLOG: readonly DevlogEntry[] = [
   { date: "2026-11-29", text: "Tower II is now dusty sandstone: sand drifts against its walls, with fallen stone, pottery, scrub and bones." },
   { date: "2026-11-29", text: "Doors split open and fade, moss grows under them, and plants and vines no longer get cut off at tile edges." },
   { date: "2026-11-29", text: "Crates, barrels, plants, mushrooms and rocks are back to their original look." },
+  { date: "2026-11-28", text: "Tower II has new pixel art for fallen sandstone, pottery, dry scrub and bones." },
   { date: "2026-11-28", text: "The Codex button and the menu wear a dot while something new waits in the Codex." },
   { date: "2026-11-28", text: "Codex Hints, with dots on what is new; slimmer Catacomb tabs; tap a tower's floor on Goals for its Inspiration." },
   { date: "2026-11-28", text: "A dash that reaches its enemy fights it that turn; Catacomb menus scroll sideways with shorter skill lines." },

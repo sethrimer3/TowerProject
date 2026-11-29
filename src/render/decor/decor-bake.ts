@@ -1,8 +1,8 @@
 import { tileRandom } from "../../random.ts";
-import { drawKit, kitImage, spriteRevision } from "../../sprites/kit.ts";
-import { environmentPixels, FLOWER_SPRITES, GLOWCAP_SPRITES, VINE_SPRITES, WATER_SPRITES, type SpritePixels } from "../../sprites/environment.ts";
-import { paintSand, paintSandProps } from "./decor-sand.ts";
-import { FLOWER_COLORS, TILE_PX, tileKey, valueNoise, type DecorSource, type Flower, type Plant, type PlantKind, type TileDecor } from "./decor.ts";
+import { drawKit, kitImage, spriteRevision, type SpriteImage } from "../../sprites/kit.ts";
+import { environmentPixels, FLOWER_SPRITES, GLOWCAP_SPRITES, SAND_PROP_SPRITES, VINE_SPRITES, WATER_SPRITES, type SpritePixels } from "../../sprites/environment.ts";
+import { paintSand, paintSandProps, sandPropFlipped } from "./decor-sand.ts";
+import { FLOWER_COLORS, TILE_PX, tileKey, valueNoise, type DecorSource, type Flower, type Plant, type PlantKind, type SandProp, type TileDecor } from "./decor.ts";
 
 /** Bakes a tile's static decor into images once, so the renderer can cache
  * it with the rest of the ground. Only the live parts (decor-render.ts) are
@@ -68,8 +68,14 @@ export class DecorBaker {
     // Image loads change the revision and invalidate both bake caches.
     const replacements = new Set(styled && objects ? d.plants.filter(p => kitImage(kitPlantId(p))) : []);
     const flowers = new Set(styled && objects ? d.flowers.filter(f => kitImage(FLOWER_SPRITES[f.color])) : []);
+    const sandSprites = new Map<SandProp, SpriteImage>();
+    if (styled && objects) for (const prop of d.props ?? []) {
+      const variants = SAND_PROP_SPRITES[prop.kind];
+      const image = kitImage(variants[prop.variant % variants.length]!);
+      if (image) sandSprites.set(prop, image);
+    }
     const tp = new TilePixels(img.data, src, x, y, styled, margin);
-    const drew = objects ? paintObjects(tp, d, replacements, flowers) : paintSurface(tp, d);
+    const drew = objects ? paintObjects(tp, d, replacements, flowers, sandSprites) : paintSurface(tp, d);
     if (!drew) {
       this.bakes.set(key, null);
       return null;
@@ -80,6 +86,10 @@ export class DecorBaker {
       ctx.translate(margin, margin);
       for (const f of flowers) paintKitFlower(ctx, f);
       for (const p of replacements) paintKitPlant(ctx, p);
+      if (sandSprites.size) {
+        ctx.imageSmoothingEnabled = false;
+        for (const [prop, image] of sandSprites) paintKitSandProp(ctx, prop, image);
+      }
       ctx.restore();
     }
     if (this.bakes.size > 6000) this.bakes.clear();
@@ -162,13 +172,28 @@ function paintSurface(tp: TilePixels, d: TileDecor) {
 
 /** Paints the objects (vines, flowers, plants, sandstone props), which may spill past the
  * tile; false when there are none. The PNG flowers and plants in
- * `replacements` and `flowers` are drawn afterwards, by the baker. */
-function paintObjects(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, flowers: Set<Flower>) {
+ * the replacement sets are drawn afterwards, by the baker. */
+function paintObjects(tp: TilePixels, d: TileDecor, replacements: Set<Plant>, flowers: Set<Flower>, sandSprites: ReadonlyMap<SandProp, SpriteImage>) {
   paintVines(tp, d);
   for (const f of d.flowers) if (!flowers.has(f)) paintFlower(tp, f);
   for (const p of d.plants) if (!replacements.has(p)) PLANTS[p.kind](tp, p);
-  if (d.props) paintSandProps(tp, d.props);
+  if (d.props) paintSandProps(tp, d.props.filter(prop => !sandSprites.has(prop)));
   return d.vines.length + d.flowers.length + d.plants.length + (d.props?.length ?? 0) > 0;
+}
+
+/** One image pixel per tile pixel, with its padded baseline on the planned root. */
+function paintKitSandProp(c: CanvasRenderingContext2D, prop: SandProp, image: SpriteImage) {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const top = prop.j - height + 1;
+  if (!sandPropFlipped(prop)) {
+    c.drawImage(image, prop.i - width / 2, top);
+    return;
+  }
+  c.save();
+  c.translate(prop.i, top);
+  c.scale(-1, 1);
+  c.drawImage(image, -width / 2, 0);
+  c.restore();
 }
 
 /** Twelve native pixels, painted 1:1 on the tile's existing 24-pixel grid. */

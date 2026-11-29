@@ -262,7 +262,10 @@ Moss grows under doors (`isMossy` in `decor.ts`; still no water, vines, plants o
 Tower II's halls are sandstone (`DecorSource.sand`, set by `towerTerrain` for a `RoomWorld` of tier 2, its key ending `:sand`): their lushness and damp are 0, so no moss, vines, pools or thickets, and clutter is 0.6 of the room's.
 Instead `planSand` lays a per-pixel drift field (`TileDecor.sand`, levels 0..3) that piles against walls and in corners on ground and under doors, and `sandProps` replaces `floorPlants` on plain floor with up to two props (`TileDecor.props`: rubble, which always lies against a wall, pottery shards, an urn, dry scrub on deep sand, a skull or a bone); cobwebs and crates stay.
 Both fields are absent on every other board, so other plans and their hashes are untouched.
-`decor-sand.ts` paints them: grains, a thin skin and deep drifts with lit and shaded rims and wind ripples on the surface layer, and the props on the objects layer from small letter templates in the Tower II palette, the solid ones with an orthogonal one-pixel outline and every one with a drop shadow down and right.
+`decor-sand.ts` paints the drift field and supplies the original prop templates while individual PNGs load.
+`DecorBaker` draws the 16 native `sand-*` PNGs on the objects layer at the planned roots and mirrors only shards, scrub and bones.
+`SAND_PROP_SPRITES` indexes the original variants, and the world atlas and startup inventory include each sprite.
+`node tools/prepare-sandstone-decor.mjs` exports the hand-drawn pixel matrices, the transparent source sheet and review sheets at 1× and 8×.
 Classic only, like all decor; `tests/decor-plan.test.ts` hashes sandstone rooms too and checks they grow no moss, vines or pools.
 A door opened (`Game.doorsOpening`, each pushed by `doorOpened`, a Master Key's every door too) splits down its middle for `DOOR_OPEN_MS` (240, `config.ts`) in the Classic board (`render/effects/door-open.ts`, drawn just before the torches): each half, clipped to its side, slides out up to 9 tile pixels in whole pixels and fades fast; with Reduce motion they fade in place.
 Glowing blooms and fireflies scale with the Brightness setting.
