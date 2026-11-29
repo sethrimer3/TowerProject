@@ -144,18 +144,18 @@ function brokenLine(e: Enemy, p: Player, broken = e.broken ?? 0) {
   return `<br><small>Armor broken: DEF ${enemyStat(now)}, ${says}</small>`;
 }
 
-/** The enemy's stat line: its HP, its ATK with what each of its strikes
- * does to the hero (after DEF and a parry; with Lifesteal, what each of the
- * hero's strikes heals beside it), its DEF with what each of the hero's
- * strikes takes off it, and the Gold killing it would bank. */
+/** The enemy's stat line: its HP with what each of the hero's strikes takes
+ * off it, its ATK with what each of its strikes does to the hero (after DEF
+ * and a parry; with Lifesteal, what each of the hero's strikes heals beside
+ * it), its DEF, and the Gold killing it would bank. */
 function enemyStats(e: Enemy, p: Player, r: CombatPrediction, gold: number, broken?: number) {
   const taken = struckDamage(e.attack, p.defense, strikeCut(p)), healed = p.lifesteal ? lifestealHeal(p, r.hit) : 0;
   const hurt = `<span class="hit-hurt">-${popupStat(taken)}/hit</span>`;
   const heal = healed ? ` <span class="hit-heal">+${popupStat(healed)}/hit</span>` : "";
   return statLines(
-    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp)),
+    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp), ` (<span class="hit-hurt">-${popupStat(r.hit)}/hit</span>)`),
     stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", popupStat(e.attack), ` (${hurt}${heal})`),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), `${brokenStat(e, broken)} (<span class="hit-hurt">-${popupStat(r.hit)}/hit</span>)`),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), brokenStat(e, broken)),
     gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
 }
@@ -174,16 +174,16 @@ const familiarLines = (e: Enemy) =>
   + (e.linger ? `<br><small>Lingering: once no stun holds it, it acts ${e.linger}% slower</small>` : "")
   + (e.tagged ? `<br><small>Tagged: your damage on it is ×${Math.round(e.tagged * 1000) / 1000} in the Hunting Wolf's range</small>` : "");
 
-/** A Flying enemy's panel (enemies/flying.ts): its HP, its ATK with what each of
- * its shots does to the hero, its DEF with what one of the hero's arrows
- * takes off it before ATK / m and critical hits, and the Gold killing it
+/** A Flying enemy's panel (enemies/flying.ts): its HP with what one of the
+ * hero's arrows takes off it before ATK / m and critical hits, its ATK with
+ * what each of its shots does to the hero, its DEF, and the Gold killing it
  * would bank; then that only arrows reach it, and whether it is Aggroed. */
 function flyerInfo(e: Enemy, p: Player, gold: number) {
   const shot = shotDamage(p, e).damage, arrow = Math.max(0, arrowDamage(p, e));
   const line = statLines(
-    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp)),
+    stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp), ` (<span class="hit-hurt">-${popupStat(arrow)}/hit</span>)`),
     stat(itemSprite("upgrade_attack", "stat-sprite"), "ATK", popupStat(e.attack), ` (<span class="hit-hurt">-${popupStat(shot)}/hit</span>)`),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), `${brokenStat(e)} (<span class="hit-hurt">-${popupStat(arrow)}/hit</span>)`),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "DEF", popupStat(e.defense), brokenStat(e)),
     gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
   const aggro = e.aggro ? "<br><small>Aggroed: it closes in on you as fast as it shoots</small>" : "";

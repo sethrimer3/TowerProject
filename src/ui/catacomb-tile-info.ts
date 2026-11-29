@@ -41,9 +41,9 @@ function undeadInfo(c: CatacombSave, i: number): Omit<TileInfo, "color"> | null 
   const mxp = snap(r.mxp * hero.mxpGain * (d.mxp ?? 1)), spirit = snap(r.spirit * hero.spiritGain * lootFactor(hero, d.loot));
   const hurt = (n: number) => ` (<span class="hit-hurt">-${popupStat(n)}/hit</span>)`;
   const body = statLines(
-    stat(uiSprite("health", "stat-sprite"), "MHP", popupStat(slot.mhp)),
+    stat(uiSprite("health", "stat-sprite"), "MHP", popupStat(slot.mhp), hurt(hit)),
     stat(itemSprite("upgrade_attack", "stat-sprite"), "MAtk", popupStat(foe.matk), hurt(taken)),
-    stat(itemSprite("upgrade_defense", "stat-sprite"), "MDef", popupStat(foe.mdef), hurt(hit)),
+    stat(itemSprite("upgrade_defense", "stat-sprite"), "MDef", popupStat(foe.mdef)),
     stat(mxpIcon("mxp-icon stat-sprite"), "MXP", `<span class="hit-gold">${popupStat(mxp)}</span>`),
     stat(spiritIcon(r.rarity), "Spirit", `<span class="hit-gold">${popupStat(spirit)}</span>`),
   );

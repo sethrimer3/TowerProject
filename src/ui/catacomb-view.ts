@@ -90,6 +90,8 @@ export class CatacombView {
   /** Cinematic mode, set by the host: while it shows, a tap on the hall is
    * one toward leaving it, as on a run's board, and Escape leaves it. */
   cinematic: { readonly active: boolean; tap(): unknown; exit(): void } | null = null;
+  /** Whether the press under way in cinematic mode hit a crosshair or a potion. */
+  private tappedInCinematic = false;
 
   /** `shown`: the run's board shows again on Switch Back, where the run
    * that played on behind the screen stands now. */
@@ -101,8 +103,11 @@ export class CatacombView {
         if (!this.active) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+        // In cinematic mode a crosshair or potion still takes its tap, and
+        // any other tap counts toward leaving.
         if (this.cinematic?.active) {
-          if (type === "pointerup" && (e as PointerEvent).isPrimary) this.cinematic.tap();
+          if (type === "pointerdown") this.tappedInCinematic = this.tap(e as PointerEvent, true);
+          else if (type === "pointerup" && (e as PointerEvent).isPrimary && !this.tappedInCinematic) this.cinematic.tap();
         } else if (type === "pointerdown") this.tap(e as PointerEvent);
       }, true);
     window.addEventListener("keydown", (e) => {
@@ -193,12 +198,14 @@ export class CatacombView {
   /** A tap on the hall: a crosshair (on its undead, or the wall above or
    * below it) takes its free hit; a potion is drunk. No turn passes. The
    * tile's box shows what stands there, as a run's inspect box does (an
-   * undead's for its crosshair's tap); a second tap on it puts it away. */
-  private tap(e: PointerEvent) {
+   * undead's for its crosshair's tap); a second tap on it puts it away.
+   * In cinematic mode it shows no box. Returns whether a crosshair or
+   * potion took it. */
+  private tap(e: PointerEvent, cinematic = false) {
     const run = this.c.run, box = el("world").getBoundingClientRect();
-    if (!run || !box.width || !box.height) return;
+    if (!run || !box.width || !box.height) return false;
     const x = Math.floor(((e.clientX - box.left) / box.width) * HALL_SIZE), y = Math.floor(((e.clientY - box.top) / box.height) * HALL_SIZE);
-    if (x < 0 || y < 0 || x >= HALL_SIZE || y >= HALL_SIZE) return;
+    if (x < 0 || y < 0 || x >= HALL_SIZE || y >= HALL_SIZE) return false;
     const slot = (SLOT_XS as readonly number[]).indexOf(x), onSlot = slot >= 0 && Math.abs(y - CORRIDOR_ROW) <= 1;
     const name = slot >= 0 ? UNDEAD[run.slots[slot]?.id ?? "wisp"].name : "";
     const event = onSlot ? tapCrosshair(this.c, slot) : takePotion(this.c, x, y);
@@ -206,7 +213,7 @@ export class CatacombView {
     const at = onSlot && (event || run.slots[slot]) ? { x, y: CORRIDOR_ROW } : { x, y };
     if (event) {
       this.board.tapped(event, performance.now(), run.hero);
-      if (event.kind === "potion" || event.killed) this.hideInspect();
+      if (cinematic || event.kind === "potion" || event.killed) this.hideInspect();
       else {
         this.inspected = at;
         this.showInspect(true);
@@ -214,11 +221,16 @@ export class CatacombView {
       this.decorate();
       text("message", tapLine(event, name));
       this.ctx.save();
-      return;
+      return true;
     }
-    if (this.inspected && this.inspected.x === at.x && this.inspected.y === at.y) return this.hideInspect();
-    this.inspected = at;
-    this.showInspect(true);
+    // Cinematic mode shows no boxes.
+    if (cinematic) return false;
+    if (this.inspected && this.inspected.x === at.x && this.inspected.y === at.y) this.hideInspect();
+    else {
+      this.inspected = at;
+      this.showInspect(true);
+    }
+    return false;
   }
 
   /** Shows the inspected tile's box over it, or below it with no room above

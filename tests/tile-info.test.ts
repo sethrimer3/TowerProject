@@ -59,14 +59,14 @@ test("an enemy's box shows its stats as icons, what each strike does each way, a
   Object.assign(g.run.player, { attack: 10, defense: 4, hp: 500, maxHp: 500, parry: 50, lifesteal: 20 });
   const body = tileInfo(g, 1, 0).body;
   assert.doesNotMatch(body, /HP \d|ATK \d|DEF \d/, "icons, not words");
-  assert.match(body, /alt="HP"[^>]*>(?:<[^>]+>)* 40</);
+  assert.match(body, /alt="DEF"[^>]*>(?:<[^>]+>)* 3</, "DEF stands alone; the hero's damage is by HP");
   // 12 ATK less 4 DEF is 8, halved by the parry; each 7-damage strike heals 20% of it.
   assert.match(body, /alt="ATK"[^>]*>(?:<[^>]+>)* 12 \(<span class="hit-hurt">-4\/hit<\/span> <span class="hit-heal">\+1\.4\/hit<\/span>\)/);
-  assert.match(body, /alt="DEF"[^>]*>(?:<[^>]+>)* 3 \(<span class="hit-hurt">-7\/hit<\/span>\)/);
+  assert.match(body, /alt="HP"[^>]*>(?:<[^>]+>)* 40 \(<span class="hit-hurt">-7\/hit<\/span>\)/);
   const gold = g.enemyGold(1, 0);
   assert.ok(gold > 0);
   assert.match(body, new RegExp(`alt="Gold"[^>]*>(?:<[^>]+>)* <span class="hit-gold">${gold}</span>`));
-  assert.match(tileInfoLine(tileInfo(g, 1, 0)), /HP 40 · ATK 12 \( -4\/hit \+1\.4\/hit \) · DEF 3 \( -7\/hit \) · Gold/, "the status row still names each stat");
+  assert.match(tileInfoLine(tileInfo(g, 1, 0)), /HP 40 \( -7\/hit \) · ATK 12 \( -4\/hit \+1\.4\/hit \) · DEF 3 · Gold/, "the status row still names each stat");
   g.save.tower.lootedTiles[MODES.tower.lootKey(g.run as never, 1, 0)] = true;
   assert.equal(g.enemyGold(1, 0), 0);
   assert.doesNotMatch(tileInfo(g, 1, 0).body, /alt="Gold"/, "a looted enemy pays nothing, so shows none");

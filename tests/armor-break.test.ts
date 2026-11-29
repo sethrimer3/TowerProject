@@ -309,12 +309,12 @@ test("the inspect panel shows what is broken after DEF, and what DEF below 0 doe
   w.wound(1, 0, 0, 75);
   assert.match(body(), /Armor broken: DEF 0, -10 on your next hit, for 10 extra damage/, "below 0 first on the next hit");
   w.wound(1, 0, 0, 25);
-  assert.match(body(), /hit-heal">-50<\/span>\) \(<span class="hit-hurt">-120\/hit<\/span>\)/, "the hit shown is ATK and those 20 extra");
+  assert.match(body(), /hit-hurt">-120\/hit<\/span>\).*alt="DEF".*hit-heal">-50<\/span>\)/, "the hit shown is ATK and those 20 extra");
   assert.match(body(), /Armor broken: DEF -10, -20 on your next hit, for 20 extra damage/);
   delete g.run.player.armorBreak;
   assert.match(body(), /hit-hurt">-110\/hit<\/span>\).*Armor broken: DEF -10, your next hit deals 10 extra damage/, "no ranks: nothing more breaks");
   g.run.player.armorBreak = 25;
-  assert.match(tileInfo({ ...g, world: g.world, run: g.run, mode: g.mode, stepRules: g.stepRules, save: g.save, enemyGold: () => 0, fights: { brokenAt: () => 200 } } as never, 1, 0).body, /hit-heal">-80<\/span>\) \(<span class="hit-hurt">-150\/hit<\/span>\).*Armor broken: DEF -40, -50 on your next hit, for 50 extra damage/, "a fight being played out counts its strikes");
+  assert.match(tileInfo({ ...g, world: g.world, run: g.run, mode: g.mode, stepRules: g.stepRules, save: g.save, enemyGold: () => 0, fights: { brokenAt: () => 200 } } as never, 1, 0).body, /hit-hurt">-150\/hit<\/span>\).*hit-heal">-80<\/span>\).*Armor broken: DEF -40, -50 on your next hit, for 50 extra damage/, "a fight being played out counts its strikes");
 });
 
 test("a flyer's panel shows it too", () => {

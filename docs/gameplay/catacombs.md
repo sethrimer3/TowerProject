@@ -69,7 +69,7 @@ The Lore tablet and the Ingots are edged in gold, as treasure is in a climb.
 Numbers, heals and drops rise off the hall as they do in a climb, with the same sounds.
 
 **What a tile holds.** Tap any tile of the hall to see what is there, in the same box a climb shows.
-An undead's box shows its MHP, its MAtk with what each of its strikes takes off you, its MDef with what each of your strikes takes off it, and the MXP and Spirit it pays.
+An undead's box shows its MHP with what each of your strikes takes off it, its MAtk with what each of its strikes takes off you, its MDef, and the MXP and Spirit it pays.
 Under them come its Drops, its crosshair, and the forecast: what the fight would cost you, whether you survive it, and the hits it takes, without MCrits.
 Tap the same tile again to put the box away; a wall's or floor's goes by itself.
 

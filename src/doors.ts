@@ -141,7 +141,7 @@ export function doorName(tile: Tile) {
 function woodKeyText(keyScale: KeyScale) {
   const need = KEY_ORDER.map((color) => keyNeed(keyScale, color)), shown = keyCount;
   if (need.every((n) => n === need[0])) return `Consumes ${shown(need[0])} ${need[0] === 1 ? "key" : "keys"} (gold, then blue, then red).`;
-  return `Consumes a key: ${KEY_ORDER.map((color, i) => `${KEY_NAMES[color].toLowerCase()} ${shown(need[i])}`).join(", then ")}.`;
+  return `Consumes a key: ${KEY_ORDER.map((color, i) => `${shown(need[i])} ${KEY_NAMES[color].toLowerCase()}`).join(", then ")}.`;
 }
 export function doorDescription(tile: Tile, keyScale: KeyScale = 1, tollScale = 1) {
   const rule = doorRule(tile);
