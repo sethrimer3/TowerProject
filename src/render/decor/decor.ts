@@ -790,6 +790,14 @@ function cobweb({ src, x, y }: At, rng: () => number): Plant | null {
   return { kind: "web", i: 0, j: 0, variant: Math.floor(rng() * 2), corner };
 }
 
+/** The drifted sand's level (0..3) at a world pixel, in a sandstone hall. */
+export function sandAt(src: DecorSource, gx: number, gy: number) {
+  if (!src.sand) return 0;
+  const x = Math.floor(gx / TILE_PX), y = -Math.floor(gy / TILE_PX);
+  const d = tileDecor(src, x, y);
+  return d.sand?.[(gy + y * TILE_PX) * TILE_PX + gx - x * TILE_PX] ?? 0;
+}
+
 /** Tile-local pixel lookup that follows into neighbouring tiles. */
 export function waterAt(src: DecorSource, gx: number, gy: number) {
   const x = Math.floor(gx / TILE_PX), y = -Math.floor(gy / TILE_PX);

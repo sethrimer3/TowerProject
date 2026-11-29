@@ -96,3 +96,29 @@ test("Tower II's sandstone halls drift sand instead of growing moss, vines or po
   assert.ok(!plain.sand);
   for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) assert.ok(!tileDecor(plain, x, y).sand && !tileDecor(plain, x, y).props);
 });
+
+test("the hero leaves footprints only where it walks over sand", async () => {
+  const { DecorEffects } = await import("../src/render/decor/decor-effects.ts");
+  const { sandAt } = await import("../src/render/decor/decor.ts");
+  clearDecorCache();
+  const walk = (tier: number) => {
+    const seed = 21, world = new RoomWorld(seed, 9, {}, 0, tier), src = decorSourceFor(world, seed)!;
+    const fx = new DecorEffects((x, y) => tileDecor(src, x, y));
+    const tileAt = (x: number, y: number) => world.tile(x, y);
+    let now = 0;
+    // Every floor tile, row by row, in small steps: the hero glides tile to tile.
+    for (let y = 0; y < 17; y++)
+      for (let x = 0; x < 16; x++) {
+        if (tileAt(x, y).kind !== "floor" || tileAt(x + 1, y).kind !== "floor") continue;
+        fx.hero = { x, y };
+        for (let k = 1; k <= 8; k++) fx.update({ src, dt: 0.03, now: (now += 30), hx: x + k / 8, hy: y, tileAt, reduceMotion: false });
+      }
+    return { src, fx };
+  };
+  const { src, fx } = walk(2);
+  assert.ok(fx.prints.length > 20, `${fx.prints.length} footprints`);
+  for (const p of fx.prints) assert.ok(sandAt(src, p.gx, p.gy) >= 2);
+  fx.reset();
+  assert.equal(fx.prints.length, 0);
+  assert.equal(walk(3).fx.prints.length, 0, "no sand, no footprints");
+});

@@ -267,6 +267,8 @@ Both fields are absent on every other board, so other plans and their hashes are
 `SAND_PROP_SPRITES` indexes the original variants, and the world atlas and startup inventory include each sprite.
 `node tools/prepare-sandstone-decor.mjs` exports the hand-drawn pixel matrices, the transparent source sheet and review sheets at 1× and 8×.
 Props never draw over walls: the PNGs are clipped to the tile and its non-wall neighbours (`notOnWalls`), and the templates skip pixels on a wall tile (`paintSandProps`), outline and shadow too.
+The hero leaves footprints in sand (`DecorEffects.tread`): one every `STRIDE` (7) world pixels walked, alternating either side of its line, wherever `sandAt` finds level 2 or more under its feet; a jump of more than a tile and a half lays none.
+They are live state, not baked: `DecorEffects.prints` (at most 400 a board, the oldest dropped, cleared with the board) drawn by `drawFootprints` in `DecorLayer.drawGround` as a faint dent with a lit lip below, under crates and the hero.
 Classic only, like all decor; `tests/decor-plan.test.ts` hashes sandstone rooms too and checks they grow no moss, vines or pools.
 A door opened (`Game.doorsOpening`, each pushed by `doorOpened`, a Master Key's every door too) splits down its middle for `DOOR_OPEN_MS` (240, `config.ts`) in the Classic board (`render/effects/door-open.ts`, drawn just before the torches): each half, clipped to its side, slides out up to 9 tile pixels in whole pixels and fades fast; with Reduce motion they fade in place.
 Glowing blooms and fireflies scale with the Brightness setting.
