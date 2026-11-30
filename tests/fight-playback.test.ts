@@ -161,7 +161,7 @@ test("pickups and treasure queue their rewards to rise from their tiles", () => 
   key.move(1, 0);
   assert.deepEqual(key.gains, [
     { x: 1, y: 0, text: "+1 blue key", art: { tile: { kind: "key", color: "blue" } } },
-    { x: 1, y: 0, text: "+2 Gold", art: { coin: "gold" }, drop: { row: 1, with: true } },
+    { x: 1, y: 0, text: "+2 Gold", art: { coin: "gold" }, drop: true },
   ], "a blue key's 2 Gold rises with it, a row above");
   assert.equal(key.message, "+1 blue key");
   assert.equal(key.effect.until, 0, "no text flashes over the board");
@@ -183,18 +183,49 @@ test("every victory, a weak enemy's too, raises both its Gold and its Silver as 
   assert.ok(g.save.gold > 0 && g.silver > 0);
 });
 
-test("a potion's heal draws over a kill's or a chest's drops, which draw over the damage numbers, which draw over the other rewards", () => {
-  const popups = new BoardPopups();
-  const gains = [{ x: 1, y: 0, text: "+1 blue key", art: null }, { x: 1, y: 0, text: "+2 Gold", art: null, drop: { row: 1, with: true } }];
-  popups.update({ run: { seed: 1 }, gains, fight: null, lastHeal: { from: 50, to: 60, x: 1, y: 0, id: 1 } }, 1000);
-  popups.hit({ x: 2, y: 0 }, 7, "hero", 1000);
-  const filled: string[] = [];
+/** A canvas that records where each text is written, as [text, y]. */
+function textCanvas() {
+  const filled: [string, number][] = [];
   const c = new Proxy({} as Record<string, unknown>, {
-    get: (t, k) => (k === "fillText" ? (text: string) => filled.push(text) : k in t ? t[k as string] : () => ({ addColorStop() {} })),
+    get: (t, k) => (k === "fillText" ? (text: string, _x: number, y: number) => filled.push([text, y]) : k in t ? t[k as string] : () => ({ addColorStop() {} })),
     set: (t, k, v) => ((t[k as string] = v), true),
   });
+  return { c, filled };
+}
+
+test("a stack draws over the damage numbers, and a heal outside it over everything", () => {
+  const popups = new BoardPopups();
+  const gains = [{ x: 1, y: 0, text: "+1 blue key", art: null }, { x: 1, y: 0, text: "+2 Gold", art: null, drop: true as const }, { x: 3, y: 0, text: "+1 Slime Gel", art: null }];
+  popups.update({ run: { seed: 1 }, gains, fight: null, lastHeal: { from: 50, to: 60, x: 2, y: 0, id: 1 } }, 1000);
+  popups.hit({ x: 2, y: 0 }, 7, "hero", 1000);
+  const { c, filled } = textCanvas();
   popups.draw({ c, s: 40, now: 1010, left: 0, bottom: 0, n: 9, look: { reduceMotion: true, themed: null } } as never);
-  assert.deepEqual(filled, ["+1 blue key", "7", "+2 Gold", "+10"]);
+  assert.deepEqual(filled.map(([text]) => text), ["+1 Slime Gel", "7", "+1 blue key", "+2 Gold", "+10"]);
+});
+
+test("everything rising from a defeated enemy's tile starts together and rises together, a row each, its heal among them", () => {
+  const popups = new BoardPopups(), at = { x: 1, y: 0 };
+  const gains = [
+    { ...at, text: "×3 drops!", art: null },
+    { ...at, text: "+4 Silver", art: { coin: "silver" as const }, drop: true as const },
+    { ...at, text: "+9 Gold", art: { coin: "gold" as const }, drop: true as const },
+    { ...at, text: "+1 Ruby", art: { ruby: true as const }, drop: true as const },
+  ];
+  popups.update({ run: { seed: 1 }, gains, fight: null, lastHeal: { from: 50, to: 60, ...at, id: 1 } }, 1000);
+  const shown = popups as unknown as { rewards: { start: number }[]; numbers: { start: number; stack?: unknown }[]; stacks: { rows: { text?: string; gain?: { text: string } }[] }[] };
+  assert.equal(shown.stacks.length, 1, "one stack");
+  assert.deepEqual(shown.stacks[0].rows.map((r) => r.gain?.text ?? r.text), ["×3 drops!", "+10", "+9 Gold", "+4 Silver", "+1 Ruby"], "a row each, the heal over the coins");
+  assert.ok([...shown.rewards, ...shown.numbers].every((p) => p.start === 1000), "all start at once");
+  const rows = (now: number) => {
+    const { c, filled } = textCanvas();
+    popups.draw({ c, s: 40, now, left: 0, bottom: 0, n: 9, look: { reduceMotion: false, themed: null } } as never);
+    return filled.slice(0, 4).map(([, y]) => y);
+  };
+  const early = rows(1100), late = rows(1600);
+  // The words, the heal and the coins (with no art loaded, as text); the Ruby paints itself in its tile's space.
+  const gaps = (ys: number[]) => ys.slice(1).map((y, i) => Math.round(y - ys[i]));
+  assert.deepEqual(gaps(early), gaps(late), "rising at one rate, their rows stay apart");
+  assert.ok(gaps(early).every((g) => g > 0), "each row below the last");
 });
 
 test("the board shows rewards that came together one after another, and each strike's damage as it lands", () => {

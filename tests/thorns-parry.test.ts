@@ -198,8 +198,8 @@ test("summary rounds raise no thorns, which would only cover the drops", () => {
 test("a played-out fight's drops wait until its last numbers fade; summary rounds' rise at once", () => {
   const drops = (fight: ReturnType<typeof shown>, now: number) => {
     const popups = new BoardPopups(), gains = [
-      { x: 1, y: 0, text: "+5 Gold", art: null, drop: { row: 1, with: false } },
-      { x: 1, y: 0, text: "+3 Silver", art: null, drop: { row: 0, with: true } },
+      { x: 1, y: 0, text: "+5 Gold", art: null, drop: true },
+      { x: 1, y: 0, text: "+3 Silver", art: null, drop: true },
     ];
     popups.update({ run: { seed: 1 }, gains, fight, lastHeal: null }, now);
     return (popups as unknown as { rewards: { start: number }[] }).rewards.map((r) => r.start);

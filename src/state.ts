@@ -3397,7 +3397,7 @@ export class Game {
     this.leaveChest(x, y, DOOR_CHEST_SALT, DOOR_CHEST_KIND_SALT, doorStat(tree, t, "Chest"));
     if (rule.type === "wood" && this.tileRolls(x, y, DRUID_KEY_SALT, tree.druidKey)) {
       p.keys.yellow = snap(p.keys.yellow + 1);
-      this.gain(x, y, "+1 gold key", { tile: { kind: "key", color: "yellow" } }, { row: 2, with: true });
+      this.gain(x, y, "+1 gold key", { tile: { kind: "key", color: "yellow" } }, true);
       this.message = `${this.message ? `${this.message} · ` : ""}Druidic Talent`;
     }
     if (tree.heartShroud && !free && drainsHp(rule)) p.doorShroud = snap((p.doorShroud ?? 0) + tree.heartShroud);
@@ -3592,7 +3592,7 @@ export class Game {
     const bonus = this.powerBonus;
     this.finds.pickupGold(null, { x, y }, bonus.torchGold, relicAmount(this.save, "torchGold"));
     const silver = bonus.torchSilver ? this.purse.silverAt(bonus.torchSilver, x, y) : 0;
-    if (silver) this.gain(x, y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, { row: 2, with: true });
+    if (silver) this.gain(x, y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, true);
   }
   /** STAIRS' Ruby Chance: on floor `floor` climbed for the first time in
    * the run, the tier's Rubies under its chance, a fixed number per run

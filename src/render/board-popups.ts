@@ -26,9 +26,12 @@ const POPUP_MS = 1000;
 const FADE_MS = 250;
 /** How far a popup rises over its life, in tiles. */
 const REWARD_RISE = 0.7;
-/** A kill's or a chest's drops rise together, one above another this far apart (tiles),
- * close but clear of each other. */
+/** What rises from one tile at once (a kill's or a chest's drops, a
+ * pickup's gains, a heal there) rises as one stack, a row each this far
+ * apart (tiles), close but clear of each other. */
 const DROP_ROW = 0.7;
+/** A gain or heal starting this close to a stack on its tile (ms) joins it. */
+const STACK_JOIN_MS = 400;
 /** A played-out fight's drops wait until its last numbers begin to fade,
  * so they rise clear of them (ms after the last strike lands). */
 const DROP_HOLD_MS = POPUP_MS - FADE_MS;
@@ -136,6 +139,14 @@ const LUNGE = 0.3;
 const PARRY_GIVE = 0.4;
 
 type Popup = { x: number; y: number; start: number };
+/** Everything rising from one tile together: each row starts with the
+ * stack and rises with it, at one rate, in the order `stackRank` gives,
+ * the first a row above the tile (when there are two or more) and the
+ * rest below it, so none hides another. */
+type Stack = { x: number; y: number; start: number; rows: Stacked[] };
+type Stacked = Popup & { stack?: Stack };
+type Reward = Stacked & { gain: Gain };
+type Rising = Stacked & { text: string; color: string; glow?: string; ring?: Ring; superCrit?: true; potion?: true };
 /** A rising number's colour, how far it rises (tiles) and its size (of a tile). */
 type TextStyle = { color: string; rise: number; size: number; glow?: string; ring?: Ring; edge?: string };
 /** A reward without a sprite, written in gold. */
@@ -152,9 +163,11 @@ const STILL: Offset = { dx: 0, dy: 0 };
  * up. Each starts the moment it happens, over whatever is still rising, and
  * later ones draw on top, every number over every reward sprite. */
 export class BoardPopups {
-  private rewards: (Popup & { gain: Gain })[] = [];
+  private rewards: Reward[] = [];
   /** Damage and heal numbers; `potion` marks a potion's heal, drawn over everything. */
-  private numbers: (Popup & { text: string; color: string; glow?: string; ring?: Ring; superCrit?: true; potion?: true })[] = [];
+  private numbers: Rising[] = [];
+  /** The stacks rising (`Stack`), each a tile's rewards and heals together. */
+  private stacks: Stack[] = [];
   /** The last heal raised. */
   private healed = 0;
   /** The fights still showing, oldest first, the game's latest last, each
@@ -176,8 +189,9 @@ export class BoardPopups {
   }
 
   /** Takes the game's new rewards, starting now (those that came together
-   * one after another, but a kill's or a chest's drops all at once,
-   * stacked, and a played-out fight's once its last numbers fade), the latest
+   * one after another, but everything rising from a tile with a drop on it
+   * all at once, stacked, and a played-out fight's once its last numbers
+   * fade, as does whatever joins a stack just starting there), the latest
    * fight's strikes that have landed by `now`, and a new heal, each unless
    * its Settings row is off. A new run clears whatever was still showing. */
   /** Takes `heal` as already shown: the run played on unseen. */
@@ -191,25 +205,67 @@ export class BoardPopups {
       this.rewards = [];
       this.numbers = [];
       this.arrowBars = [];
+      this.stacks = [];
+    }
+    let start = now - POPUP_MS;
+    const held = dropsHeld(game.fight, now), gains = game.gains.splice(0);
+    const dropped = new Set(gains.filter((g) => g.drop).map(tileKey));
+    for (const gain of gains) {
+      const from = held && gain.x === held.x && gain.y === held.y ? held.until : now;
+      // CHEST's Double and Triple flash over the chest as its drops start.
+      if (isFlash(gain)) {
+        this.rewards.push({ x: gain.x, y: gain.y, start: gain.drop ? from : now, gain });
+        continue;
+      }
+      // Everything rising from a tile with a drop on it starts together, each in its row; anything else after the last.
+      const stack = dropped.has(tileKey(gain)) ? this.stackAt(gain, from, now) : this.joining(gain, now);
+      if (stack) this.reward(gain, stack.start, stack);
+      else {
+        start = Math.max(now, start + POPUP_MS);
+        this.rewards.push({ x: gain.x, y: gain.y, start, gain });
+      }
     }
     const heal = game.lastHeal;
     if (heal && heal.id !== this.healed) {
       this.healed = heal.id;
-      if (this.shown.hpGains) this.numbers.push({ x: heal.x, y: heal.y + DAMAGE_START, start: now, text: `+${popupAmount(heal.to - heal.from)}`, color: HEAL_COLOR, potion: true });
-    }
-    let start = now - POPUP_MS;
-    const held = dropsHeld(game.fight, now);
-    for (const gain of game.gains.splice(0)) {
-      const from = gain.drop && held && gain.x === held.x && gain.y === held.y ? held.until : now;
-      // A kill's or a chest's drops start together, each in its row; anything else after the last.
-      if (!gain.drop?.with || start < from) start = Math.max(from, start + POPUP_MS);
-      this.rewards.push({ x: gain.x, y: gain.y + (gain.drop?.row ?? 0) * DROP_ROW, start, gain });
+      if (this.shown.hpGains) this.healNumber(heal, heal.to - heal.from, now);
     }
     this.strike(game.fight, now);
     this.shots(game.volley ?? null);
     this.arrowBars = this.arrowBars.filter((b) => now < b.start + arrowBarMs(b));
-    this.rewards = this.rewards.filter((p) => now < p.start + POPUP_MS);
-    this.numbers = this.numbers.filter((p) => now < p.start + POPUP_MS);
+    this.expire(now);
+  }
+  /** The stack rising from `at`'s tile from about `start`, a new one if none
+   * is starting near then. A later start moves one still to start, so none
+   * of it begins before it may. */
+  private stackAt(at: At, start: number, now: number) {
+    let stack = this.stacks.find((s) => s.x === at.x && s.y === at.y && Math.abs(start - s.start) <= STACK_JOIN_MS);
+    if (!stack) this.stacks.push((stack = { x: at.x, y: at.y, start, rows: [] }));
+    else if (start > stack.start && stack.start > now) {
+      stack.start = start;
+      for (const row of stack.rows) row.start = start;
+    }
+    return stack;
+  }
+  /** The stack just starting from `at`'s tile at `now`, if one is. */
+  private joining(at: At, now: number) {
+    return this.stacks.find((s) => s.x === at.x && s.y === at.y && Math.abs(now - s.start) <= STACK_JOIN_MS) ?? null;
+  }
+  /** Puts `p` in its row of `stack`, after those of its rank and before the next. */
+  private stacked<T extends Stacked>(p: T, stack: Stack, into: T[]) {
+    const rank = stackRank(p), at = stack.rows.findIndex((row) => stackRank(row) > rank);
+    p.stack = stack;
+    p.start = stack.start;
+    stack.rows.splice(at < 0 ? stack.rows.length : at, 0, p);
+    into.push(p);
+  }
+  /** A heal of `amount` over `on` from `start`, a blue +N, in a row of the
+   * stack rising there if one is just starting. */
+  private healNumber(on: At, amount: number, start: number) {
+    const number: Rising = { x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR, potion: true };
+    const stack = this.joining(on, start);
+    if (stack) this.stacked(number, stack, this.numbers);
+    else this.numbers.push(number);
   }
   private strike(fight: ShownFight | null, now: number) {
     // No fight (a new run) clears every bar.
@@ -265,7 +321,7 @@ export class BoardPopups {
   /** The HP Lifesteal restored, as a blue +N over the hero (nothing when it
    * rounds to none). */
   private heal(amount: number, on: { x: number; y: number }, start: number) {
-    if (Math.round(amount) > 0 && this.shown.hitNumbers) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR, potion: true });
+    if (Math.round(amount) > 0 && this.shown.hitNumbers) this.healNumber(on, amount, start);
   }
   /** A strike's numbers over `on` from `start`: the damage that got
    * through, and what the shroud blocked in blue beside it. A round the
@@ -297,13 +353,16 @@ export class BoardPopups {
   hit(on: At, damage: number, by: "hero" | "enemy", start: number, mark: { crit?: boolean; superCrit?: boolean; pronounced?: boolean } = {}) {
     this.raise({ by, damage, ...(mark.crit ? { crit: 1 } : {}), ...(mark.superCrit ? { superCrit: true as const } : {}), ...(mark.pronounced ? { pronounced: true as const } : {}), start: 0, at: 0, end: 0, hp: 0 }, on, start);
   }
-  /** The HP a potion healed, as a blue +N over `on`, as a run's potion raises it. */
+  /** The HP a potion healed, as a blue +N over `on`, as a run's potion
+   * raises it, in a row of the stack rising there if one is just starting. */
   potionHeal(on: At, amount: number, start: number) {
-    if (Math.round(amount) > 0 && this.shown.hpGains) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR, potion: true });
+    if (Math.round(amount) > 0 && this.shown.hpGains) this.healNumber(on, amount, start);
   }
-  /** A reward rising from its tile from `start`, a kill's drops each in their row. */
-  reward(gain: Gain, start: number) {
-    this.rewards.push({ x: gain.x, y: gain.y + (gain.drop?.row ?? 0) * DROP_ROW, start, gain });
+  /** A reward rising from its tile from about `start`, in its row of the
+   * stack rising there (`stack`, unless given, the one starting near then
+   * or a new one), so what a kill or a pickup gives rises together. */
+  reward(gain: Gain, start: number, stack: Stack = this.stackAt(gain, start, -Infinity)) {
+    this.stacked<Reward>({ x: gain.x, y: gain.y, start, gain }, stack, this.rewards);
   }
   /** An HP bar over `on` from `start`, as an arrow's: draining from `from`
    * to `hp` of `full`, held, then fading (at once for a felled enemy). */
@@ -314,12 +373,14 @@ export class BoardPopups {
   expire(now: number) {
     this.rewards = this.rewards.filter((p) => now < p.start + POPUP_MS);
     this.numbers = this.numbers.filter((p) => now < p.start + POPUP_MS);
+    this.stacks = this.stacks.filter((s) => now < s.start + POPUP_MS);
     this.arrowBars = this.arrowBars.filter((b) => now < b.start + arrowBarMs(b));
   }
   /** Lets go of everything at once (a board shown afresh). */
   clear() {
     this.rewards = [];
     this.numbers = [];
+    this.stacks = [];
     this.arrowBars = [];
   }
   /** Nothing is rising or waiting to, and the enemy's HP bar is still. */
@@ -327,13 +388,12 @@ export class BoardPopups {
     return !this.rewards.length && !this.numbers.length && !this.arrowBars.length && !this.fights.some((shown) => barMoving(shown.fight, now));
   }
 
-  /** Each enemy's HP bar, then every reward that has started but a kill's
-   * or a chest's drops, then every number but a potion's heal, then the
-   * drops, then the potions' heals, each oldest first so newer ones draw on
-   * top. Numbers draw over the other rewards; drops draw over the damage
+  /** Each enemy's HP bar, then every reward that has started outside a
+   * stack, then every number but a heal, then the stacks, row by row,
+   * then the other heals, each oldest first so newer ones draw on top.
+   * Numbers draw over the other rewards; stacks draw over the damage
    * numbers, so what a kill gives is never hidden behind its damage; and a
-   * potion's heal draws over everything, never hidden behind its sprite or
-   * another drop rising beside it. */
+   * heal draws over everything, never hidden behind its sprite. */
   draw(f: PopupFrame) {
     if (this.shown.enemyBars) {
       for (const shown of this.fights) drawEnemyBar(f, shown.fight);
@@ -341,14 +401,22 @@ export class BoardPopups {
     }
     for (const shown of this.fights) drawOpening(f, shown.fight);
     const started = <T extends Popup>(popups: T[]) => popups.filter((p) => p.start <= f.now).sort((a, b) => a.start - b.start);
-    const rewards = started(this.rewards), reward = (p: (typeof rewards)[number]) =>
-      p.gain.art && "multiplier" in p.gain.art ? this.drawFlash(f, p, p.gain.text) : this.drawSprite(f, p) || this.drawText(f, p, p.gain.text, p.gain.strike === "superCrit" ? SUPER_CRIT_TEXT : p.gain.strike === "crit" ? CRIT_TEXT : REWARD_TEXT);
-    for (const p of rewards) if (!p.gain.drop) reward(p);
-    const numbers = started(this.numbers), number = (p: (typeof numbers)[number]) =>
-      this.drawText(f, p, p.text, p.superCrit ? SUPER_CRIT_TEXT : { color: p.color, rise: DAMAGE_RISE, size: 0.55, ...(p.glow ? { glow: p.glow } : {}), ...(p.ring ? { ring: p.ring } : {}) });
+    const reward = (p: Reward) =>
+      isFlash(p.gain) ? this.drawFlash(f, p, p.gain.text) : this.drawSprite(f, p) || this.drawText(f, p, p.gain.text, p.gain.strike === "superCrit" ? SUPER_CRIT_TEXT : p.gain.strike === "crit" ? CRIT_TEXT : REWARD_TEXT);
+    const number = (p: Rising) =>
+      this.drawText(f, p, p.text, p.superCrit ? SUPER_CRIT_TEXT : { color: p.color, rise: p.stack ? REWARD_RISE : DAMAGE_RISE, size: 0.55, ...(p.glow ? { glow: p.glow } : {}), ...(p.ring ? { ring: p.ring } : {}) });
+    for (const p of started(this.rewards)) if (!p.stack) reward(p);
+    const numbers = started(this.numbers);
     for (const p of numbers) if (!p.potion) number(p);
-    for (const p of rewards) if (p.gain.drop) reward(p);
-    for (const p of numbers) if (p.potion) number(p);
+    for (const stack of started(this.stacks)) {
+      const top = stack.rows.length > 1 ? 1 : 0;
+      stack.rows.forEach((p, i) => {
+        const placed = { ...p, x: stack.x, y: stack.y + (top - i) * DROP_ROW, start: stack.start };
+        if ("gain" in placed) reward(placed as Reward);
+        else number(placed as Rising);
+      });
+    }
+    for (const p of numbers) if (p.potion && !p.stack) number(p);
   }
   /** CHEST's Double and Triple: `text` (×2, ×3, ×6) flashed large over
    * the chest, in gold, pulsing in place, fading as a popup does. */
@@ -518,6 +586,30 @@ function landedBy(hits: Hit[], t: number) {
   let n = 0;
   while (n < hits.length && hits[n].at <= t) n++;
   return n;
+}
+
+/** A tile's key, to group what rises from it. */
+const tileKey = (at: At) => `${at.x},${at.y}`;
+/** CHEST's Double and Triple, flashed in place over the chest, never stacked. */
+const isFlash = (gain: Gain) => !!gain.art && "multiplier" in gain.art;
+/** The order a stack's rows go in, top down: words with no sprite (×3
+ * drops!), the item itself (a key, a shard, a key spent, the Boss
+ * Potion), its HP (healed or taken), then Gold, Silver, Gems, Rubies,
+ * Lore, the Catacomb's kit, materials and Equipment pieces. */
+function stackRank(p: Stacked): number {
+  if (!("gain" in p)) return 2;
+  const art = (p as Reward).gain.art;
+  if (!art) return 0;
+  if ("tile" in art) return 1;
+  if ("heart" in art) return 2;
+  if ("coin" in art) return art.coin === "gold" ? 3 : 4;
+  if ("gem" in art) return 5;
+  if ("ruby" in art) return 6;
+  if ("cell" in art) return 7;
+  if ("kit" in art) return 8;
+  if ("equipMaterial" in art) return 9;
+  if ("equipPiece" in art) return 10;
+  return 11;
 }
 
 /** Where a played-out fight's drops rise, the enemy's tile, and when they

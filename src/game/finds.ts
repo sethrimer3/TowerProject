@@ -89,7 +89,7 @@ export class Finds {
       if (piece.item || piece.salvaged) this.host.events.record("equipment", 1, key);
       if (piece.item) this.host.save[mode].runFinds.equipment++;
     }
-    // Gold over Silver at the tile, the rest below.
+    // Gold, Silver and the rest, stacked a row each over the tile.
     this.drops(at, [
       ...(gold ? [{ text: `+${wholeChange(gold)} Gold`, art: { coin: "gold" as const } }] : []),
       { text: `+${wholeChange(silver)} Silver`, art: { coin: "silver" } },
@@ -97,7 +97,7 @@ export class Finds {
       ...(rubies ? [{ text: rubiesText(rubies), art: { ruby: true as const } }] : []),
       ...found,
       ...(healed ? [{ text: `+${wholeChange(healed)} HP`, art: { tile: { ...BOSS_POTION } } }] : []),
-    ], gold ? 1 : 0);
+    ]);
     if (healed) this.host.recordHeal(healed, at);
     // A weak enemy card's Instakill Vigor boosts max HP for the run, as HEAL's Potion Vigor does.
     const vigor = instakill ? foeStat(this.host.powerBonus, enemy, "InstakillMaxHp") : 0;
@@ -144,7 +144,7 @@ export class Finds {
       if (t.kind === "potion") this.host.recordHeal(outcome.healed);
       // KEY's Key Heal and Key Overheal rise below the key.
       if (t.kind === "key" && outcome.healed) {
-        this.host.gain(x, y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, { row: 2, with: true });
+        this.host.gain(x, y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, true);
         this.host.recordHeal(outcome.healed);
       }
       // HEAL's tree finds Silver with each potion, KEY's with each key, and ATK UP's and DEF UP's with each shard.
@@ -152,7 +152,7 @@ export class Finds {
         : t.kind === "attack" ? tree.attackShardSilver : t.kind === "defense" ? tree.defenseShardSilver : 0;
       if (silverFound) {
         const silver = this.host.purse.silverAt(silverFound, x, y);
-        if (silver) this.host.gain(x, y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, { row: outcome.healed && t.kind === "key" ? 3 : 2, with: true });
+        if (silver) this.host.gain(x, y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, true);
       }
       if (t.kind === "potion") missions.record("potions", 1, this.missionKey({ x, y }));
       if (t.kind === "potion") events.record("potions", 1, this.missionKey({ x, y }));
@@ -163,11 +163,11 @@ export class Finds {
   }
   /** Gold Bonus's Gold for taking `t` (a torch when null) off the floor at
    * `at`, or opening it (a door), `more` added to its Pickup Gold and the
-   * whole raised by `percent` (a card tree's), rising a row up at the same
-   * time as the item's own gain (a door's last key or HP) where it has one. */
+   * whole raised by `percent` (a card tree's), rising in a row of its own
+   * with the item's gains (a door's last key or HP) where it has some. */
   pickupGold(t: Tile | null, at: { x: number; y: number }, more = 0, percent = 0) {
     const gold = this.host.purse.pickupGold(at.x, at.y, snap(pickupGold(t) + (more ?? 0)), percent);
-    if (gold) this.host.gain(at.x, at.y, `+${wholeChange(gold)} Gold`, { coin: "gold" }, { row: 1, with: !!t });
+    if (gold) this.host.gain(at.x, at.y, `+${wholeChange(gold)} Gold`, { coin: "gold" }, true);
   }
   /** A pickup counted in the run's notes: a key (by colour, under a
    * badge's scale), a potion, or an ATK or DEF shard. */
@@ -204,7 +204,7 @@ export class Finds {
     // The Gold at the tile, its Silver, Lore and what a Supply or Equipment Chest holds below it, rising together.
     this.drops({ x, y }, [{ text: `+${wholeChange(loot.gold)} Gold`, art: { coin: "gold" } }, ...(silver ? [{ text: `+${wholeChange(silver)} Silver`, art: { coin: "silver" as const } }] : []), ...cells, ...found]);
     // Double and Triple flash their multiplier over the chest.
-    if (roll.multiplier > 1) host.gain(x, y, `×${roll.multiplier}`, { multiplier: roll.multiplier }, { row: 0, with: true });
+    if (roll.multiplier > 1) host.gain(x, y, `×${roll.multiplier}`, { multiplier: roll.multiplier }, true);
     const named = loot.kind === "supply" ? ["Supply Chest"] : loot.kind === "equipment" ? ["Equipment Chest"] : [];
     host.message = [...named, ...(roll.multiplier > 1 ? [`×${roll.multiplier}`] : []), `+${wholeChange(loot.gold)} Gold`, ...(silver ? [`+${wholeChange(silver)} Silver`] : []), ...cells.map((c) => c.text), ...found.map((g) => g.text)].join(" · ");
   }
@@ -220,7 +220,7 @@ export class Finds {
     for (const color of keysSpent) host.gain(at.x, at.y, `−${keyCount(each(color))} ${keyWord(color)}`, { tile: { kind: "key", color }, spent: true }, undefined, "door");
     if (!outcome.free && (!n || (drainsHp(rule) && drained > 0))) host.gain(at.x, at.y, `−${wholeChange(drained)} HP`, { heart: true }, undefined, "door");
     if (outcome.healed) {
-      host.gain(at.x, at.y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, { row: 2, with: true });
+      host.gain(at.x, at.y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, true);
       host.recordHeal(outcome.healed);
     }
     // DOOR's tree raises a door's Gold, and finds Silver with it; the door cards' add to both for their doors.
@@ -229,7 +229,7 @@ export class Finds {
     const doorSilver = doorStat(tree, t, "Silver");
     if (doorSilver) {
       const silver = host.purse.silverAt(doorSilver, at.x, at.y);
-      if (silver) host.gain(at.x, at.y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, { row: 2, with: true });
+      if (silver) host.gain(at.x, at.y, `+${wholeChange(silver)} Silver`, { coin: "silver" }, true);
     }
     const total = snap(keysSpent.reduce((sum, color) => sum + each(color), 0));
     const spent = total === n ? `${n} key${n === 1 ? "" : "s"} spent` : `${keyCount(total)} keys spent`;
@@ -246,7 +246,7 @@ export class Finds {
   /** Queues `drops` (a kill's or a chest's) to rise from `at` together,
    * stacked a row apart from row `top` down. */
   private drops(at: { x: number; y: number }, drops: { text: string; art: GainArt }[], top = 0) {
-    drops.forEach(({ text, art }, i) => this.host.gain(at.x, at.y, text, art, { row: top - i, with: i > 0 }));
+    drops.forEach(({ text, art }, i) => this.host.gain(at.x, at.y, text, art, true));
   }
   /** What a kill or pickup at `at` counts as for the missions: the mode
    * and its loot key, so a tile never counts twice. */

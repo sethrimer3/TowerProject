@@ -75,8 +75,8 @@ const slotTile = (slot: number) => up({ x: SLOT_XS[slot]!, y: CORRIDOR_ROW });
 function drops(slot: number, paid: Paid): Gain[] {
   const { x, y } = slotTile(slot);
   return [
-    { x, y, text: `+${popupAmount(paid.mxp)} MXP`, art: { kit: buffSprite("mxp"), color: MXP_COLOR }, drop: { row: 0, with: false } },
-    { x, y, text: `+${popupAmount(paid.spirit)} Spirit`, art: { kit: spiritSprite(paid.rarity), color: SPIRIT_COLORS[paid.rarity] }, drop: { row: 1, with: true } },
+    { x, y, text: `+${popupAmount(paid.mxp)} MXP`, art: { kit: buffSprite("mxp"), color: MXP_COLOR }, drop: true },
+    { x, y, text: `+${popupAmount(paid.spirit)} Spirit`, art: { kit: spiritSprite(paid.rarity), color: SPIRIT_COLORS[paid.rarity] }, drop: true },
   ];
 }
 /** How far a strike leans `t` ms after it swings: out and back over `LUNGE_MS`, in tiles. */

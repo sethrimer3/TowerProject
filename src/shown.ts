@@ -13,7 +13,7 @@ import type { StepEffect } from "./step-effects.ts";
  * came from: drawn as its sprite (a tile's contents, marked `spent` for a
  * key a door used, a material, or the heart a Heart Door checked, or with
  * a plus, `raised`, the max HP Max HP's badge added), or as `text` where it
- * has none. A kill's drops carry their `drop` place, so they rise together. */
+ * has none. A kill's or chest's drops are marked `drop`, so they rise together. */
 /** A reward that is a strike's number, in that strike's colours (a Bomb's). */
 /** A sound one of the game's own events asks the board for (`Game.cue`):
  * a pickup, a chest or a door; a provision used; a Gem collected; the hero's
@@ -27,10 +27,9 @@ export type GameCue = "attackShard" | "defenseShard" | "potion" | "key" | "chest
 export const ANYWHERE_CUES: ReadonlySet<GameCue> = new Set(["dailyMission", "eventMission"]);
 export type GainStrike = "crit" | "superCrit";
 export type Gain = { x: number; y: number; text: string; art: GainArt | null; drop?: Drop; strike?: GainStrike };
-/** Where one of a kill's or a chest's drops rises: `row` rows above its tile (below,
- * negative), Gold over Silver over the rest, and whether it starts `with`
- * the drop queued before it rather than after. */
-export type Drop = { row: number; with: boolean };
+/** Marks one of a kill's, a chest's or a pickup's drops: everything rising
+ * from its tile with it rises together, stacked a row each (`BoardPopups`). */
+export type Drop = true;
 export type GainArt = { tile: Tile; spent?: true } | { heart: true; raised?: true } | { gem: true; kind?: "golden" | "stellar" } | { coin: Coin } | { cell: true } | { ruby: true }
   | { equipMaterial: EquipMaterialId; quantity: number } | { equipPiece: string; rarity: EquipRarity }
   /** CHEST's Double and Triple: the times over a chest paid, flashed over it. */
