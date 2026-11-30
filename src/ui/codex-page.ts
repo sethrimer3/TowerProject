@@ -36,7 +36,7 @@ const CURRENCY_ICONS: Record<string, () => string> = {
   ...Object.fromEntries(INGOTS.map((i) => [`ingot-${i}`, () => ingotIcon(i)])),
 };
 /** Each trial boss's stand-in picture. */
-const TRIAL_ART: Record<string, string> = { "light-elemental": "crystal", keymaster: "key-yellow", "magic-tower": "tower", obelisk: "golem" };
+const TRIAL_ART: Record<string, string> = { "light-elemental": "crystal", keymaster: "key-yellow", "magic-tower": "tower", obelisk: "golem", "umbral-warden": "wraith" };
 const ENVIRONMENT_ICONS: Record<string, () => string> = {
   treasure: () => itemSprite("chest_treasure"), golden: () => goldenGemIcon("ui-sprite"), stellar: () => stellarGemIcon("ui-sprite"),
 };

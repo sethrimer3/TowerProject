@@ -29,6 +29,7 @@ import {beamDirection} from "../arcana/overseer.ts";
 import {RICOCHET_FLASH_MS,THUNDERBOLT_FALL_MS,THUNDERBOLT_FLASH_MS} from "../volley.ts";
 import type {TrialStrike} from "./trial-spells.ts";
 import {TrialFx} from "./trial-fx.ts";
+import {UmbralView} from "./umbral-art.ts";
 export {TRIAL_VIEW_TILES} from "./camera.ts";
 
 const N = TRIAL_VIEW_TILES, S = TRIAL_TILE_SIZE, SIZE = N * S;
@@ -60,6 +61,8 @@ export class TrialRenderer {
   private strikesAt = -Infinity;
   /** Numbers, rewards and sounds, as a run raises them. */
   private fx = new TrialFx();
+  /** Trial 5's dark chamber: its light map, glows, lasers and streams. */
+  private umbral: UmbralView | null = null;
   constructor(private canvas: HTMLCanvasElement) {
     canvas.width = canvas.height = this.darkness.width = this.darkness.height = SIZE;
   }
@@ -135,6 +138,7 @@ export class TrialRenderer {
     };
     // The Light Elemental's dark would hide it, so there it comes after the dark.
     const unlit=s.room==="arena" && !s.keymaster && !s.bossVariant;
+    const dark=s.room==="arena" && !!s.umbral;
     if(s.room==="arena" && !unlit)floorFields();
     if (s.room === "arena") {
       if(s.keymaster) {
@@ -144,12 +148,12 @@ export class TrialRenderer {
           else paintContents(c,{kind:"door",color:"yellow"},{...p,time:now,reduceMotion,styledSprites:styled});
         });
       }
-      for(const p of ARENA_CRATES)tile(p.x,p.y,()=> {
+      if(!dark)for(const p of ARENA_CRATES)tile(p.x,p.y,()=> {
         const broken=propDestroyed(s,p);
         if(styled && (broken?drawKit(c,"crate-broken",6,12,12,12):drawKit(c,"crate")))return;
         drawCrates(c,0,0,[{x:4,y:6,w:16,h:16,lift:0,kind:"crate",tone:(p.x+p.y)%3}],broken);
       });
-      for (const p of ARENA_TORCHES) tile(p.x,p.y,()=> {
+      if(!dark)for (const p of ARENA_TORCHES) tile(p.x,p.y,()=> {
         if(propDestroyed(s,p)) {
           c.fillStyle="#302a23";c.fillRect(8,21,9,2);c.fillRect(11,18,2,4);
         } else {
@@ -183,7 +187,10 @@ export class TrialRenderer {
     const heroDrawX = hero.x + lean.hero.dx, heroDrawY = hero.y + lean.hero.dy;
     tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle));
     if (s.room === "arena") {
-      if(!s.keymaster && !s.bossVariant) {
+      if(dark) {
+        (this.umbral ??= new UmbralView()).draw({c,s,now,reduceMotion,firedAt,px,py,hero,drawHero:()=>tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle))});
+        floorFields();
+      } else if(!s.keymaster && !s.bossVariant) {
         const d=this.darkness.getContext("2d")!;
         d.globalCompositeOperation="source-over"; d.fillStyle="#000"; d.fillRect(0,0,SIZE,SIZE);
         d.globalCompositeOperation="destination-out";
@@ -242,7 +249,7 @@ export class TrialRenderer {
         });
         c.restore();
       }
-      if(s.status!=="won") {
+      if(s.status!=="won" && !dark) {
         const boss=s.elemental;
         if(transit<1 && boss.teleport) {
           const drawTransit=s.keymaster?drawKeymasterTransit:drawElementalTransit;
@@ -317,7 +324,7 @@ export class TrialRenderer {
         }
       }
       // Telegraph only near the elemental, without revealing the unlit room.
-      if(!s.keymaster && !s.bossVariant && s.status==="active" && (bossClock(s)/100)%10>=8) {
+      if(!s.keymaster && !s.bossVariant && !dark && s.status==="active" && (bossClock(s)/100)%10>=8) {
         c.fillStyle="#ffeaa8";
         for(const [dx,dy] of beamDirections(nextBeamAxis(s),beamCount(s.level))) for(let i=1;i<=3;i++) tile(s.elemental.x+dx*i,s.elemental.y+dy*i,()=>c.fillRect(11,11,2,2));
       }

@@ -2,6 +2,7 @@ import {teleportBoss,materializeBoss} from "./boss-movement.ts";
 import { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, arenaFloorFor, floorAt, wallEdge, key, same, directions, type Spot } from "./arena.ts";
 export { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, floorAt, wallEdge, key, type Spot } from "./arena.ts";
 import { newKeymaster, keymasterStep, enterKeymaster, keymasterDoorAt, decodeKeymaster, migrateKeymasterLayout, type KeymasterState } from "./keymaster.ts";
+import { newUmbral, enterUmbral, umbralStep, umbralHp, decodeUmbral, type UmbralState } from "./umbral.ts";
 import { newBossVariant, enterBossVariant, bossVariantStep, decodeBossVariant, type BossVariantState } from "./boss-variants.ts";
 export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, bossMinionAt, floorPickupAt, OBELISK_DEFAULT_TURNS, OBELISK_SHOT_INTERVAL, OBELISK_SPECIAL_INTERVAL, type BossVariantState, type BossPart, type BossMinion, type FloorPickup, type CombatRound } from "./boss-variants.ts";
 import { TRAINING, type TrainingId } from "../progression/training.ts";
@@ -32,6 +33,8 @@ export type TrialState = {
   trialId:TrialId;
   keymaster?:KeymasterState;
   bossVariant?:BossVariantState;
+  /** Trial 5's dark chamber (umbral.ts). */
+  umbral?:UmbralState;
   level: number;
   mode: TrialMode;
   hand: CardId[];
@@ -81,9 +84,9 @@ export function startTrial(
   if(!wholeIn(level,1,MAX_TRIAL_LEVEL))throw new RangeError("Invalid trial level");
   const isVariant = trialId === "magic-tower" || trialId === "obelisk";
   const variantInit = isVariant ? newBossVariant(trialId, player, level, options) : null;
-  const bossMaxHp = variantInit ? variantInit.bossMaxHp : Math.ceil(Math.max(240, player.attack * 24)*bossHpFactor(level));
+  const bossMaxHp = variantInit ? variantInit.bossMaxHp : trialId === "umbral-warden" ? umbralHp(player.attack, level) : Math.ceil(Math.max(240, player.attack * 24)*bossHpFactor(level));
   const bossHp = variantInit ? variantInit.bossHp : bossMaxHp;
-  return { version: 2, trialId, ...(trialId==="keymaster"?{keymaster:newKeymaster()}:{}), ...(variantInit?{bossVariant:variantInit.state}:{}), level, mode, displayHand:[...hand], hand: mode !== "manual" ? [...hand] : [], playing: mode !== "manual", seed: seed >>> 0,
+  return { version: 2, trialId, ...(trialId==="keymaster"?{keymaster:newKeymaster()}:{}), ...(variantInit?{bossVariant:variantInit.state}:{}), ...(trialId==="umbral-warden"?{umbral:newUmbral(player.attack,level)}:{}), level, mode, displayHand:[...hand], hand: mode !== "manual" ? [...hand] : [], playing: mode !== "manual", seed: seed >>> 0,
     room: "staging", status: "active", player: { x: 4, y: 2, hp: player.maxHp, maxHp: player.maxHp, attack: player.attack, defense: player.defense },
     elemental: {...ELEMENTAL,incorporeal:false,teleport:null}, beam:null,
     bossHp, bossMaxHp, steps: 0, slimes: [], consumed: [], scorches: {}, destroyed: {} };
@@ -149,12 +152,13 @@ export function trialStep(s: TrialState, dx: number, dy: number, source: TrialIn
       s.room = "arena"; s.player.x = ELEMENTAL.x; s.player.y = 2;
       if(s.keymaster)return enterKeymaster(s);
       if(s.bossVariant)return enterBossVariant(s);
+      if(s.umbral)return enterUmbral(s);
       return { changed: true, message: `Level ${s.level} Light Elemental. First volley: ${beamCount(s.level)} beam(s) in 10 turns.`, fired: false };
     }
     return { changed: true, message: "Climb the staircase to enter the trial.", fired: false };
   }
   noteStrike(s,x,y);
-  const outcome=s.keymaster?keymasterStep(s,x,y):s.bossVariant?bossVariantStep(s,x,y):elementalStep(s,x,y);
+  const outcome=s.keymaster?keymasterStep(s,x,y):s.bossVariant?bossVariantStep(s,x,y):s.umbral?umbralStep(s,x,y):elementalStep(s,x,y);
   return outcome.changed?trialArcanaTurn(s,outcome):outcome;
 }
 
@@ -229,6 +233,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   const isVariant=trialId==="magic-tower" || trialId==="obelisk";
   const bossVariant=isVariant?decodeBossVariant(raw.bossVariant,raw):undefined;
   if(isVariant && !bossVariant)return;
+  const umbral=trialId==="umbral-warden"?decodeUmbral(raw.umbral,raw):undefined;
+  if(trialId==="umbral-warden" && !umbral)return;
   const legacyKeymaster=!!keymaster && raw.keymaster.layout===undefined;
   const layoutTrial=legacyKeymaster?"light-elemental":trialId;
   const position = {x:p.x,y:p.y};
@@ -253,7 +259,7 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
       || !wholeIn(b.axis,0,7) || (!held && b.axis!==(b.step/BEAM_INTERVAL-1)%(raw.level===undefined?4:8))
       || (b.count!==undefined && !wholeIn(b.count,1,8))) return;
     beam={origin:{x:b.origin.x,y:b.origin.y},axis:held?b.axis:(b.step/BEAM_INTERVAL-1)%8,step:b.step,...(b.count===undefined?{}:{count:b.count})};
-  } else if(trialId!=="keymaster" && !bossVariant && raw.elemental===undefined && raw.steps>=BEAM_INTERVAL) {
+  } else if(trialId!=="keymaster" && !bossVariant && !umbral && raw.elemental===undefined && raw.steps>=BEAM_INTERVAL) {
     const step=Math.floor(raw.steps/BEAM_INTERVAL)*BEAM_INTERVAL;
     beam={origin:{...ELEMENTAL},axis:(step/BEAM_INTERVAL-1)%8,step,...(raw.level===undefined?{}:{count:beamCount(level)})};
   }
@@ -311,9 +317,9 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     occupied.add(key(position)); ids.add(slime.id);
   }
   if(keymaster && (beam || slimes.length || Object.keys(scorches).length || Object.keys(destroyed).length || keymaster.mimics.some(m=>same(m,elemental))))return;
-  if(bossVariant && (beam || slimes.length || Object.keys(scorches).length || Object.keys(destroyed).length))return;
+  if((bossVariant || umbral) && (beam || slimes.length || Object.keys(scorches).length || Object.keys(destroyed).length))return;
   const arcana=decodeTrialArcana(raw.arcana);
-  const decoded:TrialState = { version:2,trialId:trialId as TrialId,...(raw.preview===true?{preview:true as const}:{}),...(arcana?{arcana}:{}),...(keymaster?{keymaster}:{}),...(bossVariant?{bossVariant}:{}),level,...(displayHand?{displayHand}:{}),...(purchases?{purchases}:{}),elemental,beam,mode:raw.mode,hand:[...raw.hand],playing:raw.playing,seed:raw.seed,
+  const decoded:TrialState = { version:2,trialId:trialId as TrialId,...(raw.preview===true?{preview:true as const}:{}),...(arcana?{arcana}:{}),...(keymaster?{keymaster}:{}),...(bossVariant?{bossVariant}:{}),...(umbral?{umbral}:{}),level,...(displayHand?{displayHand}:{}),...(purchases?{purchases}:{}),elemental,beam,mode:raw.mode,hand:[...raw.hand],playing:raw.playing,seed:raw.seed,
     room: raw.room, status: raw.status, player: { x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,attack:p.attack,defense:p.defense },
     bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);

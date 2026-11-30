@@ -38,6 +38,7 @@ function win(s: TrialState) {
   s.elemental.incorporeal = false;
   if (s.keymaster) s.keymaster.mimics = [];
   if (s.bossVariant) s.bossVariant.minions = [];
+  if (s.umbral) { s.umbral.aim = null; s.umbral.glimmers = []; }
 }
 
 /** Everything standing in the arena an arcanum can strike. */

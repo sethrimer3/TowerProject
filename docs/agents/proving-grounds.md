@@ -236,3 +236,24 @@ The immediate Silver award on a hit remains, in addition to collectible Silver.
 
 Leaving an active attempt early, or a lost attempt whose player has zero HP, plays the shared infinity transition with a fade to black, a pixel burst, and particles drawn into the returned hero as the dock fades back in.
 A victory or turn limit with HP remaining does not play it; the existing damage settlement and daily trial allowance are preserved.
+
+## Umbral Warden (Trial 5)
+
+`catalog.ts` adds Trial 5: Umbral Warden (`"umbral-warden"`); `umbral.ts` holds its rules and an optional `TrialState.umbral` payload, and `umbral-art.ts` (`UmbralView`) draws it.
+The arena is the Light Elemental's hexagon with no torches or crates (potions stay), and nothing lights it but the encounter.
+`UmbralState` keeps the Warden's `def` (`umbralDefense`: `ceil(ATK*(4+(level-1)/20))` on entry), `ember`, every tile `visited` (by its first turn), the open `trail` (thread), the `claimed` tiles, the ring's `glimmers` and `collected`, the `lastLoop` (for the stream of light), the laser's `aim`, last `laser` and `scars`.
+HP is `umbralHp`: `ceil(max(150,15*ATK)*difficultyMultiplier(level))`.
+A step onto a tile already on the thread closes `trail.slice(at)`; `enclosed` floods the 27×27 square from outside, the loop as barrier, and counts the floor it can't reach.
+Only tiles not already `claimed` add Ember, doubled when the Warden's tile is inside (`bound`); the thread restarts at the hero, and a loop enclosing nothing only shortens it.
+Picking up a ring's last Glimmer closes `constellation(collected)`: `bend` joins each Glimmer to the next along its row, then the next one's column, so lasers can't break a card hand's ring.
+`placeRing` puts eight Glimmers on a square `GLIMMER_RADIUS` (4) out from the Warden, or 3 when walls clip the wider ring more, skipping the hero, the Warden and potions.
+Stepping into the Warden strikes with `heroAttackOn*emberFactor` (1 + 10% a claimed tile) less `def`; at or under DEF it does nothing and the Ember stays, otherwise the Ember and `claimed` are spent.
+Either way it counters (`umbralCounter`, 5% max HP × the difficulty multiplier less 15% of DEF, held by `foeActs`), `teleportBoss`es (kept corporeal) and places a fresh ring.
+`effectiveBossDef` returns `def`, so the arcana strike through it too.
+Lasers run on the boss clock every `laserInterval` (12 less one per 10 levels, at least 5): `LASER_WARNING` (3) turns ahead, `aim` takes the hero's row, then column, alternately; the shot (`fired`, so the dialog's flash clock starts) covers `laserCells` wall to wall, costs 10% max HP on the hero, scars every cell and cuts the thread after the last crossed tile.
+`trialBoard` exposes Glimmers as gold keys and the Warden as the boss enemy, so `[Gold Key, Boss Enemy]` wins level 1 and `[Boss Enemy, Gold Key]` never lands a blow.
+`decodeUmbral` bounds every list and map to the arena, requires the thread to end on the hero, and an empty payload in staging; `decodeTrial` rejects beams, slimes, scorches or props beside it.
+`UmbralView` builds a light map of one value a tile (45×45, a ten-tile dark border), combining steps, the thread, Ember, Glimmers, the Warden, cooling scars, the hero's tile, the aimed line, a laser's flash, a closed loop's outline and the 2.6-second heartbeat ring, then scales it up smoothly as the darkness; a colour map of the same size is added on top.
+Crisp accents follow: blue visited tiles, red claimed tiles with rising embers, the cyan thread line, the gold hero tile, laser seams, the Glimmer sprite and halo, the Warden sprite (eyes white while a laser charges), the dotted aim line with its wall eyes, the beam's flash, and the claimed tiles streaming into the hero on a seeded curve for 1.1 seconds after a loop closes (none under Reduce motion or on reload).
+The Warden and Glimmer sprites keep orthogonal outlines.
+`tests/umbral-warden.test.ts` covers DEF/HP, loops and repeats, the doubled loop, enclosure and the constellation, glancing and landing blows, laser aim/shot/cut, card order deciding the fight, rewards and decoding.

@@ -3,6 +3,7 @@ import { CARDS, planHand } from "../cards/cards.ts";
 import type { Tile } from "../entities.ts";
 import {TRIALS} from "./catalog.ts";
 import {keymasterDoorAt,mimicDamage} from "./keymaster.ts";
+import {umbralCounter} from "./umbral.ts";
 import type { TowerRun } from "../runs.ts";
 import { ARENA_POTIONS, ARENA_SIZE, bossMinionAt, bossPartAt, effectiveBossDef, floorPickupAt, trialFloor, key, trialStep, type TrialState } from "./trial.ts";
 
@@ -73,6 +74,8 @@ export function trialBoard(s: TrialState): Board {
         }
       }
       const boss = !s.elemental.incorporeal && x===s.elemental.x && y===s.elemental.y;
+      // The Warden's Glimmers read as gold keys, so a key card walks their ring.
+      if (!boss && s.umbral?.glimmers.some(p=>p.x===x && p.y===y)) return {kind:"key",color:"yellow"};
       if (boss || s.slimes.some(p=>p.x===x && p.y===y)) return { kind:"enemy", enemy: {
         name:boss ? TRIALS[s.trialId].name : "Light Slime", hp:boss ? s.bossHp : 1,
         attack:0,defense:0,tier:1,strength:boss ? "boss" : "weak",
@@ -82,7 +85,7 @@ export function trialBoard(s: TrialState): Board {
     },
     step(x,y,dx,dy) { return trialFloor(s,x+dx,y+dy) ? {x:x+dx,y:y+dy} : null; },
     clear() {},
-    typicalEnemy() { return {name:TRIALS[s.trialId].name,hp:s.bossHp,attack:Math.max(1,Math.ceil(s.player.maxHp*.04)),defense:0,tier:1,strength:"boss"}; },
+    typicalEnemy() { return {name:TRIALS[s.trialId].name,hp:s.bossHp,attack:s.umbral?umbralCounter(s):Math.max(1,Math.ceil(s.player.maxHp*.04)),defense:s.umbral?.def??0,tier:1,strength:"boss"}; },
   };
 }
 

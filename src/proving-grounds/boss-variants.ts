@@ -191,6 +191,7 @@ export const floorPickupAt = (v: BossVariantState, x: number, y: number): FloorP
 
 /** Effective boss defense: increased while the Ward Crystal part is alive. */
 export function effectiveBossDef(s: TrialState | BossVariantState): number {
+  if (!("variant" in s) && s.umbral) return s.umbral.def;
   const v = "variant" in s ? s : s.bossVariant;
   if (!v) return 0;
   const ward = v.parts.find((p) => p.id === "ward" && p.hp > 0);
@@ -201,6 +202,7 @@ export function effectiveBossDef(s: TrialState | BossVariantState): number {
 
 /** Effective boss regeneration per turn: base regen plus Regen Conduit bonus while alive. */
 export function effectiveBossRegen(s: TrialState | BossVariantState): number {
+  if (!("variant" in s) && s.umbral) return s.umbral.def;
   const v = "variant" in s ? s : s.bossVariant;
   if (!v) return 0;
   const regenPart = v.parts.find((p) => p.id === "regen" && p.hp > 0);

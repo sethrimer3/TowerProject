@@ -178,3 +178,31 @@ When you knock out a part, it stops its activity, disappears from the floor, and
 
 Collected Magic Tower Gold exchanges one for one into trial Silver for stat training; it is counted once and does not increase your permanent Gold.
 Obelisk boss and part maximum HP stay fixed between attempts at the same difficulty, so improving your character cannot revive a defeated part.
+
+## Trial 5: Umbral Warden
+
+The Umbral Warden lives in a chamber with no light at all.
+Every tile you step on keeps a soft blue glow, and the tile you stand on glows gold.
+Your current path since the last loop, your **thread**, glows brighter cyan, and walls light up as you pass near them.
+The Warden shows only as a faint violet shape with red eyes, and a violet heartbeat ripples out from it every few seconds, brushing the walls with light.
+
+The Warden's DEF is four times your ATK on entry, plus a twentieth of your ATK for each difficulty past the first.
+A blow at or under its DEF glances off and does nothing.
+To get through, claim **Ember**.
+Walk a closed loop, stepping back onto your own thread, and every floor tile inside the loop glows red.
+Each red tile adds 10% to your ATK on your next blow, and a loop that encircles the Warden counts its tiles twice.
+When a loop closes, the claimed dark streams into you as red light.
+Tiles already glowing add nothing more, so the bigger the loop, the harder you hit.
+A blow that gets past its DEF spends all your Ember and clears the red tiles; a glancing blow keeps your Ember.
+Either way the Warden strikes back and melts into the dark, reappearing elsewhere.
+
+Eight gold **Glimmers** stand in a ring around the Warden.
+Pick up every Glimmer in a ring and they bind into a loop of their own, no matter which path you took.
+Cards see Glimmers as gold keys, so a hand with **Gold Key** or **Key** ahead of **Boss Enemy** walks the ring, then strikes with the Ember.
+Put **Boss Enemy** first and your cards strike with no Ember, which never gets through.
+A new ring appears around the Warden after each blow.
+
+Every 12 turns at difficulty 1 (one turn sooner each 10 difficulties, down to 5), the Warden aims a laser along your row, then your column the next time.
+A dotted red line and two red wall eyes mark it 3 turns ahead.
+The laser costs 10% of your max HP if you are still on the line, and it cuts your thread wherever it crosses it, so a long loop you are still walking can be broken.
+Burned tiles glow and cool over the next few turns.
