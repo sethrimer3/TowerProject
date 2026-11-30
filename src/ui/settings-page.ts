@@ -25,7 +25,7 @@ import { firstLevelOf } from "../cards/rarity.ts";
 /** The settings on the page, in order; each control comes from its row in
  * SETTINGS. */
 const PAGE = [
-  "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
+  "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
   "infoDisplay", "cinematic", "cinematicIdle", "cinematicGems",
 ] as const satisfies readonly SettingKey[];
 /** The Sounds section's settings, in order: Master Sound, then (indented
@@ -52,7 +52,7 @@ const DEV = ["devMode", "freePurchases", "accessAll", "debugStats"] as const sat
  * in a run. */
 const TOGGLES = [
   "attackGains", "defenseGains", "hpGains", "keyGains", "doorGains", "goldGains", "silverGains", "xpGains", "comboGains",
-  "damageVisual", "itemLabels", "hitNumbers", "enemyBars", "showPath",
+  "damageVisual", "itemLabels", "hitNumbers", "enemyBars",
 ] as const satisfies readonly SettingKey[];
 /** The Toggles menu's Arcana group, below the rest, collapsed until opened: how
  * the board shows what the arcana do. */

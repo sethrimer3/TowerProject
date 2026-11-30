@@ -288,7 +288,7 @@ export class Game {
   }
   /** The steps the board's golden line follows, nearest first: a walk
    * tapped, or the hand's card's path while it heads for a pressed card's
-   * target, or, with the Show path setting and Auto-Climb, for the target
+   * target, or, with the Path Line setting and Auto-Climb, for the target
    * the hand chose itself; empty otherwise. */
   get shownPath(): readonly Step[] {
     if (this.route.length) return this.route;

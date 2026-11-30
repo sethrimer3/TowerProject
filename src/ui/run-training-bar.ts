@@ -211,7 +211,7 @@ export class RunTrainingBar {
    * (Utility hidden), lit while open. */
   private renderTabs(training: boolean) {
     const bar = el("training-bar"), hand = bar.querySelector<HTMLButtonElement>(`[data-run-tab="hand"]`)!;
-    const manual = bar.querySelector<HTMLButtonElement>(`[data-run-tab="manual"]`)!, auto = this.game.autoClimbs || this.holdsManual;
+    const manual = bar.querySelector<HTMLButtonElement>(`[data-run-tab="manual"]`)!, auto = this.handName === "Auto";
     const html = auto
       ? `<span class="tab-icon">${DECK_ICON}${AUTO_ARROW}</span><span class="group-name">Auto</span>`
       : `${DECK_ICON}<span class="group-name">Hand</span>`;
@@ -386,10 +386,16 @@ export class RunTrainingBar {
     return { note: bar.querySelector<HTMLElement>(".job-tip")!, pointer: bar.querySelector<HTMLElement>(".job-pointer")! };
   }
 
+  /** The hand's tab name as `renderTabs` shows it, for the lesson. */
+  private get handName() {
+    return this.game.autoClimbs || this.holdsManual ? "Auto" : "Hand";
+  }
+
   private lessonText() {
+    const hand = this.handName.toUpperCase();
     return this.group
-      ? `<b>Training for this ${MODES[this.game.mode].words.run}</b><p>Tap a card's price to buy a rank with ${silverIcon()} Silver. Tap HAND to bring your cards back.</p>`
-      : `<b>Train on the Job</b><p>Spend the ${silverIcon()} Silver you find on upgrades that raise your stats for the rest of this ${MODES[this.game.mode].words.run}. Tap a menu beside HAND to open it.</p>`;
+      ? `<b>Training for this ${MODES[this.game.mode].words.run}</b><p>Tap a card's price to buy a rank with ${silverIcon()} Silver. Tap ${hand} to bring your cards back.</p>`
+      : `<b>Train on the Job</b><p>Spend the ${silverIcon()} Silver you find on upgrades that raise your stats for the rest of this ${MODES[this.game.mode].words.run}. Tap a menu beside ${hand} to open it.</p>`;
   }
 
   /** The rows of `group` the hero can train in this run (the shot rows

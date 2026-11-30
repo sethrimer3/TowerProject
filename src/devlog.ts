@@ -13,6 +13,9 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-30", text: "Smoother return to the forest after a climb on phones. Potion heals now show above other drops." },
+  { date: "2026-11-30", text: "Larger speed arrows that grey out at the slowest and fastest speeds. Show path is now Path Line in Visual Settings." },
+  { date: "2026-11-30", text: "The Upgrades tab counts your points to spend, and each tree shows its points beside its heading." },
   { date: "2026-11-30", text: "Tutorial notes now show one at a time, and Erase All starts you on the first floor of a new climb." },
   { date: "2026-11-30", text: "Skill costs show in red under their names, celebrations glow softer, and the forest's unusable arrow fades." },
   { date: "2026-11-30", text: "Dev Mode has a Debug mode: live frame rate, draw call, shadow and particle stats, with an export button." },

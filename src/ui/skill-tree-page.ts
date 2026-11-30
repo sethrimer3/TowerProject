@@ -77,7 +77,7 @@ export class SkillTreePage {
 
   render() {
     if (!this.shown(this.tree)) this.tree = "inspiration";
-    // The tab row shows even for Inspiration alone, since its tab reads the points held.
+    // The tab row shows even for Inspiration alone, so the page keeps one look.
     this.renderTree(`<div class="tree-tabs page-tabs skill-tree-tabs" role="group" aria-label="Skill trees">${this.tabsHtml()}</div>`);
     // Showing the Inspiration or Breakthrough tree clears the dot a run's currency put on it.
     if ((this.tree === "inspiration" || this.tree === "breakthrough") && this.ctx.game.notices.shown(this.tree)) this.ctx.update();
@@ -91,16 +91,23 @@ export class SkillTreePage {
     return seesAll(save) || treeOpen(TREES.find(t => t.id === tab)!, save.upgrades);
   }
 
-  /** The tab buttons, one a tree: Inspiration's and Breakthrough's reading the
-   * points held under their name, as Training's tab does, and wearing a dot
-   * while a run's currency waits to be spent there. */
+  /** The tab buttons, one a tree, each wearing a dot while a run's currency
+   * waits to be spent there. */
   private tabsHtml() {
-    const game = this.ctx.game, held = { inspiration: game.save.tower.inspiration, breakthrough: game.save.breakthrough };
+    const game = this.ctx.game;
     return TREES.filter(t => this.shown(t.id)).map(t => {
       const priced = t.id === "inspiration" || t.id === "breakthrough";
-      const points = priced ? `<small>${heldAmount(game, held[t.id as "inspiration" | "breakthrough"])} POINTS</small>` : "";
-      return `<button data-tree="${t.id}" aria-pressed="${t.id === this.tree}"${priced && this.tree !== t.id && game.notices.waiting(t.id as "inspiration" | "breakthrough") ? ` class="notify"` : ""}><span class="skill-tree-tab-icon">${uiSprite(TREE_ICONS[t.id] ?? "tower")}</span><span class="skill-tree-tab-label"><span class="skill-tree-tab-name">${t.name}</span>${points}</span></button>`;
+      return `<button data-tree="${t.id}" aria-pressed="${t.id === this.tree}"${priced && this.tree !== t.id && game.notices.waiting(t.id as "inspiration" | "breakthrough") ? ` class="notify"` : ""}><span class="skill-tree-tab-icon">${uiSprite(TREE_ICONS[t.id] ?? "tower")}</span><span class="skill-tree-tab-label"><span class="skill-tree-tab-name">${t.name}</span></span></button>`;
     }).join("");
+  }
+
+  /** The points the Inspiration and Breakthrough trees' headings show at
+   * their left: the currency held, beside its icon. */
+  private pointsHtml(tree: Tree) {
+    if (tree.id !== "inspiration" && tree.id !== "breakthrough") return "";
+    const game = this.ctx.game, held = tree.id === "inspiration" ? game.save.tower.inspiration : game.save.breakthrough;
+    const name = tree.id === "inspiration" ? "Inspiration" : "Breakthrough";
+    return `<span class="tree-points" title="${name} to spend" aria-label="${name} to spend: ${heldAmount(game, held)}">${uiSprite(TREE_ICONS[tree.id])}<b>${heldAmount(game, held)}</b></span>`;
   }
 
   private bindTabs() {
@@ -120,7 +127,7 @@ export class SkillTreePage {
     // never shorter than its rows need to keep their nodes apart.
     const tall = treeHeight(tree) !== 100;
     el("upgrades").innerHTML = `${tabs}
-      <section class="skill-tree ${tree.id}"><header class="tree-heading"><h3>${tree.name} skill tree${this.helpButton(tree)}</h3></header>
+      <section class="skill-tree ${tree.id}"><header class="tree-heading"><h3>${this.pointsHtml(tree)}${tree.name} skill tree${this.helpButton(tree)}</h3></header>
       ${this.lockHtml(tree)}${introNote(this.ctx.game, tree.id)}
       <div class="tree-viewport" id="tree-viewport" style="--column-gap:${columnGap(tree)}"><div class="tree-map${tall ? " tall" : ""}" id="tree-map" style="${tall ? `--tree-height:${treeHeight(tree)}%;--tree-rows:${treeHeight(tree)};` : ""}transform:translate(${view.x}px,${view.y}px) scale(${view.scale})"><div class="tree-layer"><canvas class="tree-connections" aria-hidden="true"></canvas>
       <canvas class="tree-particles" aria-hidden="true"></canvas>

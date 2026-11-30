@@ -956,6 +956,7 @@ html.ui-sprites #auto-speed .speed-arrow:not(#_) {
 }
 html.ui-sprites #auto-speed .speed-arrow:not(#_) { color: #c9b48a; }
 html.ui-sprites #auto-speed .speed-arrow:hover:not(:disabled):not(#_) { color: #f1d69b; }
+html.ui-sprites #auto-speed .speed-arrow:disabled:not(#_) { color: #8d9198; opacity: 0.55; }
 html.ui-sprites #currencies-open:not(#_) { color: #e1bb78; }
 html.ui-sprites .card-reveal-card:not(#_),
 html.ui-sprites .card-reveal-card:hover:not(#_) { border-radius: 0; box-shadow: none; }

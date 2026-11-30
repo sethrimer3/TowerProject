@@ -5,6 +5,7 @@ import { Game } from "../src/state.ts";
 import { xpForLevel } from "../src/progression/xp.ts";
 import { hintsRevealed } from "../src/codex/codex.ts";
 import { noteHintRead, noteShown } from "../src/codex/discovery.ts";
+import { TREES } from "../src/progression/skill-trees.ts";
 
 /** A game in the forest, its Deck lessons done. */
 function forest() {
@@ -14,14 +15,34 @@ function forest() {
   return g;
 }
 
-test("the first Inspiration puts a dot on the Upgrades tab until the page is shown", () => {
+test("the first Inspiration puts a dot on the Upgrades tab, and its points keep it there until spent", () => {
   const g = forest();
   assert.equal(g.notices.waiting("upgrades"), false);
   g.save.tower.inspiration = 1;
   assert.equal(g.notices.waiting("upgrades"), true);
   assert.equal(g.notices.shown("upgrades"), true);
+  assert.equal(g.notices.upgradePoints(), 1);
+  assert.equal(g.notices.waiting("upgrades"), true, "a point to spend keeps the dot");
+  g.save.tower.inspiration = 0;
   assert.equal(g.notices.waiting("upgrades"), false);
   assert.equal(g.notices.shown("upgrades"), false, "nothing new the second time");
+});
+
+test("the Upgrades tab's dot counts the Inspiration and Breakthrough to spend, in the forest only", () => {
+  const g = forest();
+  g.save.tower.inspiration = 12.7;
+  assert.equal(g.notices.upgradePoints(), 12, "whole points");
+  g.save.breakthrough = 5;
+  assert.equal(g.notices.upgradePoints(), 12, "Breakthrough counts only once its tree is open");
+  // Breakthrough opened as a player opens it: its skill, and the path to it, owned.
+  const nodes = TREES.flatMap((t) => t.nodes), own = (id: (typeof nodes)[number]["id"]): void => {
+    g.save.upgrades[id] = 1;
+    nodes.find((n) => n.id === id)!.requires.forEach(own);
+  };
+  own(TREES.find((t) => t.id === "breakthrough")!.gate!);
+  assert.equal(g.notices.upgradePoints(), 17);
+  g.newRun({ seed: 2 });
+  assert.equal(g.notices.upgradePoints(), 0, "none inside a run");
 });
 
 test("a first provision opened dots the Gear tab until shown, and Equipment opened dots it until that tab shows", () => {
@@ -100,7 +121,9 @@ test("showing a tree clears its dot and records it seen", () => {
   assert.ok(g.notices.waiting("upgrades"), "opening the page on another tree leaves it");
   assert.equal(g.notices.shown("inspiration"), true);
   assert.equal(g.save.treeNotices.inspiration, false);
-  assert.ok(!g.notices.waiting("inspiration") && !g.notices.waiting("upgrades"));
+  assert.ok(!g.notices.waiting("inspiration"));
+  g.save.tower.inspiration = 0;
+  assert.ok(!g.notices.waiting("upgrades"));
   assert.equal(g.notices.shown("inspiration"), false);
 });
 

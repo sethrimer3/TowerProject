@@ -45,13 +45,15 @@ export function infinityPixelLight(pull: number) {
   return { color: `rgb(${Math.round(238 + 17 * warmth)}, ${Math.round(224 - 28 * warmth)}, ${Math.round(183 - 119 * warmth)})`, glow: warmth };
 }
 
-/** Rasterize a thin trail on the CSS-pixel grid instead of blurring a stroked line. */
-export function drawInfinityTrail(ctx: CanvasRenderingContext2D, points: PixelPoint[], width: number) {
+/** Rasterize a thin trail on the CSS-pixel grid instead of blurring a stroked
+ * line: its squares are added to `path`, which the caller fills with every
+ * other trail of the same fade at once. */
+export function traceInfinityTrail(path: Pick<Path2D, "rect">, points: PixelPoint[], width: number) {
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i], steps = Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)));
     for (let j = 0; j <= steps; j++) {
       const t = steps ? j / steps : 0;
-      ctx.fillRect(Math.round(a.x + (b.x - a.x) * t - width / 2), Math.round(a.y + (b.y - a.y) * t - width / 2), width, width);
+      path.rect(Math.round(a.x + (b.x - a.x) * t - width / 2), Math.round(a.y + (b.y - a.y) * t - width / 2), width, width);
     }
   }
 }

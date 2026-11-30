@@ -198,10 +198,11 @@ export const SETTINGS = {
    * to hear when to collect without watching. Its own switch: Master Sound
    * and Notifications leave it alone (`SoundKind` `gemBank`). */
   gemBankChime: { kind: "toggle", default: true, page: { id: "gem-bank-chime", label: "Notification chime when the Gem bank is full" } },
-  /** With Auto-Climb: draw the golden line along the path of the card the
-   * hand chose itself, as it is drawn for a pressed card's
-   * (`Game.shownPath`). */
-  showPath: { kind: "toggle", default: false, page: { id: "show-path", label: "Show path" } },
+  /** Path Line, on the Settings page's Visual Settings once Auto-Climb is
+   * owned: in a run, draw the golden line to the hand's next target along
+   * the path of the card the hand chose itself, as it is drawn for a
+   * pressed card's (`Game.shownPath`). */
+  showPath: { kind: "toggle", default: false, page: { id: "show-path", label: "Path Line" } },
   /** Draw the board so each art pixel is a whole number of the screen's
    * pixels (render/pixel-scale.ts), at the screen's own density, showing a
    * little more or less than the usual view round the same middle. */

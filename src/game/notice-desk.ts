@@ -4,13 +4,14 @@ import type { NoticeTree } from "../save/shape.ts";
 import { deckCards, type CardId } from "../cards/cards.ts";
 import { nextAscension, readyToAscend, totalCardLevels } from "../cards/levels.ts";
 import { equipmentWaiting } from "../equipment/inventory.ts";
-import { goalsWaiting } from "../goals.ts";
+import { goalCheck, goalsWaiting } from "../goals.ts";
 import { provisionsOpen, trainingWaiting } from "../progression/loadout.ts";
 import { arcanaOpen } from "../arcana/arcana.ts";
 import { estimatedServerTime } from "../shop/clock.ts";
 import { OFFERS } from "../shop/offers.ts";
 import { refusal } from "../shop/transactions.ts";
-import { TREES } from "../progression/skill-trees.ts";
+import { skillAvailable, TREES } from "../progression/skill-trees.ts";
+import { UPGRADES } from "../progression/upgrades.ts";
 import type { DeskHost } from "./desk.ts";
 import type { EventDesk } from "./event-desk.ts";
 import type { MailDesk } from "./mail-desk.ts";
@@ -62,7 +63,7 @@ export class NoticeDesk {
   waiting(spot: NoticeSpot): boolean {
     const save = this.save, host = this.host;
     switch (spot) {
-      case "upgrades": return this.firstInspiration || this.tree("inspiration") || this.tree("breakthrough");
+      case "upgrades": return this.firstInspiration || this.tree("inspiration") || this.tree("breakthrough") || this.upgradePoints() > 0;
       case "gear": return this.firstGear || equipmentWaiting(save) || this.firstArcana;
       // The Archives lesson's dot waits until the Research page is opened.
       case "research": return trainingWaiting(save) || (!!save.upgrades.trainers && !save.tutorials.trainerGift) || (!!save.upgrades.archives && !save.tutorials.research && !save.tutorials.archives);
@@ -143,6 +144,18 @@ export class NoticeDesk {
       return !!next && save.upgrades[next.skill] > 0 && readyToAscend(save, id) && save.rubies >= next.rubies && save.gems >= next.gems;
     };
     return cards.filter((id) => !save.seen.cards.includes(id)).length + cards.filter(ascends).length;
+  }
+
+  /** The number the Upgrades tab's dot shows in the forest: the Inspiration
+   * and Breakthrough held, each while its tree has a skill left to learn
+   * (none inside a run, nor once every open skill is mastered). */
+  upgradePoints(): number {
+    if (!this.host.run.outside) return 0;
+    const save = this.save, goals = goalCheck(save);
+    const toLearn = (tree: NoticeTree) => TREES.find((t) => t.id === tree)!.nodes.some((n) =>
+      skillAvailable(n.id, save.upgrades, goals) && save.upgrades[n.id] < UPGRADES.find((u) => u.id === n.id)!.max);
+    const held = (toLearn("inspiration") ? save.tower.inspiration : 0) + (toLearn("breakthrough") ? save.breakthrough : 0);
+    return Math.max(0, Math.floor(held));
   }
 
   /** Whether card `id` wears NEW on the Deck page: in the deck, and not yet

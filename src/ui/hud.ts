@@ -239,6 +239,7 @@ function renderTabs(game: Game) {
   for (const tab of ["deck", "upgrades", "research"] as const)
     document.querySelector(`[data-tab="${tab}"]`)?.classList.toggle("notify", game.notices.waiting(tab));
   renderDeckCount(game);
+  renderUpgradesCount(game);
   renderLockedTab("research", researchOpen(game.save) || all, "Research", "Gain a level or unlock Trainers in the Inspiration tree");
   renderLockedTab("gear", provisionsOpen(game.save) || game.save.equipment.unlocked || arcanaOpen(game.save) || all, "Gear", "Unlock a provision in the Inspiration tree");
   document.querySelector(`[data-tab="gear"]`)?.classList.toggle("notify", game.notices.waiting("gear"));
@@ -443,7 +444,10 @@ function renderSpeed(game: Game, inside: boolean) {
   const row = el("auto-speed"), steps = game.stepsPerSecond, lesson = inside && game.teachesSpeed;
   row.hidden = !inside;
   // Equipment's movement speed shows in the steps actually taken.
-  text("speed-value", `${Math.round(game.moveRate * 100) / 100}x`);
+  const value = `${Math.round(game.moveRate * 100) / 100}x`;
+  text("speed-value", value);
+  // A long speed (12.75x) is set a little smaller, so the arrows keep their room.
+  el("speed-value").classList.toggle("long", value.length > 5);
   const held = game.boardLesson === "climb";
   (el("speed-down") as HTMLButtonElement).disabled = steps <= 0 || lesson || held;
   (el("speed-up") as HTMLButtonElement).disabled = steps >= game.maxSpeed || held;
@@ -1036,6 +1040,24 @@ function renderDeckCount(game: Game) {
     tab.dataset.count = count > 99 ? "99+" : String(count);
     tab.setAttribute("aria-label", `Deck, ${count} to look at`);
   } else delete tab.dataset.count;
+}
+
+/** The number on the Upgrades tab's dot in the forest: the Inspiration and
+ * Breakthrough points to spend (none, a plain dot, for a lesson alone). */
+function renderUpgradesCount(game: Game) {
+  const tab = document.querySelector<HTMLButtonElement>(`[data-tab="upgrades"]`);
+  if (!tab) return;
+  const points = !tab.hidden && tab.classList.contains("notify") ? game.notices.upgradePoints() : 0;
+  if (points) {
+    const shown = heldAmount(game, points);
+    if (tab.dataset.count !== shown) {
+      tab.dataset.count = shown;
+      tab.setAttribute("aria-label", `Upgrades, ${shown} points to spend`);
+    }
+  } else if (tab.dataset.count !== undefined) {
+    delete tab.dataset.count;
+    tab.setAttribute("aria-label", "Upgrades");
+  }
 }
 
 function renderLockedTab(id: string, unlocked: boolean, name: string, hint: string) {

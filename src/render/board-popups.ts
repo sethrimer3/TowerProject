@@ -153,8 +153,8 @@ const STILL: Offset = { dx: 0, dy: 0 };
  * later ones draw on top, every number over every reward sprite. */
 export class BoardPopups {
   private rewards: (Popup & { gain: Gain })[] = [];
-  /** Damage and heal numbers. */
-  private numbers: (Popup & { text: string; color: string; glow?: string; ring?: Ring; superCrit?: true })[] = [];
+  /** Damage and heal numbers; `potion` marks a potion's heal, drawn over everything. */
+  private numbers: (Popup & { text: string; color: string; glow?: string; ring?: Ring; superCrit?: true; potion?: true })[] = [];
   /** The last heal raised. */
   private healed = 0;
   /** The fights still showing, oldest first, the game's latest last, each
@@ -195,7 +195,7 @@ export class BoardPopups {
     const heal = game.lastHeal;
     if (heal && heal.id !== this.healed) {
       this.healed = heal.id;
-      if (this.shown.hpGains) this.numbers.push({ x: heal.x, y: heal.y + DAMAGE_START, start: now, text: `+${popupAmount(heal.to - heal.from)}`, color: HEAL_COLOR });
+      if (this.shown.hpGains) this.numbers.push({ x: heal.x, y: heal.y + DAMAGE_START, start: now, text: `+${popupAmount(heal.to - heal.from)}`, color: HEAL_COLOR, potion: true });
     }
     let start = now - POPUP_MS;
     const held = dropsHeld(game.fight, now);
@@ -265,7 +265,7 @@ export class BoardPopups {
   /** The HP Lifesteal restored, as a blue +N over the hero (nothing when it
    * rounds to none). */
   private heal(amount: number, on: { x: number; y: number }, start: number) {
-    if (Math.round(amount) > 0 && this.shown.hitNumbers) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR });
+    if (Math.round(amount) > 0 && this.shown.hitNumbers) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR, potion: true });
   }
   /** A strike's numbers over `on` from `start`: the damage that got
    * through, and what the shroud blocked in blue beside it. A round the
@@ -299,7 +299,7 @@ export class BoardPopups {
   }
   /** The HP a potion healed, as a blue +N over `on`, as a run's potion raises it. */
   potionHeal(on: At, amount: number, start: number) {
-    if (Math.round(amount) > 0 && this.shown.hpGains) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR });
+    if (Math.round(amount) > 0 && this.shown.hpGains) this.numbers.push({ x: on.x, y: on.y + DAMAGE_START, start, text: `+${popupAmount(amount)}`, color: HEAL_COLOR, potion: true });
   }
   /** A reward rising from its tile from `start`, a kill's drops each in their row. */
   reward(gain: Gain, start: number) {
@@ -328,10 +328,12 @@ export class BoardPopups {
   }
 
   /** Each enemy's HP bar, then every reward that has started but a kill's
-   * or a chest's drops, then every number, then the drops, each oldest first
-   * so newer ones draw on top. Numbers draw over the other rewards, so a
-   * potion's heal is never hidden behind its sprite; drops draw over the
-   * numbers, so what a kill gives is never hidden behind its damage. */
+   * or a chest's drops, then every number but a potion's heal, then the
+   * drops, then the potions' heals, each oldest first so newer ones draw on
+   * top. Numbers draw over the other rewards; drops draw over the damage
+   * numbers, so what a kill gives is never hidden behind its damage; and a
+   * potion's heal draws over everything, never hidden behind its sprite or
+   * another drop rising beside it. */
   draw(f: PopupFrame) {
     if (this.shown.enemyBars) {
       for (const shown of this.fights) drawEnemyBar(f, shown.fight);
@@ -342,8 +344,11 @@ export class BoardPopups {
     const rewards = started(this.rewards), reward = (p: (typeof rewards)[number]) =>
       p.gain.art && "multiplier" in p.gain.art ? this.drawFlash(f, p, p.gain.text) : this.drawSprite(f, p) || this.drawText(f, p, p.gain.text, p.gain.strike === "superCrit" ? SUPER_CRIT_TEXT : p.gain.strike === "crit" ? CRIT_TEXT : REWARD_TEXT);
     for (const p of rewards) if (!p.gain.drop) reward(p);
-    for (const p of started(this.numbers)) this.drawText(f, p, p.text, p.superCrit ? SUPER_CRIT_TEXT : { color: p.color, rise: DAMAGE_RISE, size: 0.55, ...(p.glow ? { glow: p.glow } : {}), ...(p.ring ? { ring: p.ring } : {}) });
+    const numbers = started(this.numbers), number = (p: (typeof numbers)[number]) =>
+      this.drawText(f, p, p.text, p.superCrit ? SUPER_CRIT_TEXT : { color: p.color, rise: DAMAGE_RISE, size: 0.55, ...(p.glow ? { glow: p.glow } : {}), ...(p.ring ? { ring: p.ring } : {}) });
+    for (const p of numbers) if (!p.potion) number(p);
     for (const p of rewards) if (p.gain.drop) reward(p);
+    for (const p of numbers) if (p.potion) number(p);
   }
   /** CHEST's Double and Triple: `text` (×2, ×3, ×6) flashed large over
    * the chest, in gold, pulsing in place, fading as a popup does. */

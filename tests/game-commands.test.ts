@@ -279,13 +279,13 @@ test("a card pressed leads the hero to its target ahead of the others, and no ot
   assert.equal(g.focus(0), "focused", "and a card can be pressed again");
 });
 
-test("the board's line follows a pressed card's path as the hero walks it, and the hand's own choice only with Show path", () => {
+test("the board's line follows a pressed card's path as the hero walks it, and the hand's own choice only with Path Line", () => {
   const g = arena();
   g.autoTurn();
   assert.ok(g.cardPlan?.path.length, "STAIRS heads for the stairs by itself");
   assert.deepEqual(g.shownPath, [], "with Auto-Climb its path is hidden by default");
   g.save.settings.showPath = true;
-  assert.equal(g.shownPath, g.cardPlan!.path, "Show path draws it");
+  assert.equal(g.shownPath, g.cardPlan!.path, "Path Line draws it");
   g.save.settings.showPath = false;
   (g.world as RoomWorld).cells.set("4,0", { kind: "key", color: "yellow" });
   assert.equal(g.focus(g.hand.indexOf("key")), "focused");

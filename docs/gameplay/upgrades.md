@@ -11,5 +11,6 @@ The Inspiration tree below Breakthrough (the Archives and all under them) is hid
 **Armor Break** (50 Inspiration, under Super Critical) opens **Armor Break** training: each of your hits wears down the enemy's DEF, even below 0, where your hits deal extra damage (see fights.md).
 
 The Upgrades page shows a tab only once what unlocks it is owned: Inspiration from the start, then Training, Breakthrough (with the Breakthrough skill), the Archives, and Legacy, Wisdom and Renown (Access to Everything only for now).
-The Inspiration and Breakthrough tabs read the points held under their names (over 9,999 shortened), as the Research page's Training tab reads its points, so the row of tabs shows even while Inspiration is the only one.
+The Inspiration and Breakthrough trees show the points held at the left of their headings, beside the currency's icon (over 9,999 shortened).
+In the forest, the Upgrades tab wears a dot with the Inspiration and Breakthrough points left to spend, while a skill in their trees can still be learned.
 What opens Wayfinding, the Delve Automove skills, is still to be decided, so for now only Access to Everything shows it; it shows them all, hidden skills too.
