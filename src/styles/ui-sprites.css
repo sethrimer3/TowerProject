@@ -220,6 +220,8 @@ html.ui-sprites:where(:not(.legacy-borders)) button:disabled:not(#_) {
   filter: none;
   opacity: 1;
 }
+/* The forest's tower arrows fade right out while there is nowhere to go. */
+html.ui-sprites .tier-arrow:disabled:not(#_) { opacity: 0.3; }
 /* Play/pause waiting for a card to be tapped wears the greyed frame; its
    label stays readable. */
 html.ui-sprites #auto.waiting:not(#_) { --ui-face: var(--ui-disabled); }

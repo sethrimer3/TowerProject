@@ -12,7 +12,7 @@ import { clamp, el, POINTER_SVG, skillSprite, uiSprite, type UiSprite } from "./
 import { bindPanZoom, type View } from "./pan-zoom.ts";
 import { currencyHelp } from "./currency-help.ts";
 import { heldAmount } from "./currencies-dialog.ts";
-import { PROVISIONS_NOTE } from "./board-lesson.ts";
+import { pointBack, PROVISIONS_NOTE } from "./board-lesson.ts";
 import { seesAll } from "../access.ts";
 
 type Tree = (typeof TREES)[number];
@@ -36,6 +36,8 @@ function tooltipHint(p: { locked: boolean; maxed: boolean; available: boolean; a
  * the Inspiration and Breakthrough trees (where provisions are opened), once a
  * first provision is open, the way to the Gear tab (its hand too). */
 function introNote(game: AppContext["game"], tree: TreeId) {
+  // The forest's story is told first: one lesson at a time.
+  if (game.storyWaits) return "";
   const intro = tree === "inspiration", buy = intro ? game.introSkill : null, bought = intro ? game.introBought : null;
   const lesson = buy === "cardDoorKey" ? { title: "Unlock Door & Key.", text: `Tap Door & Key, then tap it again to unlock it for ${cost(buy, 0)} Inspiration.` }
     : buy === "cardEnemy" ? { title: "Unlock Enemy.", text: `Tap Enemy, then tap it again to unlock it for ${cost(buy, 0)} Inspiration.` }
@@ -273,6 +275,8 @@ export class SkillTreePage {
     if (id === "catacombs") game.reshapeForest();
     const bought = game.save.upgrades[id] > level;
     if (bought) this.celebrate(id, level);
+    // A first skill's lesson then points at the Tower tab, back to the entrance.
+    if (bought && level === 0 && (id === "cardDoorKey" || game.introBought === id)) pointBack();
     this.ctx.update();
     // Door & Key reveals its two cards one after the other.
     if (bought) for (const card of upgradeCards(id).reverse()) revealCard(card, game.cardText(card), game.save.settings.reduceMotion);
@@ -315,7 +319,9 @@ export class SkillTreePage {
     const short = affordable || shortInspiration ? "" : ` (need ${need})`;
     // Critical Prediction shows nothing until the Goals open damage predictions.
     const goal = id === "critPrediction" && !goalUnlocked(this.ctx.game.save, "damagePrediction") ? `<div>Predictions show once ${UNLOCK_NAMES.damagePrediction} is claimed on the Goals page.</div>` : "";
-    return `<b style="color:var(--tree-color)">${u.name}</b>${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : ""}">${hint}</div>` : ""}${!maxed && !locked ? `<div>Cost: ${price} ${currency}${short}</div>` : ""}`;
+    // The cost comes straight after the name, in light red, so it is read first.
+    const costLine = !maxed && !locked ? `<div class="tree-cost">Cost: ${price} ${currency}${short}</div>` : "";
+    return `<b style="color:var(--tree-color)">${u.name}</b>${costLine}${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : ""}">${hint}</div>` : ""}`;
   }
 
   /** Above the selected node, or below it when there is no room above. */

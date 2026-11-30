@@ -105,3 +105,14 @@ test("a hero already at 3 on the tenth step passes the lesson by", () => {
   assert.ok(g.auto);
   assert.equal(decode(JSON.stringify(g.save)).tutorials.speed, true);
 });
+
+test("one lesson at a time: the Key and Door lesson waits while the speed lesson shows", () => {
+  const g = inside();
+  g.save.tutorials.keys = false;
+  assert.equal(g.boardLesson, "keys", "the hand holds Door and Key");
+  walk(g, 10);
+  assert.ok(g.teachesSpeed);
+  assert.equal(g.boardLesson, null, "the speed lesson shows alone");
+  g.changeSpeed(1);
+  assert.equal(g.boardLesson, "keys", "then the Key and Door lesson");
+});

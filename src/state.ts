@@ -623,7 +623,9 @@ export class Game {
    * Training tab's note is dismissed (`trainingLesson`); then, in the Tower's
    * forest while a tournament opens the Delve, `delve`, until the Delve is
    * opened; and in either forest, `provisions` (`provisionsLesson`), then
-   * `arcana` (`arcanaLesson`), which waits for every other lesson. */
+   * `arcana` (`arcanaLesson`), which waits for every other lesson. Inside,
+   * every lesson after `climb` waits while the speed lesson shows, so only
+   * one lesson shows at a time. */
   get boardLesson(): BoardLesson | null {
     if (this.atLake) return null;
     const tower = this.mode === "tower", t = this.save.tutorials, owned = this.save.upgrades;
@@ -631,6 +633,8 @@ export class Game {
       if (!tower || this.fallen) return null;
       if (!t.climb) return "climb";
       if (this.inDivineRoom) return null;
+      // One lesson at a time: the speed lesson's hand and line come first.
+      if (this.teachesSpeed) return null;
       // Until the first climb can end, nothing points at End Climb.
       const locked = this.endLocked;
       if (this.handStuck && !t.stuck && !locked) return "stuck";
@@ -639,8 +643,7 @@ export class Game {
       if (owned.cardEnemy && !owned.autoClimb && !t.autoClimbHint && this.run.height >= AUTO_CLIMB_HINT_HEIGHT) return "autoClimbHint";
       return owned.autoClimb && !t.autoClimb ? "autoClimb" : null;
     }
-    // Told before the first skill is bought: a player past that has begun without it.
-    if (tower && t.climb && !t.story && !owned.cardDoorKey) return "story";
+    if (this.storyWaits) return "story";
     if (this.training.mustHire) return "hire";
     if (tower && this.introSkill) return "upgrades";
     if (tower && ((!t.enter && owned.cardDoorKey) || (t.enemy && owned.cardEnemy))) return "enter";
@@ -651,6 +654,13 @@ export class Game {
     if (tower && this.delveOpen && !t.delve) return "delve";
     if (this.provisionsLesson) return "provisions";
     return this.arcanaLesson ? "arcana" : null;
+  }
+  /** Whether the `story` lesson waits to be told in the Tower's forest: once
+   * the first climb has pressed STAIRS, before Door & Key is bought (a player
+   * past that has begun without it). Every other lesson waits for it. */
+  get storyWaits() {
+    const t = this.save.tutorials;
+    return this.mode === "tower" && !!this.run.outside && !this.atLake && t.climb && !t.story && !this.save.upgrades.cardDoorKey;
   }
   /** Whether the Arcana lesson waits: in the forest, once Arcana has
    * opened, a hand on the Gear tab until the Arcana tab shows (which sets
@@ -2266,7 +2276,8 @@ export class Game {
     this.activeCard = null;
     this.handStuck = false;
   }
-  /** Erases all progress and starts again outside the Tower. */
+  /** Erases all progress and starts again as a new save does: inside a
+   * Tower climb, on its first floor. */
   eraseAll() {
     // What was bought in the Shop, and its record, outlast the progress, as
     // does Mail, which is the server's (and so what was claimed from it),
@@ -2280,7 +2291,7 @@ export class Game {
     if (permanentBoost(this.save)) this.save.trainingBoostUntil = BOOST_FOREVER;
     stampProfile(this.save, this.clock());
     this.mode = "tower";
-    this.newRun({ outside: true });
+    this.loadMode();
   }
   /** Replaces the whole save with `save` (an imported profile, which holds
    * no run) and starts again outside the Tower. */

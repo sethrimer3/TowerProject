@@ -193,14 +193,15 @@ test("ending a run goes straight back to the forest with the next run", () => {
   assert.match(g.message, /^Ascent ended.*Tap Enter or the tower entrance to begin a climb\.$/);
 });
 
-test("erasing everything leaves a fresh save with a new run outside the Tower", () => {
+test("erasing everything leaves a fresh save with a new climb on the Tower's first floor", () => {
   const g = arena();
   g.setDevMode(true);
   g.switchMode("delve");
   g.finish("Delve run ended");
   g.eraseAll();
   assert.equal(g.mode, "tower");
-  assert.ok(g.run.outside && g.save.tower.run === g.run);
+  assert.ok(!g.run.outside && g.save.tower.run === g.run, "a new climb starts, as a new save's does");
+  assert.equal(g.run.height, 0, "on the first floor");
   // Everything but the new run and the new
   // profile's creation, stamped now, with its card buys' stream seeded.
   const fresh = defaults();

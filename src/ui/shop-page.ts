@@ -133,7 +133,7 @@ export class ShopPage {
     const of = (id: CategoryId) => OFFERS.filter((o) => o.category === id);
     const ownedOffers = OFFERS.filter(owned);
     el("shop").innerHTML =
-      `<button class="back" id="shop-back">${controlIcon("back")} Back</button><div class="page-title"><small>SUPPLIES FOR THE ASCENT</small><h2>Shop</h2></div>` +
+      `<button class="back" id="shop-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Shop</h2></div>` +
       `<p class="shop-message" id="shop-message" aria-live="polite">${this.message}</p>` +
       championBanner(save) +
       section("limited", of("limited")) +

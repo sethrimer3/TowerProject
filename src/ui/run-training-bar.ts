@@ -347,11 +347,12 @@ export class RunTrainingBar {
   }
 
   /** The lesson's note, over the hand, and its hand pointing down at the
-   * open group's button, or the first that opens; it waits while the
-   * Auto-Climb lesson's note shows, until that is dismissed. */
+   * open group's button, or the first that opens; it waits while another
+   * lesson shows (a board lesson's note or the speed lesson's hand), so only
+   * one shows at a time. */
   private renderLesson(inside: boolean) {
     const bar = el("training-bar");
-    if (!inside || !this.lesson || this.game.boardLesson === "autoClimb") {
+    if (!inside || !this.lesson || this.game.boardLesson || this.game.teachesSpeed) {
       bar.querySelector(".job-tip")?.remove();
       bar.querySelector(".job-pointer")?.remove();
       return;

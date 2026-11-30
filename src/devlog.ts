@@ -13,6 +13,8 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-11-30", text: "Tutorial notes now show one at a time, and Erase All starts you on the first floor of a new climb." },
+  { date: "2026-11-30", text: "Skill costs show in red under their names, celebrations glow softer, and the forest's unusable arrow fades." },
   { date: "2026-11-30", text: "Dev Mode has a Debug mode: live frame rate, draw call, shadow and particle stats, with an export button." },
   { date: "2026-11-30", text: "New Trial 5, the Umbral Warden, fights in a pitch-dark room. Loop your steps to claim Ember and break its huge DEF." },
   { date: "2026-11-29", text: "Faster board drawing: wall outlines, crates and the wall clip are now reused between frames." },

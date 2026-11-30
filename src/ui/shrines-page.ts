@@ -71,7 +71,7 @@ export class ShrinesPage {
     if (!parts.length) parts.push(`<p class="hint">Research First Boon Choice, Ban Boons or Auto Pick Ranking in the Archives to set them here.</p>`);
     el("shrines").innerHTML =
       `<button class="missions-close" id="shrines-close" aria-label="Close" title="Close">${controlIcon("close", "✕", "shrine-close-icon")}</button>` +
-      `<div class="page-title"><small>BETWEEN CLIMBS</small><h2>Shrine Boons</h2></div>` +
+      `<div class="page-title"><h2>Shrine Boons</h2></div>` +
       (this.ctx.game.run.outside ? "" : `<p class="hint">Return to the forest to change these.</p>`) + parts.join("");
     el("shrines-close").onclick = () => this.ctx.navigate(this.from || "board");
     this.wire();

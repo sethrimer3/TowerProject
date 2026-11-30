@@ -61,7 +61,7 @@ import { GearPage } from "./ui/gear-page.ts";
 import { DeckPage } from "./ui/deck-page.ts";
 import { RunTrainingBar } from "./ui/run-training-bar.ts";
 import { showHeldArcanum } from "./ui/arcana-panel.ts";
-import { holdTabs, renderBoardLesson } from "./ui/board-lesson.ts";
+import { holdTabs, renderBoardLesson, towerTabPressed } from "./ui/board-lesson.ts";
 import { renderSettingsPage } from "./ui/settings-page.ts";
 import { SOUND_SETTINGS } from "./save/settings.ts";
 import { ShopPage } from "./ui/shop-page.ts";
@@ -664,7 +664,10 @@ el("speed-up").onclick = () => {
 };
 document
   .querySelectorAll<HTMLButtonElement>("[data-tab]")
-  .forEach((b) => (b.onclick = () => navigate(b.dataset.tab!)));
+  .forEach((b) => (b.onclick = () => {
+    if (b.dataset.tab === "board") towerTabPressed();
+    navigate(b.dataset.tab!);
+  }));
 bindInput(
   game,
   renderer,

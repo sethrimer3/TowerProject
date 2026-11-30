@@ -51,7 +51,7 @@ export class RelicsPage {
     };
     el("relics").innerHTML =
       `<button class="missions-close" id="relics-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
-      `<div class="page-title"><small>KEEPSAKES OF EVENTS AND TOWERS</small><h2>Relics${helpButton("About relics", "relics-help")}</h2></div>` +
+      `<div class="page-title"><h2>Relics${helpButton("About relics", "relics-help")}</h2></div>` +
       this.giftsHtml() + RARITIES.map(section).join("") + this.divineHtml();
     el("relics-close").onclick = () => this.ctx.navigate(this.from || "board");
     const gifts = el("relics-gifts") as HTMLDetailsElement;

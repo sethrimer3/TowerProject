@@ -345,8 +345,9 @@ export function renderBoardHeading(game: Game, overlay: BoardOverlay) {
   if (game.run.outside) {
     const labels = { cloudy: "CLOUDY", sunny: "SUNNY", evening: "EVENING", rain: "RAINING", storm: "THUNDERSTORM" };
     text("board-subtitle", game.atLake ? `QUIET LAKE · ${labels[outsideWeather(game.run.seed)]}` : tiers ?? `FOREST CLEARING · ${labels[outsideWeather(game.run.seed)]}`);
-    // The sign down the path stands where this hint would.
-    el("inspect").textContent = game.atLake ? "Walk onto the dock to speak to the fisherman." : game.canSwapForest ? "" : words.begin;
+    // The sign down the path stands where this hint would, and a lesson's
+    // note says what to do next instead.
+    el("inspect").textContent = game.atLake ? "Walk onto the dock to speak to the fisherman." : game.canSwapForest || game.boardLesson ? "" : words.begin;
   } else {
     text("board-subtitle", tiers ?? words.subtitle);
     el("inspect").textContent = "";
@@ -384,7 +385,7 @@ function renderTierArrows(game: Game) {
 /** What the board's heading shows: redrawn when it changes. */
 const headingKey = (game: Game) => {
   const slice = game.save[game.mode];
-  return `${game.mode}:${!!game.run.outside}:${slice.tier}:${tiersReachable(game.save, game.mode)}${game.mode === "delve" ? `:${game.delveLeague}` : ""}${game.forestArrival ? ":arriving" : ""}${game.atLake ? ":lake" : ""}`;
+  return `${game.mode}:${!!game.run.outside}:${slice.tier}:${tiersReachable(game.save, game.mode)}${game.mode === "delve" ? `:${game.delveLeague}` : ""}${game.forestArrival ? ":arriving" : ""}${game.atLake ? ":lake" : ""}${game.run.outside && game.boardLesson ? ":lesson" : ""}`;
 };
 
 /** The button's icon inside a run, by what pressing it does: text glyphs
@@ -979,7 +980,15 @@ function renderModeActions(game: Game) {
 function renderStatus(game: Game, overlay: BoardOverlay) {
   const infoDisplay = game.save.settings.infoDisplay;
   el("status-row").hidden = infoDisplay === "popup" || infoDisplay === "none";
-  text("message", game.paused ? "Paused · take a breath." : overlay.statusLine() ?? game.message);
+  text("message", game.paused ? "Paused · take a breath." : overlay.statusLine() ?? forestMessage(game));
+}
+
+/** The status line's message, without the forest's hint to enter while a
+ * lesson's note says what to do next instead. */
+function forestMessage(game: Game) {
+  const begin = MODES[game.mode].words.begin;
+  if (!game.run.outside || !game.boardLesson || !game.message.endsWith(begin)) return game.message;
+  return game.message.slice(0, -begin.length).trim();
 }
 
 /** Phoenix Spark in the run's limited-use list: the charges the run has

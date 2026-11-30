@@ -1,6 +1,7 @@
 # Upgrades
 
 Each Inspiration or Breakthrough skill that can be bought wears its next rank's price in a circle on its corner, filled when the currency is there and outlined when not, so a path's cost shows at a glance.
+A skill's info box shows its cost in light red right under its name.
 A **?** beside the Inspiration and Breakthrough trees' headings explains how that currency is earned: Inspiration by a Tower run (and, once you have climbed past floor 100 or 1,000, the slower rates beyond them), and a Breakthrough point from each Tower Goal claimed.
 The Breakthrough tree's skills, like the Inspiration tree's, are each bought once, so they show no ranks.
 Part of a tree can be hidden: its skills aren't shown and can't be read or bought, and the line leading to them fades away.

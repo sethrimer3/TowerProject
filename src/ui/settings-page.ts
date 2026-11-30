@@ -209,7 +209,7 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   if (menu === "toggles") {
     const keys = shownOf(TOGGLES, game.save), arcana = shownOf(ARCANA_TOGGLES, game.save), familiars = shownOf(FAMILIAR_TOGGLES, game.save);
     el("settings").innerHTML =
-      `<button class="back" id="toggles-back">${controlIcon("back")} Settings</button><div class="page-title"><small>WHAT THE BOARD SHOWS IN A RUN</small><h2>Toggles</h2></div>` +
+      `<button class="back" id="toggles-back">${controlIcon("back")} Settings</button><div class="page-title"><h2>Toggles</h2></div>` +
       keys.map((key) => control(key, game)).join("") +
       (arcana.length ? `<details class="toggle-group" id="arcana-toggles"${arcanaTogglesOpen ? " open" : ""}><summary>Arcana</summary>${arcana.map((key) => control(key, game)).join("")}</details>` : "") +
       (familiars.length ? `<details class="toggle-group" id="familiar-toggles"${familiarTogglesOpen ? " open" : ""}><summary>Familiars</summary>${familiars.map((key) => control(key, game)).join("")}</details>` : "");

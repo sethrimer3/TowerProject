@@ -80,6 +80,7 @@ On narrow phones, inventory controls wrap and the Menu, Shop and play/pause butt
 ## The first runs
 
 A new game starts inside its first Tower run with a hand of one card, **Stairs**.
+Erasing everything from Settings starts the game again the same way, inside a new climb on the Tower's first floor.
 Until the Inspiration tree's **Auto-Climb** is owned, the hand moves only when you press a card: the hero heads for that card's target, and once it gets there the hand waits for your next press (see Pressing a card in hand-and-cards.md).
 A note over the board, headed *Welcome, adventurer!* and then *Tap the Stairs card to climb*, says each card sends the hero toward what it names, while a hand points at Stairs; play and the speed arrows stay closed until Stairs is pressed, and the hero then walks at 2 steps a second.
 Floor 1's stairs always stand open, so Stairs climbs it, paying the run's first Inspiration; floor 2's stairs are behind a gold door Stairs can't open.
@@ -100,8 +101,9 @@ Ending that first climb also opens the Codex's **Story** tab, its Intro telling 
 Back in the forest the story comes first, in four notes over the board, each tap showing the next while the time loop's infinity symbol draws further across their header, closing on the last:
 *The weakest delver has discovered the divine Chrono Anchor and can move their soul backwards in time!*, *Make the most of each tower climb to gain inspiration and resources.*, *Use your gains to upgrade your abilities for future climbs.* and *Unlock permanent powers and knowledge that stay with you across time in the world.*
 Until the last note is tapped, nothing else on the screen can be pressed.
+Only one lesson shows at a time, each waiting for the one before it to finish, and the forest's *Tap Enter* hint stays hidden while one shows.
 In the forest a note then says to spend the Inspiration, a hand pointing at the **Upgrades** tab, while **Door & Key** can be bought.
-On the Inspiration tree a note asks you to unlock Door & Key, a hand pointing at it; once it is bought, the note says Door and Key have joined your hand, that in a run they collect keys and open doors, that each door costs 1 key, that with no key some HP can break down a Wooden Door, that the tower's other items become accessible later as you unlock their cards, and to press the Tower button to go back, a hand pointing at it.
+On the Inspiration tree a note asks you to unlock Door & Key, a hand pointing at it; once it is bought, the note says Door and Key have joined your hand, that in a run they collect keys and open doors, that each door costs 1 key, that with no key some HP can break down a Wooden Door, that the tower's other items become accessible later as you unlock their cards, and to press the Tower button to go back, a hand pointing at it until you press it.
 Back in the forest a note says *Tap Enter to start climbing the tower.*, a hand pointing at **Enter**; pressing Enter dismisses it, as tapping the note or entering does.
 In that run a note asks you to press Key and Door, a hand pointing at each, until you press one of them.
 Ten steps into that run's first floor, a hero slower than 3 steps a second is paused once, a hand pointing at the › beside play, until you press it to walk at 3 ([Play, pause and speed](hand-and-cards.md#play-pause-and-speed)).

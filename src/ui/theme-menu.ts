@@ -7,9 +7,9 @@ import { UI_ASSET_BASE, el, goldIcon } from "./dom.ts";
 import { seesAll } from "../access.ts";
 
 /** Each kind's menu heading and the line over its heading. */
-const HEADINGS: Record<ThemeKind, { title: string; kicker: string }> = {
-  ui: { title: "UI Themes", kicker: "THE PAGE AROUND THE BOARD" },
-  game: { title: "Game Themes", kicker: "TILES, HERO, ENEMIES AND TORCHES" },
+const HEADINGS: Record<ThemeKind, { title: string }> = {
+  ui: { title: "UI Themes" },
+  game: { title: "Game Themes" },
 };
 export const themeMenuTitle = (kind: ThemeKind) => HEADINGS[kind].title;
 
@@ -43,7 +43,7 @@ export function renderThemeMenu(root: HTMLElement, game: PageGame, kind: ThemeKi
   const owned = game.save.themes.length;
   const choices = [card(game, kind, "classic", CLASSIC_NAME, null), ...themesOf(kind).filter((id) => ownsTheme(game.save, id) || seesAll(game.save)).map((id) => card(game, kind, THEMES[id].look, THEMES[id].name, id))];
   root.innerHTML =
-    `<button class="back" id="themes-back">${controlIcon("back")} Settings</button><div class="page-title"><small>${HEADINGS[kind].kicker}</small><h2>${HEADINGS[kind].title}</h2></div>` +
+    `<button class="back" id="themes-back">${controlIcon("back")} Settings</button><div class="page-title"><h2>${HEADINGS[kind].title}</h2></div>` +
     `<p class="hint theme-gold">Each UI theme you own permanently adds ${perMilleText(THEME_GOLD_PER_MILLE.ui)}${goldIcon()}, and each Game theme ${perMilleText(THEME_GOLD_PER_MILLE.game)}${goldIcon()}. Owned: <b>${owned}</b> · ${goldIcon()}<b>${factorText(collectionGoldFactor(game.save))}</b></p>` +
     `<div class="theme-grid">${choices.join("")}</div>` +
     `<p class="hint theme-more">More themes can be bought in the Store of limited-time Events, each featuring a UI theme and a Game theme.</p>`;

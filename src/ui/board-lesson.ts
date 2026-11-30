@@ -96,10 +96,27 @@ function targets(lesson: BoardLesson | "back"): HTMLElement[] {
   return found.filter((t): t is HTMLElement => !!t);
 }
 
+/** Whether the hand on the Tower tab, back to the entrance after a first
+ * skill is bought on the Upgrades page, has been answered: set once the
+ * Tower tab is pressed, cleared by the next first skill bought. */
+let backAnswered = false;
+/** A first skill was just bought (Door & Key, then Enemy): the hand points
+ * at the Tower tab until it is pressed. */
+let backAfterBuy = false;
+export function pointBack() {
+  backAfterBuy = true;
+  backAnswered = false;
+}
+/** The Tower tab was pressed: the hand pointing back at it goes. */
+export function towerTabPressed() {
+  backAfterBuy = false;
+  backAnswered = true;
+}
+
 /** Shows the waiting lesson's note (and its hands) while the board shows,
  * and removes them otherwise; on the Upgrades page (`onUpgrades`), once a
  * first skill is bought, a hand points at the Tower tab, back to the
- * entrance, and once a first provision is open, at the Gear tab (the page
+ * entrance, until that tab is pressed (`pointBack`, `towerTabPressed`), and once a first provision is open, at the Gear tab (the page
  * writes the note). `dismissed` runs after a tap on a note that dismisses.
  * Whatever holds the player is held to afterwards (`holdLesson`). */
 export function renderBoardLesson(game: Game, onBoard: boolean, dismissed: () => void, onUpgrades = false) {
@@ -151,7 +168,8 @@ function drawLesson(game: Game, onBoard: boolean, dismissed: () => void, onUpgra
   }
   // While the hand is stuck, End Run flashes until it is pressed.
   el("stuck-end-run").classList.toggle("lesson-flash", lesson === "stuck" || lesson === "enemy");
-  const back = !onUpgrades ? null : game.introBought ? "back" : game.provisionsLesson ? "provisions" : null, shown = lesson ?? back;
+  const pointsBack = !backAnswered && (backAfterBuy || !!game.introBought);
+  const back = !onUpgrades ? null : pointsBack ? "back" : game.provisionsLesson ? "provisions" : null, shown = lesson ?? back;
   const wanted = lesson ? targets(lesson) : back ? targets(back) : [];
   document.querySelectorAll<HTMLElement>(".forest-pointer").forEach((p) => {
     if (p.dataset.lesson !== shown || !wanted.includes(p.parentElement!)) p.remove();
