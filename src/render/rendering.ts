@@ -77,6 +77,7 @@ import { spriteRevision } from "../sprites/kit.ts";
 import { HeroIdleAnimation, pickupAnimationFrame } from "../sprites/animations.ts";
 import { FAST_GLIDE_SECONDS, FollowCamera, GLIDE_SECONDS, pointsAhead, type CameraView } from "./camera.ts";
 import { tiersReachable } from "../access.ts";
+import { tally, tallying } from "../debug/counters.ts";
 
 export { ATMOSPHERE_CONFIG, type AtmosphereConfig } from "./lighting-pass.ts";
 
@@ -482,7 +483,53 @@ export class Renderer {
       f.glows.push(...this.decor.glows(f, f.look.styledSprites));
     }
     this.placeZoom(box.width, zoom?.scale ?? 1);
+    if (tallying()) this.tallyFrame(f, !outside && this.decorOn);
     return f;
+  }
+
+  /** Debug mode: counts what this frame shows (the board's pieces in view,
+   * torches, lit walls, glows, decor particles, popups). */
+  private tallyFrame(f: FrameContext, decor: boolean) {
+    forEachViewTile(f, (x, y) => {
+      const t = f.world.tile(x, y);
+      if (t.kind !== "wall" && t.kind !== "floor") tally(`entities.${t.kind}`);
+      if (t.flyer) tally("entities.flyer");
+    });
+    tally("torches", f.torches.length);
+    tally("walls", f.walls.length);
+    tally("glows", f.glows.length);
+    tally("popups", this.popups.count);
+    if (decor) {
+      tally("particles.decor", this.decor.particles.length);
+      tally("ripples", this.decor.ripples.length);
+    }
+  }
+
+  /** Debug mode: the canvas, view, theme and cache sizes, read when the
+   * overlay refreshes or the stats are exported. */
+  debugInfo() {
+    const rect = this.canvas.getBoundingClientRect(), s = this.game.save.settings;
+    return {
+      canvasBacking: `${this.canvas.width}x${this.canvas.height}`,
+      canvasCss: `${Math.round(rect.width)}x${Math.round(rect.height)}`,
+      backingPerCss: rect.width ? +(this.canvas.width / rect.width).toFixed(3) : 0,
+      devicePixelRatio: typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
+      tilesAcross: this.density,
+      tileCssPx: +this.size.toFixed(2),
+      zoom: this.devZoom,
+      zoomScale: +this.zoomScale.toFixed(3),
+      uiTheme: s.uiTheme,
+      gameTheme: gameLook(this.game.save),
+      themedBoard: !!this.themed,
+      styledSprites: usesGameSprites(this.game.save),
+      decorOn: this.decorOn,
+      pixelPerfect: s.pixelPerfect,
+      batterySaver: s.batterySaver,
+      cacheBuilds: { ground: this.groundCache.builds, decor: this.decorCache.builds, decorObjects: this.decorObjectCache.builds, wallOutlines: this.wallOutlineCache.builds },
+      decorParticles: this.decor.particles.length,
+      popups: this.popups.count,
+      shadowCaches: this.light.debugInfo(),
+    };
   }
   /** Dev zoom's steps for the board as it is laid out now, or null in
    * Battery saver (or in a test that turns it off). */
@@ -715,6 +762,7 @@ export class Renderer {
       f.c.save();
       toTileSpace(f.c, f, at.x, at.y);
       paintEnemyShadow(f.c, t.enemy, f.look.legacyEnemies);
+      tally("shadows.enemy");
       f.c.restore();
     });
   }

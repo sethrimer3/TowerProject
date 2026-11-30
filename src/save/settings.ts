@@ -127,6 +127,10 @@ export const SETTINGS = {
    * hidden skills, locked Archives projects and every Settings row, to look
    * at, only while it is on. Grants and saves nothing. */
   accessAll: { kind: "toggle", default: false, page: { id: "access-all", label: "Access to Everything (while on; unlocks nothing)" } },
+  /** Dev: Debug mode (`src/debug/`): a live overlay of frame rates, frame
+   * times, draw calls and what the board draws, with buttons to export or
+   * copy the full report. Changes nothing in the game. */
+  debugStats: { kind: "toggle", default: false, page: { id: "debug-stats", label: "Debug mode (live stats overlay)" } },
   /** How many Training ranks one press buys (`progression/buy-quantity.ts`): chosen
    * on the Training tab or the run's training bar once Buy Quantity is
    * owned, not on the Settings page. */
@@ -249,6 +253,6 @@ export function decodeSettings(raw: any): Settings {
   const s = raw ?? {}, out = defaultSettings() as Record<SettingKey, unknown>;
   for (const k of KEYS) out[k] = settingValue(SETTINGS[k], s[k]) ?? out[k];
   // The dev section's settings are on only under Dev Mode.
-  if (out.devMode || out.freePurchases || out.accessAll) out.devTools = true;
+  if (out.devMode || out.freePurchases || out.accessAll || out.debugStats) out.devTools = true;
   return out as Settings;
 }

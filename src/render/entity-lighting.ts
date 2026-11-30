@@ -1,4 +1,5 @@
 import type { Tile, Torch } from "../entities.ts";
+import { tally } from "../debug/counters.ts";
 import { LIGHTING_CONFIG, getTorchFlicker } from "./lighting.ts";
 import { insidePolygon, torchReaches } from "./floor-relief.ts";
 import { lightFalloff } from "./torch-light.ts";
@@ -74,6 +75,11 @@ export class EntityLighting {
    * the caster (see verticalStretch). */
   private shadowVertSign = new Map<string, number>();
 
+  /** The sizes of its caches, for debug mode. */
+  debugInfo() {
+    return { silhouettes: this.silhouettes.size, spriteLightMasks: this.spriteLightMasks.size, litCasters: this.lit.length };
+  }
+
   /** This frame's cast shadows (one layer, walls and sprites masked out),
    * or null when there are none. Other light is kept out of them. */
   get shadows() {
@@ -97,7 +103,9 @@ export class EntityLighting {
     this.castAny = false;
     if (!f.torches.length || typeof document === "undefined") return;
     const cast: ShadowLayer = { layer: null, stamps: [] };
-    for (const caster of [...this.casters(f), ...props]) {
+    const casters = [...this.casters(f), ...props];
+    tally("shadows.casters", casters.length);
+    for (const caster of casters) {
       const { light, shadows } = this.torchlightOn(f, caster);
       for (const shadow of shadows) if (!this.stampShadow(f, cast, caster, shadow)) return;
       if (shadows.length && !caster.prop) this.lit.push({ ...caster, hero: !!caster.hero, light });
@@ -128,6 +136,7 @@ export class EntityLighting {
     if (!cast.layer) return false;
     const stamp = { x: caster.x, y: caster.y, sil, base: caster.base, elevation: caster.elevation };
     cast.stamps.push(stamp);
+    tally("shadows.cast");
     this.castShadow(f, cast.layer, stamp, shadow);
     return true;
   }

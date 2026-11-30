@@ -56,6 +56,11 @@ export class DungeonLight {
   private entities = new EntityLighting();
   private terrain = new TerrainShadows();
 
+  /** The sizes of the shadow caches, for debug mode. */
+  debugInfo() {
+    return this.entities.debugInfo();
+  }
+
   /** The dungeon atmosphere (tint, vignette, torch haze). */
   get atmosphere(): AtmosphereConfig {
     return this.pass.atmosphere;
