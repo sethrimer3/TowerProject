@@ -1,3 +1,4 @@
+import { tally } from "../debug/counters.ts";
 import type { BoardView } from "./render-frame.ts";
 
 /** A layer of tiles that rarely change (stone, forest floor, baked decor),
@@ -58,6 +59,7 @@ export class TileLayerCache {
     const fresh = !covers || fullKey !== this.key;
     const retry = this.incomplete && now - this.builtAt > this.retry && now - this.windowStart < this.retryWindow;
     if (fresh || retry) {
+      tally("cacheRepaints");
       if (fresh) this.windowStart = now;
       this.build(view, dpr, fullKey, now, xRange, paint);
     }

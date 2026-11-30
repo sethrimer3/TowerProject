@@ -2,6 +2,7 @@ import { outsideWeather, type Weather } from "../outside.ts";
 import { tileRandom } from "../random.ts";
 import { runningAudio, soundOn } from "../sound.ts";
 import { oneShot } from "../sound-files.ts";
+import { tally } from "../debug/counters.ts";
 
 // No full-screen flashes: a single slow, localized glow peaks at 1.5% opacity.
 export function lightningOpacity(seconds: number) {
@@ -124,7 +125,9 @@ function paintSunset({ c, size }: Sky) {
 function paintRain({ c, size, seed, elapsed }: Sky, storm: boolean) {
   c.strokeStyle = storm ? "#b4cbd33d" : "#b4cbd330";
   c.lineWidth = Math.max(0.6, size / 700); c.beginPath();
-  for (let i = 0; i < (storm ? 100 : 65); i++) {
+  const streaks = storm ? 100 : 65;
+  tally("particles.rain", streaks);
+  for (let i = 0; i < streaks; i++) {
     const x = ((tileRandom(i, 11, seed) - elapsed * 0.07) % 1 + 1) % 1 * size;
     const y = ((tileRandom(i, 12, seed) + elapsed * 0.65) % 1) * size;
     c.moveTo(x, y); c.lineTo(x - size * 0.006, y + size * 0.023);

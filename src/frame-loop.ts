@@ -4,6 +4,8 @@ import { isBoard, type Tab } from "./ui/app.ts";
 import { batteryLight, batteryLightMoving, batteryPress } from "./battery-light.ts";
 import { RunTicker } from "./run-ticker.ts";
 import { FpsMeter } from "./ui/fps-meter.ts";
+import { beginTally, endTally } from "./debug/counters.ts";
+import { debugStats, type DebugSources } from "./debug/debug-stats.ts";
 
 export type FrameLoopHost = {
   game: Game;
@@ -169,7 +171,31 @@ export class FrameLoop {
     }
   };
 
+  /** What debug mode reads from the game and renderer. */
+  private debugSources: DebugSources = {
+    renderer: () => this.host.renderer.debugInfo(),
+    game: () => {
+      const g = this.host.game, run = g.run;
+      return { mode: g.mode, tab: this.host.tab(), outside: !!run.outside, tier: run.tier ?? 1, height: run.height, seed: run.seed,
+        player: { x: run.player.x, y: run.player.y, hp: run.player.hp }, paused: g.paused, fallen: !!g.fallen, route: g.route.length,
+        fighting: !!g.fights.encounter, hidden: typeof document !== "undefined" && document.hidden };
+    },
+    settings: () => ({ ...this.host.game.save.settings }),
+  };
+
   private parts(time: number) {
+    // Read with care: a broken game must never stop the loop.
+    const debug = !!this.host.game?.save?.settings?.debugStats;
+    beginTally(debug);
+    try {
+      this.frameParts(time);
+    } finally {
+      const counts = endTally();
+      guard(() => debugStats.frame(time, debug, counts, this.debugSources));
+    }
+  }
+
+  private frameParts(time: number) {
     const { host } = this, tab = host.tab();
     guard(() => this.fps.frame(time, host.game.save.settings.showFps));
     guard(() => this.pageWhite(performance.now()));

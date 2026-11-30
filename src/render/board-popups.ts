@@ -170,6 +170,10 @@ export class BoardPopups {
    * the arrow lands at `start`, held a while, then faded. */
   private volley: Volley | null = null;
   private arrowBars: { x: number; y: number; from: number; hp: number; full: number; start: number }[] = [];
+  /** How many rewards, numbers and arrow HP bars are showing (debug mode's count). */
+  get count() {
+    return this.rewards.length + this.numbers.length + this.arrowBars.length;
+  }
 
   /** Takes the game's new rewards, starting now (those that came together
    * one after another, but a kill's or a chest's drops all at once,

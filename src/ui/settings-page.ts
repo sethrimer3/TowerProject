@@ -17,6 +17,7 @@ import { showStats } from "./stats-dialog.ts";
 import { showDevlog } from "./devlog-dialog.ts";
 import { showHelp } from "./dialogs.ts";
 import { exportProfile, importProfile } from "../profile-file.ts";
+import { debugStats } from "../debug/debug-stats.ts";
 import { seesAll } from "../access.ts";
 import { levelIn } from "../cards/levels.ts";
 import { firstLevelOf } from "../cards/rarity.ts";
@@ -46,7 +47,7 @@ const HINTS: Partial<Record<PageKey, string>> = {
   squareDoors: "Pixel art is the default. Other UI and Game themes use their own art.",
 };
 /** The dev section's settings, shown under Dev Mode while it is on. */
-const DEV = ["devMode", "freePurchases", "accessAll"] as const satisfies readonly SettingKey[];
+const DEV = ["devMode", "freePurchases", "accessAll", "debugStats"] as const satisfies readonly SettingKey[];
 /** The settings on the Toggles menu, in order: the values the board shows
  * in a run. */
 const TOGGLES = [
@@ -132,10 +133,16 @@ const AFTER: Partial<Record<PageKey, (ctx: AppContext, overlay: BoardOverlay, s:
       ctx.game.setDevMode(false);
       s.freePurchases = false;
       ctx.game.setAccessAll(false);
+      s.debugStats = false;
       applyUiTheme(ctx.game.save);
     }
     ctx.save();
     ctx.update();
+    ctx.renderPage();
+  },
+  // Its Export, Copy and Reset buttons show only while it is on.
+  debugStats: (ctx) => {
+    ctx.save();
     ctx.renderPage();
   },
   // Turning it on fills the purse.
@@ -239,7 +246,7 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
     `<h3 class="settings-visual-title">Sounds</h3>` + grouped(SOUNDS, game) +
     `<p class="hint">Automation pauses outside the board tabs and while the browser is hidden. Progress saves after each action.</p>` +
     control("devTools", game) +
-    (game.save.settings.devTools ? `<div class="setting-group dev-section">${DEV.map((key) => control(key, game)).join("")}${profileButtons}</div>` : "") +
+    (game.save.settings.devTools ? `<div class="setting-group dev-section">${DEV.map((key) => control(key, game)).join("")}${game.save.settings.debugStats ? debugButtons : ""}${profileButtons}</div>` : "") +
     `<button class="wide danger" id="erase">Erase all progress</button><p class="seed">RUN SEED · ${game.run.seed}</p>`;
   bindSettings(ctx, overlay);
 }
@@ -260,18 +267,47 @@ function grouped(keys: readonly PageKey[], game: PageGame): string {
 const profileButtons =
   `<button class="wide" id="profile-export">Export profile</button><button class="wide" id="profile-import">Import profile</button><input type="file" id="profile-file" accept=".json,application/json,text/plain" hidden><p class="hint">A text file of everything kept between runs; a run in progress isn't in it. Importing replaces this profile and its runs.</p>`;
 
+/** Debug mode's buttons: download or copy the stats gathered since it
+ * turned on (or since Reset), as JSON. */
+const debugButtons =
+  `<div class="debug-buttons"><button class="wide" id="debug-export">Export debug stats</button><button class="wide" id="debug-copy">Copy debug stats</button><button class="wide" id="debug-reset">Reset debug stats</button></div><p class="hint" id="debug-hint">Frame rates, frame times, draw calls and what the board draws, since Debug mode turned on.</p>`;
+
+/** Downloads `text` as a file named `name`. */
+function download(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Revoked once the download has taken the file.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function bindDebugButtons() {
+  const text = () => JSON.stringify(debugStats.report(), null, 2);
+  const hint = (said: string) => { el("debug-hint").textContent = said; };
+  el("debug-export").onclick = () => download(text(), `tower-delve-debug-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}.json`);
+  el("debug-copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text());
+      hint("Copied to the clipboard.");
+    } catch {
+      hint("This browser won't copy here. Use Export instead.");
+    }
+  };
+  el("debug-reset").onclick = () => {
+    debugStats.reset();
+    hint("Stats reset. Counting afresh.");
+  };
+}
+
 function bindProfileButtons(ctx: AppContext) {
   const { game } = ctx;
   el("profile-export").onclick = () => {
-    const now = game.clock(), url = URL.createObjectURL(new Blob([exportProfile(game.save, now)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `tower-delve-profile-${new Date(now).toISOString().slice(0, 10)}.json`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    // Revoked once the download has taken the file.
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const now = game.clock();
+    download(exportProfile(game.save, now), `tower-delve-profile-${new Date(now).toISOString().slice(0, 10)}.json`);
   };
   const input = el("profile-file") as HTMLInputElement;
   el("profile-import").onclick = () => input.click();
@@ -320,6 +356,7 @@ function bindSettings(ctx: AppContext, overlay: BoardOverlay) {
   if (game.save.settings.devTools) {
     bindControls(ctx, overlay, DEV);
     bindProfileButtons(ctx);
+    if (game.save.settings.debugStats) bindDebugButtons();
   }
   el("erase").onclick = () =>
     ctx.confirm(
