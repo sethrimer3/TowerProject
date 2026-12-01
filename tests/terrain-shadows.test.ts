@@ -155,10 +155,18 @@ test("torch hardware casts only from another visible torch and excludes its flam
   assert.equal(on(torchShadowCaster(torch)), null, "no self-shadow");
   assert.ok(on(torchShadowCaster({ ...torch, x: 3 })), "a stand can cast from another flame");
   assert.equal(on(torchShadowCaster({ ...torch, x: 5 })), null, "no shadow from a hidden stand");
-  const cleared: number[][] = [];
-  const ctx = { drawImage() {}, clearRect: (...args: number[]) => cleared.push(args) } as unknown as CanvasRenderingContext2D;
-  torchShadowCaster(torch).draw(ctx);
-  assert.deepEqual(cleared, [[0, 0, 24, 11]]);
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "Image");
+  class ReadyFixture { src = ""; complete = true; naturalWidth = 24; }
+  Object.defineProperty(globalThis, "Image", { configurable: true, value: ReadyFixture });
+  try {
+    const sprites: string[] = [];
+    const ctx = { save() {}, restore() {}, drawImage: (image: ReadyFixture) => sprites.push(image.src.split("/").at(-1)!) } as unknown as CanvasRenderingContext2D;
+    torchShadowCaster(torch).draw(ctx);
+    assert.deepEqual(sprites, ["torch-hardware.png"], "only the flame-free fixture casts a shadow");
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "Image", previous);
+    else Reflect.deleteProperty(globalThis, "Image");
+  }
 });
 
 test("items, props and a moving hero behind geometry receive no cast shadow or directional torchlight", () => {

@@ -4743,6 +4743,11 @@
       "file": "barrel-9.png",
       "width": 9,
       "height": 11
+    },
+    "torch-hardware": {
+      "file": "torch-hardware.png",
+      "width": 24,
+      "height": 24
     }
   }
 }

@@ -1,3 +1,4 @@
+import { bakeBlueTorchLight, paintBlueTorchPool, type BakedLight } from "./render/torch-light.ts";
 import { paintLitTorch } from "./render/torch-fire.ts";
 import { boardFont } from "./sprites/font.ts";
 import type { Mode, Tile } from "./entities.ts";
@@ -205,11 +206,20 @@ export function drawTournamentHall(c: CanvasRenderingContext2D, center: number, 
     (OUTSIDE_SIZE - TOURNAMENT_HALL.y - TOURNAMENT_HALL.height) * 24, TOURNAMENT_HALL.width * 24, TOURNAMENT_HALL.height * 24);
 }
 
+let mausoleumLight: BakedLight | null = null;
+
 /** The native Mausoleum occupies the existing three-by-three forest footprint. */
 export function drawMausoleum(c: CanvasRenderingContext2D, center: number, now: number, still: boolean) {
   const x = (center + MAUSOLEUM.dx) * 24, y = (OUTSIDE_SIZE - MAUSOLEUM.y - MAUSOLEUM.height) * 24;
   drawKit(c, "forest-mausoleum", x, y, 72, 72);
-  for (const column of [18, 54]) {
+  const sconces = [18, 54];
+  mausoleumLight ??= bakeBlueTorchLight(0, 0, 2.8, () => false);
+  if (mausoleumLight) {
+    const half = mausoleumLight.field.tiles * 12;
+    for (const column of sconces)
+      paintBlueTorchPool(c, mausoleumLight, x + column - half, y + 37 - half, { x: column, y }, now, still, .33);
+  }
+  for (const column of sconces) {
     c.save();
     c.translate(x + column - 9, y + 30);
     c.scale(0.75, 0.75);

@@ -856,6 +856,7 @@ export const SPRITE_ASSETS = [
   "assets/style/theme-zen-circle.png",
   "assets/style/ticket.png",
   "assets/style/torch-animation.png",
+  "assets/style/torch-hardware.png",
   "assets/style/torch.png",
   "assets/style/tower.png",
   "assets/style/tree-connector-branch.png",

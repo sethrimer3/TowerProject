@@ -1,4 +1,4 @@
-import { drawKit } from "../sprites/kit.ts";
+import { drawKit, kitImage } from "../sprites/kit.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
 
 /** A torch's fire, ported from TowerDefense's city torches (`fireTongues` in
@@ -19,6 +19,7 @@ const FIRE = {
 type FlameColor = keyof typeof FIRE;
 /** The tongues, how wide they spread from the bed, and how high they climb. */
 const TONGUES = 13, SPREAD = 7, TALL = 1.45;
+const FLAME_SCALE = 1.2;
 /** The bed's middle, in art pixels: over the middle of the bowl's rim. */
 const BED_X = 23, BED_Y = 19;
 /** The sprite rows above this hold the baked flame; the hardware starts here. */
@@ -56,13 +57,14 @@ export function paintTorchFire(c: Ctx, x: number, y: number, now: number, still:
   const dot = artPen(c), t = still ? 0 : now / 1000, seed = x * 7919 + y * 104729 + 17;
   c.save();
   c.fillStyle = fire[3];
-  dot(BED_X - 3, BED_Y, 7, 2);
+  dot(BED_X - 4, BED_Y, 9, 2);
   for (let k = 0; k < TONGUES; k++) {
     const u = (s: number) => hash01(seed, k, s);
     const age = (t * (1.1 + u(1840) * 0.8) + u(1841)) % 1;
-    const fx = BED_X + 0.5 + (u(1842) - 0.5) * SPREAD * (1 - age) + Math.sin(t * 5 + k) * 1.2 * age;
-    const fy = BED_Y - age * (8 + u(1843) * 4) * TALL;
-    const r = Math.round((1 - age) * 2.2 - 0.3);
+    const drift = (u(1842) - 0.5) * SPREAD * (1 - age) + Math.sin(t * 5 + k) * 1.2 * age;
+    const fx = BED_X + 0.5 + drift * FLAME_SCALE;
+    const fy = BED_Y - age * (8 + u(1843) * 4) * TALL * FLAME_SCALE;
+    const r = Math.round(((1 - age) * 2.2 - 0.3) * FLAME_SCALE);
     c.fillStyle = age < 0.18 ? fire[0] : age < 0.42 ? fire[1] : age < 0.7 ? fire[2] : fire[3];
     puff(dot, Math.round(fx), Math.round(fy), Math.max(0, r));
   }
@@ -70,14 +72,24 @@ export function paintTorchFire(c: Ctx, x: number, y: number, now: number, still:
 }
 
 
-/** The original metal hardware with a live flame in its bowl, in tile space. */
-export function paintLitTorch(c: Ctx, x: number, y: number, now: number, still: boolean, color: FlameColor = "warm") {
+/** The fixture's opaque pixels are also its physical shadow silhouette. */
+export function paintTorchHardware(c: Ctx, outline = true) {
+  if (kitImage("torch-hardware")) {
+    if (outline) drawPixelOutline(c, "torch-hardware", "black");
+    drawKit(c, "torch-hardware");
+    return;
+  }
+  // Retain the clipped original fixture until the new PNG arrives.
   c.save();
   c.beginPath();
   c.rect(-2, TORCH_HARDWARE_ROW, 28, 26 - TORCH_HARDWARE_ROW);
   c.clip();
-  drawPixelOutline(c, "torch", "black");
+  if (outline) drawPixelOutline(c, "torch", "black");
   drawKit(c, "torch");
   c.restore();
+}
+
+export function paintLitTorch(c: Ctx, x: number, y: number, now: number, still: boolean, color: FlameColor = "warm") {
+  paintTorchHardware(c);
   paintTorchFire(c, x, y, now, still, color);
 }

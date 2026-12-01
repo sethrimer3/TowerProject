@@ -3,7 +3,8 @@ import { tally } from "../debug/counters.ts";
 import { LIGHTING_CONFIG, getTorchFlicker } from "./lighting.ts";
 import { insidePolygon, torchReaches } from "./floor-relief.ts";
 import { lightFalloff } from "./torch-light.ts";
-import { paintContents, paintHero, paintTorch } from "./tile-painters.ts";
+import { paintContents, paintHero } from "./tile-painters.ts";
+import { paintTorchHardware } from "./torch-fire.ts";
 import { spriteRevision } from "../sprites/kit.ts";
 import { contentsAt, forEachViewTile, tileOrigin, toTileSpace, type FrameContext } from "./render-frame.ts";
 
@@ -44,11 +45,7 @@ type ShadowLayer = { layer: CanvasRenderingContext2D | null; stamps: Stamp[] };
 /** Flames transmit light; only the stationary torch stand casts a shadow. */
 export function torchShadowCaster(t: Torch): ShadowCaster {
   return { x: t.x, y: t.y, key: "torch-hardware", prop: true,
-    draw: (c) => {
-      paintTorch(c, t, 0, true, false, false);
-      // All animated flames share the original hardware below row 11.
-      c.clearRect(0, 0, 24, 11);
-    },
+    draw: (c) => paintTorchHardware(c, false),
   };
 }
 

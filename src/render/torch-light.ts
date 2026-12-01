@@ -1,5 +1,5 @@
 import type { Torch } from "../entities.ts";
-import { LIGHTING_CONFIG } from "./lighting.ts";
+import { LIGHTING_CONFIG, getTorchFlicker } from "./lighting.ts";
 import { computeVisibilityPolygon } from "../torches.ts";
 
 /** Baked, occlusion-aware torch glow.
@@ -253,19 +253,28 @@ const STOPS = LIGHTING_CONFIG.stops.map((s) => {
   const [r, g, b] = s.color.match(/\d+(\.\d+)?/g)!.map(Number);
   return { offset: s.offset, r, g, b };
 });
+const BLUE_STOPS = [
+  { offset: 0, r: 200, g: 236, b: 255 },
+  { offset: .20, r: 166, g: 223, b: 255 },
+  { offset: .45, r: 104, g: 180, b: 244 },
+  { offset: .70, r: 63, g: 133, b: 211 },
+  { offset: 1, r: 37, g: 87, b: 159 },
+];
+
 /** Candle color for a light level (1 = core, 0 = edge). */
-export function glowColor(v: number) {
+export function glowColor(v: number, blue = false) {
+  const stops = blue ? BLUE_STOPS : STOPS;
   const o = 1 - Math.max(0, Math.min(1, v));
   let i = 0;
-  while (i < STOPS.length - 2 && o > STOPS[i + 1].offset) i++;
-  const a = STOPS[i], b = STOPS[i + 1];
+  while (i < stops.length - 2 && o > stops[i + 1].offset) i++;
+  const a = stops[i], b = stops[i + 1];
   const t = (o - a.offset) / (b.offset - a.offset);
   return [a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t];
 }
 
 export type BakedLight = { canvas: HTMLCanvasElement; field: LightField };
 
-/** Renders a light field to a small canvas: warm color, alpha = light level.
+/** Renders a light field to a small canvas with alpha equal to the light level.
  * With an offset, walls are re-occluded from the nudged flame position, so
  * a pair of bakes can be cross-faded to sway the light without ever sliding
  * its edges over the walls. */
@@ -273,6 +282,7 @@ export function bakeTorchLight(
   torch: LightSource,
   isWall: (x: number, y: number) => boolean,
   offsetX = 0,
+  blue = false,
 ): BakedLight | null {
   if (typeof document === "undefined") return null;
   const source = offsetX
@@ -288,7 +298,7 @@ export function bakeTorchLight(
   for (let i = 0; i < field.values.length; i++) {
     const v = field.values[i];
     if (v <= 0.002) continue;
-    const [r, g, b] = glowColor(v);
+    const [r, g, b] = glowColor(v, blue);
     img.data[i * 4] = r;
     img.data[i * 4 + 1] = g;
     img.data[i * 4 + 2] = b;
@@ -296,4 +306,22 @@ export function bakeTorchLight(
   }
   ctx.putImageData(img, 0, 0);
   return { canvas, field };
+}
+
+/** Blue fixtures outside the standard dungeon pass share its visibility,
+ * bounce, wall sheen, falloff and flicker. */
+export function bakeBlueTorchLight(x: number, y: number, lightRadius: number, isWall: (x: number, y: number) => boolean) {
+  const source = { x, y, lightRadius };
+  return bakeTorchLight({ ...source, visibilityPolygon: computeVisibilityPolygon(source, isWall) }, isWall, 0, true);
+}
+
+export function paintBlueTorchPool(c: CanvasRenderingContext2D, light: BakedLight, left: number, top: number,
+  phase: Pick<Torch, "x" | "y">, now: number, still: boolean, strength: number) {
+  const size = light.field.tiles * 24;
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.globalAlpha = Math.min(1, strength * getTorchFlicker(phase, now, still));
+  c.imageSmoothingEnabled = true;
+  c.drawImage(light.canvas, left, top, size, size);
+  c.restore();
 }

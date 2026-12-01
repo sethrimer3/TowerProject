@@ -1,6 +1,6 @@
 {
   "image": "assets/atlases/world.png",
-  "revision": "72276486cf2c70d8",
+  "revision": "7232bcb7374c20fb",
   "width": 2048,
   "height": 8192,
   "padding": 2,
@@ -1030,6 +1030,12 @@
       "height": 24,
       "x": 798,
       "y": 4078
+    },
+    "assets/style/torch-hardware.png": {
+      "width": 24,
+      "height": 24,
+      "x": 428,
+      "y": 4106
     },
     "assets/themes/game-arcade.png": {
       "width": 400,

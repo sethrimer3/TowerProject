@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { torchLightField } from "../src/render/torch-light.ts";
+import { bakeBlueTorchLight, bakeTorchLight, torchLightField } from "../src/render/torch-light.ts";
 import { computeVisibilityPolygon } from "../src/torches.ts";
 import { chooseTorchSpots, TORCH_PLACEMENT } from "../src/torches.ts";
 import { point, type Tile } from "../src/entities.ts";
@@ -142,4 +142,30 @@ test("walls around a torch catch the same lit edge on every side", () => {
   for (const v of [westFace, northFace, eastFace, southFace]) assert.ok(v > 0.5, `wall edge is lit (${v.toFixed(2)})`);
   assert.ok(Math.abs(westFace - eastFace) < 0.05 && Math.abs(northFace - southFace) < 0.05, "mirrored walls light equally");
   assert.ok(nw(0.5, 7.5) < westFace, "the sheen fades into the wall");
+});
+
+test("blue torches use the warm torch's visibility and falloff with a cool palette", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const images: Uint8ClampedArray[] = [];
+  const context = {
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: ({ data }: { data: Uint8ClampedArray }) => images.push(data),
+  };
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { createElement: () => ({ getContext: () => context }) } });
+  try {
+    const wall = (x: number) => x === 3 || x === 4;
+    const source = { x: 1, y: 2, lightRadius: 5.5 };
+    const blue = bakeBlueTorchLight(source.x, source.y, source.lightRadius, wall)!;
+    const warm = bakeTorchLight({ ...source, visibilityPolygon: computeVisibilityPolygon(source, wall) }, wall)!;
+    assert.deepEqual(blue.field.values, warm.field.values);
+    assert.ok(sample(blue.field, 1.5, 2.5) > .3);
+    assert.ok(sample(blue.field, 5.5, 2.5) < .05);
+    const peak = blue.field.values.indexOf(Math.max(...blue.field.values)) * 4;
+    assert.ok(images[0][peak + 2] > images[0][peak]);
+    assert.ok(images[1][peak] > images[1][peak + 2]);
+    assert.equal(images[0][peak + 3], images[1][peak + 3]);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });

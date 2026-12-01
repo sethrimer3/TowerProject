@@ -9,7 +9,8 @@ const entries=paths.filter(path=>!ui.regions[path]).map(path=>{const p=decodePng
 // Append newer world art without repacking existing artwork.
 const isSandProp = e => e.path.startsWith("assets/style/sand-");
 const isNativeContainer = e => /^assets\/style\/(crate|barrel)-\d+\.png$/.test(e.path);
-entries.sort((a,b)=>Number(isNativeContainer(a))-Number(isNativeContainer(b))||Number(isSandProp(a))-Number(isSandProp(b))||Number(a.path.endsWith("/forest-mausoleum.png"))-Number(b.path.endsWith("/forest-mausoleum.png"))||b.height-a.height||b.width-a.width||a.path.localeCompare(b.path));
+const isTorchHardware = e => e.path === "assets/style/torch-hardware.png";
+entries.sort((a,b)=>Number(isTorchHardware(a))-Number(isTorchHardware(b))||Number(isNativeContainer(a))-Number(isNativeContainer(b))||Number(isSandProp(a))-Number(isSandProp(b))||Number(a.path.endsWith("/forest-mausoleum.png"))-Number(b.path.endsWith("/forest-mausoleum.png"))||b.height-a.height||b.width-a.width||a.path.localeCompare(b.path));
 const width=2048,padding=2;let x=padding,y=padding,rowHeight=0;
 for(const e of entries){if(e.width+padding*2>width)throw Error(`Sprite exceeds atlas width: ${e.path}`);if(x+e.width+padding>width){x=padding;y+=rowHeight+padding*2;rowHeight=0;}e.x=x;e.y=y;x+=e.width+padding*2;rowHeight=Math.max(rowHeight,e.height);}
 const height=2**Math.ceil(Math.log2(y+rowHeight+padding));

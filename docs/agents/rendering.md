@@ -34,9 +34,13 @@ The ground cache's key counts the doors seen opening (`Game.doorsOpening`), so t
 `sprites/options.ts` provides six full-tile square door PNGs and a four-frame torch strip, controlled by the saved `squareDoors` and `spriteAnimations` settings only while the effective Game kit is active.
 Square doors retain live key and HP requirement marks, including mixed locks; startup preloading prevents gameplay from starting with missing PNGs.
 Torch frames share the original stationary hardware, advance at 130 milliseconds with spatial phase, and freeze when Reduce motion is on.
-On the board, `paintTorch` draws only the sprite's stand and bowl (the rows from `TORCH_HARDWARE_ROW` down) and burns a live fire in the bowl instead of the baked flame: `render/torch-fire.ts` (`paintTorchFire`), ported from TowerDefense's city torches, an ember bed and thirteen tongues rising off it, hottest first, in art pixels twice as fine as the sprite's (48 a tile), snapped to whole screen pixels.
+On the board, `paintTorch` draws a native flame-free `torch-hardware` brazier (`tools/prepare-torch-hardware.mjs`) and burns a live fire over its bowl.
+`render/torch-fire.ts` paints thirteen tongues and an ember bed about 20 percent larger than the original live flame, on a half-pixel grid snapped to whole canvas pixels.
+Stationary hardware supplies the physical shadow silhouette, while the water mirror keeps the baked torch strip.
+Blue torches in the Catacombs and at the Mausoleum use cool-blue bakes from the shared torch light field.
+Catacombs cache their lights by room layout and occlude them against hall walls, while the open-air sconces share one field.
+Both pools use the standard torch flicker and hold steady with Reduce motion.
 Each torch's tongues are its own, from a hash of its tile; Reduce motion holds the fire still.
-The lighting's silhouettes (`paintTorch` without the outline) and the water mirror's snapshots keep the baked sprite.
 The water reflection style key includes both options so warmed snapshots refresh immediately on a toggle.
 `sprites/animations.ts` adds native PNG potion bubbles, rare key glints, four-direction hero idle frames and the skull-and-crossbones death strip.
 Ambient motion requires the effective Classic Game kit, Animations on and Reduce motion off; potion/key bodies stay static and lifted reward icons omit their ambient overlays.

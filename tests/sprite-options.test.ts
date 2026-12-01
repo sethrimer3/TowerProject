@@ -48,7 +48,7 @@ test("square-door toggles retain every lock mark and torch animations freeze for
     const board = (now: number, reduced: boolean) => {
       calls.length = 0; paintTorch(c, torch, now, reduced, true); return calls.map(call => [...call]);
     };
-    assert.equal(board(0, false)[0][0], "torch.png");
+    assert.equal(board(0, false)[0][0], "torch-hardware.png");
     assert.ok(board(0, false).some(call => call[0] === "fillRect"));
     assert.notDeepEqual(board(0, false), board(130, false));
     assert.deepEqual(board(0, true), board(130, true));

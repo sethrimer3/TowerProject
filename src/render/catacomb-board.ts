@@ -1,3 +1,4 @@
+import { bakeBlueTorchLight, paintBlueTorchPool, type BakedLight } from "./torch-light.ts";
 import { paintLitTorch } from "./torch-fire.ts";
 // Draws a Catacomb hall (docs/CATACOMBS.md) on the board's canvas: crypt
 // stone from the Tower's tiles, torches, the Lore tile, Ingots, the undead as
@@ -20,7 +21,7 @@ import type { SpiritRarity } from "../catacombs/catalog.ts";
 import { drawKit, kitUrl } from "../sprites/kit.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
 import { BAR_DRAIN_MS, BAR_FADE_MS, BAR_RISE, paintHpBar } from "./hp-bar.ts";
-import { HALL_SIZE, hallCell, type HallCell } from "../catacombs/hall.ts";
+import { HALL_SIZE, hallCell, hallIngots, type HallCell } from "../catacombs/hall.ts";
 import { hallTargets, SLOT_XS, CORRIDOR_ROW } from "../catacombs/hall.ts";
 import { DROP_IDS, undeadStats, type UndeadId } from "../catacombs/catalog.ts";
 import type { CatacombRun } from "../catacombs/state.ts";
@@ -186,6 +187,27 @@ export class CatacombBoard {
     if (event?.kind === "fall" || (event?.kind === "restart" && !event.stalemate)) this.cue("bodyFall");
   }
 
+  private torchLayout: string | null = null;
+  private torchLights: { x: number; y: number; light: BakedLight }[] = [];
+
+  private drawTorchPools(c: CanvasRenderingContext2D, hall: number, now: number, still: boolean) {
+    const layout = hallIngots(hall).join(",");
+    if (this.torchLayout !== layout) {
+      this.torchLayout = layout;
+      this.torchLights = [];
+      const isWall = (x: number, y: number) => hallCell(hall, x, N - 1 - y) === "wall";
+      for (let row = 0; row < N; row++) for (let x = 0; x < N; x++) {
+        if (hallCell(hall, x, row) !== "torch") continue;
+        const y = N - 1 - row, light = bakeBlueTorchLight(x, y, 4, isWall);
+        if (light) this.torchLights.push({ x, y, light });
+      }
+    }
+    for (const torch of this.torchLights) {
+      const { light } = torch;
+      paintBlueTorchPool(c, light, light.field.left * S, (N - light.field.top) * S, torch, now, still, .5);
+    }
+  }
+
   /** Draws the hall; `bars` is the Enemy HP bars setting. */
   draw(run: CatacombRun, number: number, now: number, reduceMotion: boolean, styledSprites: boolean, bars = true) {
     const box = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -206,6 +228,7 @@ export class CatacombBoard {
       const y = N - 1 - row;
       at(row, x, () => paintTile(c, world, world.tile(x, y), x, y, now, 0, look));
     }
+    this.drawTorchPools(c, hall, now, reduceMotion);
     // What lies in the hall: the stairs, the Lore and Ingots not yet taken, the torches.
     const targets = hallTargets(hall, number, run.slots), left = new Set(targets.slice(run.target).map((t) => `${t.x},${t.y}`));
     for (let row = 0; row < N; row++) for (let x = 0; x < N; x++) {
