@@ -107,7 +107,9 @@ The slim Auto button above it casts it by itself whenever it is ready.
 | Renewing Rush | +100% attack speed, and 50 MHP when cast | 120 turns |
 | Arcane Barrage | every undead in the hall also takes 20% of a hit past its MDef | 90 turns |
 
-**Banked time.** Time the game is closed is banked, a second at a time, and the Welcome Back dialog says how many turns, and shown over the hall's top right with a speed choice: ×0 (Pause), ×1, ×2, ×5, ×10, ×25 or ×100.
+**Banked time.** Time the game is closed is banked, a second at a time.
+The first time you enter the Catacombs after starting the game, a message tells you how many turns you banked while away.
+The bank is shown at the top right of the hall next to the speed choices: ×0 (Pause), ×1, ×2, ×5, ×10, ×25 or ×100.
 Above ×1, each extra turn spends a banked second; when the bank runs out the speed drops back to ×1.
 At ×0 no turn is played, and each second goes to the bank instead.
 Leaving the Catacomb screen while paused sets it playing at ×1; a faster speed keeps spending the bank while you are away.

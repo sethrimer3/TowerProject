@@ -56,7 +56,8 @@ The screen (`ui/catacomb-view.ts`) runs the engine on the wall clock and credits
 ## Time away and currencies
 
 - `bankGap(clock, now)` (`clock.ts`) banks a gap over `BANK_GAP_MS` since the clock's last turn; `tick` uses it for a hidden tab, and `CatacombDesk.arrive(now)` for the app starting (only while the Catacombs are open and a run is under way).
-- `main.ts` calls `arrive` right after `arriveOffline`, before anything saves, and the Offline dialog (`ui/offline-gold-dialog.ts`) adds `catacombLine` (*Catacombs: +10,800 banked turns (03h:00m)*); with no Offline Gold or Gems owed it opens for that line alone, headed *The Catacombs*.
+- `main.ts` banks time away right after `arriveOffline`, before anything saves.
+  `CatacombView.open` shows the amount (*+10,800 banked turns (03h:00m)*) the first time the player opens the Catacombs after that start-up.
 - The currencies table (`currencyRows`) lists the seven Spirits and four Ingots after Lore once the Catacombs are open, their icons `spiritIcon` and `ingotIcon` (`ui/dom.ts`, drawn in CSS until their PNGs).
 
 ## Modules

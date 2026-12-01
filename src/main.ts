@@ -107,7 +107,7 @@ stampProfile(game.save, game.clock());
 // The time since the app was last open is time offline, before anything
 // saves (and marks the app open now): it may owe Offline Gold.
 const offlineGrant = game.arriveOffline();
-// The Catacombs bank the time away, a turn a second, reported with it.
+// The Catacombs bank time away now and report it when their screen opens.
 const catacombBanked = game.catacombs.arrive(game.clock());
 applyUiTheme(game.save);
 bindFeedback({
@@ -171,7 +171,7 @@ const mailDialog = new MailDialog(ctx, mail, refreshMail);
 const cardLevelUps = new CardLevelUps(game);
 const overlay = new BoardOverlay(game, renderer, openBlacksmith, () => navigate("tournament"), () => update(), () => enterFromMausoleum(ctx, () => catacombView.open()));
 /** The Catacomb screen, which owns the board while it shows; the run plays on unseen behind it. */
-const catacombView = new CatacombView(ctx, () => overlay.hide(), () => renderer.catchUp());
+const catacombView = new CatacombView(ctx, () => overlay.hide(), () => renderer.catchUp(), catacombBanked);
 const skillTree = new SkillTreePage(ctx);
 const research = new ResearchPage(ctx);
 const gear = new GearPage(ctx);
@@ -826,7 +826,7 @@ export function startGame() {
   renderHandMore();
   renderer.draw(performance.now());
   loop.start();
-  if (offlineGrant || catacombBanked > 0) offerOfflineGold();
+  if (offlineGrant) offerOfflineGold();
   void refreshTournament();
   void refreshMail();
 }
@@ -834,7 +834,7 @@ export function startGame() {
  * while the dialog shows, and Claim banks the Gold, drops it, and plays on. */
 function offerOfflineGold() {
   const grant = game.save.offline.grant;
-  if (!grant && catacombBanked < 1) return;
+  if (!grant) return;
   game.pauseForPage();
   showOfflineGold(modal, grant, () => {
     const gold = game.claimOfflineGold();
@@ -842,5 +842,5 @@ function offerOfflineGold() {
     save();
     update();
     dropGold(gold, game.save.settings.reduceMotion);
-  }, catacombBanked);
+  });
 }

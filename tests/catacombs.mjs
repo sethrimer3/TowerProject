@@ -31,7 +31,7 @@ try {
     const run = g.save.catacombs.run, marked = run.slots.findLastIndex(Boolean);
     run.slots[marked].mark = "crosshair";
     g.save.catacombs.clock.bank = 600;
-    // Two minutes since the Catacombs' last turn: the reload banks them and says so.
+    // The reload banks two minutes, and the Catacombs report them on entry.
     g.save.catacombs.clock.lastTurnAt = Date.now() - 120_000;
     g.newRun({ seed: 9 });
     sessionStorage.setItem("catacombsFixture", JSON.stringify(g.save));
@@ -39,8 +39,6 @@ try {
   });
   await page.reload();
   await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
-  await expect(page.locator(".offline-catacombs")).toContainText(/Catacombs: \+1[12]\d banked turns/);
-  await page.locator("#offline-claim").click();
   await expect(page.locator("#modal")).not.toBeVisible();
   await expect(page.locator("#height-label")).toHaveText("FLOOR");
   if (!/Pause/.test((await page.locator("#auto").getAttribute("aria-label")) ?? (await page.locator("#auto").getAttribute("title")) ?? "")) await page.locator("#auto").click();
@@ -49,6 +47,10 @@ try {
   await openMenu(page);
   await page.locator("#catacombs-button").click();
   await expect(page.locator("html")).toHaveClass(/catacombs/);
+  await expect(page.locator(".catacomb-banked")).toBeVisible();
+  await expect(page.locator(".catacomb-banked")).toContainText(/\+1[12]\d banked turns/);
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.locator("#modal")).not.toBeVisible();
   await expect(page.locator("#hero-class")).toHaveText("MAGICIAN");
   const climbBefore = await climb();
   await expect(page.locator("#height-label")).toHaveText("HALL");
@@ -165,6 +167,7 @@ try {
   await openMenu(page);
   await page.locator("#catacombs-button").click();
   await expect(page.locator("html")).toHaveClass(/catacombs/);
+  await expect(page.locator("#modal")).not.toBeVisible();
   await expect(page.locator("#catacomb-haste")).toHaveValue("1");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).not.toHaveClass(/catacombs/);

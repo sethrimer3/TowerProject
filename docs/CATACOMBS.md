@@ -268,7 +268,8 @@ Each turn is exactly one of these, decided by the hero's next target in the hall
 - `save.catacombs.clock` keeps `lastTurnAt` (wall clock) and `bank` (whole seconds); the haste choice (`haste`: 1, 5, 10 or 100) is saved too.
 - Every frame, on every page, the host calls `clock.due(now)`: the whole seconds since `lastTurnAt` are real turns; at ×N, each real second also adds N − 1 hasted turns, each spending a banked second (question 11).
 - When the bank can't pay all the hasted turns due, it pays what it has, then the dropdown drops to ×1 at once.
-- **Offline.** As the app starts, the time since it was last seen (`save.offline`, the same reckoning Offline Gold uses) goes to the bank in whole seconds, and the Offline dialog (`ui/offline-gold-dialog.ts`) adds a line, *Catacombs: +3h 12m of banked turns*; the dialog opens for this line alone when nothing else is owed.
+- **Offline.** As the app starts, the time since the Catacombs' last turn goes to the bank in whole seconds.
+  The banked turns message appears on the first Catacombs entry after that start-up.
   A gap of over 10 seconds while open does the same (question 13).
 - **Drawing.** Turns play no faster than `MAX_MOVE_RATE` (15) a second on the board.
   At ×5 and ×10 each turn draws; at ×100, 6 or 7 turns run each frame and only the frame's last turn is drawn, the HUD reading its result; gains from the skipped turns add into one popup.
@@ -417,7 +418,7 @@ All seven steps are built, each with its tests, docs and DEVLOG line; docs/agent
 4. **Catacomb screen.** `CatacombView`, `CatacombPlayer`, `CatacombBoard`, the HUD swaps, Switch Back and Escape, the undead table, the bank and haste, and the background clock on every page; `tests/catacombs-player.test.ts` and `tests/catacombs.mjs` (in `npm run test:browser`).
    The magic skill points sit in the portrait's corner, since the level row has no room beside the MXP bar.
 5. **Stats menu.** The Stats, Spirit, Forge and Academy row, the Stats boxes and the stats table; `tests/catacombs-menus.test.ts`.
-6. **Offline and currencies.** Start-up banking reported in the Offline dialog, and Spirit and Ingots in the currencies table; `tests/catacombs-offline.test.ts`.
+6. **Offline and currencies.** Start-up banking reported on Catacombs entry, and Spirit and Ingots in the currencies table; `tests/catacombs-offline.test.ts`.
 7. **Docs and Codex.** The Codex's Catacombs category (how it works, and each undead once a hall it can stand in is reached) and Spirit and Ingots in its Currencies; `tests/codex.test.ts`.
 8. **The designer's first TODOs.** The spawn table and set halls, the five Magic skills (Stats renamed Skills), Drops, MCrits and Armor Penetration, crosshairs and potions, the three abilities and their Auto, and the Spirit menu's two upgrades; `tests/catacombs-active.test.ts`.
 

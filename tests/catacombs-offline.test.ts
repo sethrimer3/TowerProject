@@ -1,12 +1,12 @@
 // The Catacombs' time away (docs/CATACOMBS.md, step 6): banked as the app
-// starts and reported in the Offline dialog; and Spirit and Ingots in the
+// starts and reported on Catacombs entry; and Spirit and Ingots in the
 // currencies table.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../src/state.ts";
 import { defaults } from "../src/save/save.ts";
 import { bankGap, BANK_GAP_MS } from "../src/catacombs/clock.ts";
-import { catacombLine } from "../src/ui/offline-gold-dialog.ts";
+import { catacombLine } from "../src/ui/catacomb-view.ts";
 import { currencyRows } from "../src/ui/currencies-dialog.ts";
 
 const HOUR = 3_600_000;
@@ -36,8 +36,8 @@ test("starting the app banks the time away while a Catacomb run is under way", (
   assert.equal(g.catacombs.arrive(1_000_000 + HOUR), 0, "nothing while the Catacombs are shut");
 });
 
-test("the Offline dialog's Catacomb line: the turns banked and the time", () => {
-  assert.match(catacombLine(10_800), /Catacombs: <b>\+10,800<\/b> banked turns \(03h:00m\)/);
+test("the Catacombs notice shows the turns banked and the time", () => {
+  assert.match(catacombLine(10_800), /<b>\+10,800<\/b> banked turns \(03h:00m\)/);
 });
 
 test("the currencies table lists every Spirit and Ingot once the Catacombs are open", () => {

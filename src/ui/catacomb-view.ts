@@ -3,6 +3,7 @@
 // waits; the HUD shows the Magician; Switch Back returns to the run. The
 // Catacombs' turns run on the wall clock whether it shows or not (`frame`).
 import type { AppContext } from "./app.ts";
+import { showHelp } from "./dialogs.ts";
 import { closeRunMenu } from "./run-menu.ts";
 import { cellIcon, clockIcon, el, pointsIcon, spiritIcon, text, uiSprite } from "./dom.ts";
 import { catacombOddsHtml } from "./catacomb-odds.ts";
@@ -22,6 +23,11 @@ import { catacombTileInfo, plainTile } from "./catacomb-tile-info.ts";
 import { tierNumeral } from "../tiers.ts";
 import { shortAmount, whole } from "../whole.ts";
 import { usesGameSprites } from "../sprites/style.ts";
+import { hoursMinutes } from "../progression/archives.ts";
+
+/** The turns banked while the app was closed. */
+export const catacombLine = (seconds: number) =>
+  `<p class="catacomb-banked"><b>+${seconds.toLocaleString("en-US")}</b> banked turns (${hoursMinutes(seconds / 60)})</p>`;
 
 /** The bank's seconds as the clock shows them: 45s, 12m 05s, 3h 12m. */
 export function bankTime(seconds: number) {
@@ -95,7 +101,7 @@ export class CatacombView {
 
   /** `shown`: the run's board shows again on Switch Back, where the run
    * that played on behind the screen stands now. */
-  constructor(private ctx: AppContext, private hideOverlay: () => void, private shown: () => void = () => {}) {
+  constructor(private ctx: AppContext, private hideOverlay: () => void, private shown: () => void, private pendingBankedTurns: number) {
     // While open, the board's taps and the game's keys are the Catacomb's: none reach the run behind it.
     const canvas = el("world");
     for (const type of ["pointerdown", "pointerup", "click"] as const)
@@ -143,6 +149,10 @@ export class CatacombView {
     this.board.reset();
     this.board.turn(this.c.run, null, performance.now(), this.ctx.game.save.settings.reduceMotion);
     document.documentElement.classList.add("catacombs");
+    if (this.pendingBankedTurns > 0) {
+      showHelp(this.ctx, "WELCOME BACK", "The Catacombs", catacombLine(this.pendingBankedTurns));
+      this.pendingBankedTurns = 0;
+    }
     this.ctx.update();
   }
 
