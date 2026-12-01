@@ -49,6 +49,8 @@ test("DOOR's Door Heal heals a share of max HP on each door, after a Heart Door'
   const g = beside({ kind: "door", door: { type: "fullHp" } }, { door: { doorHeal: 5 } });
   assert.ok(g.move(1, 0));
   assert.equal(g.run.player.hp, HEART_DOOR_HP + 5);
+  assert.deepEqual(g.lastHeal && [g.lastHeal.to - g.lastHeal.from, g.lastHeal.x, g.lastHeal.y], [5, 1, 0], "its blue +N rises from the door");
+  assert.ok(!g.gains.some((gain) => gain.text === "+5 HP"), "with no heart beside it");
 });
 
 test("DOOR's Door Silver finds Silver with each door opened", () => {

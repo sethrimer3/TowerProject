@@ -142,11 +142,8 @@ export class Finds {
       if (t.kind === "key") this.pickupGold(t, { x, y }, this.host.handBonus.keys[t.color!]?.gold, compounded(tree.keyGold, keyStat(tree, t.color!, "KeyGold")));
       else this.pickupGold(t, { x, y }, 0, t.kind === "attack" ? tree.attackShardGold : t.kind === "defense" ? tree.defenseShardGold : 0);
       if (t.kind === "potion") this.host.recordHeal(outcome.healed);
-      // KEY's Key Heal and Key Overheal rise below the key.
-      if (t.kind === "key" && outcome.healed) {
-        this.host.gain(x, y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, true);
-        this.host.recordHeal(outcome.healed);
-      }
+      // KEY's Key Heal and Key Overheal rise as a blue +N, as a potion's heal does.
+      if (t.kind === "key" && outcome.healed) this.host.recordHeal(outcome.healed);
       // HEAL's tree finds Silver with each potion, KEY's with each key, and ATK UP's and DEF UP's with each shard.
       const silverFound = t.kind === "potion" ? tree.potionSilver : t.kind === "key" ? snap(tree.keySilver + keyStat(tree, t.color!, "KeySilver"))
         : t.kind === "attack" ? tree.attackShardSilver : t.kind === "defense" ? tree.defenseShardSilver : 0;
@@ -219,10 +216,8 @@ export class Finds {
     const each = (color: KeyColor) => outcome.keyAmounts?.[color] ?? amount;
     for (const color of keysSpent) host.gain(at.x, at.y, `−${keyCount(each(color))} ${keyWord(color)}`, { tile: { kind: "key", color }, spent: true }, undefined, "door");
     if (!outcome.free && (!n || (drainsHp(rule) && drained > 0))) host.gain(at.x, at.y, `−${wholeChange(drained)} HP`, { heart: true }, undefined, "door");
-    if (outcome.healed) {
-      host.gain(at.x, at.y, `+${wholeChange(outcome.healed)} HP`, { heart: true }, true);
-      host.recordHeal(outcome.healed);
-    }
+    // DOOR's Door Heal rises from the door as a blue +N, with the door's Gold.
+    if (outcome.healed) host.recordHeal(outcome.healed, at);
     // DOOR's tree raises a door's Gold, and finds Silver with it; the door cards' add to both for their doors.
     const tree = host.powerBonus;
     this.pickupGold(t, at, 0, doorStat(tree, t, "Gold"));

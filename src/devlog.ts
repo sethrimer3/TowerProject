@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-01", text: "Key Heal and Door Heal show only their blue heal number, no longer a heart beside it." },
   { date: "2026-11-30", text: "Everything a defeated enemy drops, its heal too, now rises together, one row each, so nothing hides." },
   { date: "2026-11-30", text: "Smoother return to the forest after a climb on phones. Potion heals now show above other drops." },
   { date: "2026-11-30", text: "Larger speed arrows that grey out at the slowest and fastest speeds. Show path is now Path Line in Visual Settings." },

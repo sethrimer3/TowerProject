@@ -49,11 +49,12 @@ test("KEY's Key Heal heals a share of max HP with each key, up to max HP; Key Ov
   assert.deepEqual(healed({ keyOverheal: 10, overheal: 1500 }, { hp: 140 }), [150, 10], "up to the ceiling");
   assert.deepEqual(healed({ keyOverheal: 10 }, { hp: 95 }), [100, 5], "without Overheal, the ceiling is max HP");
   assert.deepEqual(healed({ keyHeal: 5, keyOverheal: 10, overheal: 1500 }, { hp: 50 }), [70, 20], "both, Key Heal first");
-  // In a run, the heal rises off the key and counts as healed.
+  // In a run, the heal rises off the key as a blue +N, with no heart beside it, and counts as healed.
   const g = beside({ key: { keyHeal: 5 } });
   assert.ok(g.move(1, 0));
   assert.equal(g.run.player.hp, 55);
-  assert.ok(g.gains.some((gain) => gain.text === "+5 HP"));
+  assert.deepEqual(g.lastHeal && [g.lastHeal.to - g.lastHeal.from, g.lastHeal.x, g.lastHeal.y], [5, g.run.player.x, g.run.player.y]);
+  assert.ok(!g.gains.some((gain) => gain.art && "heart" in gain.art), "no heart");
 });
 
 test("KEY's Key Gold raises a key's Gold 2% a level, and Key Silver finds Silver with each key", () => {
