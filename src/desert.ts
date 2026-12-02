@@ -19,7 +19,12 @@ export type DesertPiece = { id: string; x: number; y: number; w: number; h: numb
 export const DESERT_PIECES: readonly DesertPiece[] = [
   // The ruined gate over the path: two pillar tiles either side of it.
   { id: "desert-gate", x: 7, y: 4, w: 3, h: 1, rise: 1 },
-  { id: "desert-statue-head", x: 2, y: 4, w: 2, h: 1, rise: .8 },
+  { id: "desert-statue-head", x: 5, y: 3, w: 2, h: 1, rise: .8 },
+  // The caravan that brought the hero, resting by the west road: its mule,
+  // then the wagon with its driver on the bench.
+  { id: "caravan-mule", x: 0, y: 5, w: 1, h: 1, rise: .8, dx: 2 },
+  { id: "caravan-wagon", x: 1, y: 5, w: 3, h: 1, rise: .7 },
+  { id: "caravan-driver", x: 1, y: 5, w: 1, h: 1, rise: 0, dx: 8, dy: -14 },
   { id: "desert-well", x: 4, y: 1, w: 2, h: 1, rise: .45 },
   { id: "desert-dead-tree", x: 1, y: 2, w: 1, h: 1, rise: 1 },
   { id: "desert-obelisk", x: 12, y: 5, w: 1, h: 1, rise: 1 },

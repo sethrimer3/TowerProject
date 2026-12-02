@@ -33,7 +33,7 @@ Crossing from Tower I or back sets a message about the long way between them.
 `tools/prepare-desert-sprites.py` (Python + Pillow) draws every desert PNG in `public/assets/style/` and its review sheets in `test-results/desert/`, and checks sizes, palette, binary alpha and orthogonal silhouettes; `DESERT_SPRITES` in `src/sprites/desert.ts` lists them.
 `desert-tower-base` is the forest tower's masonry recut in the sandstone palette with drifts heaped against its walls.
 Rebuild with the script, then `npm run sprites:atlas`.
-The caravan (`caravan-*`) and journey strips (`journey-*`) are drawn but not yet used.
+The caravan that brought the hero (`caravan-mule`, `caravan-wagon`, `caravan-driver`) rests by the west road as pieces; the journey strips (`journey-*`) are drawn but not yet used.
 
 ## Tests
 

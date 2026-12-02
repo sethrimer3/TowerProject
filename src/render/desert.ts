@@ -177,7 +177,7 @@ export class DesertScene {
     // Every shadow cast by what stands, as ramp steps down.
     const shade = new Uint8Array(W * H);
     let casters = true;
-    if (sun.shadow) for (const o of [...this.plan.filter(p => !p.flat), ...landmarks(world)]) {
+    if (sun.shadow) for (const o of [...this.plan.filter(p => !p.flat && p.rise > 0), ...landmarks(world)]) {
       const art = this.read(o.id);
       if (!art) { casters = false; continue; }
       castShadow(shade, art, o, sun.shadow);
