@@ -241,6 +241,9 @@ export type WalkIn = { x: number; y: number; stage: "steps" | "arch" | "gone"; s
 export class Game {
   provingGroundsRequested = false;
   fishermanRequested = false;
+  /** The caravan's journey from Tower I to the Sunken Sands is due to play
+   * (the first crossing only); the UI shows it and clears this. Not saved. */
+  caravanJourney = false;
   /** The lake belongs to Tower I, without selecting a numbered tier. */
   /** Whether the hero is out in the Sunken Sands, Tower II's desert. */
   get inDesert() { return this.mode === "tower" && !!this.run.outside && !this.atLake && this.slice.tier === DESERT_TIER; }
@@ -3364,7 +3367,11 @@ export class Game {
       this.world = this.buildWorld();
       this.message = "A quiet lake lies beyond the trees.";
     } else if (!this.selectTier(this.slice.tier + direction)) return false;
-    else if (this.slice.tier === DESERT_TIER && direction === 1) this.message = "Many days on, the trees give way to sand.";
+    else if (this.slice.tier === DESERT_TIER && direction === 1) {
+      this.message = "Many days on, the trees give way to sand.";
+      // The caravan's journey plays the first time only (`tutorials.caravan`).
+      if (!this.save.tutorials.caravan) { this.save.tutorials.caravan = true; this.caravanJourney = true; }
+    }
     else if (this.slice.tier === DESERT_TIER - 1 && direction === -1) this.message = "Many days on, the sand gives way to trees.";
     const world = this.world as OutsideWorld;
     const edge = direction === 1 ? 0 : world.width - 1;

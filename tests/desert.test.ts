@@ -7,6 +7,7 @@ import { ENTRANCE_Y, onPath, OUTSIDE_SIZE, OUTSIDE_START_Y, OutsideWorld, roadsO
 import { castShadow, DESERT_SUN, Footprints, planDesert, sandHeight } from "../src/render/desert.ts";
 import { forestProtected } from "../src/render/decor/forest-foliage.ts";
 import { DESERT_SPRITES } from "../src/sprites/desert.ts";
+import { landAt, skyAt, starsAt } from "../src/ui/caravan-journey.ts";
 
 function outside(tier: number, seed = 7) {
   const g = new Game(defaults(), () => .345);
@@ -128,4 +129,29 @@ test("the hero leaves footprints on the sand, none on the road, and the wind fil
   assert.equal(prints.list.length, onSand, "kept while motion is reduced");
   prints.draw(c, 1000 + 61_000, false);
   assert.equal(prints.list.length, 0, "filled in after a minute");
+});
+
+test("the caravan's journey plays the first time the hero crosses from Tower I to Tower II, and never again", () => {
+  const g = outside(1);
+  assert.equal(g.save.tutorials.caravan, false);
+  g.travelForest(1);
+  assert.equal(g.caravanJourney, true);
+  assert.equal(g.save.tutorials.caravan, true);
+  g.caravanJourney = false;
+  arrive(g);
+  g.travelForest(-1); arrive(g);
+  assert.equal(g.caravanJourney, false, "not on the way back");
+  g.travelForest(1);
+  assert.equal(g.caravanJourney, false, "not a second time");
+  // The mark survives a reload.
+  assert.equal(decode(JSON.stringify(g.save)).tutorials.caravan, true);
+});
+
+test("the journey's sky turns from dusk through night to dawn as the land scrolls from forest to dunes", () => {
+  assert.deepEqual(skyAt(0), [[52, 40, 78], [224, 136, 80]]);
+  assert.deepEqual(skyAt(.45), [[10, 14, 30], [30, 38, 66]]);
+  assert.deepEqual(skyAt(1), [[92, 128, 184], [240, 200, 144]]);
+  assert.equal(starsAt(0), 0); assert.equal(starsAt(.45), 1); assert.equal(starsAt(1), 0);
+  assert.equal(landAt(0), 0);
+  assert.ok(landAt(1) > landAt(.5) && landAt(.5) > 0);
 });
