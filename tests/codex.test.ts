@@ -297,6 +297,30 @@ test("the Story tells Training once Trainers is owned and the Archives once the 
   assert.deepEqual(ids(save), ["intro", "training", "archives"]);
   const training = story(save).sections.find((s) => s.id === "training")!.prose!;
   assert.ok(training.some((p) => p.startsWith("<em>\"I appreciate not dying")));
+  assert.deepEqual(story(save).icon, { kind: "kit", id: "cell" });
+});
+
+test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament as each is reached", () => {
+  const story = (src: CodexSource) => codexCategories(src).find((c) => c.id === "story")!;
+  const ids = (src: CodexSource) => story(src).sections.map((s) => s.id);
+  for (const [reach, id] of [
+    [(src: CodexSource) => { src.save.tutorials.towerTwo = true; }, "towerTwo"],
+    [(src: CodexSource) => { src.save.tower.tiersOpen = 2; src.save.tower.tierRecords["2"] = { best: 3, reached: 3 }; }, "towerTwo"],
+    [(src: CodexSource) => { src.save.upgrades.catacombs = 1; }, "catacombs"],
+    [(src: CodexSource) => { src.save.equipment.unlocked = true; }, "blacksmith"],
+    [(src: CodexSource) => { src.tournament = true; }, "tournament"],
+  ] as const) {
+    const src = source();
+    assert.ok(!story(src).open);
+    reach(src);
+    assert.ok(story(src).open, id);
+    assert.deepEqual(ids(src), [id]);
+  }
+  const all = source({ tournament: true });
+  all.save.tutorials.chamber = all.save.tutorials.towerTwo = all.save.equipment.unlocked = true;
+  Object.assign(all.save.upgrades, { trainers: 1, archives: 1, catacombs: 1 });
+  assert.deepEqual(ids(all), ["intro", "training", "archives", "towerTwo", "catacombs", "blacksmith", "tournament"]);
+  assert.ok(story(all).sections.find((s) => s.id === "blacksmith")!.prose!.some((p) => p.includes("show me the gold")));
 });
 
 test("each later category opens as LATER_OPENS says, and codexNews follows the dots", () => {

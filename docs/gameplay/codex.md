@@ -17,6 +17,11 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
   **Checkpoint Clears** joins once Tower II is open, and **Checkpoint Mastery** once Unlock Warp is claimed.
 - **Story**: the tale so far, a chapter a collapsible section, opened once the first climb has ended: its **Intro** tells of the towers and dungeons, the young adventurer delving to raise their family out of debt, and the Chrono Anchor.
   Its **Training** chapter, the adventurer hiring a trainer with the family's help, joins it once the Trainers skill is owned, and its **Archives** chapter, the adventurer's first look at the Royal Archives, once the Archives skill is; the adventurer's thoughts are in italics.
+  Its **Tower II** chapter, the scroll found on floor 100 and the caravan to the Deep Sands, joins once you first enter Tower II.
+  Its **Catacombs** chapter, the mausoleum and the spells of spiritual warding, joins once the Catacombs open.
+  Its **Blacksmith** chapter, the blacksmith in the Tower's shadow, joins once Equipment is unlocked.
+  Its **Tournament** chapter, the Royal Tourney's descent into the caves, joins once the Tournament is unlocked.
+  The tab wears a clay lore tablet.
 - **Currencies**: every currency you've earned, what it's for and, after its name, how much you hold, as *(Have 120)* (Silver only inside a climb).
 - **Tower Elements**: stairs, each colour of key beside its door's coloured tile, Wooden and Multi Doors, potions, shards, chests, torches, Gems, then Heart Doors.
   Blue, red and Heart Doors show once you've climbed to them, and Multi Doors with red.

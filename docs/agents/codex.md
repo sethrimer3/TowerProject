@@ -24,8 +24,11 @@ Links name a `CodexTarget`; `main.ts`'s `followCodex` opens the page on what it 
 A link to a page only the forest opens (Deck, Upgrades, Gear, Goals, Relics, Shrine Boons) is disabled inside a climb, with a note.
 
 The Story category (`story` in codex.ts) tells the tale a chapter a section: a section's `prose` (its paragraphs) draws as a collapsible passage instead of entries (`codex-story`, `.codex-prose`).
-Its Intro (`STORY_INTRO`) shows, and the tab opens, once the first Tower climb has ended (`tutorials.chamber`), or with Access to Everything; its tab wears the Chrono Anchor (docs/agents/divine.md).
-Its Training chapter (`STORY_TRAINING`) shows once the Trainers skill is owned, and its Archives chapter (`STORY_ARCHIVES`) once the Archives skill is; any chapter told opens the tab.
+`storyChapters` lists the chapters in order, each with whether it is told; any chapter told opens the tab, and Access to Everything tells them all.
+Its Intro (`STORY_INTRO`) is told once the first Tower climb has ended (`tutorials.chamber`), its Training chapter (`STORY_TRAINING`) once the Trainers skill is owned, and its Archives chapter (`STORY_ARCHIVES`) once the Archives skill is.
+Its Tower II chapter (`STORY_TOWER_TWO`) is told once Tower II has been entered (`tutorials.towerTwo`, set by `Game.enterFromOutside` for a run in tier 2 or above that isn't a preview, or a floor completed there).
+Its Catacombs chapter (`STORY_CATACOMBS`) is told once the Catacombs open (`catacombsOpen`), its Blacksmith chapter (`STORY_BLACKSMITH`) once Equipment is unlocked (`equipment.unlocked`), and its Tournament chapter (`STORY_TOURNAMENT`) once the Tournament is (`CodexSource.tournament`).
+Its tab wears a Lore Fragment's clay tablet (the `cell` kit icon).
 The adventurer's thoughts are set in italics (`thought`, an `<em>`) in every chapter.
 
 The Catacombs category (`catacombs` in codex.ts) opens with the Catacombs (`catacombsOpen`): how they work, and each undead (`UNDEAD_BRIEFS`, its base stats as facts, an `undead` icon drawn from its shared native PNG, `undeadSprite`) once any Catacomb's deepest hall reaches its first; the Currencies list Spirit and Ingots then too.

@@ -136,7 +136,7 @@ const towerReached = (save: Save, floor: (tier: number) => number) => {
  * (`codexNews`), and what each category's own `open` reads. */
 export const LATER_OPENS: Record<LaterCategoryId, (src: CodexSource) => boolean> = {
   hints: (src) => HINTS.some((h) => h.open(src.save)),
-  story: ({ save: s }) => s.tutorials.chamber || s.upgrades.trainers > 0 || s.upgrades.archives > 0,
+  story: (src) => storyChapters(src).some(([told]) => told),
   badges: ({ save: s }) => s.upgrades.cardBadges > 0,
   inspiration: ({ save: s }) => s.profile.earned.inspiration > 0,
   breakthrough: ({ save: s }) => treeOpen(TREES.find((t) => t.id === "breakthrough")!, s.upgrades),
@@ -295,19 +295,68 @@ export const STORY_ARCHIVES: readonly string[] = [
   thought("\"Maybe multiple someones.\""),
 ];
 
-/** The story so far, a chapter a collapsible section, each told once what
- * it tells of is reached: the Intro once the first Tower climb has ended
- * (`tutorials.chamber`), Training once the Trainers skill is owned, the
- * Archives once the Archives skill is. Any chapter told opens the tab. */
-function story(src: CodexSource): CodexCategory {
-  const s = src.save, all = seesAll(s);
-  const chapters: [boolean, CodexSection][] = [
-    [s.tutorials.chamber, { id: "intro", title: "Intro", entries: [], prose: STORY_INTRO }],
-    [s.upgrades.trainers > 0, { id: "training", title: "Training", entries: [], prose: STORY_TRAINING }],
-    [s.upgrades.archives > 0, { id: "archives", title: "Archives", entries: [], prose: STORY_ARCHIVES }],
+/** The Story's Tower II chapter, told once Tower II has been entered. */
+export const STORY_TOWER_TWO: readonly string[] = [
+  "After defeating the boss on the 100th floor of the tower, the adventurer found a scroll, remarkably well preserved.",
+  "Unrolling the lengthy parchment, the adventurer was intrigued to see a map, leading to another tower. Cryptic markings suggested greater danger and rewards.",
+  "The adventurer noted the tower was situated in another part of the kingdom, near a remote settlement a ways into the Deep Sands.",
+  "Sending a missive to inform their house of the information, the adventurer paid fare to board with a caravan travelling at first light.",
+];
+
+/** The Story's Catacombs chapter, told once the Catacombs open. */
+export const STORY_CATACOMBS: readonly string[] = [
+  "Having gained some courage, the adventurer began to imagine what further riches lay in the dark places under the tower.",
+  "A forbidding mausoleum provided access to sprawling catacombs carved deep into the earth.",
+  "Though few mortals dared tread these halls of the undead, as standard gear was useless against these unholy beings of spirit, the adventurer was undeterred.",
+  "Armed with some basic spells of spiritual warding, they dared to brave the unhallowed depths.",
+  "Perchance, they would recover more ancient lore, enhance their powers of spirit, and who knows what else would prove useful?",
+];
+
+/** The Story's Blacksmith chapter, told once Equipment is unlocked. */
+export const STORY_BLACKSMITH: readonly string[] = [
+  "While the adventurer considered they were making steady progress climbing the tower with the divine help of the Chrono Anchor, they felt the quality of their equipment was lacking.",
+  "They sought out the local blacksmith, who had set up shop in the shadow of the Tower.",
+  "The ringing of metal on metal greeted them as they approached the establishment, and they were hit by a wall of heat and steam as they entered.",
+  "\"Yep, I service all sorts here,\" crowed the blacksmith, a burly, barrel-chested fellow.",
+  "\"Some are poor fools who aren't prepared for what awaits them on a climb. Make sure you gear up right proper, so the same fate doesn't await you, aye? Maybe you can reclaim some o' their gear and bring it back to me to rework. I've had some good experience crafting epic-level equipment that have served their owners well. What, you think you'll need better gear than that? Well, first, show me the gold, and that you're a survivor and not a fool, and then we'll talk further.\"",
+];
+
+/** The Story's Tournament chapter, told once the Tournament is unlocked. */
+export const STORY_TOURNAMENT: readonly string[] = [
+  "After reviewing provisions to obtain for the climb at the general store, the adventurer was hailed by a royal messenger, who shared a proclamation of a Royal Tourney, sponsored by the Upper Houses to raise champions for the kingdom.",
+  "While the adventurer was interested in the rewards a Tourney suggested, they were surprised to learn that the tourney was not the type of event they envisioned.",
+  "Rather, it involved a descent into a vast and ancient cave network, where would-be champions proved their mettle by delving the furthest into these dangerous nether regions.",
+  "It was said that these caverns housed even more dangerous denizens than the tower, with questionable spoils to be found.",
+  "However, power and rewards bestowed by the Upper Houses would be ample, for those whose preparation, skill, and might matched their courage.",
+];
+
+/** The Story's chapters in order, each with whether it is told: the Intro
+ * once the first Tower climb has ended (`tutorials.chamber`), Training once
+ * the Trainers skill is owned, the Archives once the Archives skill is,
+ * Tower II once it has been entered (`tutorials.towerTwo`, or a floor
+ * climbed there), the Catacombs once they open, the Blacksmith once
+ * Equipment is unlocked, and the Tournament once it is. */
+function storyChapters(src: CodexSource): [boolean, CodexSection][] {
+  const s = src.save;
+  const chapter = (id: string, title: string, prose: readonly string[]): CodexSection => ({ id, title, entries: [], prose });
+  return [
+    [s.tutorials.chamber, chapter("intro", "Intro", STORY_INTRO)],
+    [s.upgrades.trainers > 0, chapter("training", "Training", STORY_TRAINING)],
+    [s.upgrades.archives > 0, chapter("archives", "Archives", STORY_ARCHIVES)],
+    [s.tutorials.towerTwo || towerBest(s, 2) > 0, chapter("towerTwo", "Tower II", STORY_TOWER_TWO)],
+    [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],
+    [s.equipment.unlocked, chapter("blacksmith", "Blacksmith", STORY_BLACKSMITH)],
+    [src.tournament, chapter("tournament", "Tournament", STORY_TOURNAMENT)],
   ];
-  const sections = chapters.filter(([told]) => told || all).map(([, section]) => section);
-  return { id: "story", name: "Story", icon: { kind: "kit", id: "relic-divine-chrono-anchor" }, open: opens(src, "story"), links: [],
+}
+
+/** The story so far, a chapter a collapsible section, each told once what
+ * it tells of is reached (`storyChapters`). Any chapter told opens the tab,
+ * which wears a Lore Fragment's clay tablet. */
+function story(src: CodexSource): CodexCategory {
+  const all = seesAll(src.save);
+  const sections = storyChapters(src).filter(([told]) => told || all).map(([, section]) => section);
+  return { id: "story", name: "Story", icon: { kind: "kit", id: "cell" }, open: opens(src, "story"), links: [],
     summary: "The tale of the tower, and of the adventurer who climbs it.",
     sections };
 }

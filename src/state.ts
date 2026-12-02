@@ -3347,6 +3347,7 @@ export class Game {
     if (!this.entrySounded) this.cue(this.mode === "tower" ? "enterTower" : "enterDelve");
     this.run.notes = newNotes(this.clock());
     if (this.mode === "tower") this.save.offline.climbAway = 0;
+    if (this.mode === "tower" && (this.run.tier ?? 1) >= 2 && !this.run.preview) this.save.tutorials.towerTwo = true;
     this.save.tutorials.enter = true;
     this.save.tutorials.enemy = false;
     this.dealHand();
