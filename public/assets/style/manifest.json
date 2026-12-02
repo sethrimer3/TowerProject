@@ -1549,6 +1549,11 @@
       "width": 9,
       "height": 8
     },
+    "combat-assassin": {
+      "file": "combat-assassin.png",
+      "width": 9,
+      "height": 9
+    },
     "combat-fast": {
       "file": "combat-fast.png",
       "width": 12,

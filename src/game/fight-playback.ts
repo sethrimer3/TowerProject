@@ -1,4 +1,4 @@
-import { bout, chainedCrits, critAgainst, DEFEAT_MS, guaranteedCrits, landsSuperCrit, heroHpAfter, heroHpDuring, resume, REVIVE_PAUSE_MS, revivals, shieldDuring, sparkings, summarize, type Bout, type CritRule, type Crits, type Revival, type Wings } from "../combat.ts";
+import { bout, chainedCrits, critAgainst, DEFEAT_MS, guaranteedCrits, type FoeCrits, landsSuperCrit, heroHpAfter, heroHpDuring, resume, REVIVE_PAUSE_MS, revivals, shieldDuring, sparkings, summarize, type Bout, type CritRule, type Crits, type Revival, type Wings } from "../combat.ts";
 import type { Enemy, Mode, Player } from "../entities.ts";
 import type { Run } from "../runs.ts";
 import { snap } from "../exact.ts";
@@ -60,6 +60,8 @@ const REVIVE_SALT = 0x7e51e;
 const CRIT_SALT = 0x3c71c;
 /** Seeds the Super Critical rolls apart from the critical rolls. */
 const SUPER_SALT = 0x5c217;
+/** Seeds an Assassin's critical rolls apart from the hero's. */
+const FOE_CRIT_SALT = 0xa55c7;
 /** What ENEMY's Surprise Attack multiplies the hero's first strike's ATK by. */
 const SURPRISE_FACTOR = 2;
 
@@ -111,7 +113,10 @@ export class FightPlayback<S extends FoughtStep> {
    * enemy loses its first strike: the hero strikes first. A strike that
    * would fell the hero and that Revive doesn't save may raise it instead
    * (Angel Wings, once a run), and smite the enemy, and one neither saves
-   * spends a Phoenix Spark charge, if the run has one, doing nothing. */
+   * spends a Phoenix Spark charge, if the run has one, doing nothing. An
+   * Assassin's critical strikes, which no prediction counts, may make a fight
+   * predicted won a lethal one, so its fight is always played out, ready to
+   * revive the hero. */
   fight(step: S, enemy: Enemy, surprise = false) {
     const p = this.host.run.player, outcome = step.outcome;
     this.surprised = surprise;
@@ -119,17 +124,17 @@ export class FightPlayback<S extends FoughtStep> {
       const { fast: _, ...caught } = enemy;
       enemy = caught;
     }
-    const lethal = isLethal(outcome), revive = lethal ? this.revival(step.dest) : undefined, wings = lethal ? this.host.wingsFor(enemy) : undefined;
+    const foeCrits = this.foeCritRolls(step.dest, enemy), lethal = isLethal(outcome) || !!foeCrits, revive = lethal ? this.revival(step.dest) : undefined, wings = lethal ? this.host.wingsFor(enemy) : undefined;
     const sparks = lethal ? this.host.sparksLeft : 0;
     const crits = this.critRolls(step.dest, enemy), fighter = this.host.fighterAt(step.dest, enemy), powered = carriesPower(fighter);
-    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered) return this.take(step, 0);
-    const fight = bout(fighter, enemy, revive, crits, wings, sparks), start = performance.now(), rose = revivals(fight).length;
+    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits) return this.take(step, 0);
+    const fight = bout(fighter, enemy, revive, crits, wings, sparks, foeCrits), start = performance.now(), rose = revivals(fight).length;
     step.crits = critHits(fight);
     step.winged = winged(fight);
     step.sparked = sparkings(fight).length;
     step.played = playedOf(fight, crits);
-    // Critical strikes, a smite, Phoenix Spark and the Uniques' powers change how the fight goes, so it ends as it was played.
-    if (crits || smote(fight) || step.sparked || powered) this.restate(outcome, fight);
+    // Critical strikes (either side's), a smite, Phoenix Spark and the Uniques' powers change how the fight goes, so it ends as it was played.
+    if (crits || foeCrits || smote(fight) || step.sparked || powered) this.restate(outcome, fight);
     else if (rose) {
       const rules = this.host.stepRules;
       outcome.player.hp = regenerate(healAfterVictory(afterExtra(heroHpAfter(fight, p.hp), outcome.extraDamage, p.maxHp), p.maxHp, rules), p.maxHp, rules);
@@ -227,6 +232,16 @@ export class FightPlayback<S extends FoughtStep> {
     const chain = this.host.superChain;
     return chain && crits.superCrit ? chainedCrits(crits, chain.length, chain.carried) : crits;
   }
+  /** An Assassin's critical rolls for the fight at (x, y), as the hero's
+   * (`critRolls`): a fixed number per run, floor, tile and enemy strike, so
+   * fighting it again lands the same crits. Undefined for any other enemy. */
+  private foeCritRolls(at: { x: number; y: number }, enemy: Enemy): FoeCrits | undefined {
+    const rule = enemy.assassin, { run, mode } = this.host;
+    if (!rule) return undefined;
+    const floor = mode === "tower" ? run.height + 1 : 0, seed = run.seed ^ FOE_CRIT_SALT ^ Math.imul(floor, 0x9e3779b1);
+    const sure = guaranteedCrits(rule.chance), rest = snap(rule.chance - 100 * sure);
+    return { factor: rule.factor, applications: (strike) => sure + (tileRandom(at.x, at.y, (seed ^ Math.imul(strike + 1, 0x85ebca6b)) | 0) * 100 < rest ? 1 : 0) };
+  }
   /** Settles the fight being played out, as if it had played to the end.
    * Returns whether there was one. */
   finish() {
@@ -291,7 +306,7 @@ export class FightPlayback<S extends FoughtStep> {
     }
     // The enemy as the fight began, so a familiar switched since counts from the next fight.
     const fighter = this.host.fighterAt(fight.to, fight.enemy);
-    fight.bout = resume(fight.bout, from, { player: { ...fighter, hp, shroud, ...(fighter.shroudGuard ? { fullShroud: fighter.shroud ?? 0 } : {}), ...(p.shield === undefined ? {} : { shield }) }, enemy: fight.enemy, revives: this.revival(fight.to), crits: this.critRolls(fight.to, fight.enemy), wings: this.host.wingsFor(fight.enemy), sparks: this.host.sparksLeft });
+    fight.bout = resume(fight.bout, from, { player: { ...fighter, hp, shroud, ...(fighter.shroudGuard ? { fullShroud: fighter.shroud ?? 0 } : {}), ...(p.shield === undefined ? {} : { shield }) }, enemy: fight.enemy, revives: this.revival(fight.to), crits: this.critRolls(fight.to, fight.enemy), wings: this.host.wingsFor(fight.enemy), sparks: this.host.sparksLeft, foeCrits: this.foeCritRolls(fight.to, fight.enemy) });
     this.showRevivals(fight.start, fight.bout);
     this.showBreak(fight.start, fight.bout);
     this.restate(fight.outcome, fight.bout);

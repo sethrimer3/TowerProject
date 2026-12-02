@@ -76,6 +76,13 @@ A Flying monster an arrow wounds turns **Aggroed**: it closes in on the hero alo
 From Tower VI and Delve VI on, some monsters are **Armored** (12.75% at first, growing as Flying does, and more each tower after; never a boss): named *Armored …*, with a steel shield on their tile, they have twice their DEF, and pay 1 Gold more.
 Any other attribute may come with it.
 A hero whose ATK can't get past that DEF can't fight one until it can, so it may bar the way up; Armor Break, Bombs and Piercing are the ways past it, and Piercing at its 50% cap cancels it exactly.
+From Tower VII and Delve VII on, some monsters are **Assassins** (12.75% at first, growing as Armored does; never a boss): named *Assassin …*, with a red X on their tile, they pay 1 Gold more.
+Each of an Assassin's strikes in a fight has a 10% chance to be a critical hit, multiplying its damage after your DEF by 2.
+Every 1,000 floors adds 10% to the chance and 1 to the multiplier: 20% and ×3 on floor 1,000, 30% and ×4 on floor 2,000.
+Your parry cuts a critical hit, and your shroud and Aether Shield then take what they can of it.
+Its critical hits on you glow as yours do.
+The prediction leaves them out, so a fight it says you win can still fell you; tapping an Assassin shows its chance, its multiplier and what a critical hit would cost you.
+Its shots, if it is Ranged, are never critical.
 From Tower IV and Delve IV on, a floor may hold one **Shielded** monster (4% of floors at first, 1% more a tower and 1% more every 250 floors to floor 4,000): the monster nearest the way up, boss aside, named *Shielded …*, inside a glowing green bubble.
 While it stands, the hero's strikes and arrows on every monster in its bubble, itself included, do 60% less after DEF; a strike that gets past DEF still lands, so no monster becomes unbeatable, and the inspect panel and damage numbers count the cut.
 Felling it bursts the bubble at once.
@@ -102,7 +109,7 @@ Attack Range and Attack Speed join Offense training from Tower III's floors 20 a
 Training shows it as that multiplier a meter: ×1.010/m for the first rank.
 **Charged Shot** opens in the Archives from floor 60: each turn that ends with a ready arrow still waiting adds its percent (1% a level) to the next arrow's ATK, and that arrow flies in a blue glow and its number rises with a gold outline, a faint one while the charge is under 50%; the charge starts over once it fires.
 ATK / m, Charged Shot and a critical hit multiply one another.
-A Super Critical hit multiplies that critical hit again.
+A Super Critical hit multiplies that critical hit again, and its number rises with a "!" after it.
 **Armor Break** wears the enemy's DEF down with each hit, in a fight or from an arrow: the hit takes its share of the enemy's original DEF off first, then does its damage, and it does so even if that damage is 0, so with any rank no enemy with DEF is out of reach (a long fight may still be lethal, and the prediction says so).
 Below 0 DEF your hits deal that much extra damage: 500 ATK deals 500 at 0 DEF and 530 at -30.
 What arrows break stays on the enemy for the run, and a fight starts from it, while a fight's own hits end with the fight; Bombs and Thorns break nothing.

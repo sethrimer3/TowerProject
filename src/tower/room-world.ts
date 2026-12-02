@@ -13,6 +13,7 @@ import { burnMark, familiarTile, lingerMark, type FamiliarSight } from "../famil
 import { boltMark, necroMark, shockMark, stunMark, rangedCells, springMark, wounded, woundMore } from "../enemies/ranged.ts";
 import { skippedTile, type LevelSkips } from "../enemies/level-skips.ts";
 import { armoredCells } from "../enemies/armored.ts";
+import { assassinCells } from "../enemies/assassin.ts";
 import { flyingCells } from "../enemies/flying.ts";
 import { addEnemies, extrasSeed, hasExtras, type ExtraEnemies } from "../enemies/more-enemies.ts";
 import { ENTRY } from "./embedder.ts";
@@ -178,7 +179,7 @@ export class RoomWorld implements Board {
     this.shield = shielded.shield;
     cells = shielded.cells;
     const floorAt = () => room + 1;
-    this.cells = rangedCells(fastCells(flyingCells(armoredCells(tierCells(cells, tier), tier, seed, floorAt), tier, seed, floorAt), "tower", tier, seed, floorAt), tier, seed, floorAt);
+    this.cells = rangedCells(fastCells(flyingCells(assassinCells(armoredCells(tierCells(cells, tier), tier, seed, floorAt), tier, seed, floorAt), tier, seed, floorAt), "tower", tier, seed, floorAt), tier, seed, floorAt);
   }
   breakTorchAt(x: number, y: number): boolean {
     return breakTorch(this.torches, this.changes, x, y);

@@ -191,6 +191,22 @@ A hero with equal ranks in ATK, DEF and Max HP sized to clear each Tower VI floo
 Tune it with `ARMORED_DEF` and `armoredShare`.
 `tests/armored.test.ts` covers it.
 
+### Assassin (built)
+
+An Assassin (`src/enemies/assassin.ts`) may land critical strikes, so a fight that looks safe may not be, and the risk grows the higher the hero climbs.
+
+- **Who:** any enemy but a boss or Greater Boss, from Tower VII and Delve VII up, on its own roll, so it may carry any other attribute as well.
+- **Share** (`assassinShare`): the Armored share of the tower below: 12.75% on Tower VII's floor 1, growing as Armored does.
+- **Roll:** one `tileRandom` number per run seed, floor and tile (`ASSASSIN_SALT`), straight after the Armored roll and before the Flying, Fast and Ranged rolls (`assassinCells`), which carry it along.
+- **Crits** (`assassinCrit`, by the equivalent floor): each of its strikes in a fight is critical with 10% chance, 10% more every 1,000 floors (20% on floor 1,000), and a critical strike multiplies its damage past the hero's DEF by ×2, ×1 more every 1,000 floors (×3 on floor 1,000, ×4 on 2,000). Past 100% a strike lands that many crits for certain and rolls for one more, as the hero's do. The parry cuts the crit's damage, then the shroud and the Aether Shield take what they can of it. Ranged shots never crit.
+- **Prediction:** predictions leave its crits out, as they leave out the hero's chance crits, so a fight predicted won may be lost. Every Assassin fight is played out, with Revive, Angel Wings and Phoenix Spark ready.
+- **Pay:** 1 Gold more (`ASSASSIN_GOLD`), beside the other attributes'.
+- **Look:** "Assassin" after "Armored" and before its strength (*Armored Assassin Elite Goblin*), and a red X at the tile's bottom left (`COMBAT_MARKS.assassin` on Classic, `assassinMark` on every Game theme). Its critical strikes on the hero glow as the hero's critical hits do.
+
+The legacy roster's "Assassin" becomes "Rogue", keeping its art, so no enemy reads "Assassin Assassin".
+Tune it with `assassinShare` and `assassinCrit`.
+`tests/assassin.test.ts` covers it.
+
 ### Shielded (built)
 
 A Shielded enemy (`src/enemies/shielded.ts`) guards the enemies round it, so the way up asks the hero either to fight through a bubble at a cut or to fell the Shielded enemy first.
@@ -213,4 +229,4 @@ Tune it with `shieldShare`, `extraShare`, `bubbleReach` and `SHIELD_CUT`.
 2. **The enemy stage, Tower** (done): count, then re-rank, and strong and elite first floors by tower. `TOWER_LAYOUT_VERSION` 22.
 3. **The enemy stage, Delve** (done), by equivalent floor, replacing `guardStrengths`' fixed mix. `LAYOUT_VERSION` 25.
 4. **Profiles** (done): every strength may wear every profile, with scheduled shares, and rosters by tower. `TOWER_LAYOUT_VERSION` 23, `LAYOUT_VERSION` 26.
-5. **Traits** (section 6), one at a time. Fast (done): no layout bump, since nothing moves. Ranged (done): the same. Shielded (done): `TOWER_LAYOUT_VERSION` 25, `LAYOUT_VERSION` 27, since its extras move what stands where. Armored (done): no layout bump, since nothing moves.
+5. **Traits** (section 6), one at a time. Fast (done): no layout bump, since nothing moves. Ranged (done): the same. Shielded (done): `TOWER_LAYOUT_VERSION` 25, `LAYOUT_VERSION` 27, since its extras move what stands where. Armored (done): no layout bump, since nothing moves. Assassin (done): the same.

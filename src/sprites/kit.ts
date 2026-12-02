@@ -102,7 +102,8 @@ export function kitEnemy(enemy: string | Enemy, legacy = false): string {
     if (entry) return entry.id;
   }
   const n = (typeof enemy === "string" ? enemy : enemy.name).toLowerCase();
-  // The Iron Knight wears the art it was drawn for under its old name.
+  // The Iron Knight and the Rogue wear the art drawn for them under their old names.
+  if (n === "rogue") return "enemy-assassin";
   if (n === "iron knight") return "enemy-armored-knight";
   const slug = n.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if ((NAMED_ENEMY_SPRITES as readonly string[]).includes(slug)) return `enemy-${slug}`;

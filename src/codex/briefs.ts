@@ -78,6 +78,7 @@ export const TRAIT_BRIEFS: Record<Trait, string> = {
   shielded: "Waits in a green bubble near the way up, with escorts.",
   flying: "Hovers out of reach: only arrows can hurt it.",
   armored: "Twice the DEF.",
+  assassin: "Its strikes may be critical.",
   aggroed: "A wounded Flying enemy, closing in on you.",
 };
 

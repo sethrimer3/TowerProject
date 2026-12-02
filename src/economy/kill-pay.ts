@@ -13,6 +13,8 @@ export const RANGED_GOLD = 1;
 export const SHIELDED_GOLD = 1;
 /** The Gold an Armored enemy pays over its strength's. */
 export const ARMORED_GOLD = 1;
+/** The Gold an Assassin pays over its strength's (enemies/assassin.ts). */
+export const ASSASSIN_GOLD = 1;
 /** Gold every item a run takes off the floor pays, before Gold Bonus and
  * the tier's bonus: a potion, a shard, a torch put out, a treasure chest
  * opened (not an area reward chest), a door without a colour (Heart,

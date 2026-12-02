@@ -536,12 +536,14 @@ const painted = contentsFrom({
   },
 });
 
-/** Each tile's contents (an Armored enemy wearing a small shield, white
- * rather than the themes' steel). */
+/** Each tile's contents (an Armored enemy wearing a small shield and an
+ * Assassin a cross at its left, white rather than the themes' steel and red). */
 function contents(c: CanvasRenderingContext2D, t: Tile) {
-  if (!t.enemy?.armored) return painted(c, t);
-  painted(c, { ...t, enemy: { ...t.enemy, armored: undefined } });
-  marked(c, MARKS.shield, 9, 5);
+  const e = t.enemy;
+  if (!e?.armored && !e?.assassin) return painted(c, t);
+  painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined } });
+  if (e.armored) marked(c, MARKS.shield, 9, 5);
+  if (e.assassin) marked(c, MARKS.cross, 0, 5);
 }
 
 const isOpen = (t: Tile | undefined) => !!t && t.kind !== "wall";

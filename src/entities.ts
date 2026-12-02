@@ -38,6 +38,9 @@ export type Enemy = {
   ranged?: true;
   /** An Armored enemy (enemies/armored.ts): its `defense` is already multiplied. */
   armored?: true;
+  /** An Assassin (enemies/assassin.ts): each of its strikes in a fight is
+   * critical with `chance` percent, multiplying its damage past DEF by `factor`. */
+  assassin?: { chance: number; factor: number };
   /** A Flying enemy (enemies/flying.ts) hovers over a floor tile (`Tile.flyer`):
    * it shoots the hero as a Ranged one does, and the hero can only shoot
    * it, walking under it as over open floor. */

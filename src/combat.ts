@@ -164,9 +164,10 @@ export function thornsByStrike(player: Player, enemy: Enemy, thorn: number, cut:
 }
 
 /** What an enemy strike of `attack` ATK does to the hero before the shroud
- * and Lifesteal: its ATK less DEF, cut by `cut` percent when parried. */
-export function struckDamage(attack: number, defense: number, cut: number) {
-  const damage = snap(Math.max(0, attack - defense));
+ * and Lifesteal: its ATK less DEF, multiplied by `multiplier` (an Assassin's
+ * critical strike's), then cut by `cut` percent when parried. */
+export function struckDamage(attack: number, defense: number, cut: number, multiplier = 1) {
+  const damage = multiplied(snap(Math.max(0, attack - defense)), multiplier);
   return cut ? snap((damage * (100 - cut)) / 100) : damage;
 }
 /** How many times its DEF an Armored enemy has (enemies/armored.ts). */
@@ -210,6 +211,11 @@ export function critAgainst(crit: CritRule | undefined, player: Player, enemy: E
 }
 /** What a strike with `applications` critical applications multiplies its damage past DEF by. */
 export const critMultiplier = (factor: number, applications: number) => (applications ? snap(1 + applications * (factor - 1)) : 1);
+/** An Assassin's critical rolls in one fight (enemies/assassin.ts): its
+ * `factor`, and how many applications of it the enemy's strike number
+ * `strike` (from 0) lands. Predictions leave them out, as they do the
+ * hero's chance crits; only a fight played out (`bout`) rolls them. */
+export type FoeCrits = { factor: number; applications: (strike: number) => number };
 /** The hero's critical rolls in one fight: the `factor` and how many
  * applications strike number `strike` (from 0, the hero's own) has, and
  * what the hero's first strike's ATK is multiplied by on top (`first`:
@@ -565,7 +571,7 @@ export const SPARK_MS = 1000;
  * struck side has left. Of an enemy's strike, the shroud takes what it can
  * (`shrouded`), and `damage` is what gets through to the hero. A strike
  * that would have felled the hero but revived it (`revived`) leaves it at
- * full HP. A critical hero strike carries the applications of the
+ * full HP. A critical strike (the hero's, or an Assassin's) carries the applications of the
  * critical factor it landed (`crit`), and one that heals the hero
  * (Lifesteal) the hero's HP after it (`heroHp`) and the HP it restored
  * (`healed`; in a summary round, what the round gave the hero net of the
@@ -610,13 +616,13 @@ export type Wings = { smites: boolean };
  * fell the hero and that no revival saves spends one of `sparks` (Phoenix
  * Spark's charges) instead, doing nothing, and the fight goes on once its
  * mark is over (`SPARK_MS`). A hero with Parry % parries every strike. */
-export function bout(player: Player, enemy: Enemy, revives?: Revival, crits?: Crits, wings?: Wings, sparks = 0): Bout {
+export function bout(player: Player, enemy: Enemy, revives?: Revival, crits?: Crits, wings?: Wings, sparks = 0, foeCrits?: FoeCrits): Bout {
   const ready = squaredUp(player, enemy), powered = ready.powered;
   ({ player, enemy } = ready);
   if (!breaksArmor(player, enemy) && heroHit(player, enemy) <= 0) return { strikes: [], duration: 0 };
   player = facing(player, enemy);
   const t = ready.opening ? openingMs(ready.opening) : 0;
-  const fight = play([], { player, enemy, revives, crits, powered, wings, sparks }, { enemyHp: enemy.hp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack: enemy.attack, t, ms: FIRST_STRIKE_MS, enemyStrikes: 0, heroStrikes: 0, enemyNext: strikesFirst(enemy), winged: false, sparked: 0, broken: enemy.broken ?? 0, tally: 0, amber: enemy.amber ?? 0, stun: enemy.stun ?? 0 });
+  const fight = play([], { player, enemy, revives, crits, powered, wings, sparks, foeCrits }, { enemyHp: enemy.hp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack: enemy.attack, t, ms: FIRST_STRIKE_MS, enemyStrikes: 0, heroStrikes: 0, enemyNext: strikesFirst(enemy), winged: false, sparked: 0, broken: enemy.broken ?? 0, tally: 0, amber: enemy.amber ?? 0, stun: enemy.stun ?? 0 });
   return ready.opening ? { ...fight, opening: { at: t, hp: enemy.hp, ...ready.opening } } : fight;
 }
 
@@ -634,11 +640,12 @@ type Blow = Omit<Strike, "start" | "at" | "end">;
 /** The two sides of a fight, and whether a strike that would fell the
  * hero revives it instead, the hero's critical strikes, whether Power
  * Strike doubles them (`powered`, already in the hero's ATK; `bout` sets it),
- * Angel Wings' charge, if ready, and Phoenix Spark's charges left. */
-export type Fighters = { player: Player; enemy: Enemy; revives?: Revival; crits?: Crits; powered?: boolean; wings?: Wings; sparks?: number };
+ * Angel Wings' charge, if ready, Phoenix Spark's charges left, and an
+ * Assassin's critical strikes. */
+export type Fighters = { player: Player; enemy: Enemy; revives?: Revival; crits?: Crits; powered?: boolean; wings?: Wings; sparks?: number; foeCrits?: FoeCrits };
 
 /** Plays a fight on from `state`, after the strikes already in `strikes`. */
-function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings, sparks = 0 }: Fighters, state: BoutState): Bout {
+function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings, sparks = 0, foeCrits }: Fighters, state: BoutState): Bout {
   const hit = heroHit(player, enemy), breaks = breaksArmor(player, enemy), thorn = thornDamage(player, enemy), slow = player.slowdown ?? 0, s = { ...state };
   // Each strike keeps its fields in the same order: its blow, its timing, then the HP left.
   const strike = ({ hp, ...blow }: Blow) => {
@@ -679,7 +686,7 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
       s.tally = next.tally;
       if (!next.acts) continue;
     }
-    const blow = enemyBlow(s, player, thorn, revives, wings, sparks);
+    const blow = enemyBlow(s, player, thorn, revives, wings, sparks, foeCrits);
     strike(blow);
     if (blow.revived) s.t += REVIVE_PAUSE_MS;
     if (blow.sparked) s.t += SPARK_MS;
@@ -695,11 +702,13 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
  * that would fell the hero may revive it at full HP (Revive, or else Angel
  * Wings, once, which may smite the enemy), or failing those, while the
  * fight has spent fewer than `sparks`, Phoenix Spark shrugs it off: it does
- * nothing at all. A strike the hero lives through costs the enemy `thorn` HP. */
-function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Revival, wings?: Wings, sparks = 0): Blow {
-  const cut = strikeCut(player), parried = parryCut(player) > 0;
+ * nothing at all. A strike the hero lives through costs the enemy `thorn` HP.
+ * An Assassin's critical strike (`foeCrits`) multiplies its damage past DEF
+ * first, so the shroud takes what it can of the whole of it. */
+function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Revival, wings?: Wings, sparks = 0, foeCrits?: FoeCrits): Blow {
+  const cut = strikeCut(player), parried = parryCut(player) > 0, applications = foeCrits?.applications(s.enemyStrikes) ?? 0, crit = applications ? { crit: applications } : {};
   // Amber Prison weakens its blows.
-  const struck = struckDamage(s.amber ? snap((s.attack * (100 - s.amber)) / 100) : s.attack, player.defense, cut), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
+  const struck = struckDamage(s.amber ? snap((s.attack * (100 - s.amber)) / 100) : s.attack, player.defense, cut, critMultiplier(foeCrits?.factor ?? 1, applications)), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
   // What gets past the shroud comes off the Aether Shield first.
   const onShield = s.shield > 0, shielded = Math.min(s.shield, rest), taken = snap(rest - shielded);
   // Phoenix Spark, once Revive's roll and Angel Wings have failed.
@@ -708,7 +717,7 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
     s.enemyStrikes++;
     const thorns = thorn && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
     if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
-    return { by: "enemy", damage: 0, sparked: true, ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), hp: s.heroHp };
+    return { by: "enemy", damage: 0, ...crit, sparked: true, ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), hp: s.heroHp };
   }
   s.shroud = snap(s.shroud - shrouded);
   s.shield = snap(s.shield - shielded);
@@ -722,7 +731,7 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
   s.enemyStrikes++;
   const thorns = thorn && s.heroHp && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
   if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
-  return { by: "enemy", damage: taken, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
+  return { by: "enemy", damage: taken, ...crit, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
 }
 
 /** The fight played on with the hero's stats changed mid-fight (training
@@ -800,9 +809,9 @@ function withStrike(round: Round, s: Strike, t: number): Round {
     const heroHp = s.heroHp ?? round.hero?.heroHp, enemy = s.heroHp !== undefined && round.enemy ? { ...round.enemy, hp: s.heroHp } : round.enemy;
     return { ...round, ...(enemy ? { enemy } : {}), hero: { by: "hero", damage: snap((round.hero?.damage ?? 0) + s.damage), ...(crit ? { crit } : {}), ...(round.hero?.superCrit || s.superCrit ? { superCrit: true as const } : {}), ...(s.broken ? { broken: s.broken } : {}), ...(heroHp !== undefined ? { heroHp } : {}), ...(healed ? { healed } : {}), hp: s.hp, ...at } };
   }
-  // A summary round shows no parries, only the damage they left.
-  const prev = round.enemy, shrouded = snap((prev?.shrouded ?? 0) + (s.shrouded ?? 0)), shielded = snap((prev?.shielded ?? 0) + (s.shielded ?? 0)), thorns = snap((prev?.thorns ?? 0) + (s.thorns ?? 0)), thornHp = s.thornHp ?? prev?.thornHp;
-  return { ...round, enemy: { by: "enemy", damage: snap((prev?.damage ?? 0) + s.damage), ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(prev?.shieldBroke || s.shieldBroke ? { shieldBroke: true as const } : {}), ...(s.revived ? { revived: true as const } : {}), ...(s.winged ? { winged: true as const } : {}), ...(s.smote ? { smote: true as const } : {}), ...(prev?.sparked || s.sparked ? { sparked: true as const } : {}), ...(thorns ? { thorns, thornHp } : {}), hp: s.hp, ...at } };
+  // A summary round shows no parries, only the damage they left, and the enemy's crits as the hero's.
+  const prev = round.enemy, crit = (prev?.crit ?? 0) + (s.crit ?? 0), shrouded = snap((prev?.shrouded ?? 0) + (s.shrouded ?? 0)), shielded = snap((prev?.shielded ?? 0) + (s.shielded ?? 0)), thorns = snap((prev?.thorns ?? 0) + (s.thorns ?? 0)), thornHp = s.thornHp ?? prev?.thornHp;
+  return { ...round, enemy: { by: "enemy", damage: snap((prev?.damage ?? 0) + s.damage), ...(crit ? { crit } : {}), ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(prev?.shieldBroke || s.shieldBroke ? { shieldBroke: true as const } : {}), ...(s.revived ? { revived: true as const } : {}), ...(s.winged ? { winged: true as const } : {}), ...(s.smote ? { smote: true as const } : {}), ...(prev?.sparked || s.sparked ? { sparked: true as const } : {}), ...(thorns ? { thorns, thornHp } : {}), hp: s.hp, ...at } };
 }
 
 /** The hero's HP once the fight is over, from `hp` at its start. */

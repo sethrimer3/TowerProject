@@ -2163,7 +2163,7 @@ export class Game {
     this.armed = null;
     this.bombed = { x, y, at: performance.now() };
     const { damage, applications, superCrit } = this.bombStrike(x, y, enemy);
-    this.gain(x, y, `−${wholeChange(Math.min(damage, enemy.hp))}`, null, undefined, "hit", superCrit ? "superCrit" : applications ? "crit" : undefined);
+    this.gain(x, y, `−${wholeChange(Math.min(damage, enemy.hp))}${superCrit ? "!" : ""}`, null, undefined, "hit", superCrit ? "superCrit" : applications ? "crit" : undefined);
     if (enemy.hp > damage) {
       this.world.wound?.(x, y, damage);
       this.message = `Bomb · ${this.enemyTitle(enemy)} −${wholeChange(damage)} HP`;

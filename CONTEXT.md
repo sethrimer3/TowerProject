@@ -275,10 +275,13 @@ How many enemies a floor should hold and the share of each strength and profile,
 _Avoid_: enemy budget, spawn rate, enemy quota
 
 **Enemy trait**:
-What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded and Armored so far, with Piercing and Enraged among the candidates. One enemy may carry several.
+What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded, Armored and Assassin so far, with Piercing and Enraged among the candidates. One enemy may carry several.
 
 **Armored enemy**:
 An enemy with twice its DEF, from Tower VI and Delve VI on; never a boss or Greater Boss.
+
+**Assassin**:
+An enemy whose strikes in a fight may be critical, from Tower VII and Delve VII on; never a boss or Greater Boss.
 _Avoid_: modifier, affix, enemy type (the profile and name already are)
 
 ### Fights

@@ -24,7 +24,7 @@ In landscape the board moves to the right, and the tabs or the hand to the left.
 **Battery saver**, under Settings, is off to begin with.
 On, the game turns black and white so a phone's screen lights as little as it can, and draws far fewer frames.
 The board becomes simple white pixel art on pure black, in the forest and inside a climb alike: walls are a thin line where they meet open ground, the forest's edge a row of pine trees, open ground a faint dot, and everything on it a small white sprite.
-Enemies grow, and gain horns, spikes, a skull or a crown, with their strength, and still wear their rank chevrons; small marks show a Ranged enemy (an arrow at the top right), a Fast one (chevrons at the bottom right), an Armored one (a shield at the right), an Aggroed one (an exclamation mark at the bottom left) and a stunned one.
+Enemies grow, and gain horns, spikes, a skull or a crown, with their strength, and still wear their rank chevrons; small marks show a Ranged enemy (an arrow at the top right), a Fast one (chevrons at the bottom right), an Armored one (a shield at the right), an Assassin (a red X at the bottom left), an Aggroed one (an exclamation mark at the bottom left) and a stunned one.
 With colour gone, keys and the locks they open share a shape: gold keys have a round bow, blue a square one and red a diamond, and each door shows the shape of every key it takes; a Steel Door shows rivets, a Wooden Door planks and a Heart Door a heart.
 A percent potion's liquid is a checker; a Supply Chest wears one star and an Equipment Chest two; a lit torch is a small flame in its tile's corner, a spent one grey.
 Damage numbers, rising rewards, marks and the other feedback still show, in grey.

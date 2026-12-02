@@ -190,6 +190,16 @@ function flyerInfo(e: Enemy, p: Player, gold: number) {
   return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${necroLine(e)}${familiarLines(e)}`;
 }
 
+/** An Assassin's critical strikes (enemies/assassin.ts): the chance each of
+ * its strikes has, the multiplier, and what a critical strike does to the
+ * hero (after DEF and a parry). Predictions leave them out. */
+function assassinLine(e: Enemy, p: Player) {
+  const a = e.assassin;
+  if (!a) return "";
+  const crit = struckDamage(e.attack, p.defense, strikeCut(p), a.factor), round = (n: number) => Math.round(n * 100) / 100;
+  return `<br><small>Assassin: each strike has a ${round(a.chance)}% chance to be critical, ×${round(a.factor)} damage (<span class="hit-hurt">-${popupStat(crit)}/crit</span>). The prediction leaves its crits out.</small>`;
+}
+
 /** What a Shielded enemy's bubble does to an enemy standing in it (enemies/shielded.ts). */
 const guardLine = (e: Enemy) => (e.guard ? `<br><small>Shielded: your strikes do ${e.guard}% less</small>` : "");
 
@@ -203,7 +213,7 @@ const DESCRIBE: Partial<Record<Kind, Describe>> = {
     const next = broken === undefined ? r : predict(p, { ...e, broken });
     return {
       title: enemyTitle(e, g.save.settings.legacyEnemies),
-      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
+      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + assassinLine(e, p) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
     };
   },
   wall: () => ({ title: "Wall", body: "Impassable obstacle." }),

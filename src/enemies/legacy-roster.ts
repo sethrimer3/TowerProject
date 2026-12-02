@@ -25,7 +25,7 @@ export const TOWER_ZONE_ENEMIES: readonly (readonly TowerEnemyDefinition[])[] = 
     { name: "Stone Warden", profile: "defenseHeavy" },
   ],
   [
-    { name: "Assassin", profile: "attackHeavy" },
+    { name: "Rogue", profile: "attackHeavy" },
     { name: "Skeleton", profile: "balanced" },
     { name: "Golem", profile: "defenseHeavy" },
   ],

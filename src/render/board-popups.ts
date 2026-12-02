@@ -329,7 +329,8 @@ export class BoardPopups {
    * `charge` (percent) above 0 wears a gold outline around its black one,
    * a faint one under `FULL_CHARGE`, as does a `pronounced` strike (a
    * full one: a Surprise Attack's first, a Power Strike's). A Super Critical
-   * hit's own edge takes the place of those. */
+   * hit's own edge takes the place of those, and a "!" follows its number.
+   * An Assassin's critical strike on the hero glows as the hero's crits do. */
   private raise(s: Strike, on: { x: number; y: number }, start: number, charge = 0) {
     const blocked = snap((s.shrouded ?? 0) + (s.shielded ?? 0));
     if (!this.shown.hitNumbers || (s.by === "enemy" && s.healed && !s.damage && !blocked)) return;
@@ -337,7 +338,7 @@ export class BoardPopups {
     if (blocked) this.numbers.push({ x: on.x - (both ? SHROUD_SPLIT : 0), y, start, text: popupAmount(blocked), color: s.shielded ? SHIELD_COLOR : SHROUD_COLOR });
     if (blocked && !s.damage) return;
     if (s.superCrit) {
-      this.numbers.push({ x: on.x, y, start, text: popupAmount(s.damage), color: SUPER_CRIT_COLOR, superCrit: true });
+      this.numbers.push({ x: on.x, y, start, text: `${popupAmount(s.damage)}!`, color: SUPER_CRIT_COLOR, superCrit: true });
       return;
     }
     this.numbers.push({ x: on.x + (both ? SHROUD_SPLIT : 0), y, start, text: popupAmount(s.damage), ...(s.crit ? { color: CRIT_COLOR, glow: CRIT_GLOW } : { color: s.by === "hero" ? DAMAGE_COLOR : HERO_DAMAGE_COLOR }), ...(s.pronounced ? { ring: CHARGED_RING } : charge > 0 ? { ring: charge < FULL_CHARGE ? FAINT_RING : CHARGED_RING } : {}) });
