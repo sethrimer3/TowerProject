@@ -169,7 +169,7 @@ Tapping the hero's own tile inside a run shows `heroEffects` (`ui/tile-info.ts`)
 `RunPurse.killGold` pays `VENOMOUS_GOLD` more.
 `tests/venomous.test.ts` covers it, `tests/threat-research.test.ts` the research.
 **Ensnaring enemies** (`src/enemies/ensnaring.ts`; `docs/ENEMY_SCHEDULE.md`): from the ninth tier, `ensnaringCells` marks any enemy but a boss or Greater Boss on its own tile roll (`ENSNARING_SALT`, `ensnaringShare`), right after `venomousCells` in both worlds, setting `Enemy.ensnaring` to its floor's `snareChance`.
-Its hits are counted as venom's are, and `Game.ensnare` rolls each on the Game's own `rng` (`snaresLanded`, the chance cut by Snare Chance research, `snareChanceCut`), adding a snare for each that lands (`addSnares`, its turns cut by Snare Duration research, `snareDurationCut`; both opened by Tower IX's floor 40 Goal) to `run.snare`.
+Its hits are counted as venom's are, and `Game.ensnare` rolls each on its own stream, `stream("snares")` (`snaresLanded`, the chance cut by Snare Chance research, `snareChanceCut`), adding a snare for each that lands (`addSnares`, its turns cut by Snare Duration research, `snareDurationCut`; both opened by Tower IX's floor 40 Goal) to `run.snare`.
 A `SnareStack` holds its turns left and count, alike snares sharing an entry; the save drops malformed ones.
 `playTurn` ticks them right after the venom (`tickSnares`).
 `Game.dashFor` takes the snares' tiles (`snaredDash`) off the Dash research's, gear's, Champion Status's and the Dash badge's tiles, down to 0, and then adds End Rush's on STAIRS, which they never touch; a Dash Combo starts only from a dash, so fewer dashes start fewer.

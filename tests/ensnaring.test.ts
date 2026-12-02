@@ -7,6 +7,7 @@ import { enemyTitle } from "../src/enemies/scaling.ts";
 import { ENEMY_GOLD, ENSNARING_GOLD } from "../src/economy/kill-pay.ts";
 import { World } from "../src/delve/world.ts";
 import { Game } from "../src/state.ts";
+import { withStream } from "../src/random.ts";
 import { decode, defaults } from "../src/save/save.ts";
 import { heroEffects, tileInfo } from "../src/ui/tile-info.ts";
 import { contentsFrom, type ContentPainters } from "../src/render/boards/themed-board.ts";
@@ -115,8 +116,8 @@ test("snares cut Dash down to none, and never End Rush", () => {
 });
 
 /** A Game whose hero stands at (0, 0) beside `enemy` at (1, 0). */
-function beside(enemy: Enemy, player: Partial<Player>, rng?: () => number) {
-  const g = new Game(defaults(), rng);
+function beside(enemy: Enemy, player: Partial<Player>) {
+  const g = new Game(defaults());
   g.save.themes = [];
   const w = g.world as RoomWorld;
   w.cells = new Map();
@@ -128,14 +129,14 @@ function beside(enemy: Enemy, player: Partial<Player>, rng?: () => number) {
 
 test("a strike of an Ensnaring enemy may snare the hero, even one that takes no HP", () => {
   // Three strikes to fell it, two replies, all stopped by DEF; every roll lands.
-  const g = beside(foe({ strength: "strong", attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 }, () => 0);
-  assert.ok(g.move(1, 0));
+  const g = beside(foe({ strength: "strong", attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 });
+  assert.ok(withStream("snares", () => 0, () => g.move(1, 0)));
   assert.equal(g.run.player.hp, 50, "no HP lost");
   assert.deepEqual(g.run.snare, [{ turns: SNARE_TURNS - 1, count: 2 }], "a turn has passed");
   assert.equal(g.snareShown?.count, 2);
   // Rolls that never land leave the hero free.
-  const missed = beside(foe({ attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 }, () => 0.99);
-  missed.move(1, 0);
+  const missed = beside(foe({ attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 });
+  withStream("snares", () => 0.99, () => missed.move(1, 0));
   assert.equal(missed.run.snare, undefined);
   assert.equal(missed.snareShown, null);
 });
@@ -148,9 +149,9 @@ test("an Ensnaring enemy pays 1 Gold more", () => {
 });
 
 test("Snare Duration research shortens each new snare, and the snares wear off", () => {
-  const g = beside(foe({ attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 }, () => 0);
+  const g = beside(foe({ attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 });
   g.save.archives.levels.snareDuration = 75;
-  g.move(1, 0);
+  withStream("snares", () => 0, () => g.move(1, 0));
   assert.deepEqual(g.run.snare, [{ turns: 49, count: 2 }]);
   for (let i = 0; i < 48; i++) assert.ok(g.move(0, i % 2 ? -1 : 1));
   assert.deepEqual(g.run.snare, [{ turns: 1, count: 2 }]);
@@ -186,4 +187,11 @@ test("every Game theme's board wears the boot, over the enemy's own art", () => 
   contentsFrom(painters)(canvas, { kind: "enemy", enemy: foe({ ensnaring: 10 }) }, 0, 0, 0);
   assert.equal(drew[0], "enemy");
   assert.ok(drew.length > 2 && drew.slice(1).every((d) => d === "mark"));
+});
+
+test("snare rolls draw from their own stream, leaving the game stream alone", () => {
+  const drawn: string[] = [];
+  const g = beside(foe({ attack: 5, ensnaring: 10 }), { attack: 10, defense: 50, hp: 50, maxHp: 50 });
+  withStream("game", () => (drawn.push("game"), 0.5), () => withStream("snares", () => (drawn.push("snares"), 0), () => g.move(1, 0)));
+  assert.deepEqual(drawn, ["snares", "snares"], "one roll a hit, none from the game stream");
 });

@@ -5,7 +5,7 @@
  * a snare that cuts the hero's Dash by `SNARE_TILES` tile for `SNARE_TURNS`
  * turns. Snares add up, down to no Dash at all; End Rush's tiles are left
  * alone. Each tile's roll is a fixed number of the run seed, the floor and
- * the tile (`ENSNARING_SALT`); whether a hit snares is the game's own roll.
+ * the tile (`ENSNARING_SALT`); whether a hit snares is a roll of its own stream (`stream("snares")`).
  * The research Snare Chance and Snare Duration (opened by Tower IX's floor 40
  * Goal) cut each hit's chance and each new snare's turns. */
 import type { Tile } from "../entities.ts";

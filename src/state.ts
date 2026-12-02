@@ -1482,11 +1482,11 @@ export class Game {
   /** `hits` hits of the Ensnaring `enemy` reached the hero at `at`
    * (performance time): each may snare it, by the enemy's chance cut by Snare
    * Chance research, for turns cut by Snare Duration research. Snares
-   * taken show as a boot over the hero. */
+   * taken show as a boot over the hero. Each hit rolls on the `snares` stream. */
   private ensnare(enemy: Enemy | undefined, hits: number, at = performance.now()) {
     if (!enemy?.ensnaring || hits <= 0) return;
     const archives = this.save.archives, cut = { chance: researched(archives, "snareChanceCut"), duration: researched(archives, "snareDurationCut") };
-    const landed = snaresLanded(enemy.ensnaring, hits, cut, this.rng);
+    const landed = snaresLanded(enemy.ensnaring, hits, cut, stream("snares"));
     if (!landed) return;
     const snare = addSnares(this.run.snare, landed, cut);
     if (!snare.length) return;
