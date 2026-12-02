@@ -1,4 +1,5 @@
 import { ProvingGroundsDialog } from "./ui/proving-grounds-dialog.ts";
+import { CaravanJourney } from "./ui/caravan-journey.ts";
 import { enterFromMausoleum } from "./ui/catacombs-entry.ts";
 import { CatacombView } from "./ui/catacomb-view.ts";
 import { USED_PROVISIONS } from "./economy/provisions.ts";
@@ -266,6 +267,11 @@ function pageSounds() {
 function update() {
   wakeFrames();
   provingGrounds.check();
+  if (game.caravanJourney) {
+    // The first crossing to the Sunken Sands: the caravan's journey plays once.
+    game.caravanJourney = false;
+    new CaravanJourney(game.save.settings.reduceMotion);
+  }
   const shown=shownGame();
   renderPortrait();
   followMode();

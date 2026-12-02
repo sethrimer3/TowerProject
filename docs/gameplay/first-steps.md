@@ -64,6 +64,8 @@ Close the dialogue with Farewell or Escape; it does not repeat while you continu
 Follow the path east to return to Tower I, or use the right arrow.
 Reloading at the lake or on the dock restores your location.
 Tower II stands far from the forest, in the Sunken Sands: open sand round a sandstone tower half buried in drifts, with the caravan that brought you resting by the west road, a ruined gate over the path, a sunken temple, an obelisk, columns, a giant stone head, an old well and dunes.
+The first time you travel there from Tower I, you see the caravan's journey: forest gives way to scrub and dunes over a starry night.
+A tap skips it, and it never plays again.
 Its ground has rolling dunes: by day they cast short shadows down and to the right, and on an evening the low sun throws long shadows east from every ruin and the tower.
 It never rains there; the weather is sunny, a long evening, or cloudy, when nothing casts a shadow.
 Your hero leaves footprints on the sand, though not on the old road; the wind fills each one in over about a minute.

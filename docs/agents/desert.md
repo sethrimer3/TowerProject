@@ -33,7 +33,14 @@ Crossing from Tower I or back sets a message about the long way between them.
 `tools/prepare-desert-sprites.py` (Python + Pillow) draws every desert PNG in `public/assets/style/` and its review sheets in `test-results/desert/`, and checks sizes, palette, binary alpha and orthogonal silhouettes; `DESERT_SPRITES` in `src/sprites/desert.ts` lists them.
 `desert-tower-base` is the forest tower's masonry recut in the sandstone palette with drifts heaped against its walls.
 Rebuild with the script, then `npm run sprites:atlas`.
-The caravan that brought the hero (`caravan-mule`, `caravan-wagon`, `caravan-driver`) rests by the west road as pieces; the journey strips (`journey-*`) are drawn but not yet used.
+The caravan that brought the hero (`caravan-mule`, `caravan-wagon`, `caravan-driver`) rests by the west road as pieces.
+
+## The caravan's journey
+
+The first crossing from Tower I to Tower II (`Game.travelForest`, direction 1) sets `save.tutorials.caravan` and raises `Game.caravanJourney` (not saved); `main.ts` clears it and opens `CaravanJourney` (`src/ui/caravan-journey.ts`).
+The scene is a 256×144 pixel canvas over the board: the `journey-forest`, `journey-scrub` and `journey-dunes` strips scroll under the rolling `journey-caravan-0/1` while the sky steps from dusk through a starry night to dawn (`skyAt`, `starsAt`, `landAt`).
+It runs six seconds on the clock, fades in and out, and a tap or key skips it; Reduce motion shows a still in the dunes.
+It never plays again, on the way back or on later crossings; `tests/desert.test.ts` covers both.
 
 ## Tests
 
