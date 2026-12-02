@@ -25,6 +25,7 @@ import { firstLevelOf } from "../cards/rarity.ts";
 /** The settings on the page, in order; each control comes from its row in
  * SETTINGS. */
 const PAGE = [
+  "heroSkin",
   "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
   "infoDisplay", "cinematic", "cinematicIdle", "cinematicGems",
 ] as const satisfies readonly SettingKey[];
@@ -100,6 +101,7 @@ const shownOf = (keys: readonly PageKey[], save: Save) =>
 
 /** What a change does once written, beyond saving. */
 const AFTER: Partial<Record<PageKey, (ctx: AppContext, overlay: BoardOverlay, s: Settings) => void>> = {
+  heroSkin: (ctx) => ctx.update(),
   experimentalAtlas: (ctx) => { ctx.save(); location.reload(); },
   legacyBorders: (ctx) => { applyUiTheme(ctx.game.save); ctx.save(); ctx.update(); },
   reduceMotion: (ctx) => applyUiTheme(ctx.game.save),

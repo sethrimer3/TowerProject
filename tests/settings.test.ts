@@ -76,6 +76,13 @@ test("legacy borders are opt-in and survive saving without changing other visual
   assert.deepEqual(decode(JSON.stringify(s)).settings, s.settings);
 });
 
+test("hero skins survive saves and older or invalid values use the original", () => {
+  assert.equal(decoded({}).heroSkin, "classic");
+  assert.equal(decoded({ heroSkin: "woman" }).heroSkin, "woman");
+  assert.equal(decoded({ heroSkin: "androgynous" }).heroSkin, "androgynous");
+  assert.equal(decoded({ heroSkin: "missing" }).heroSkin, "classic");
+});
+
 test("Sound is the master switch: off, it keeps the five kinds' own values for when it is back on", () => {
   const raw = JSON.parse(JSON.stringify(defaults()));
   raw.settings.sound = false;

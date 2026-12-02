@@ -4907,6 +4907,101 @@
       "file": "desert-tower-base.png",
       "width": 216,
       "height": 216
+    },
+    "hero-portrait-classic": {
+      "file": "hero-portrait-classic.png",
+      "width": 24,
+      "height": 24
+    },
+    "hero-portrait-woman": {
+      "file": "hero-portrait-woman.png",
+      "width": 24,
+      "height": 24
+    },
+    "hero-woman-down": {
+      "file": "hero-woman-down.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-woman-down": {
+      "file": "ambient-hero-woman-down.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-woman-up": {
+      "file": "hero-woman-up.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-woman-up": {
+      "file": "ambient-hero-woman-up.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-woman-left": {
+      "file": "hero-woman-left.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-woman-left": {
+      "file": "ambient-hero-woman-left.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-woman-right": {
+      "file": "hero-woman-right.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-woman-right": {
+      "file": "ambient-hero-woman-right.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-portrait-androgynous": {
+      "file": "hero-portrait-androgynous.png",
+      "width": 24,
+      "height": 24
+    },
+    "hero-androgynous-down": {
+      "file": "hero-androgynous-down.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-androgynous-down": {
+      "file": "ambient-hero-androgynous-down.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-androgynous-up": {
+      "file": "hero-androgynous-up.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-androgynous-up": {
+      "file": "ambient-hero-androgynous-up.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-androgynous-left": {
+      "file": "hero-androgynous-left.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-androgynous-left": {
+      "file": "ambient-hero-androgynous-left.png",
+      "width": 96,
+      "height": 24
+    },
+    "hero-androgynous-right": {
+      "file": "hero-androgynous-right.png",
+      "width": 24,
+      "height": 24
+    },
+    "ambient-hero-androgynous-right": {
+      "file": "ambient-hero-androgynous-right.png",
+      "width": 96,
+      "height": 24
     }
   }
 }

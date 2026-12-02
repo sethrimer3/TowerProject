@@ -605,10 +605,17 @@ export function decode(raw: string | null): Save {
   return d;
 }
 export function load(): Save {
+  return loadProfile().save;
+}
+/** Recovery can turn off the atlas before a new profile has chosen a hero. */
+export const FIRST_PROFILE_WITHOUT_ATLAS = JSON.stringify({ settings: { experimentalAtlas: false }, heroChoicePending: true });
+/** An absent save needs a hero choice. A legacy save keeps the original hero. */
+export function loadProfile(): { save: Save; isNew: boolean } {
   try {
-    return decode(localStorage.getItem(SAVE_KEY));
+    const raw = localStorage.getItem(SAVE_KEY);
+    return { save: decode(raw), isNew: raw === null || raw === FIRST_PROFILE_WITHOUT_ATLAS };
   } catch {
-    return defaults();
+    return { save: defaults(), isNew: true };
   }
 }
 export function persist(save: Save): boolean {

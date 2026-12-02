@@ -239,7 +239,7 @@ export class Renderer {
         withinOpenTiles(f, () => drawFlyers(f, this.game.run.player, this.game.mode === "delve" ? this.game.world.width : 0, (c, t, x, y) => this.tile(c, f, t, x, y, 1), false));
       }
     }
-    this.echoes.draw(f, themed ? (c, facing) => themed.hero(c, facing) : (c) => paintHero(c, f.heroFacing));
+    this.echoes.draw(f, themed ? (c, facing) => themed.hero(c, facing) : (c) => paintHero(c, f.heroFacing, 0, true, f.look.heroSkin));
     if (!f.look.outside) drawBoostGlow(f, this.boosts);
     if (!f.look.outside) drawShieldBubble(f, { up: this.game.fights.shownShield(now) > 0, brokeAt: this.game.fights.shieldBrokeAt, formedAt: this.game.shieldFormedAt });
     this.drawOverlays(f);
@@ -423,7 +423,7 @@ export class Renderer {
       wallOutlines: () => this.drawWallOutlines(f),
       // Only while the hero has just reached a new floor.
       halo: POSITION_HALOS_ENABLED && f.now - this.arrived < ARRIVAL_GLOW_MS ? (ctx) => this.drawArrivalGlow(ctx, f.now) : undefined,
-      hero: (ctx) => paintHero(ctx, f.heroFacing, f.heroIdleFrame),
+      hero: (ctx) => paintHero(ctx, f.heroFacing, f.heroIdleFrame, true, f.look.heroSkin),
       foreground: () => {
         const bounds = decor && this.decor.foregroundBounds(decor);
         return bounds ? { bounds, draw: (ctx) => this.decor.drawForeground(ctx, decor!) } : null;
@@ -765,8 +765,11 @@ export class Renderer {
           this.drawTorchSprite(c, f, t);
         },
       })),
-      hero: { x: this.playerX, y: this.playerY, frame: animated ? `${f.heroFacing.dx},${f.heroFacing.dy}:${f.heroIdleFrame}` : undefined,
-        paint: (c) => paintHero(c, f.heroFacing, f.heroIdleFrame) },
+      hero: { x: this.playerX, y: this.playerY,
+        frame: f.look.heroSkin && f.look.heroSkin !== "classic"
+          ? `${f.look.heroSkin}:${f.heroFacing.dx},${f.heroFacing.dy}:${f.heroIdleFrame}`
+          : animated ? `${f.heroFacing.dx},${f.heroFacing.dy}:${f.heroIdleFrame}` : undefined,
+        paint: (c) => paintHero(c, f.heroFacing, f.heroIdleFrame, true, f.look.heroSkin) },
     };
   }
   /** Each enemy's ground shadow, at the spot it is drawn (a lunge carries it). */
@@ -833,7 +836,7 @@ export class Renderer {
       c.setTransform(m);
       // Walking in, the hero darkens as it steps into the arch.
       if (walkIn) c.filter = `brightness(${1 - 0.6 * Math.min(1, Math.max(0, f.playerY - (walkIn.y - 1)))})`;
-      paintHero(c, f.heroFacing, f.heroIdleFrame);
+      paintHero(c, f.heroFacing, f.heroIdleFrame, true, f.look.heroSkin);
       c.restore();
     }
     if (this.decorOn) this.drawForestGrass(f, "front");
@@ -1130,6 +1133,7 @@ export class Renderer {
       reduceMotion: g.save.settings.reduceMotion,
       styledSprites: !!g.run.outside || usesGameSprites(g.save),
       spriteAnimations: usesGameSprites(g.save) && g.save.settings.spriteAnimations,
+      heroSkin: g.save.settings.heroSkin,
       legacyEnemies: g.save.settings.legacyEnemies,
       squareDoors: usesGameSprites(g.save) && g.save.settings.squareDoors,
       themed: battery ? BATTERY_BOARD : g.run.outside ? null : this.themed,

@@ -43,6 +43,11 @@ Both pools use the standard torch flicker and hold steady with Reduce motion.
 Each torch's tongues are its own, from a hash of its tile; Reduce motion holds the fire still.
 The water reflection style key includes both options so warmed snapshots refresh immediately on a toggle.
 `sprites/animations.ts` adds native PNG potion bubbles, rare key glints, four-direction hero idle frames and the skull-and-crossbones death strip.
+`sprites/hero-skins.ts` maps the three hero skins to their portraits and directional art.
+`python3 tools/prepare-hero-skins.py` exports the native Woman and Androgynous bodies, their fixed-foot idle frames and the three selection portraits from the shared palette.
+Classic gameplay, outdoors and the Proving Grounds draw the chosen skin.
+The hero's shadow and reflection cache keys include its skin so changing it refreshes the warmed image.
+Alternate board themes and Battery saver keep their own board figures, and the Catacombs keep the Magician.
 Ambient motion requires the effective Classic Game kit, Animations on and Reduce motion off; potion/key bodies stay static and lifted reward icons omit their ambient overlays.
 Coordinate-phased potion windows last 900 milliseconds every 4.2 seconds; key glints last 600 milliseconds every 22–36 seconds, with no gameplay RNG draws or saved animation state.
 `HeroIdleAnimation`, owned by the Renderer, waits 700 milliseconds after the living hero stops and then selects slow torso/inner-cape frames, resetting on movement, queued routes, combat, facing, board identity or settings changes.

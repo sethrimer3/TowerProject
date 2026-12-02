@@ -28,7 +28,9 @@ import { drawKit, onSpritesLoaded } from "./sprites/kit.ts";
 import { onSpriteFontLoaded } from "./sprites/font.ts";
 import { gameLook } from "./theme-collection.ts";
 import { themedBoardOf } from "./render/boards/themed-boards.ts";
-import { load, persist } from "./save/save.ts";
+import { loadProfile, persist } from "./save/save.ts";
+import { chooseFirstHero } from "./ui/hero-picker.ts";
+import { heroPortraitId } from "./sprites/hero-skins.ts";
 import { stampProfile } from "./save/profile.ts";
 import { Game } from "./state.ts";
 import { Renderer } from "./render/rendering.ts";
@@ -101,7 +103,9 @@ import { dropGold } from "./ui/gold-drop.ts";
 buildShell(document.querySelector<HTMLDivElement>("#app")!);
 // Every dropdown, on any page or dialog, is the game's own (game-select.ts).
 drawSelectsUnder(document.querySelector<HTMLDivElement>("#app")!);
-const game = new Game(load());
+const profile = loadProfile();
+const game = new Game(profile.save);
+let choosingFirstHero = profile.isNew;
 // A new profile (or one from before profiles kept the date) is made now.
 stampProfile(game.save, game.clock());
 // The time since the app was last open is time offline, before anything
@@ -130,7 +134,12 @@ window.addEventListener("resize", () => renderVitals(shownGame()));
 function renderPortrait() {
   const portraitCtx = (document.querySelector("#portrait-sprite") as HTMLCanvasElement).getContext("2d")!;
   portraitCtx.clearRect(0, 0, 24, 24);
-  const themed = game.save.settings.batterySaver ? BATTERY_BOARD : themedBoardOf(gameLook(game.save));
+  const { heroSkin, batterySaver } = game.save.settings;
+  if (!batterySaver && heroSkin !== "classic" && !catacombView.active) {
+    drawKit(portraitCtx, heroPortraitId(heroSkin));
+    return;
+  }
+  const themed = batterySaver ? BATTERY_BOARD : themedBoardOf(gameLook(game.save));
   if (themed) {
     portraitCtx.save();
     themed.hero(portraitCtx, game.facing);
@@ -139,8 +148,6 @@ function renderPortrait() {
   }
   drawKit(portraitCtx, "hero-down");
 }
-renderPortrait();
-onSpritesLoaded(renderPortrait);
 let tab: Tab = "tower";
 const modal = el("modal") as HTMLDialogElement;
 const ctx: AppContext = {
@@ -238,6 +245,7 @@ const researchToasts = new ResearchToasts(() => game.save.settings.reduceMotion)
 /** Saves; `seen` (while the page shows) marks the app open now, so a
  * restart counts the time offline from here. */
 function save(seen = !document.hidden) {
+  if (choosingFirstHero) return;
   if (seen) game.save.offline.seenAt = game.clock();
   if (!persist(game.save))
     game.message = "Storage unavailable. Progress is kept for this session only.";
@@ -816,6 +824,7 @@ installDebugHooks(
 // Start on the Tower board: stats showing, currencies (for the Upgrades, Deck and Gear pages) hidden.
 el("stats").toggleAttribute("hidden", false);
 el("currencies").toggleAttribute("hidden", true);
+onSpritesLoaded(renderPortrait);
 renderBoardHeading(game, overlay);
 game.missions.refresh();
 game.events.refresh();
@@ -825,6 +834,17 @@ export function startGame() {
   renderVitals(game);
   renderHandMore();
   renderer.draw(performance.now());
+  if (choosingFirstHero) {
+    chooseFirstHero(modal, (skin) => {
+      game.save.settings.heroSkin = skin;
+      choosingFirstHero = false;
+      update();
+      beginPlay();
+    });
+  } else beginPlay();
+}
+
+function beginPlay() {
   loop.start();
   if (offlineGrant) offerOfflineGold();
   void refreshTournament();

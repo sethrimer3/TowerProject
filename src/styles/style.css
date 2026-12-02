@@ -6259,3 +6259,26 @@ html.catacombs nav .catacomb-tabs button { display: flex; flex-direction: row; g
 /* Debug mode's overlay (debug/debug-stats.ts): under the FPS counter at the top right, never in the way of a tap. */
 #debug-overlay { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 24px); right: calc(env(safe-area-inset-right, 0px) + 4px); z-index: 20000; margin: 0; padding: 3px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); color: #d8f5c8; font: 10px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre; pointer-events: none; text-align: left; }
 #debug-overlay[hidden] { display: none; }
+
+.hero-picker-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+html body .hero-picker-options button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 116px;
+  padding: 6px 2px 9px;
+  font-size: clamp(9px, 2.8vw, 12px);
+  overflow-wrap: anywhere;
+}
+.hero-picker-options canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.hero-picker-portrait { width: 48px; height: 48px; }
+.hero-picker-body { width: 24px; height: 24px; }

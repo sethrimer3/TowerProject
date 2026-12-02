@@ -30,6 +30,9 @@ What the run finds for good sits beside the run in the mode's slice, `runFinds` 
 The run decoder drops malformed notes (`validNotes`) and `decodeFinds` reads the finds; kills, chests, XP, Gold and the run's currency come from what the run already kept.
 `tests/run-notes.test.ts` covers them.
 Player settings are the exception: each is one row in `SETTINGS` (`src/save/settings.ts`: its default, the values a save may hold, and its control on the Settings page), from which the `Settings` type, the defaults and the decoder all come, so every setting is always present and readers never re-default it.
+`heroSkin` defaults to Original on existing saves and is included in profile exports.
+`loadProfile` distinguishes a new profile from an old save, including a new profile whose loading recovery disabled the atlas.
+On first launch the app waits to save or start the game loop until the player chooses a hero, so reloading before the choice brings it back.
 `legacyEnemies` defaults false and restores the former ordinary Tower/Delve enemy names and Classic sprites when enabled; it changes presentation only, so existing maps, combat, progression and drops need no migration.
 `legacyHighlight` defaults false and shows the tapped tile's old glowing box in place of its traced outline; adding it moved the save-decode corpus.
 Rows are in saved key order; the page lists its own order.

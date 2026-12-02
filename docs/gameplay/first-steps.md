@@ -1,5 +1,11 @@
 # First steps
 
+Choose an adventurer when you start a new profile.
+Original, Woman and Androgynous are all available from the start.
+Change the appearance anytime under **Hero skin** in Visual Settings.
+Your choice is cosmetic and follows you through the Tower, Delve, outdoors and the Proving Grounds.
+Alternate Game Themes keep their own board art.
+
 ## Interface sprites
 
 The game uses matching pixel-art controls, icons, cards, heroes, enemies, pickups, terrain, buildings and dungeon decorations by default.

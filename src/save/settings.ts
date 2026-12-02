@@ -1,4 +1,5 @@
 import type { SoundKind } from "../sound.ts";
+import { HERO_SKINS } from "../sprites/hero-skins.ts";
 /** A setting that is on or off. */
 type Toggle = { kind: "toggle"; default: boolean; page?: { id: string; label: string; invert?: true } };
 /** A setting that is one of a fixed list of values, each with its label. */
@@ -20,6 +21,7 @@ export const SETTINGS = {
    * place of their traced looks (ui/board-overlay.ts, render/route-path.ts). */
   legacyHighlight: { kind: "toggle", default: false, page: { id: "legacy-highlight", label: "Legacy highlight and path" } },
   spriteAnimations: { kind: "toggle", default: false, page: { id: "sprite-animations", label: "Animations" } },
+  heroSkin: { kind: "choice", default: "classic", choices: HERO_SKINS, page: { id: "hero-skin", label: "Hero skin" } },
   squareDoors: { kind: "toggle", default: false, page: { id: "square-doors", label: "Square doors" } },
   /** The Settings page's Sounds section: each kind of sound on or off on its
    * own (`SoundKind`, sound.ts, ambience.ts; `SOUND_SETTINGS`): what

@@ -12,6 +12,7 @@ import { dungeonDetail } from "./dungeon-details.ts";
 import { drawAnimatedTorch, drawSquareDoor } from "../sprites/options.ts";
 import { paintLitTorch } from "./torch-fire.ts";
 import { drawPickupAnimation, drawSpriteFrame } from "../sprites/animations.ts";
+import { heroBodyId, heroIdleId, type HeroSkin } from "../sprites/hero-skins.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
 import { environmentPixels } from "../sprites/environment.ts";
 import { paintShadowRows, shadowRows } from "./enemy-shadow.ts";
@@ -35,6 +36,7 @@ export type BoardLook = {
   roads?: Roads;
   styledSprites?: boolean;
   spriteAnimations?: boolean;
+  heroSkin?: HeroSkin;
   squareDoors?: boolean;
   legacyEnemies?: boolean;
   reduceMotion: boolean;
@@ -328,11 +330,11 @@ function square(size: number) {
 }
 
 /** The hero with its grounding shadow and outline. */
-export function paintHero(c: CanvasRenderingContext2D, facing = { dx: 0, dy: -1 }, idleFrame = 0, outline = true) {
+export function paintHero(c: CanvasRenderingContext2D, facing = { dx: 0, dy: -1 }, idleFrame = 0, outline = true, skin: HeroSkin = "classic") {
   const direction = facing.dx > 0 ? "right" : facing.dx < 0 ? "left" : facing.dy > 0 ? "up" : "down";
-  if (outline) drawPixelOutline(c, `hero-${direction}`, "blue");
-  if (idleFrame) drawSpriteFrame(c, `ambient-hero-${direction}`, idleFrame);
-  else drawKit(c, `hero-${direction}`);
+  const body = heroBodyId(skin, direction);
+  if (outline) drawPixelOutline(c, body, "blue");
+  if (!idleFrame || !drawSpriteFrame(c, heroIdleId(skin, direction), idleFrame)) drawKit(c, body);
 }
 
 /** The torch on its tile, in tile space: the sprite's stand and bowl with a

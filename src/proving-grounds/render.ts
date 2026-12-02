@@ -1,3 +1,4 @@
+import type { HeroSkin } from "../sprites/hero-skins.ts";
 import { paintContents, paintHero, paintTile, paintTorch, type BoardLook } from "../render/tile-painters.ts";
 import { sprite } from "../sprites/pixel-sprite.ts";
 import { drawCrates } from "../render/decor/decor-sprites.ts";
@@ -73,7 +74,7 @@ export class TrialRenderer {
   get settled(){return this.camera.settled;}
   tileAt(s:TrialState,u:number,v:number){return this.camera.tileAt(s,u,v);}
   draw(s: TrialState, now: number, firedAt: number, reduceMotion: boolean,
-    options: {styledSprites?:boolean;spriteAnimations?:boolean;destination?:{x:number;y:number}|null;transition?:TrialTransition;pathAhead?:readonly {dx:number;dy:number}[];hidden?:{ricochet:boolean;thunderbolt:boolean;lifespring:boolean;phantasm:boolean;necro:boolean;voidwell?:boolean};phantasmAlpha?:number;
+    options: {styledSprites?:boolean;spriteAnimations?:boolean;heroSkin?:HeroSkin;destination?:{x:number;y:number}|null;transition?:TrialTransition;pathAhead?:readonly {dx:number;dy:number}[];hidden?:{ricochet:boolean;thunderbolt:boolean;lifespring:boolean;phantasm:boolean;necro:boolean;voidwell?:boolean};phantasmAlpha?:number;
       /** The Settings rows a run's numbers and bars obey. */
       shown?:{hitNumbers:boolean;hpGains:boolean;enemyBars:boolean}} = {}) {
     this.camera.update(s,now,reduceMotion,options.transition,options.pathAhead);
@@ -185,10 +186,10 @@ export class TrialRenderer {
     const leaning=(x:number,y:number)=>lean.foe && lean.foe.x===x && lean.foe.y===y ? lean.foe : {dx:0,dy:0};
     const foeTile=(x:number,y:number,draw:()=>void)=>{const l=leaning(x,y);tile(x+l.dx,y+l.dy,draw);};
     const heroDrawX = hero.x + lean.hero.dx, heroDrawY = hero.y + lean.hero.dy;
-    tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle));
+    tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle,true,options.heroSkin));
     if (s.room === "arena") {
       if(dark) {
-        (this.umbral ??= new UmbralView()).draw({c,s,now,reduceMotion,firedAt,px,py,hero,drawHero:()=>tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle))});
+        (this.umbral ??= new UmbralView()).draw({c,s,now,reduceMotion,firedAt,px,py,hero,drawHero:()=>tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle,true,options.heroSkin))});
         floorFields();
       } else if(!s.keymaster && !s.bossVariant) {
         const d=this.darkness.getContext("2d")!;
@@ -220,7 +221,7 @@ export class TrialRenderer {
         c.drawImage(this.darkness,0,0);
         if(unlit)floorFields();
         // Keep the player readable without lighting a circle of floor.
-        if(!POSITION_HALOS_ENABLED) tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle));
+        if(!POSITION_HALOS_ENABLED) tile(heroDrawX,heroDrawY,()=>paintHero(c,this.facing,idle,true,options.heroSkin));
       }
       // Cracks persist for the whole attempt; their heat subsides over 30 turns.
       for(const [k,step] of Object.entries(s.scorches)) {

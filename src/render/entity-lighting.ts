@@ -175,7 +175,7 @@ export class EntityLighting {
 
   /** Items and enemies in view, then the hero. */
   private casters(f: FrameContext): Caster[] {
-    const { reduceMotion, styledSprites, squareDoors, legacyEnemies } = f.look;
+    const { reduceMotion, styledSprites, squareDoors, legacyEnemies, heroSkin } = f.look;
     const casters: Caster[] = [];
     forEachViewTile(f, (x, y) => {
       const t = f.world.tile(x, y);
@@ -189,8 +189,8 @@ export class EntityLighting {
       });
     });
     casters.push({
-      x: f.playerX, y: f.playerY, key: `hero${styledSprites ? `|kit|${f.heroFacing.dx},${f.heroFacing.dy}` : ""}`,
-      draw: (c) => paintHero(c, f.heroFacing, 0, false),
+      x: f.playerX, y: f.playerY, key: `hero${styledSprites ? `|kit|${f.heroFacing.dx},${f.heroFacing.dy}` : ""}${heroSkin && heroSkin !== "classic" ? `|${heroSkin}` : ""}`,
+      draw: (c) => paintHero(c, f.heroFacing, 0, false, heroSkin),
       hero: true,
     });
     return casters;

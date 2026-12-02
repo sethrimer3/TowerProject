@@ -66,10 +66,14 @@ async function boot() {
     try {
       let save;
       try { save = JSON.parse(localStorage.getItem("towerdelve.v1") ?? "null"); } catch { /* Recover an unreadable profile through defaults. */ }
-      if (!save || typeof save !== "object" || Array.isArray(save)) save = (await import("./save/save.ts")).defaults();
-      if (!save.settings || typeof save.settings !== "object") save.settings = {};
-      save.settings.experimentalAtlas = false;
-      localStorage.setItem("towerdelve.v1", JSON.stringify(save));
+      if (!save || typeof save !== "object" || Array.isArray(save)) {
+        const { FIRST_PROFILE_WITHOUT_ATLAS } = await import("./save/save.ts");
+        localStorage.setItem("towerdelve.v1", FIRST_PROFILE_WITHOUT_ATLAS);
+      } else {
+        if (!save.settings || typeof save.settings !== "object") save.settings = {};
+        save.settings.experimentalAtlas = false;
+        localStorage.setItem("towerdelve.v1", JSON.stringify(save));
+      }
       await reloadIfAnswering();
     } catch { message.textContent = "Unable to change settings. Allow storage and retry."; }
   };
