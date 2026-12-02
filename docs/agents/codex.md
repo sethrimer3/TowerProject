@@ -27,7 +27,7 @@ The Story category (`story` in codex.ts) tells the tale a chapter a section: a s
 `storyChapters` lists the chapters in order, each with whether it is told; any chapter told opens the tab, and Access to Everything tells them all.
 Its Intro (`STORY_INTRO`) is told once the first Tower climb has ended (`tutorials.chamber`), its Training chapter (`STORY_TRAINING`) once the Trainers skill is owned, and its Archives chapter (`STORY_ARCHIVES`) once the Archives skill is.
 Its Tower II chapter (`STORY_TOWER_TWO`) is told once Tower II has been entered (`tutorials.towerTwo`, set by `Game.enterFromOutside` for a run in tier 2 or above that isn't a preview, or a floor completed there).
-Its Catacombs chapter (`STORY_CATACOMBS`) is told once the Catacombs open (`catacombsOpen`), its Blacksmith chapter (`STORY_BLACKSMITH`) once Equipment is unlocked (`equipment.unlocked`), and its Tournament chapter (`STORY_TOURNAMENT`) once the Tournament is (`CodexSource.tournament`).
+Its Blacksmith chapter (`STORY_BLACKSMITH`) is told once Equipment is unlocked (`equipment.unlocked`), its Tournament chapter (`STORY_TOURNAMENT`) once the Tournament is (`CodexSource.tournament`), and its Catacombs chapter (`STORY_CATACOMBS`), last, once the Catacombs open (`catacombsOpen`).
 Its tab wears a Lore Fragment's clay tablet (the `cell` kit icon).
 The adventurer's thoughts are set in italics (`thought`, an `<em>`) in every chapter.
 

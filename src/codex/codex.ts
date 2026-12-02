@@ -334,8 +334,8 @@ export const STORY_TOURNAMENT: readonly string[] = [
  * once the first Tower climb has ended (`tutorials.chamber`), Training once
  * the Trainers skill is owned, the Archives once the Archives skill is,
  * Tower II once it has been entered (`tutorials.towerTwo`, or a floor
- * climbed there), the Catacombs once they open, the Blacksmith once
- * Equipment is unlocked, and the Tournament once it is. */
+ * climbed there), the Blacksmith once Equipment is unlocked, the
+ * Tournament once it is, and the Catacombs once they open. */
 function storyChapters(src: CodexSource): [boolean, CodexSection][] {
   const s = src.save;
   const chapter = (id: string, title: string, prose: readonly string[]): CodexSection => ({ id, title, entries: [], prose });
@@ -344,9 +344,9 @@ function storyChapters(src: CodexSource): [boolean, CodexSection][] {
     [s.upgrades.trainers > 0, chapter("training", "Training", STORY_TRAINING)],
     [s.upgrades.archives > 0, chapter("archives", "Archives", STORY_ARCHIVES)],
     [s.tutorials.towerTwo || towerBest(s, 2) > 0, chapter("towerTwo", "Tower II", STORY_TOWER_TWO)],
-    [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],
     [s.equipment.unlocked, chapter("blacksmith", "Blacksmith", STORY_BLACKSMITH)],
     [src.tournament, chapter("tournament", "Tournament", STORY_TOURNAMENT)],
+    [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],
   ];
 }
 
