@@ -143,7 +143,7 @@ export class OutsideWorld implements Board {
   }
   /** Trees and rocks above the entrance, a scattering away from the path,
    * and the Delve's dense outer woodland. */
-  private wooded(x: number, y: number) {
+  protected wooded(x: number, y: number) {
     const d = Math.abs(x - this.entranceX);
     return y >= ENTRANCE_Y || (this.mode === "delve" && d >= 9) || (d > 2 && tileRandom(x, y, this.seed) < 0.26);
   }
@@ -154,10 +154,10 @@ export function drawForestTile(c: CanvasRenderingContext2D, t: Tile, s: ForestSp
   return drawForestSprite(c, onPath(s) ? "forest-path" : t.kind === "wall" ? "forest-litter" : "forest-grass", 0, 0);
 }
 
-export function drawEntrance(c: CanvasRenderingContext2D, mode: Mode, center: number, numeral = "", bonus?: { text: string; coin: CanvasImageSource | null }, styled = false) {
+export function drawEntrance(c: CanvasRenderingContext2D, mode: Mode, center: number, numeral = "", bonus?: { text: string; coin: CanvasImageSource | null }, styled = false, desert = false) {
   const x = center * 24 + 12, base = (OUTSIDE_SIZE - 1 - ENTRANCE_Y) * 24;
   c.save();
-  const landmark = drawForestLandmark(c, mode === "tower", x, base + 24);
+  const landmark = drawForestLandmark(c, mode === "tower", x, base + 24, desert);
   // Over a landmark, the numeral and Gold bonus stand in the same rows near
   // the top in both modes, clear of the tower's door and the cave's mouth.
   const y = landmark ? (bonus ? 46 : 22) : base - (mode === "tower" ? 66 : 76);

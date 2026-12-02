@@ -44,8 +44,10 @@ export function drawForestSprite(c: CanvasRenderingContext2D, id: ForestSprite, 
 
 /** Bottom center meets the existing stairs tile. The flat cropped top
  * extends beyond the northern viewport, with no complete roof or peak. */
-export function drawForestLandmark(c: CanvasRenderingContext2D, tower: boolean, x: number, bottom: number) {
+export function drawForestLandmark(c: CanvasRenderingContext2D, tower: boolean, x: number, bottom: number, desert = false) {
+  // Tower II's sandstone tower is the forest tower's size and footing.
   const id = tower ? "forest-tower-base" : "forest-mountain-base";
   const [width, height] = FOREST_LANDMARKS[id];
+  if (desert) return drawKit(c, "desert-tower-base", x - width / 2, bottom - height, width, height);
   return drawKit(c, id, x - width / 2, bottom - height, width, height);
 }

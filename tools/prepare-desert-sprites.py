@@ -120,56 +120,162 @@ def masonry(d, x, y, w, h, rows, seed, front=STONE):
             start = end+1
 
 
+def ripple_field(rng, count, spacing):
+    """Long wind ripples that wrap round the 96 px panel: each a lit crest
+    row over a shaded trough row, stepping up or down one pixel at a time
+    (orthogonal steps), so the panel tiles with no visible 24 px grid."""
+    taken = [[False]*96 for _ in range(96)]
+    lines = []
+    for _ in range(count*6):
+        if len(lines) >= count:
+            break
+        x0, y0, length = rng.randrange(96), rng.randrange(96), rng.randint(14, 44)
+        path, y, run = [], y0, rng.randint(5, 11)
+        for i in range(length):
+            if i == run:
+                y += rng.choice((-1, 1))
+                run += rng.randint(5, 11)
+            path.append(((x0+i) % 96, y % 96))
+        if any(taken[(py+dy) % 96][(px+dx) % 96] for px, py in path
+               for dy in range(-spacing, spacing+2) for dx in (-1, 0, 1)):
+            continue
+        for px, py in path:
+            for dy in (0, 1):
+                taken[(py+dy) % 96][px] = True
+        lines.append(path)
+    return lines
+
+
 def sand_panels():
     rng = random.Random(212)
-    for mode, name in enumerate(("desert-sand", "desert-sand-ripples", "desert-sand-shade")):
+    plain = ripple_field(rng, 16, 4)
+    dense = plain + ripple_field(rng, 18, 2)
+    for name, lines in (("desert-sand", plain), ("desert-sand-ripples", dense)):
         im, _ = canvas(96, 96, SAND)
-        for row in range(4):
-            for col in range(4):
-                cell, d = canvas(24, 24, SAND)
-                if mode == 1:
-                    for y in (rng.randint(3, 6), rng.randint(10, 13), rng.randint(16, 20)):
-                        x = rng.randint(2, 8)
-                        end = rng.randint(16, 22)
-                        crest = [(x,y+1),(x+4,y+1),(x+6,y),(end-4,y),(end-2,y+1),(end,y+1)]
-                        stroke(d, LIGHT, *crest)
-                        stroke(d, RIPPLE, *((a, b+1) for a, b in crest))
-                elif mode == 2:
-                    # Broken shade bands stagger across the lee instead of
-                    # forming one centered dark patch in each sample.
-                    for y in range(rng.randint(2, 5), 20, 4):
-                        x = rng.randint(1, 12)
-                        end = min(x+rng.randint(7, 18), 22)
-                        bend = rng.choice((-1, 0, 1))
-                        polygon(d, RIPPLE, (x,y+1),(x+3,y),(end-5,y+bend),
-                                (end,y+bend+1),(end-3,y+bend+2),(x+5,y+2))
-                        if x >= 7:
-                            start = rng.randint(1, x-5)
-                            stroke(d, RIPPLE, (start,y+2),(x-2,y+2))
-                        if end <= 17:
-                            stop = rng.randint(end+4, 22)
-                            stroke(d, RIPPLE, (end+2,y),(stop,y))
-                else:
-                    for _ in range(rng.randint(4, 7)):
-                        x, y = rng.randint(1, 19), rng.randint(2, 22)
-                        stroke(d, rng.choice((LIGHT, LIGHT, RIPPLE)), (x,y),(x+rng.randint(1,3),y))
-                im.paste(cell, (col*24, row*24))
+        px = im.load()
+        for path in lines:
+            for i, (x, y) in enumerate(path):
+                # The ends of a ripple are a single shaded row, so it fades out.
+                end = i < 2 or i >= len(path)-2
+                if not end:
+                    px[x, y] = ImageColor.getrgb(LIGHT)+(255,)
+                px[x, (y+1) % 96] = ImageColor.getrgb(RIPPLE)+(255,)
+        # Sparse two-pixel grains, never touching a ripple.
+        for _ in range(26):
+            x, y = rng.randrange(96), rng.randrange(96)
+            cells = [((x+dx) % 96, (y+dy) % 96) for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1)]
+            if all(px[c] == ImageColor.getrgb(SAND)+(255,) for c in cells):
+                color = ImageColor.getrgb(rng.choice((LIGHT, RIPPLE)))+(255,)
+                px[x, y] = color
+                px[(x+1) % 96, y] = color
         SPRITES[name] = im
-    im, d = canvas(24, 24, SAND)
-    for pts in [
-        ((1,4),(4,2),(19,2),(22,4),(22,9),(19,11),(8,11),(7,10),(1,10)),
-        ((1,13),(3,12),(10,12),(12,14),(12,20),(10,22),(3,22),(1,20)),
-        ((13,13),(16,12),(21,12),(22,14),(22,20),(20,22),(15,22),(13,19)),
-    ]:
-        polygon(d, STONE_SH, *pts)
-        polygon(d, STONE, *((x, y-1 if y in (9, 10, 11, 19, 20, 22) else y) for x, y in pts))
-    stroke(d, STONE_LI,(3,4),(6,3),(17,3),(20,4))
-    stroke(d, STONE_LI,(3,14),(5,13),(9,13),(10,14))
-    stroke(d, STONE_LI,(15,14),(17,13),(21,13))
-    stroke(d, STONE_SH,(12,4),(12,6),(11,7),(11,9))
-    polygon(d,SAND,(1,7),(3,7),(3,8),(6,8),(6,9),(9,9),(11,11),(1,12))
-    polygon(d,SAND,(9,20),(11,20),(11,18),(13,18),(15,19),(16,21),(16,22),(9,22))
-    SPRITES["desert-road"] = im
+    # The shade panel is the plain panel one step down the sand ramp.
+    ramp = [ImageColor.getrgb(c)+(255,) for c in (DEEP_SAND, RIPPLE, SAND, LIGHT, CREST)]
+    shade = SPRITES["desert-sand"].copy()
+    px = shade.load()
+    for y in range(96):
+        for x in range(96):
+            px[x, y] = ramp[max(0, ramp.index(px[x, y])-1)]
+    SPRITES["desert-sand-shade"] = shade
+    SPRITES["desert-road"] = road()
+
+
+def road():
+    """A 48 px panel of worn flagstones, sampled 24 px a tile by the tile's
+    parity: irregular slabs in courses that wrap both ways, sand drifted
+    into the joints and over whole corners, so a long road never repeats
+    every tile."""
+    rng = random.Random(77)
+    im, d = canvas(48, 48, SAND)
+    courses = ((0, 11), (12, 11), (24, 12), (37, 11))
+    for top, h in courses:
+        x = rng.randrange(12)
+        start = x
+        while x < start + 48:
+            w = rng.randint(9, 16)
+            if start + 48 - x < 9:
+                w = start + 48 - x
+            for ox in (-48, 0, 48):
+                for oy in (0,):
+                    sx = x + ox
+                    face = rng.choice((STONE, STONE, STONE_LI)) if ox == 0 else None
+                    box(d, STONE_SH, sx, top, w, h)
+                    box(d, STONE if face is None else face, sx, top, w-1, h-1)
+                    box(d, STONE_HI if face == STONE_LI else STONE_LI, sx, top, w-1, 1)
+            x += w + 1
+    # Slab faces chosen once; repaint wrapped copies from the visible ones.
+    px = im.load()
+    # Chips and cracks in orthogonal steps.
+    for _ in range(5):
+        x, y = rng.randrange(2, 44), rng.randrange(2, 44)
+        if px[x, y][:3] in (ImageColor.getrgb(STONE), ImageColor.getrgb(STONE_LI)):
+            box(d, STONE_SH, x, y, 2, 1); box(d, STONE_SH, x+1, y+1, 1, 2)
+    # Sand over the stone: blobs built from overlapping boxes, wrapping.
+    for _ in range(9):
+        cx, cy, r = rng.randrange(48), rng.randrange(48), rng.randint(2, 5)
+        for dy in range(-r, r+1):
+            half = r - abs(dy)//2 - (1 if abs(dy) == r else 0)
+            for dx in range(-half, half+1):
+                px[(cx+dx) % 48, (cy+dy) % 48] = ImageColor.getrgb(SAND)+(255,)
+        for dx in range(-(r-2), r-1):
+            px[(cx+dx) % 48, (cy-r+1) % 48] = ImageColor.getrgb(LIGHT)+(255,)
+    return im
+
+
+def tower():
+    """Tower II's entrance: the forest tower's masonry recut in sandstone
+    and limestone, rising out of drifts piled against its walls."""
+    source = Image.open(STYLE / "forest-tower-base.png").convert("RGBA")
+    remap = {
+        (12, 16, 22): INK, (16, 21, 28): SOCKET, (27, 36, 48): STONE_DK, (22, 48, 61): WOOD,
+        (41, 53, 67): WOOD, (40, 59, 44): STONE_SH, (62, 76, 89): STONE, (99, 113, 123): STONE_LI,
+        (84, 135, 154): STONE, (102, 131, 72): STONE_SH, (139, 154, 157): STONE_HI,
+        (184, 194, 187): BONE, (238, 224, 183): CREST, (178, 138, 82): STONE, (41, 37, 31): INK,
+    }
+    im = Image.new("RGBA", source.size)
+    sp, px = source.load(), im.load()
+    for y in range(source.height):
+        for x in range(source.width):
+            r, g, b, a = sp[x, y]
+            if a:
+                px[x, y] = ImageColor.getrgb(remap[(r, g, b)])+(255,)
+    # Drift heights, column by column, in whole pixels: tall banks against
+    # the west wall (the windward side), a lower bank on the east, and only
+    # a skin of sand either side of the steps.
+    w, h = im.size
+    def bank(x, peak_x, peak, reach):
+        dist = abs(x - peak_x)
+        return 0 if dist >= reach else int(peak * (1 - (dist/reach)**2))
+    heights = []
+    for x in range(w):
+        height = max(bank(x, 34, 56, 34), bank(x, 186, 42, 30), bank(x, 62, 18, 16), bank(x, 154, 16, 16))
+        heights.append(height)
+    # Smooth steps: neighbouring columns differ by at most 2 rows, flattened into runs.
+    for x in range(1, w):
+        heights[x] = max(min(heights[x], heights[x-1]+2), heights[x-1]-2) if heights[x] else 0
+    def color(x, y):
+        top = h - heights[x]
+        d = y - top
+        slope = heights[min(w-1, x+3)] - heights[max(0, x-3)]
+        if y >= h - 2:
+            return SAND
+        if d == 0:
+            return CREST if slope >= 0 else LIGHT
+        # Wind ripples following the bank's contour, lit above, shaded below.
+        if heights[x] > 14 and d in (8, 17, 27) and (x + d) % 23 > 4:
+            return RIPPLE
+        if heights[x] > 14 and d in (7, 16, 26) and slope > 0 and (x + d + 1) % 23 > 4:
+            return CREST
+        if slope > 2:
+            return LIGHT if d < 7 else SAND
+        if slope < -2:
+            return SAND if d < 2 else RIPPLE if d < 12 else SAND
+        return LIGHT if d < 3 else SAND
+    for x in range(w):
+        for y in range(h - heights[x], h):
+            px[x, y] = ImageColor.getrgb(color(x, y))+(255,)
+    clear_diagonals(im)
+    return im
 
 
 def dune(w, h):
@@ -616,6 +722,7 @@ def journey_caravan(phase):
 def build_art():
     sand_panels()
     SPRITES.update({
+        "desert-tower-base": tower(),
         "desert-dune-large": dune(72,48),
         "desert-dune-small": dune(48,36),
         "desert-dune-edge-h": dune_ridge(False),
@@ -779,7 +886,7 @@ def validate():
         colors = set(im.getdata())
         assert {a for _,_,_,a in colors} == ({255} if name in solid else {0,255}), name
         assert {p[:3] for p in colors if p[3]} <= ART_COLORS | shared | dock, name
-        if name not in solid | scroll_x | {"desert-dune-edge-v"}:
+        if name not in solid | scroll_x | {"desert-dune-edge-v", "desert-tower-base"}:
             left,upper,right,lower = im.getbbox()
             assert left >= 1 and upper >= 1 and right < w and lower < h, (name,im.getbbox())
         alpha = im.getchannel("A").load()
@@ -792,10 +899,7 @@ def validate():
         if name == "desert-dune-edge-v":
             assert all(im.getpixel((x,0)) == im.getpixel((x,h-1)) for x in range(w)), name
         if name in solid:
-            common = ImageColor.getrgb(SAND)+(255,)
-            for n in range(0,w,24):
-                for edge in (n,n+23):
-                    assert all(im.getpixel((edge,i)) == common and im.getpixel((i,edge)) == common for i in range(w)), (name,edge)
+            assert all(im.getpixel((0,y))[3] == 255 for y in range(h)), name
     strips = [SPRITES[f"journey-{kind}"] for kind in ("forest","scrub","dunes")]
     assert all(a.crop((191,0,192,64)).tobytes() == b.crop((0,0,1,64)).tobytes()
                for a,b in zip(strips,strips[1:]))

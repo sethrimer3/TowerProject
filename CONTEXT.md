@@ -1104,6 +1104,10 @@ _Avoid_: trophy (the Tournament's), artifact, badge
 **Lakeside**:
 The quiet lake west of Tower I's forest clearing, reached by its west path or left arrow and left by the east path or right arrow.
 
+**Sunken Sands**:
+Tower II's outside: open sand round its sandstone tower, with ruins and dunes where a forest has trees, in place of a forest clearing.
+_Avoid_: desert clearing, sand forest
+
 **Fisherman**:
 The traveller seated on the lake's wooden dock, who greets the hero on stepping onto the dock: “Come back later, traveller...”
 

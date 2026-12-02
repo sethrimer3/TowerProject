@@ -4769,8 +4769,8 @@
     },
     "desert-road": {
       "file": "desert-road.png",
-      "width": 24,
-      "height": 24,
+      "width": 48,
+      "height": 48,
       "tile": true
     },
     "desert-dune-large": {
@@ -4897,6 +4897,11 @@
       "file": "journey-caravan-1.png",
       "width": 64,
       "height": 32
+    },
+    "desert-tower-base": {
+      "file": "desert-tower-base.png",
+      "width": 216,
+      "height": 216
     }
   }
 }

@@ -2,6 +2,8 @@ import { paintShockStatus, paintDilationGuard } from "../sprites/spell-art.ts";
 import { boardFont } from "../sprites/font.ts";
 import { FISHERMAN, LakeWorld } from "../lakeside.ts";
 import { drawLakeGround, drawLakeObjects } from "./lakeside.ts";
+import { DesertScene } from "./desert.ts";
+import { DesertWorld, weatherOutside } from "../desert.ts";
 import { forestArrivalPose } from "../forest-arrival.ts";
 import { drawBoardMark } from "../sprites/board-marks.ts";
 import { CHUNK, DOOR_OPEN_MS, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
@@ -376,6 +378,18 @@ export class Renderer {
       this.drawWeather(f);
       return;
     }
+    if (this.game.world instanceof DesertWorld) {
+      const world = this.game.world;
+      this.desert.prints.walk(world, f.playerX, f.playerY, f.now);
+      this.drawEachContents(f, f.c);
+      this.desert.draw(f, world, "back");
+      this.drawForestEntrance(f);
+      this.drawRoute(f);
+      this.drawHeroOutside(f, true);
+      this.desert.draw(f, world, "front");
+      this.drawWeather(f);
+      return;
+    }
     this.drawEnemyShadows(f);
     this.drawEachContents(f, f.c);
     const forest = f.look.styledSprites && this.game.world instanceof OutsideWorld && forestSpritesReady();
@@ -710,7 +724,9 @@ export class Renderer {
     ].join("|");
     this.groundKey = groundKey;
     this.groundCache.draw(f.c, f, f.dpr, groundKey, f.now, CACHE_COLUMNS,
-      (ctx, x, y) => g.world instanceof LakeWorld ? drawLakeGround(ctx, x, y) : this.tile(ctx, f, g.world.tile(x, y), x, y, 0));
+      (ctx, x, y) => g.world instanceof LakeWorld ? drawLakeGround(ctx, x, y)
+        : g.world instanceof DesertWorld ? this.desert.drawGround(ctx, g.world, x, y)
+        : this.tile(ctx, f, g.world.tile(x, y), x, y, 0));
   }
   /** Decor over the stone (so pools and crates hide the bricks beneath
    * them), with the board's sprites mirrored in its water. */
@@ -787,7 +803,7 @@ export class Renderer {
     const delve = g.mode === "delve", tier = delve ? LEAGUE_INFO[g.delveLeague].cave : g.save.tower.tier;
     const tiers = delve || tiersReachable(g.save, "tower") > 1;
     drawEntrance(c, g.mode, MODES[g.mode].entranceX, tiers ? tierNumeral(tier) : "",
-      tiers ? { text: factorText(TIER_BONUS_TENTHS[tier - 1]! / 10), coin: goldCoin() } : undefined, f.look.styledSprites);
+      tiers ? { text: factorText(TIER_BONUS_TENTHS[tier - 1]! / 10), coin: goldCoin() } : undefined, f.look.styledSprites, g.inDesert);
     if (g.world instanceof OutsideWorld && g.world.blacksmith) drawBlacksmith(c, g.world.entranceX, f.look.styledSprites,
       f.now, g.save.settings.spriteAnimations && !f.look.reduceMotion);
     if (g.world instanceof OutsideWorld && g.world.hall) drawTournamentHall(c, g.world.entranceX, f.look.styledSprites);
@@ -799,9 +815,10 @@ export class Renderer {
     this.routePath.draw(f, this.game.moveRate, this.game.save.settings.legacyHighlight);
   }
   private forestFoliage = new ForestFoliage();
+  private desert = new DesertScene();
   private cloudShadows = new CloudShadows();
   private drawForestGrass(f: FrameContext, layer: "back" | "front") {
-    if (this.game.atLake) return;
+    if (this.game.atLake || this.game.inDesert) return;
     this.grass.draw(f.c, f, this.game.world, this.game.run.seed, MODES[this.game.mode].entranceX, outsideWeather(this.game.run.seed), f.now, f.dt,
       this.playerX, this.playerY, f.look.reduceMotion, layer);
   }
@@ -860,7 +877,7 @@ export class Renderer {
     const place = g.inDivineRoom ? "divine" : !(w instanceof OutsideWorld) ? "inside" : w instanceof LakeWorld ? "lake" : "forest";
     const forge = place === "forest" && (w as OutsideWorld).blacksmith ? { x: (w as OutsideWorld).entranceX + BLACKSMITH.dx + 1, y: BLACKSMITH.y + 1 } : undefined;
     return {
-      place, weather: outsideWeather(g.run.seed), weatherSound: g.save.settings.weatherSound, hero: { x: p.x, y: p.y },
+      place, weather: weatherOutside(g.run.seed, g.inDesert), weatherSound: g.save.settings.weatherSound, hero: { x: p.x, y: p.y },
       ...(forge ? { blacksmith: forge } : {}),
       ...(place === "lake" ? { fisherman: FISHERMAN } : {}),
       ...(place === "divine" ? { relic: DIVINE_CHEST } : {}),
@@ -868,9 +885,9 @@ export class Renderer {
   }
   private drawWeather(f: FrameContext) {
     const g = this.game;
-    this.weather.draw(f.c, f.width, g.run.seed, { dt: f.dt, reduceMotion: g.save.settings.reduceMotion,
+    this.weather.draw(f.c, f.width, g.run.seed, { weather: weatherOutside(g.run.seed, g.inDesert), dt: f.dt, reduceMotion: g.save.settings.reduceMotion,
       active: !g.paused && !g.fallen && !document.hidden, sound: g.save.settings.weatherSound }, seconds => {
-        if (!(g.world instanceof OutsideWorld) || g.atLake) return;
+        if (!(g.world instanceof OutsideWorld) || g.atLake || g.inDesert) return;
         const visible = g.walkIn?.stage !== "gone" && (!g.forestArrival || forestArrivalPose(g.forestArrival, f.now, g.forestArrivalWalkMs).visible);
         this.cloudShadows.draw(f, g.world, this.decorOn, !!f.look.styledSprites && forestSpritesReady(), seconds, visible);
       });

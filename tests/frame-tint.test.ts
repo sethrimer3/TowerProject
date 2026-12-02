@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FRAME_TINTS } from "../src/render/frame-tints.ts";
-import { atLightness, frameBase, frameShades, type FrameSpot } from "../src/ui/frame-tint.ts";
+import { atLightness, DESERT_TINT, frameBase, frameShades, type FrameSpot } from "../src/ui/frame-tint.ts";
 // @ts-expect-error: a plain JavaScript tool
 import { frameTintsModule } from "../tools/prepare-frame-tints.mjs";
 import { readFileSync } from "node:fs";
@@ -16,6 +16,9 @@ test("the frame takes the colour of the ground underfoot", () => {
   assert.equal(frameBase(spot({ outside: true })), FRAME_TINTS.forest);
   assert.equal(frameBase(spot({ outside: true, atLake: true })), FRAME_TINTS.lake);
   assert.equal(frameBase(spot({ mode: "delve", outside: true })), FRAME_TINTS.forest);
+  // Tower II's outside is the Sunken Sands.
+  assert.equal(frameBase(spot({ outside: true, tier: 2 })), DESERT_TINT);
+  assert.equal(frameBase(spot({ mode: "delve", outside: true, tier: 2 })), FRAME_TINTS.forest);
   // Tower I follows its floor tone, a new one every ten floors.
   assert.equal(frameBase(spot({ height: 0 })), FRAME_TINTS.towerOne[0]);
   assert.equal(frameBase(spot({ height: 45 })), FRAME_TINTS.towerOne[4]);
