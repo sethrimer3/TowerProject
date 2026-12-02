@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-01", text: "The Sunken Sands has new pixel art for its dunes, ruins and caravan." },
   { date: "2026-12-01", text: "The banked turns message now appears when you enter the Catacombs." },
   { date: "2026-12-01", text: "Torches have new stands and larger flames, and blue torches cast blue light." },
   { date: "2026-12-01", text: "Key Heal and Door Heal show only their blue heal number, no longer a heart beside it." },

@@ -1,5 +1,6 @@
 import { rosterEntry } from "../enemies/roster.ts";
 import type { Enemy } from "../entities.ts";
+import type { DESERT_SPRITES } from "./desert.ts";
 import { atlasIcon, atlasRegion, atlasSlice, drawAtlas, prepareUiAtlas, type AtlasCanvas } from "./ui-atlas.ts";
 /** The shared PNG kit. Images load once, keep nearest-neighbor sampling,
  * and notify cached render layers through a revision when they arrive. */
@@ -40,7 +41,7 @@ export const ONE_PIECE_SPRITE = "one-piece";
 /** A faceted ruby: Rubies, the currency cards ascend with (tools/prepare-shop-sprites.mjs). */
 export const RUBY_SPRITE = "ruby";
 export const CURRENCY_ICON_SPRITES = [INSPIRATION_SPRITE,BREAKTHROUGH_SPRITE,VIP_SPRITE,CHAMPION_STAR_SPRITE,ONE_PIECE_SPRITE,RUBY_SPRITE] as const;
-export type KitSprite = typeof ICON_SPRITES[number] | typeof WORLD_SPRITES[number] | typeof CONTROL_SPRITES[number] | typeof DETAIL_SPRITES[number] | typeof CURRENCY_ICON_SPRITES[number] | typeof SPELL_ICON_SPRITES[number];
+export type KitSprite = typeof ICON_SPRITES[number] | typeof WORLD_SPRITES[number] | typeof CONTROL_SPRITES[number] | typeof DETAIL_SPRITES[number] | typeof CURRENCY_ICON_SPRITES[number] | typeof SPELL_ICON_SPRITES[number] | keyof typeof DESERT_SPRITES;
 export const kitUrl = (id: string) => `${BASE}assets/style/${id}.png`;
 /** Native PNG controls have one art source across UI themes. */
 export function pngIcon(id: string, className: string, alt = "") {

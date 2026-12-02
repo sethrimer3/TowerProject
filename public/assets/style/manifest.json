@@ -4748,6 +4748,155 @@
       "file": "torch-hardware.png",
       "width": 24,
       "height": 24
+    },
+    "desert-sand": {
+      "file": "desert-sand.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "desert-sand-ripples": {
+      "file": "desert-sand-ripples.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "desert-sand-shade": {
+      "file": "desert-sand-shade.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "desert-road": {
+      "file": "desert-road.png",
+      "width": 24,
+      "height": 24,
+      "tile": true
+    },
+    "desert-dune-large": {
+      "file": "desert-dune-large.png",
+      "width": 72,
+      "height": 48
+    },
+    "desert-dune-small": {
+      "file": "desert-dune-small.png",
+      "width": 48,
+      "height": 36
+    },
+    "desert-dune-edge-h": {
+      "file": "desert-dune-edge-h.png",
+      "width": 48,
+      "height": 24
+    },
+    "desert-dune-edge-v": {
+      "file": "desert-dune-edge-v.png",
+      "width": 24,
+      "height": 48
+    },
+    "desert-gate": {
+      "file": "desert-gate.png",
+      "width": 72,
+      "height": 72
+    },
+    "desert-temple": {
+      "file": "desert-temple.png",
+      "width": 120,
+      "height": 96
+    },
+    "desert-obelisk": {
+      "file": "desert-obelisk.png",
+      "width": 24,
+      "height": 72
+    },
+    "desert-column": {
+      "file": "desert-column.png",
+      "width": 24,
+      "height": 56
+    },
+    "desert-column-fallen": {
+      "file": "desert-column-fallen.png",
+      "width": 56,
+      "height": 24
+    },
+    "desert-statue-head": {
+      "file": "desert-statue-head.png",
+      "width": 48,
+      "height": 48
+    },
+    "desert-well": {
+      "file": "desert-well.png",
+      "width": 48,
+      "height": 48
+    },
+    "desert-ribcage": {
+      "file": "desert-ribcage.png",
+      "width": 48,
+      "height": 24
+    },
+    "desert-rock-0": {
+      "file": "desert-rock-0.png",
+      "width": 24,
+      "height": 24
+    },
+    "desert-rock-1": {
+      "file": "desert-rock-1.png",
+      "width": 24,
+      "height": 24
+    },
+    "desert-dead-tree": {
+      "file": "desert-dead-tree.png",
+      "width": 48,
+      "height": 64
+    },
+    "desert-cactus": {
+      "file": "desert-cactus.png",
+      "width": 24,
+      "height": 36
+    },
+    "desert-grass": {
+      "file": "desert-grass.png",
+      "width": 24,
+      "height": 24
+    },
+    "caravan-wagon": {
+      "file": "caravan-wagon.png",
+      "width": 72,
+      "height": 48
+    },
+    "caravan-driver": {
+      "file": "caravan-driver.png",
+      "width": 24,
+      "height": 32
+    },
+    "caravan-mule": {
+      "file": "caravan-mule.png",
+      "width": 24,
+      "height": 32
+    },
+    "journey-forest": {
+      "file": "journey-forest.png",
+      "width": 192,
+      "height": 64
+    },
+    "journey-scrub": {
+      "file": "journey-scrub.png",
+      "width": 192,
+      "height": 64
+    },
+    "journey-dunes": {
+      "file": "journey-dunes.png",
+      "width": 192,
+      "height": 64
+    },
+    "journey-caravan-0": {
+      "file": "journey-caravan-0.png",
+      "width": 64,
+      "height": 32
+    },
+    "journey-caravan-1": {
+      "file": "journey-caravan-1.png",
+      "width": 64,
+      "height": 32
     }
   }
 }

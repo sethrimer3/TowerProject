@@ -87,6 +87,11 @@ Plans cache by seed, mode, entrance column and road/building flags, with north-t
 The active forest draws dynamic back grass, small foliage, crowns, buildings, route and hero, then the existing grass at the hero's feet and weather; dynamic grass retains its original planning, motion and interaction.
 `render/lakeside.ts` paints `LakeWorld` through the same ground cache, sampling a connected 96-pixel water panel at native density and layering the dock, existing forest trees, reeds and seated fisherman.
 Its five new native PNGs are authored in `tools/prepare-lakeside-sprites.py` using Pillow and registered in both art and startup manifests.
+The Sunken Sands art kit is registered in `sprites/desert.ts` and the startup inventory.
+`python3 tools/prepare-desert-sprites.py` draws the 29 native PNGs from explicit pixel shapes and checks their dimensions, palette, alpha, outlines and repeat edges.
+The exporter also writes the transparent source sheet to `assets/game-sprites/desert.png` and the swatches, tilings, mock board and journey preview to `test-results/desert/`.
+Sand and road use matching edges on each 24-pixel sample, and the transparent side-on journey strips share a horizontal join.
+The world atlas appends these assets after the existing packed sprites.
 Lake water and dock never receive the clearing's grass or tower-shaped cloud height map; rain and storm weather still draw, and optional reeds and small plants follow Decoration.
 Wall foliage remains with decoration off, while optional floor plants and dynamic grass follow that setting.
 The forest always uses the native kit; alternate Game themes keep their own hero art, and UI themes gate the interface independently.

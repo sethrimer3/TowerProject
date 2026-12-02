@@ -1,6 +1,6 @@
 {
   "image": "assets/atlases/world.png",
-  "revision": "7232bcb7374c20fb",
+  "revision": "e403d827e1d6508f",
   "width": 2048,
   "height": 8192,
   "padding": 2,
@@ -113,6 +113,24 @@
       "x": 1755,
       "y": 4078
     },
+    "assets/style/caravan-driver.png": {
+      "width": 24,
+      "height": 32,
+      "x": 138,
+      "y": 4206
+    },
+    "assets/style/caravan-mule.png": {
+      "width": 24,
+      "height": 32,
+      "x": 166,
+      "y": 4206
+    },
+    "assets/style/caravan-wagon.png": {
+      "width": 72,
+      "height": 48,
+      "x": 1652,
+      "y": 4106
+    },
     "assets/style/combat-shield-144.png": {
       "width": 144,
       "height": 144,
@@ -141,6 +159,132 @@
       "width": 9,
       "height": 9,
       "x": 392,
+      "y": 4106
+    },
+    "assets/style/desert-cactus.png": {
+      "width": 24,
+      "height": 36,
+      "x": 1988,
+      "y": 4106
+    },
+    "assets/style/desert-column-fallen.png": {
+      "width": 56,
+      "height": 24,
+      "x": 194,
+      "y": 4206
+    },
+    "assets/style/desert-column.png": {
+      "width": 24,
+      "height": 56,
+      "x": 1624,
+      "y": 4106
+    },
+    "assets/style/desert-dead-tree.png": {
+      "width": 48,
+      "height": 64,
+      "x": 1572,
+      "y": 4106
+    },
+    "assets/style/desert-dune-edge-h.png": {
+      "width": 48,
+      "height": 24,
+      "x": 254,
+      "y": 4206
+    },
+    "assets/style/desert-dune-edge-v.png": {
+      "width": 24,
+      "height": 48,
+      "x": 1908,
+      "y": 4106
+    },
+    "assets/style/desert-dune-large.png": {
+      "width": 72,
+      "height": 48,
+      "x": 1728,
+      "y": 4106
+    },
+    "assets/style/desert-dune-small.png": {
+      "width": 48,
+      "height": 36,
+      "x": 1936,
+      "y": 4106
+    },
+    "assets/style/desert-gate.png": {
+      "width": 72,
+      "height": 72,
+      "x": 880,
+      "y": 4106
+    },
+    "assets/style/desert-grass.png": {
+      "width": 24,
+      "height": 24,
+      "x": 358,
+      "y": 4206
+    },
+    "assets/style/desert-obelisk.png": {
+      "width": 24,
+      "height": 72,
+      "x": 956,
+      "y": 4106
+    },
+    "assets/style/desert-ribcage.png": {
+      "width": 48,
+      "height": 24,
+      "x": 306,
+      "y": 4206
+    },
+    "assets/style/desert-road.png": {
+      "width": 24,
+      "height": 24,
+      "x": 386,
+      "y": 4206
+    },
+    "assets/style/desert-rock-0.png": {
+      "width": 24,
+      "height": 24,
+      "x": 414,
+      "y": 4206
+    },
+    "assets/style/desert-rock-1.png": {
+      "width": 24,
+      "height": 24,
+      "x": 442,
+      "y": 4206
+    },
+    "assets/style/desert-sand-ripples.png": {
+      "width": 96,
+      "height": 96,
+      "x": 580,
+      "y": 4106
+    },
+    "assets/style/desert-sand-shade.png": {
+      "width": 96,
+      "height": 96,
+      "x": 680,
+      "y": 4106
+    },
+    "assets/style/desert-sand.png": {
+      "width": 96,
+      "height": 96,
+      "x": 780,
+      "y": 4106
+    },
+    "assets/style/desert-statue-head.png": {
+      "width": 48,
+      "height": 48,
+      "x": 1804,
+      "y": 4106
+    },
+    "assets/style/desert-temple.png": {
+      "width": 120,
+      "height": 96,
+      "x": 456,
+      "y": 4106
+    },
+    "assets/style/desert-well.png": {
+      "width": 48,
+      "height": 48,
+      "x": 1856,
       "y": 4106
     },
     "assets/style/dungeon-blends.png": {
@@ -862,6 +1006,36 @@
       "height": 24,
       "x": 1486,
       "y": 4078
+    },
+    "assets/style/journey-caravan-0.png": {
+      "width": 64,
+      "height": 32,
+      "x": 2,
+      "y": 4206
+    },
+    "assets/style/journey-caravan-1.png": {
+      "width": 64,
+      "height": 32,
+      "x": 70,
+      "y": 4206
+    },
+    "assets/style/journey-dunes.png": {
+      "width": 192,
+      "height": 64,
+      "x": 984,
+      "y": 4106
+    },
+    "assets/style/journey-forest.png": {
+      "width": 192,
+      "height": 64,
+      "x": 1180,
+      "y": 4106
+    },
+    "assets/style/journey-scrub.png": {
+      "width": 192,
+      "height": 64,
+      "x": 1376,
+      "y": 4106
     },
     "assets/style/lake-dock.png": {
       "width": 24,
