@@ -21,6 +21,8 @@ import { bonusText } from "../economy/relic-effects.ts";
 import { RARITY_NAMES, RELICS } from "../economy/relics.ts";
 import { relicButton } from "./relic-pop.ts";
 import { FamiliarsPanel } from "./familiars-panel.ts";
+import { eventBoostPerks } from "./event-boost-offer.ts";
+import { EVENT_BOOST_TRAINING } from "../shop/entitlements.ts";
 import { play } from "../sound.ts";
 
 /** The Events screen's tabs: the event's missions and relics, its Store, and Familiars. */
@@ -189,8 +191,8 @@ export class EventsPage {
     const events = this.ctx.game.events, o = offer("eventBoost")!;
     const price = o.price.kind === "money" ? o.price.label : "";
     if (events.boosted)
-      return `<section class="event-boost active"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster active</b><p>Every Medal this event pays counts double, and its premium relics are open.</p></div>${checkIcon()}</section>`;
-    return `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster</b><p>Doubles every Medal this event pays, those already claimed too, and opens its two premium relics.</p><p class="event-boost-message" id="event-boost-message" aria-live="polite"></p></div>` +
+      return `<section class="event-boost active"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster active</b><p>Every Medal this event pays counts double, its premium relics are open, and training goes ×${EVENT_BOOST_TRAINING} as fast until it ends.</p></div>${checkIcon()}</section>`;
+    return `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster</b>${eventBoostPerks()}<p class="event-boost-message" id="event-boost-message" aria-live="polite"></p></div>` +
       `<button id="event-boost-buy" class="event-boost-buy" aria-label="Buy the Event Booster for ${price}">${price}</button></section>`;
   }
 

@@ -47,6 +47,13 @@ export const ENTITLEMENT_IDS = Object.keys(ENTITLEMENTS) as EntitlementId[];
 
 type Owner = Pick<Save, "entitlements">;
 export const owns = (save: Owner, id: EntitlementId) => save.entitlements.includes(id);
+/** What the Event Booster gives beside doubling the event's Medals: Gems,
+ * gifts, and how many times as fast training goes until the event ends
+ * (a factor of its own, multiplying every other training speed). */
+export const EVENT_BOOST_GEMS = 100;
+export const EVENT_BOOST_GIFTS = 5;
+export const EVENT_BOOST_TRAINING = 1.25;
+
 const owned = (save: Owner) => save.entitlements.map((id) => ENTITLEMENTS[id]);
 
 /** What every Gold banked is multiplied by: each pack owned, multiplied

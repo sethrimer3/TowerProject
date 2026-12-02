@@ -114,7 +114,7 @@ See [docs/SHOP.md](../SHOP.md).
 
 ## Gifts
 
-Every weekly mission prize holds a **gift**, given last, and the Champion's Bundle gives 10 (several received at once show together, in a grid, ×2 beside a gift received twice).
+Every weekly mission prize holds a **gift**, given last, and the Champion's Bundle gives 10 and each Event Booster 5 (several received at once show together, in a grid, ×2 beside a gift received twice).
 Gifts aren't unique: each copy adds its bonus for good, and they count before what they raise is open.
 The gifts of a stat add up, and that total multiplies the relics' bonus rather than adding into it, so the relics keep their worth: +10% from relics and +10% from gifts make ×1.21.
 A chance (Critical Chance, Golden Floor and Golden Gem chance, the drop chances) takes the gifts' percent as points.

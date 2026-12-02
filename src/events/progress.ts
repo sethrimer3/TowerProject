@@ -33,6 +33,10 @@ export type EventsSave = {
   /** The events whose Event Booster was bought, the latest few; kept by
    * Erase All, since they were paid for. */
   boosted: number[];
+  /** When the Event Booster's faster training ends (the device's clock, ms):
+   * the end of the event it was bought in; 0 for none. Kept as the boosted
+   * events are. */
+  trainingUntil: number;
   /** The missions the Events page has seen (new ones wear the button's
    * dot), and the completed ones it has moved under the rest. */
   seen: number[];
@@ -55,7 +59,7 @@ const BOOSTED_KEPT = 8;
 
 export const noStreaks = (run = ""): EventStreaks => ({ run, floors: 0, hurt: false, interest: 0 });
 export const defaultEvents = (): EventsSave => ({
-  id: null, missions: [], nextId: 1, rng: null, boosted: [], seen: [], moved: [], loginDay: null, counted: [], streaks: noStreaks(), bought: {},
+  id: null, missions: [], nextId: 1, rng: null, boosted: [], trainingUntil: 0, seen: [], moved: [], loginDay: null, counted: [], streaks: noStreaks(), bought: {},
 });
 
 /** How many of a mission's tiers are done. */
@@ -126,6 +130,7 @@ export function decodeEvents(raw: unknown): EventsSave {
   d.nextId = Math.max(whole(raw.nextId) ? raw.nextId : 1, ...[...ids].map((i) => i + 1));
   d.rng = wholeIn(raw.rng, 0, 4294967295) ? raw.rng : null;
   d.boosted = Array.isArray(raw.boosted) ? [...new Set(raw.boosted.filter(whole) as number[])].slice(-BOOSTED_KEPT) : [];
+  d.trainingUntil = wholeIn(raw.trainingUntil, 0, Number.MAX_SAFE_INTEGER) ? raw.trainingUntil : 0;
   const known = (list: unknown) => Array.isArray(list) ? [...new Set(list.filter((i): i is number => whole(i) && ids.has(i)))] : [];
   d.seen = known(raw.seen);
   d.moved = known(raw.moved);

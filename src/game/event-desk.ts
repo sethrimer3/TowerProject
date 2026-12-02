@@ -131,7 +131,7 @@ export class EventDesk {
     const id = eventAt(this.now), e = this.e;
     if (e.id === id) return false;
     if (e.id !== null) this.mailUnclaimed();
-    this.host.save.events = { ...defaultEvents(), boosted: e.boosted, rng: e.rng, nextId: e.nextId, loginDay: e.loginDay };
+    this.host.save.events = { ...defaultEvents(), boosted: e.boosted, trainingUntil: e.trainingUntil, rng: e.rng, nextId: e.nextId, loginDay: e.loginDay };
     this.host.save.events.id = id;
     return true;
   }

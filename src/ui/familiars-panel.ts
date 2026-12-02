@@ -5,6 +5,7 @@ import type { AppContext } from "./app.ts";
 import { closesOnBackdrop } from "./dialogs.ts";
 import { el, medalIcon } from "./dom.ts";
 import { showHatch } from "./hatch-reveal.ts";
+import { eventBoostPerks } from "./event-boost-offer.ts";
 
 const SLOTS = [0, 1, 2, 3] as const;
 export const familiarIcon = (id: FamiliarId, className = "familiar-icon") => pngIcon(`familiar-${id}-icon`, className);
@@ -144,7 +145,7 @@ export class FamiliarsPanel {
     const o = offer("eventBoost")!, cost = o.price.kind === "money" ? o.price.label : "", modal = this.ctx.modal;
     modal.innerHTML = `<div class="familiar-short"><h2>Not enough Medals</h2><p>${medalIcon()} <b>${medals(Math.ceil(price - save.medals))}</b> more needed.</p>` +
       `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>${events.info.name} Event Booster</b>` +
-      `<p>Doubles every Medal this event pays, those already claimed too, and opens its two premium relics.</p>` +
+      eventBoostPerks() +
       `<p class="event-boost-message" id="familiar-boost-message" aria-live="polite"></p></div></section>` +
       `<div class="dialog-actions"><button id="familiar-short-cancel">Cancel</button><button id="familiar-boost-buy" class="event-boost-buy" aria-label="Buy the Event Booster for ${cost}">Buy · ${cost}</button></div></div>`;
     modal.showModal();

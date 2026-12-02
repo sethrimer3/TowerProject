@@ -5,6 +5,7 @@ import { PASSES } from "../goals.ts";
 import type { CurrencyId } from "./currency.ts";
 import type { ShopItem } from "./items.ts";
 import type { RarityId } from "./rarity.ts";
+import { EVENT_BOOST_GEMS, EVENT_BOOST_GIFTS, EVENT_BOOST_TRAINING } from "./entitlements.ts";
 
 // Every thing the Shop sells is an Offer: data naming the item it grants,
 // its price and its limits. The page draws offers, never hard-coded buttons.
@@ -148,9 +149,9 @@ export const OFFERS: readonly ShopOffer[] = [
   })),
   // Once each event, sold on the Events page.
   {
-    id: "eventBoost", name: "Event Booster", category: "passes", item: { kind: "eventBoost" }, quantity: 1,
+    id: "eventBoost", name: "Event Booster", category: "passes", item: { kind: "eventBoost", amounts: { gems: EVENT_BOOST_GEMS }, gifts: EVENT_BOOST_GIFTS }, quantity: 1,
     price: money("event_booster", 9.99), rarity: "epic", purchaseLimit: null,
-    effects: ["Double this event's Medals", "Opens its premium relics"], tags: ["event"],
+    effects: ["Double this event's Medals", "Opens its premium relics", `+${EVENT_BOOST_GIFTS} Gifts`, `×${EVENT_BOOST_TRAINING} training speed until the event ends`], effectLines: true, tags: ["event"],
   },
 ];
 

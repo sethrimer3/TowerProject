@@ -2291,6 +2291,7 @@ export class Game {
     const { entitlements, shop, mail, events, vip, champion } = this.save;
     this.save = { ...defaults(), entitlements, shop, mail, vip, champion };
     this.save.events.boosted = events.boosted;
+    this.save.events.trainingUntil = events.trainingUntil;
     settlePerks(this.save);
     if (permanentBoost(this.save)) this.save.trainingBoostUntil = BOOST_FOREVER;
     stampProfile(this.save, this.clock());

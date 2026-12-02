@@ -13,6 +13,9 @@ import { baseMedals, decodeEvents, defaultEvents, isComplete, isFinished, milest
 import { decodeRelics } from "../src/economy/relics.ts";
 import { BADGE_IDS, MAX_COPIES } from "../src/cards/badges.ts";
 import { DAY_MS } from "../src/shop/clock.ts";
+import { EVENT_BOOST_GEMS, EVENT_BOOST_GIFTS, EVENT_BOOST_TRAINING } from "../src/shop/entitlements.ts";
+import { giftCount } from "../src/economy/gifts.ts";
+import { trainingPace, trainingSpeedAt } from "../src/boosts/boosts.ts";
 import type { Enemy, Tile } from "../src/entities.ts";
 import type { Save } from "../src/save/shape.ts";
 import type { RoomWorld } from "../src/tower/room-world.ts";
@@ -193,6 +196,26 @@ test("the Event Booster doubles the event's Medals, retroactively, and opens its
   assert.deepEqual(STUB_MILESTONES.map((m) => milestoneReached(e, m)), [true, false, false, false]);
   e.boosted = [1];
   assert.deepEqual(STUB_MILESTONES.map((m) => milestoneReached(e, m)), [true, true, true, true]);
+});
+
+test("the Event Booster gives Gems, Gifts and faster training until its event ends", () => {
+  const now = START + HOUR, g = gameAt(now);
+  g.events.refresh();
+  g.save.trainingJobs = [{ id: "hp", startedAt: now, completesAt: now + 5 * HOUR, gold: 0, ms: 5 * HOUR, ranks: 1, speed: 0, used: 0 }];
+  const gems = g.save.gems;
+  assert.equal(trainingSpeedAt(now, trainingPace(g.save)), 1);
+  assert.equal(g.shop.buy("eventBoost", now, true), null);
+  assert.equal(g.save.gems, gems + EVENT_BOOST_GEMS);
+  assert.equal(giftCount(g.save.gifts), EVENT_BOOST_GIFTS);
+  const end = eventEndsAt(eventAt(START)), pace = trainingPace(g.save);
+  assert.equal(g.save.events.trainingUntil, end, "until the event ends, on the device's clock");
+  assert.equal(trainingSpeedAt(now, pace), EVENT_BOOST_TRAINING);
+  assert.equal(trainingSpeedAt(end, pace), 1, "and no longer");
+  assert.equal(g.save.trainingJobs[0]!.completesAt, now + 4 * HOUR, "a rank in training moves to the faster pace");
+  // It multiplies the training ad's boost.
+  assert.equal(trainingSpeedAt(now, { ...pace, until: now + HOUR }), 2 * EVENT_BOOST_TRAINING);
+  // A save keeps it.
+  assert.equal(decodeEvents(JSON.parse(JSON.stringify(g.save.events))).trainingUntil, end);
 });
 
 test("a new event starts over, keeping the boosters bought and mailing the Medals left unclaimed", () => {

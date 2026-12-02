@@ -69,7 +69,7 @@ export function offerShown(o: ShopOffer): RewardShown | null {
     return { ...currencyShown(first, n * o.quantity, kicker), name: CURRENCIES[first].name, text: more || undefined };
   }
   if (item.kind === "eventBoost")
-    return { icon: medalIcon(), amount: "×2", kicker: "PURCHASED", name: o.name, text: o.effects.join(" · "), permanent: true };
+    return { icon: medalIcon(), amount: "×2", kicker: "PURCHASED", name: o.name, text: [...o.effects, ...bundleAmounts(item.amounts).map(([c, n]) => `+${(n * o.quantity).toLocaleString("en-US")} ${CURRENCIES[c].name}`)].join(" · "), permanent: true };
   const factor = ENTITLEMENTS[item.id].goldFactor, relic = ENTITLEMENTS[item.id].relic;
   const icon = factor > 1 ? goldIcon() : relic && RELICS[relic] ? relicIcon(RELICS[relic]!) : controlIcon("star", "★", "reward-reveal-star");
   const gained = bundleAmounts(item.amounts).map(([c, n]) => `+${(n * o.quantity).toLocaleString("en-US")} ${CURRENCIES[c].name}`);

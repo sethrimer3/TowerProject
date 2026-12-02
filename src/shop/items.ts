@@ -3,6 +3,7 @@ import { CURRENCIES, type CurrencyId } from "./currency.ts";
 import { ENTITLEMENTS, owns, type EntitlementId } from "./entitlements.ts";
 import { boostEvent, boostRefusal } from "../events/progress.ts";
 import { settlePerks } from "./perks.ts";
+import { grantGifts } from "../economy/gifts.ts";
 
 // What an offer grants. Granting hands the item to the system that owns it
 // (a currency's balance, the save's entitlements); the Shop keeps no copy.
@@ -16,8 +17,9 @@ export type ShopItem =
   /** Several currencies at once, such as a pack of Arcanite and Gems. */
   | { kind: "bundle"; amounts: Partial<Record<CurrencyId, number>> }
   /** The running Event's booster: its Medals doubled, retroactively, and its
-   * premium relics opened (events/progress.ts). */
-  | { kind: "eventBoost" };
+   * premium relics opened (events/progress.ts), with currencies and `gifts`
+   * (economy/gifts.ts) beside them. Its training speed is the Shop desk's. */
+  | { kind: "eventBoost"; amounts?: Partial<Record<CurrencyId, number>>; gifts?: number };
 
 /** A bundle's currencies and amounts, in its order. */
 export const bundleAmounts = (amounts: Partial<Record<CurrencyId, number>> = {}) => Object.entries(amounts) as [CurrencyId, number][];
@@ -25,7 +27,7 @@ export const bundleAmounts = (amounts: Partial<Record<CurrencyId, number>> = {})
 /** Every currency `item` grants, in its order: none for a perk alone. */
 export function itemCurrencies(item: ShopItem | undefined): [CurrencyId, number][] {
   if (item?.kind === "currency") return [[item.currency, item.amount]];
-  return item && item.kind !== "eventBoost" ? bundleAmounts(item.amounts) : [];
+  return item ? bundleAmounts(item.amounts) : [];
 }
 
 /** Why `item` can't be granted to `save` now, or null when it can. Checked
@@ -44,7 +46,10 @@ export function grant(save: Save, item: ShopItem, quantity: number) {
     for (let i = 0; i < (ENTITLEMENTS[item.id].archivists ?? 0); i++) save.archives.slots.push({ autoContinue: false });
     settlePerks(save);
   }
-  if (item.kind === "eventBoost") boostEvent(save);
+  if (item.kind === "eventBoost") {
+    boostEvent(save);
+    grantGifts(save, (item.gifts ?? 0) * quantity);
+  }
 }
 
 /** The item in a few words, for confirmations and the history. */

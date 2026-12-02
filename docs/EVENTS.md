@@ -132,6 +132,10 @@ A Shop offer (`eventBoost`, $9.99, sku `event_booster`, sold on the Events page,
 - Doubles every Medal the event pays, those already claimed too (`boostEvent` credits them again), and those claimed or mailed after.
 - The doubled Medals count toward the relics.
 - Opens the event's two premium relics.
+- Gives 100 Gems and 5 [gifts](gameplay/currencies-and-shop.md#gifts) (`EVENT_BOOST_GEMS`, `EVENT_BOOST_GIFTS` in `shop/entitlements.ts`, granted with the item).
+- Makes training ×1.25 as fast until the event ends (`EVENT_BOOST_TRAINING`), a factor of its own that multiplies every other training speed: `ShopDesk.buy` saves the event's end on the device's clock (`save.events.trainingUntil`, kept by Erase All and a new event), and `trainingPace` adds it as a window (`TrainingPace.event`).
+
+Its offer lists each reward on a line of its own with its icon (`eventBoostPerks`, `ui/event-boost-offer.ts`), on the Events page and in the Familiars tab's offer.
 
 The Familiars tab offers it too, when a press finds too few Medals.
 It is real money: until the store is connected it is granted only in Dev mode or with free purchases.

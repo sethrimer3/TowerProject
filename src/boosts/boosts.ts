@@ -1,10 +1,10 @@
 import { MAX_MOVE_RATE } from "../config.ts";
 import { researched, type ArchivesSave } from "../progression/archives.ts";
 import { BOOST_RATE, doneAt, trainingSlots, workLeft } from "../progression/training-jobs.ts";
-import { trainingRate, type EntitlementId } from "../shop/entitlements.ts";
+import { EVENT_BOOST_TRAINING, trainingRate, type EntitlementId } from "../shop/entitlements.ts";
 import { isRecord } from "../save/decode.ts";
 import { BOOST_IDS, BOOST_MS, BOOSTS, scaledBoost, type BoostId } from "./catalog.ts";
-import { doneAfter, workBetween, type Pace, type RateWindow } from "./pace.ts";
+import { doneAfter, rateAt, workBetween, type Pace, type RateWindow } from "./pace.ts";
 
 /** The boosts running: when each ends (wall clock ms). Kept with the
  * profile, not a run, so a boost runs on between runs and while the game
@@ -89,18 +89,24 @@ export function addBoost(save: Pick<BoostOwner, "boosts">, id: BoostId, ms: numb
 }
 
 /** How fast trainers train over the wall clock: the Shop's `rate`, the
- * training ad's ×2 until `until`, and a Golden Scarab's Training Speed
- * boost (`scarab`) while it runs. */
-export type TrainingPace = { until: number; rate: number; scarab?: RateWindow };
+ * training ad's ×2 until `until`, a Golden Scarab's Training Speed boost
+ * (`scarab`) while it runs, and the Event Booster's (`event`) until its
+ * event ends. */
+export type TrainingPace = { until: number; rate: number; scarab?: RateWindow; event?: RateWindow };
 
 /** The training pace now. */
-export function trainingPace(save: Pick<BoostOwner, "boosts" | "archives" | "entitlements"> & { trainingBoostUntil: number }): TrainingPace {
-  const until = save.boosts.training ?? 0, pace: TrainingPace = { until: save.trainingBoostUntil, rate: trainingRate({ entitlements: save.entitlements ?? [] }) };
-  return until > 0 ? { ...pace, scarab: { until, factor: boostStrength(save, "training") } } : pace;
+export function trainingPace(save: Pick<BoostOwner, "boosts" | "archives" | "entitlements"> & { trainingBoostUntil: number; events?: { trainingUntil: number } }): TrainingPace {
+  const until = save.boosts.training ?? 0, eventUntil = save.events?.trainingUntil ?? 0;
+  const pace: TrainingPace = { until: save.trainingBoostUntil, rate: trainingRate({ entitlements: save.entitlements ?? [] }) };
+  if (until > 0) pace.scarab = { until, factor: boostStrength(save, "training") };
+  if (eventUntil > 0) pace.event = { until: eventUntil, factor: EVENT_BOOST_TRAINING };
+  return pace;
 }
-const paceOf = (p: TrainingPace): Pace => ({ rate: p.rate, windows: [{ until: p.until, factor: BOOST_RATE }, ...(p.scarab ? [p.scarab] : [])] });
-/** Whether `p`'s Training Speed boost still runs at `now`. */
-const scarabOn = (p: TrainingPace, now: number) => !!p.scarab && p.scarab.until > now;
+/** The windows beyond the training ad's boost. */
+const extraWindows = (p: TrainingPace) => [...(p.scarab ? [p.scarab] : []), ...(p.event ? [p.event] : [])];
+const paceOf = (p: TrainingPace): Pace => ({ rate: p.rate, windows: [{ until: p.until, factor: BOOST_RATE }, ...extraWindows(p)] });
+/** Whether a window beyond the training ad's boost still runs at `now`. */
+const scarabOn = (p: TrainingPace, now: number) => extraWindows(p).some((w) => w.until > now);
 
 /** The training (ms at the normal rate) a rank due at `completesAt` still
  * needs at `now`: `workLeft`, the Training Speed boost counted. */
@@ -114,11 +120,12 @@ export const trainingDoneAt = (work: number, now: number, p: TrainingPace) =>
 
 /** How many times as fast as the normal rate training goes at `now`. */
 export const trainingSpeedAt = (now: number, p: TrainingPace) =>
-  p.rate * (now < p.until ? BOOST_RATE : 1) * (scarabOn(p, now) ? p.scarab!.factor : 1);
+  rateAt(now, paceOf(p));
 
 /** Whether two training paces are the same. */
 export const samePace = (a: TrainingPace, b: TrainingPace) =>
-  a.until === b.until && a.rate === b.rate && a.scarab?.until === b.scarab?.until && a.scarab?.factor === b.scarab?.factor;
+  a.until === b.until && a.rate === b.rate && a.scarab?.until === b.scarab?.until && a.scarab?.factor === b.scarab?.factor &&
+  a.event?.until === b.event?.until && a.event?.factor === b.event?.factor;
 
 /** A saved BoostsSave: each boost's end, a whole number of ms after the
  * epoch; anything else is dropped, and so is a boost long over. */

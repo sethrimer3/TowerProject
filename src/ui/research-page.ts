@@ -29,8 +29,8 @@ type ResearchTab = "training" | "archives";
 /** The real ms until `job`'s timer next shows another second at `now`:
  * training goes `rate` times as fast, the boost's ×2 besides until
  * `boostUntil`, and a Golden Scarab's Training Speed boost (`scarab`) while it runs. */
-export function nextTrainingCountdownIn(job: TrainingJob, boostUntil: number, now: number, rate: number, scarab?: RateWindow) {
-  const pace = { until: boostUntil, rate, ...(scarab ? { scarab } : {}) };
+export function nextTrainingCountdownIn(job: TrainingJob, boostUntil: number, now: number, rate: number, scarab?: RateWindow, event?: RateWindow) {
+  const pace = { until: boostUntil, rate, ...(scarab ? { scarab } : {}), ...(event ? { event } : {}) };
   return toNextSecond(trainingLeft(job.completesAt, now, pace)) / trainingSpeedAt(now, pace);
 }
 
@@ -632,8 +632,8 @@ export class ResearchPage {
   /** The real ms until a timer of a rank in training next shows another
    * second: a second, or less while training goes faster. */
   private nextTrainingIn() {
-    const { save } = this.ctx.game, now = this.ctx.game.clock(), { until, rate, scarab } = trainingPace(save);
-    return Math.min(1000, ...save.trainingJobs.map((job) => nextTrainingCountdownIn(job, until, now, rate, scarab)));
+    const { save } = this.ctx.game, now = this.ctx.game.clock(), { until, rate, scarab, event } = trainingPace(save);
+    return Math.min(1000, ...save.trainingJobs.map((job) => nextTrainingCountdownIn(job, until, now, rate, scarab, event)));
   }
 
   /** Each frame while the page shows: the tab's countdowns, the moment one

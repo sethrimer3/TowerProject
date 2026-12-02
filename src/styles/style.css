@@ -5345,6 +5345,9 @@ button.event-relic { min-height: 0; padding: 0; border: 0; border-radius: 0; bac
 .event-boost-buy { flex: none; padding: 8px 12px; font-size: 13px; color: #fff3cf; border-color: #d9a632; background: linear-gradient(180deg, #6a4a12, #3a2a0a); }
 .event-boost p.event-boost-message { color: #ff9a8a; }
 .event-boost-message:empty { display: none; }
+.event-boost-perks { margin: 4px 0 0; padding: 0; list-style: none; }
+.event-boost-perks li { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #d8c9a8; }
+.event-boost-perks li > :first-child { flex: none; width: 16px; height: 16px; }
 .event-boost.active { border-color: #4f8a5c; background: linear-gradient(135deg, #1c2e20, #121a15); }
 .event-boost.active > .check-icon { flex: none; width: 22px; height: 22px; }
 .event-mission-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }

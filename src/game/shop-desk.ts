@@ -26,6 +26,8 @@ export class ShopDesk {
     const pace = this.training.pace;
     const t = purchase(save, o, serverNow, this.payment(paid));
     if (typeof t === "string") return t;
+    // The Event Booster's faster training lasts until its event ends.
+    if (o.item?.kind === "eventBoost") save.events.trainingUntil = this.host.clock() + Math.max(0, this.events.info.endsAt - serverNow);
     // A pack's training speed starts from now.
     this.training.repace(pace);
     // Ad-Disable's ×1.5 Gold is for good: the Gold ad's stored time goes.
