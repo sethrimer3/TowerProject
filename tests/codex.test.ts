@@ -319,7 +319,7 @@ test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament
   const all = source({ tournament: true });
   all.save.tutorials.chamber = all.save.tutorials.towerTwo = all.save.equipment.unlocked = true;
   Object.assign(all.save.upgrades, { trainers: 1, archives: 1, catacombs: 1 });
-  assert.deepEqual(ids(all), ["intro", "training", "archives", "towerTwo", "blacksmith", "tournament", "catacombs"]);
+  assert.deepEqual(ids(all), ["intro", "training", "archives", "tournament", "towerTwo", "blacksmith", "catacombs"]);
   assert.ok(story(all).sections.find((s) => s.id === "blacksmith")!.prose!.some((p) => p.includes("show me the gold")));
 });
 
