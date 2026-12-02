@@ -1559,6 +1559,11 @@
       "width": 7,
       "height": 9
     },
+    "combat-snare": {
+      "file": "combat-snare.png",
+      "width": 10,
+      "height": 8
+    },
     "combat-fast": {
       "file": "combat-fast.png",
       "width": 12,

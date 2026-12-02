@@ -10,7 +10,7 @@ import type { Save } from "../save/shape.ts";
 import type { AppContext, PageGame } from "./app.ts";
 import type { BoardOverlay } from "./board-overlay.ts";
 import { el } from "./dom.ts";
-import { goalUnlocked } from "../goals.ts";
+import { goalUnlocked, TOWER_UNLOCK_FLOOR } from "../goals.ts";
 import { arcanaReached } from "../arcana/arcana.ts";
 import { researched } from "../progression/archives.ts";
 import { showStats } from "./stats-dialog.ts";
@@ -26,7 +26,7 @@ import { firstLevelOf } from "../cards/rarity.ts";
  * SETTINGS. */
 const PAGE = [
   "heroSkin",
-  "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
+  "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "venomDebuffs", "snareDebuffs", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
   "infoDisplay", "cinematic", "cinematicIdle", "cinematicGems",
 ] as const satisfies readonly SettingKey[];
 /** The Sounds section's settings, in order: Master Sound, then (indented
@@ -63,11 +63,16 @@ const ARCANA_TOGGLES = [
 const FAMILIAR_TOGGLES = ["dragonDamage"] as const satisfies readonly SettingKey[];
 type PageKey = (typeof PAGE)[number] | (typeof SOUNDS)[number] | (typeof TOGGLES)[number] | (typeof ARCANA_TOGGLES)[number] | (typeof FAMILIAR_TOGGLES)[number] | (typeof DEV)[number] | "devTools";
 
+/** Whether tower `tier` is open: the tower below's floor 100 Goal claimed. */
+const towerOpen = (save: Save, tier: number) => !!save.goals.claimed[tier - 1]?.includes(TOWER_UNLOCK_FLOOR);
 const phantasmUnlocked = (save: Save) => !!save.arcana.owned.phantasm || !!save.tower.run?.shrine?.arcana?.includes("phantasm");
 /** Settings that stay off the page until the upgrade (or the setting)
  * behind them is on. */
 const SHOWN: Partial<Record<PageKey, (save: Save) => boolean>> = {
   fightAnimation: (save) => !!save.upgrades.instantCombat,
+  // Once the tower whose enemies first carry it is open.
+  venomDebuffs: (save) => towerOpen(save, 8),
+  snareDebuffs: (save) => towerOpen(save, 9),
   damageVisual: (save) => goalUnlocked(save, "damageVisual"),
   itemLabels: (save) => goalUnlocked(save, "damageVisual"),
   ricochetAnimation: arcanaReached,

@@ -134,6 +134,7 @@ import { hoardFactor, jackpotFactor, powerOf, TETHER_ROWS, yieldFactor, type Gea
 import type { Played } from "./game/fight-playback.ts";
 import { heroHit, isBoss, replies } from "./combat.ts";
 import { addVenom, tickVenom, venomedRegen, venomTotal } from "./enemies/venomous.ts";
+import { addSnares, snaredDash, snaresLanded, snareTotal, tickSnares } from "./enemies/ensnaring.ts";
 import { bearing } from "./exact.ts";
 import { ghostRush } from "./volley.ts";
 import { RARITY_TIERS, type EquipRarity } from "./equipment/balance.ts";
@@ -363,6 +364,10 @@ export class Game {
    * the hero (performance.now()) and how many stacks it then carried, for the
    * board's fading droplet. A newer one replaces it. */
   venomShown: { at: number; count: number } | null = null;
+  /** The latest snares taken (enemies/ensnaring.ts): when they reached the
+   * hero (performance.now()) and how many snares it then carried, for the
+   * board's fading boot. A newer one replaces it. */
+  snareShown: { at: number; count: number } | null = null;
   /** The training points the latest level-up earned, which the board
    * raises over the hero once its burst is over. */
   levelUpPoints = 0;
@@ -1474,6 +1479,28 @@ export class Game {
     if (left.length) this.run.venom = left;
     else delete this.run.venom;
   }
+  /** `hits` hits of the Ensnaring `enemy` reached the hero at `at`
+   * (performance time): each may snare it, by the enemy's chance cut by Snare
+   * Chance research, for turns cut by Snare Duration research. Snares
+   * taken show as a boot over the hero. */
+  private ensnare(enemy: Enemy | undefined, hits: number, at = performance.now()) {
+    if (!enemy?.ensnaring || hits <= 0) return;
+    const archives = this.save.archives, cut = { chance: researched(archives, "snareChanceCut"), duration: researched(archives, "snareDurationCut") };
+    const landed = snaresLanded(enemy.ensnaring, hits, cut, this.rng);
+    if (!landed) return;
+    const snare = addSnares(this.run.snare, landed, cut);
+    if (!snare.length) return;
+    this.run.snare = snare;
+    this.snareShown = { at, count: snareTotal(snare).count };
+  }
+  /** The snares a turn later (`tickSnares`). */
+  private tickSnares() {
+    const snare = this.run.snare;
+    if (!snare) return;
+    const left = tickSnares(snare);
+    if (left.length) this.run.snare = left;
+    else delete this.run.snare;
+  }
   get superChain() {
     const length = powerOf(this.worn, "raptorBlade", "chain");
     return length ? { length, carried: this.run.gear?.chain ?? 0 } : undefined;
@@ -1563,12 +1590,14 @@ export class Game {
   }
   /** Tiles card `id`'s first step toward a new target may dash across:
    * `dashTiles`, End Rush's research on STAIRS (toward the stairs, or the
-   * Delve's climb), and its Dash badge's value. They add up. */
+   * Delve's climb), and its Dash badge's value. They add up, the snares on
+   * the hero (enemies/ensnaring.ts) taking theirs off all but End Rush's,
+   * down to none. */
   dashFor(id: CardId) {
     // A Golden Scarab's End Rush boost adds its tiles while it runs.
     const end = id === "stairs" ? (this.save.upgrades.endRush ? researched(this.save.archives, "endRushTiles") : 0) + this.worn.endRushTiles + championValue(this.save, "endRush") + boostPlus(this.save, "endRush", this.clock()) : 0;
     const badge = badgeOn(this.run.badges, id, "dash");
-    return this.dashTiles + end + (badge ? badgeValue("dash", badge.level) : 0);
+    return snaredDash(this.dashTiles + (badge ? badgeValue("dash", badge.level) : 0), this.run.snare) + end;
   }
   /** Whether a dash may cross (x, y): empty floor (`emptyAt`), or a chest
    * already opened. */
@@ -2699,7 +2728,9 @@ export class Game {
       if (this.run.combo) this.run.combo = { next: this.run.combo.next + 1, idle: 0 };
       this.afterFight(played);
       // Each enemy strike that reached the hero poisons it, whatever it took.
-      this.poison(t.enemy, played ? played.hits : replies(outcome.combat!));
+      const hits = played ? played.hits : replies(outcome.combat!);
+      this.poison(t.enemy, hits);
+      this.ensnare(t.enemy, hits);
       this.springRicochet(dest);
     }
     return won;
@@ -2894,6 +2925,7 @@ export class Game {
     this.comboTurn(fought, dashed);
     this.tickBoosts();
     this.tickVenom();
+    this.tickSnares();
     syncShield(this.save, this.run, this.mode);
     if (tickRegrow(this.run)) this.shieldFormedAt = performance.now();
     const beams = this.arcana.beams;
@@ -2926,7 +2958,7 @@ export class Game {
     const met = this.lifespringContact(from, 1);
     const v = this.run.volleys ?? { turn: 0 }, retribution = { pool: this.run.gear?.retribution ?? 0 };
     const out = volleyTurn({ board: this.world, wrap: this.wrap, floorOf: (x, y) => this.floorOf(x, y), hero: this.striker, from, seed: this.run.seed,
-      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
+      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
     this.run.volleys = out.volleys;
     // Mirror Vault: what the arrows spent of Retribution goes, the shots' damage comes in, multiplied.
     const mirror = powerOf(this.worn, "mirrorVault", "factor");
@@ -2940,8 +2972,9 @@ export class Game {
     // A Venomous shooter's shots poison the hero as they land, as its strikes do.
     for (const s of out.shots) {
       if (s.by !== "enemy" || s.sparked || out.fell) continue;
-      const t = this.world.tile(s.from.x, s.from.y);
-      this.poison(t.kind === "enemy" ? t.enemy : t.flyer, 1, landsAt({ at, ms, shots: out.shots }, s));
+      const t = this.world.tile(s.from.x, s.from.y), shooter = t.kind === "enemy" ? t.enemy : t.flyer, lands = landsAt({ at, ms, shots: out.shots }, s);
+      this.poison(shooter, 1, lands);
+      this.ensnare(shooter, 1, lands);
     }
     if (out.hurt) {
       this.markDamaged();

@@ -44,6 +44,9 @@ export type Enemy = {
   /** A Venomous enemy (enemies/venomous.ts): each of its hits on the hero
    * adds a venom stack taking this percent of the hero's Regen. */
   venomous?: number;
+  /** An Ensnaring enemy (enemies/ensnaring.ts): each of its hits on the hero
+   * has this percent chance to snare it, cutting its Dash by a tile a while. */
+  ensnaring?: number;
   /** A Flying enemy (enemies/flying.ts) hovers over a floor tile (`Tile.flyer`):
    * it shoots the hero as a Ranged one does, and the hero can only shoot
    * it, walking under it as over open floor. */

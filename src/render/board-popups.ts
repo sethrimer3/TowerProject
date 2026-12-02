@@ -302,7 +302,7 @@ export class BoardPopups {
     for (const s of volley.shots) {
       const start = landsAt(volley, s);
       if (s.by === "enemy") {
-        if (s.damage > 0 || s.shielded) this.raise({ by: "enemy", damage: s.damage, ...(s.shrouded ? { shrouded: s.shrouded } : {}), ...(s.shielded ? { shielded: s.shielded } : {}), start: 0, at: 0, end: 0, hp: 0 }, s.to, start);
+        if (s.damage > 0 || s.shielded) this.raise({ by: "enemy", damage: s.damage, ...(s.crit ? { crit: s.crit } : {}), ...(s.shrouded ? { shrouded: s.shrouded } : {}), ...(s.shielded ? { shielded: s.shielded } : {}), start: 0, at: 0, end: 0, hp: 0 }, s.to, start);
         if (s.thorns) this.thorns(s.thorns, s.from, start);
         if (s.thorns && s.full) this.arrowBars.push({ x: s.from.x, y: s.from.y, from: s.before ?? s.full, hp: s.hp ?? 0, full: s.full, start });
         continue;
@@ -330,7 +330,7 @@ export class BoardPopups {
    * a faint one under `FULL_CHARGE`, as does a `pronounced` strike (a
    * full one: a Surprise Attack's first, a Power Strike's). A Super Critical
    * hit's own edge takes the place of those, and a "!" follows its number.
-   * An Assassin's critical strike on the hero glows as the hero's crits do. */
+   * An Assassin's critical strike or shot on the hero glows as the hero's crits do. */
   private raise(s: Strike, on: { x: number; y: number }, start: number, charge = 0) {
     const blocked = snap((s.shrouded ?? 0) + (s.shielded ?? 0));
     if (!this.shown.hitNumbers || (s.by === "enemy" && s.healed && !s.damage && !blocked)) return;

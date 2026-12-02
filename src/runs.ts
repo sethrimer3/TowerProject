@@ -10,6 +10,7 @@ import type { RunNotes } from "./run-notes.ts";
 import type { TournamentRun } from "./tournament/run.ts";
 import type { Volleys } from "./enemies/ranged.ts";
 import type { VenomStack } from "./enemies/venomous.ts";
+import type { SnareStack } from "./enemies/ensnaring.ts";
 import type { LifespringRun } from "./arcana/lifespring.ts";
 import type { DilationRun } from "./arcana/time-dilation.ts";
 import type { PhantasmRun } from "./arcana/phantasm.ts";
@@ -154,6 +155,9 @@ export type RunCore = {
   /** The venom stacks on the hero (enemies/venomous.ts), each cutting its
    * Regen for the turns it has left; absent while there are none. */
   venom?: VenomStack[];
+  /** The snares on the hero (enemies/ensnaring.ts), each cutting its Dash
+   * for the turns it has left; absent while there are none. */
+  snare?: SnareStack[];
   /** The card badges on the hand's cards as the run went inside
    * (cards/badges.ts), each card's top slot first, fixed for the run. */
   badges?: RunBadges;

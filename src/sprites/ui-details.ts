@@ -27,5 +27,5 @@ export const GOAL_SPRITES = {
   damageVisual: "goal-damage-visual", relativeDamageColor: "goal-relative-damage", rerollMission: "redo",
   bossPotion: "potion-blue", dropResearch: "goal-equipment",
   esotericResearch: "hourglass", familiarResearch: "familiar-egg-dragon", catacombs: "torch",
-  assassinResearch: "combat-assassin", venomResearch: "combat-venom",
+  assassinResearch: "combat-assassin", venomResearch: "combat-venom", snareResearch: "combat-snare",
 } satisfies Record<GoalUnlock, string>;

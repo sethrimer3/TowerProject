@@ -17,6 +17,8 @@ export const ARMORED_GOLD = 1;
 export const ASSASSIN_GOLD = 1;
 /** The Gold a Venomous enemy pays over its strength's (enemies/venomous.ts). */
 export const VENOMOUS_GOLD = 1;
+/** The Gold an Ensnaring enemy pays over its strength's (enemies/ensnaring.ts). */
+export const ENSNARING_GOLD = 1;
 /** Gold every item a run takes off the floor pays, before Gold Bonus and
  * the tier's bonus: a potion, a shard, a torch put out, a treasure chest
  * opened (not an area reward chest), a door without a colour (Heart,

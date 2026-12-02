@@ -14,7 +14,7 @@ import type { GearTotals } from "./equipment/gear-rows.ts";
 import type { Board } from "./board.ts";
 import { isStunned, point, type ByFoe, type Enemy, type Player, type Tile } from "./entities.ts";
 import type { Save } from "./save/shape.ts";
-import { attackAgainst, taggedDamage, breaksArmor, critAgainst, facing, guaranteedCrits, guarded, isBoss, landsSuperCrit, multiplied, shieldThorn, stealCeiling, thornDamage } from "./combat.ts";
+import { attackAgainst, taggedDamage, breaksArmor, critAgainst, critMultiplier, facing, guaranteedCrits, guarded, isBoss, landsSuperCrit, multiplied, shieldThorn, stealCeiling, thornDamage } from "./combat.ts";
 import { critRule } from "./progression/loadout.ts";
 import { foeAttack } from "./cards/foe-cards.ts";
 import { trainedAmount } from "./progression/training.ts";
@@ -28,10 +28,13 @@ import { decayed, fieldsOn, freezes, frostSlowAt, type FrostArea, type FrostFree
 import { inVortex, type VortexZone } from "./arcana/voidwell.ts";
 import { GHOST_RADIUS, ghostDirection, ghostOffset, ghostsOut, inBlast, loseGhost, outerDirection, OUTER_RADIUS, RING_RADIUS, stunFor, touchesTile, type GhostStrike, type PhantasmRun } from "./arcana/phantasm.ts";
 import { tileRandom } from "./random.ts";
+import { assassinCritCut } from "./enemies/assassin.ts";
 import { snap } from "./exact.ts";
 
 /** Salts the run seed for the Archer's critical rolls apart from a fight's. */
 const ARROW_SALT = 0xa770e;
+/** Salts the run seed for an Assassin's shots' critical rolls. */
+const FOE_SHOT_CRIT_SALT = 0x5a0c7;
 /** Salts an arrow's Super Critical roll apart from its critical one. */
 const ARROW_SUPER_SALT = 0x5c218;
 const MULTISHOT_SALT = 0x3a17c;
@@ -54,7 +57,8 @@ const SHOCK_SALT = 0x5ac0c;
  * thorns cost an enemy's shooter), for an arrow (or a shot's thorns) the
  * enemy's HP before and after it out of its full HP, and the enemy it
  * felled (`fell`), which the board keeps showing until the shot lands. An
- * enemy's shot Phoenix Spark shrugged off (`sparked`) does nothing.
+ * enemy's shot Phoenix Spark shrugged off (`sparked`) does nothing; an
+ * Assassin's shot may be critical (`crit`, its applications).
  */
 export type Shot = { by: "hero" | "enemy"; from: { x: number; y: number }; to: { x: number; y: number }; damage: number; tick: number; shrouded?: number; shielded?: number; shieldBroke?: true; sparked?: true; crit?: number; superCrit?: true; charge?: number; healed?: number; thorns?: number; before?: number; hp?: number; full?: number; fell?: Enemy; ricochet?: true; thunderbolt?: true; splash?: true; lifespring?: true; phantasm?: true; necro?: true; voidwell?: true; familiar?: true };
 /** Where `shot`'s target stands: the hero's tile for an enemy's shot (whose
@@ -130,7 +134,22 @@ export type VolleyTurn = {
   /** Phoenix Spark's charges left: each shrugs off a shot that would fell
    * the hero. None when absent. */
   sparks?: number;
+  /** What research cuts from an Assassin's crits, in percent (`assassinCritCut`),
+   * for a Ranged or Flying Assassin's shots. None when absent. */
+  assassinCut?: { chance: number; factor: number };
 };
+/** The critical applications of the shot `shooter` (an Assassin, its crits
+ * cut by research, `turn.assassinCut`) fires from `at` at `tick` of the
+ * turn, with its factor: a fixed number per run, turn, tile and tick, so the
+ * same shot crits alike. Undefined for a shot that isn't critical. */
+function foeShotCrit(turn: VolleyTurn, shooter: Enemy, at: { x: number; y: number }, tick: number) {
+  if (!shooter.assassin) return undefined;
+  const rule = turn.assassinCut ? assassinCritCut(shooter.assassin, turn.assassinCut) : shooter.assassin;
+  const sure = guaranteedCrits(rule.chance), rest = snap(rule.chance - 100 * sure);
+  const roll = tileRandom(at.x, at.y, (turn.seed ^ FOE_SHOT_CRIT_SALT ^ Math.imul(turn.volleys.turn, 0x85ebca6b) ^ Math.imul(tick, 0xc2b2ae35)) | 0);
+  const applications = sure + (roll * 100 < rest ? 1 : 0);
+  return applications ? { applications, factor: rule.factor } : undefined;
+}
 /** An enemy an arrow felled, or the thorns of its own shot (`thorns`):
  * where, whether it fell to its first wound (an instakill), and the
  * arrow's critical applications. */
@@ -259,7 +278,9 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
       }
       // Amber Prison weakens the shot.
       const shooter = e.tile.enemy, weak = shooter.amber ? { ...shooter, attack: snap((shooter.attack * (100 - shooter.amber)) / 100) } : shooter;
-      const { damage, shrouded, shielded = 0 } = shotDamage(hero, weak), onShield = (hero.shield ?? 0) > 0;
+      // An Assassin's shot may be critical, as its strikes may.
+      const crit = foeShotCrit(turn, shooter, e, tick);
+      const { damage, shrouded, shielded = 0 } = shotDamage(hero, weak, crit ? critMultiplier(crit.factor, crit.applications) : 1), onShield = (hero.shield ?? 0) > 0;
       s.charge = spent(s.charge, s.cost);
       // Phoenix Spark shrugs off a shot that would fell the hero.
       if (damage >= hero.hp && sparked < (turn.sparks ?? 0)) {
@@ -269,7 +290,7 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
       }
       hero.hp = snap(Math.max(0, hero.hp - damage));
       if (onShield) hero.shield = snap(hero.shield! - shielded);
-      const shot: Shot = { by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage, tick, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(onShield && !hero.shield ? { shieldBroke: true as const } : {}) };
+      const shot: Shot = { by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage, tick, ...(crit ? { crit: crit.applications } : {}), ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(onShield && !hero.shield ? { shieldBroke: true as const } : {}) };
       shots.push(shot);
       if (damage > 0) hurt = true;
       if (!hero.hp) fell = e.tile.enemy;

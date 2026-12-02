@@ -67,14 +67,15 @@ import { seesAll } from "./access.ts";
  * Tower VII's Assassin Critical Reduction (floor 40: the Archives' Assassin
  * Critical Chance and Factor, enemies/assassin.ts) and Tower VIII's Venomous
  * Debuff Reduction (floor 40: the Archives' Venomous Effect and Duration,
- * enemies/venomous.ts). */
+ * enemies/venomous.ts), and Tower IX's Snare Debuff Reduction (floor 40: the
+ * Archives' Snare Chance and Duration, enemies/ensnaring.ts). */
 export type GoalUnlock =
   | "damagePrediction" | "combatForecast" | "attackLore" | "warp" | "damageVisual" | "relativeDamageColor" | "equipment" | "tournament" | "events" | "researchSpeed"
   | "shardAttack" | "shardDefense" | "parryPercent"
   | "shrines" | "firstBoonChoice" | "improveTradeoffs" | "autoPickBoons" | "boonOptions" | "banBoons" | "autoPickRanking"
   | "badgeSlots" | "noteTaking" | "archerCard" | "attackRange" | "attackSpeed" | "attackPerTile" | "chargedShot" | "multishot" | "rapidFire"
   | "trainingDiscount" | "cardGroups" | "flyingEnemyCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
-  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch";
+  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch" | "snareResearch";
 export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   damagePrediction: "Damage Prediction", combatForecast: "Combat Forecast", attackLore: "Attack Lore", warp: "Warp", damageVisual: "Damage Visual",
   relativeDamageColor: "Relative Damage Color", equipment: "Equipment", tournament: "Tournament", events: "Events",
@@ -88,7 +89,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", aetherShield: "Unlock Aether Shield",
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
-  assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction",
+  assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction", snareResearch: "Snare Debuff Reduction",
 };
 /** What a checkpoint pays: an unlock, the next tower opened, an amount of a
  * currency or of Breakthrough points, or a relic. A `breakthrough` reward is
@@ -327,7 +328,7 @@ const TOWER_NINE: Record<number, CheckpointSet> = {
   10: { reward: gold(100_000_000), premium: gold(200_000_000) },
   20: { reward: gems(50), premium: gems(60) },
   30: { reward: breakthrough(4), premium: arcanite(10) },
-  40: { reward: gems(55), premium: gems(65) },
+  40: { reward: unlock("snareResearch"), premium: gems(65) },
   50: { reward: gold(150_000_000), premium: gold(300_000_000) },
   60: { reward: gems(60), premium: gems(75) },
   70: { reward: gold(200_000_000), premium: gold(400_000_000) },

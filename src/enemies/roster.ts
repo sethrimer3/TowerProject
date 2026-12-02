@@ -5,7 +5,7 @@ export const ROSTER_STRENGTHS = ["weak", "normal", "strong", "elite", "boss", "g
 export const ROSTER_TRAITS = ["ordinary", "fast", "ranged", "shielded", "flying", "armored", "aggroed"] as const;
 export const ROSTER_PROFILES = ["attackHeavy", "balanced", "defenseHeavy"] as const;
 export type RosterTrait = typeof ROSTER_TRAITS[number];
-export type RosterEnemy = Pick<Enemy, "name"> & Partial<Pick<Enemy, "strength" | "profile" | "fast" | "ranged" | "shielded" | "flying" | "armored" | "assassin" | "venomous" | "aggro">>;
+export type RosterEnemy = Pick<Enemy, "name"> & Partial<Pick<Enemy, "strength" | "profile" | "fast" | "ranged" | "shielded" | "flying" | "armored" | "assassin" | "venomous" | "ensnaring" | "aggro">>;
 const families: Record<EnemyProfile, readonly string[]> = {
   attackHeavy: ["Fangling", "Scythe Mantis", "Bone Archer", "Blood Acolyte", "Vampire Bat", "Iron Berserker", "Rage Wyvern"],
   balanced: ["Dungeon Ooze", "Ratfolk Scout", "Sporecap", "Kobold Warder", "Cave Moth", "Bone Guard", "Drake Hound"],

@@ -206,6 +206,7 @@ export const SPRITE_ASSETS = [
   "assets/style/combat-shield-48.png",
   "assets/style/combat-shield-96.png",
   "assets/style/combat-shot.png",
+  "assets/style/combat-snare.png",
   "assets/style/combat-venom.png",
   "assets/style/combat-wing.png",
   "assets/style/crate-10.png",

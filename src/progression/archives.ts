@@ -115,6 +115,10 @@ export const RESEARCH_TARGETS = {
   venomEffectCut: { name: "Venomous Effect", base: 0, shown: cut },
   /** The percent cut from each new venom stack's turns, from 0. */
   venomDurationCut: { name: "Venomous Duration", base: 0, shown: cut },
+  /** The percent cut from each Ensnaring hit's chance to snare (enemies/ensnaring.ts), from 0. */
+  snareChanceCut: { name: "Snare Chance", base: 0, shown: cut },
+  /** The percent cut from each new snare's turns, from 0. */
+  snareDurationCut: { name: "Snare Duration", base: 0, shown: cut },
   /** The percent a turn the Archer's ready arrow waits unfired adds to its next arrow's ATK, from 0. */
   chargedShotPercent: { name: "Charge / Turn", base: 0, shown: (v: number) => `+${v}%` },
   /** The percent of the max HP a run starts with that the hero has, from 100. */
@@ -395,7 +399,8 @@ const critLevels = (target: ResearchTarget) => Array.from({ length: 100 }, (_, i
  * Critical Chance's hours at a hundred times its Gold, level n costing
  * 3,000 + 800 × (n − 1)³ (3,000, 3,800, 9,400 … 1.07 million at level 12,
  * 164 million at 60, 324 million at 75). With `times`, that Gold times more:
- * Venomous Effect and Duration ask three times as much. */
+ * Venomous Effect and Duration ask three times as much, Snare Chance and
+ * Duration six times (twice the venom research). */
 const assassinCutLevels = (target: ResearchTarget, times = 1) => critLevels(target).slice(0, 75).map((level): ResearchLevel => ({
   ...level, gold: 100 * times * level.gold, effect: { target, op: "add", value: 1 },
 }));
@@ -1076,6 +1081,20 @@ export const RESEARCH = {
     categories: ["defense"],
     requires: [{ upgrade: "archives" }, { goalUnlock: "venomResearch" }],
     levels: assassinCutLevels("venomDurationCut", 3),
+  },
+  snareChance: {
+    name: "Snare Chance",
+    description: "Ensnaring enemies' hits are less likely to snare you.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "snareResearch" }],
+    levels: assassinCutLevels("snareChanceCut", 6),
+  },
+  snareDuration: {
+    name: "Snare Duration",
+    description: "Each snare wears off sooner.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "snareResearch" }],
+    levels: assassinCutLevels("snareDurationCut", 6),
   },
   maxHp: {
     name: "Max HP",

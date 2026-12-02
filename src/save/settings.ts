@@ -121,6 +121,12 @@ export const SETTINGS = {
    * Instant Combat shows it, so fights play out until then
    * (`Game.animatesFights`). */
   fightAnimation: { kind: "toggle", default: true, page: { id: "fight-animation", label: "Animate fights" } },
+  /** Show the droplet that rises over the hero as a Venomous enemy's hit
+   * poisons it (enemies/venomous.ts); the venom takes hold all the same. */
+  venomDebuffs: { kind: "toggle", default: true, page: { id: "venom-debuffs", label: "Venom Debuffs" } },
+  /** Show the boot that rises over the hero as an Ensnaring enemy's hit
+   * snares it (enemies/ensnaring.ts); the snare takes hold all the same. */
+  snareDebuffs: { kind: "toggle", default: true, page: { id: "snare-debuffs", label: "Snare Debuffs" } },
   /** Dev: every purchase is allowed and costs nothing, and research
    * completes the moment it starts. Unlocks and grants nothing itself. */
   freePurchases: { kind: "toggle", default: false, page: { id: "free-purchases", label: "Free purchases (instant research)" } },

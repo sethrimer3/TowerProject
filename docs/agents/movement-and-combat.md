@@ -156,7 +156,7 @@ Only a fight played out rolls its crits: `FightPlayback.foeCritRolls` (its own s
 An enemy strike that crits carries `crit` (its applications) like the hero's, so summary rounds add them up and the popups give it the hero's crit glow.
 `predict`, the planners, Damage Visual and the crit forecast leave its crits out, as they leave out the hero's chance crits, so a fight predicted won may be lost: `FightPlayback.fight` therefore always plays an Assassin's fight out and readies Revive, Angel Wings and Phoenix Spark for it, then restates the step from the fight.
 The inspect panel's Assassin line gives the chance, the multiplier and what a crit does after DEF and the parry.
-Ranged shots (`enemies/ranged.ts`) never crit.
+A Ranged or Flying Assassin's shots crit by the same rule (`foeShotCrit` in `volley.ts`, its own salt, `FOE_SHOT_CRIT_SALT`, fixed per run, volley turn, shooter tile and tick, cut by `VolleyTurn.assassinCut` from `Game.assassinCut`): `shotDamage` multiplies what gets past DEF, and the shot carries `crit` for the popups' glow.
 `RunPurse.killGold` pays `ASSASSIN_GOLD` more.
 `tests/assassin.test.ts` covers it.
 Assassin Critical Chance and Factor research (`assassinCritChanceCut`, `assassinCritFactorCut`, opened by Tower VII's floor 40 Goal) cut its rule through `assassinCritCut`: `Game.assassinCut` hands them to `FightPlayback` (`FightHost.assassinCut`), and the inspect panel reads them itself.
@@ -168,6 +168,14 @@ A `VenomStack` holds its percent, turns left and count, alike stacks sharing an 
 Tapping the hero's own tile inside a run shows `heroEffects` (`ui/tile-info.ts`): a row each for the Vanguard Banner, the Aegis charm and the venom all told, with its stack count and average turns left.
 `RunPurse.killGold` pays `VENOMOUS_GOLD` more.
 `tests/venomous.test.ts` covers it, `tests/threat-research.test.ts` the research.
+**Ensnaring enemies** (`src/enemies/ensnaring.ts`; `docs/ENEMY_SCHEDULE.md`): from the ninth tier, `ensnaringCells` marks any enemy but a boss or Greater Boss on its own tile roll (`ENSNARING_SALT`, `ensnaringShare`), right after `venomousCells` in both worlds, setting `Enemy.ensnaring` to its floor's `snareChance`.
+Its hits are counted as venom's are, and `Game.ensnare` rolls each on the Game's own `rng` (`snaresLanded`, the chance cut by Snare Chance research, `snareChanceCut`), adding a snare for each that lands (`addSnares`, its turns cut by Snare Duration research, `snareDurationCut`; both opened by Tower IX's floor 40 Goal) to `run.snare`.
+A `SnareStack` holds its turns left and count, alike snares sharing an entry; the save drops malformed ones.
+`playTurn` ticks them right after the venom (`tickSnares`).
+`Game.dashFor` takes the snares' tiles (`snaredDash`) off the Dash research's, gear's, Champion Status's and the Dash badge's tiles, down to 0, and then adds End Rush's on STAIRS, which they never touch; a Dash Combo starts only from a dash, so fewer dashes start fewer.
+`heroEffects` lists the snares all told beside the venom, and the inspect panel an Ensnaring enemy's chance and turns after research (`snareLine`).
+`RunPurse.killGold` pays `ENSNARING_GOLD` more.
+`tests/ensnaring.test.ts` covers it.
 **Shielded enemies** (`src/enemies/shielded.ts`, from the fourth tier, one at most a floor; `docs/ENEMY_SCHEDULE.md`): the board sets `enemy.guard` (`SHIELD_CUT`, 60) on every enemy tile within a standing Shielded enemy's bubble as it reads it (`guardedTile`; never saved), and `guarded` in `combat.ts` cuts what gets past DEF by it in `heroHit` and `arrowDamage`, so `predict`, `bout`, the crit forecast, the planners, Damage Visual (`DamagePredictions` keys by `guard`) and the inspect panel (which notes it) all count it; a hit that can't get past DEF stays impervious, and one that does still lands. Thorns are not cut; Lifesteal heals from the cut hit. `attackForFewerHits` guesses through the cut. `RunPurse.killGold` pays `SHIELDED_GOLD` more.
 `tests/shielded.test.ts` covers it.
 Each revival's strike first raises the same skull (`fights.struckDown`, the hero's HP shown at 0 meanwhile, `heroHpDuring`), and `bout` holds the fight's next strike back `REVIVE_PAUSE_MS` (the skull's `DEFEAT_MS` and the fire's `REVIVE_MS`), as `summarize` does its next round (`showRevivals` sets both lists).

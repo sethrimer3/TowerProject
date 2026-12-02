@@ -275,7 +275,7 @@ How many enemies a floor should hold and the share of each strength and profile,
 _Avoid_: enemy budget, spawn rate, enemy quota
 
 **Enemy trait**:
-What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded, Armored, Assassin and Venomous so far, with Piercing and Enraged among the candidates. One enemy may carry several.
+What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded, Armored, Assassin, Venomous and Ensnaring so far, with Piercing and Enraged among the candidates. One enemy may carry several.
 
 **Armored enemy**:
 An enemy with twice its DEF, from Tower VI and Delve VI on; never a boss or Greater Boss.
@@ -289,6 +289,13 @@ An enemy whose every hit on the hero, strike or shot, adds a venom stack, from T
 **Venom stack**:
 A debuff on the hero that cuts its Regen by a percent for a number of turns.
 Stacks add up, so many can turn Regen into a loss each turn, which stops at 1 HP.
+
+**Ensnaring enemy**:
+An enemy whose every hit on the hero, strike or shot, may snare it, from Tower IX and Delve IX on; never a boss or Greater Boss.
+
+**Snare**:
+A debuff on the hero that takes a tile off its Dash for a number of turns.
+Snares add up, down to no Dash at all; End Rush's own tiles stay.
 _Avoid_: modifier, affix, enemy type (the profile and name already are)
 
 ### Fights

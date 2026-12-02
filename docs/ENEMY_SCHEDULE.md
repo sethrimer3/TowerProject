@@ -198,7 +198,7 @@ An Assassin (`src/enemies/assassin.ts`) may land critical strikes, so a fight th
 - **Who:** any enemy but a boss or Greater Boss, from Tower VII and Delve VII up, on its own roll, so it may carry any other attribute as well.
 - **Share** (`assassinShare`): the Armored share of the tower below: 12.75% on Tower VII's floor 1, growing as Armored does.
 - **Roll:** one `tileRandom` number per run seed, floor and tile (`ASSASSIN_SALT`), straight after the Armored roll and before the Flying, Fast and Ranged rolls (`assassinCells`), which carry it along.
-- **Crits** (`assassinCrit`, by the equivalent floor): each of its strikes in a fight is critical with 10% chance, 10% more every 1,000 floors (20% on floor 1,000), and a critical strike multiplies its damage past the hero's DEF by ×2, ×1 more every 1,000 floors (×3 on floor 1,000, ×4 on 2,000). Past 100% a strike lands that many crits for certain and rolls for one more, as the hero's do. The parry cuts the crit's damage, then the shroud and the Aether Shield take what they can of it. Ranged shots never crit.
+- **Crits** (`assassinCrit`, by the equivalent floor): each of its strikes in a fight, and each of its shots if it is Ranged or Flying, is critical with 10% chance, 10% more every 1,000 floors (20% on floor 1,000), and a critical strike multiplies its damage past the hero's DEF by ×2, ×1 more every 1,000 floors (×3 on floor 1,000, ×4 on 2,000). Past 100% a strike lands that many crits for certain and rolls for one more, as the hero's do. The parry cuts the crit's damage, then the shroud and the Aether Shield take what they can of it. Ranged shots never crit.
 - **Prediction:** predictions leave its crits out, as they leave out the hero's chance crits, so a fight predicted won may be lost. Every Assassin fight is played out, with Revive, Angel Wings and Phoenix Spark ready.
 - **Pay:** 1 Gold more (`ASSASSIN_GOLD`), beside the other attributes'.
 - **Look:** "Assassin" after "Armored" and before its strength (*Armored Assassin Elite Goblin*), and a red X at the tile's bottom left (`COMBAT_MARKS.assassin` on Classic, `assassinMark` on every Game theme). Its critical strikes on the hero glow as the hero's critical hits do.
@@ -222,6 +222,21 @@ A Venomous enemy (`src/enemies/venomous.ts`) poisons the hero with every hit, so
 
 Tune it with `venomousShare`, `venomPercent` and `VENOM_TURNS`.
 `tests/venomous.test.ts` covers it, and `tests/threat-research.test.ts` the research.
+
+### Ensnaring (built)
+
+An Ensnaring enemy (`src/enemies/ensnaring.ts`) may snare the hero with each hit, so a climb through them slows the hero's Dash.
+
+- **Who:** any enemy but a boss or Greater Boss, from Tower IX and Delve IX up, on its own roll, so it may carry any other attribute as well.
+- **Share** (`ensnaringShare`): the Venomous share of the tower below, growing as it does.
+- **Roll:** one `tileRandom` number per run seed, floor and tile (`ENSNARING_SALT`), straight after the Venomous roll and before the Flying, Fast and Ranged rolls (`ensnaringCells`), which carry it along.
+- **Snare** (`snareChance`, by the equivalent floor): each enemy strike in a fight and each shot that reaches the hero, whatever HP it takes (a Phoenix Spark's aside), has a 10% chance, 1% more every 100 floors (20% on floor 1,000), to snare the hero, a roll of the game's own stream each. A snare takes 1 tile (`SNARE_TILES`) off the hero's Dash for 200 turns (`SNARE_TURNS`). Snares add up, down to no Dash at all: Dash research, gear, Champion Status and the Dash badge all count, End Rush's own tiles never. A shorter Dash starts fewer Dash Combos.
+- **Pay:** 1 Gold more (`ENSNARING_GOLD`), beside the other attributes'.
+- **Look:** "Ensnaring" after "Venomous" and before its strength (*Venomous Ensnaring Elite Goblin*), and the Snare icon, a minus sign and a brown boot (`COMBAT_MARKS.ensnaring` at the right middle on Classic, the left middle under a Fast and Ranged enemy's marks; `snareMark` at the left middle on every Game theme). A snare taken shows the Snare icon over the hero, fading over 0.25 s, the minus carrying the count once there are two or more (*-2* and the boot).
+- **Research:** Tower IX's floor 40 Goal (`snareResearch`) opens Snare Chance and Snare Duration in the Archives, 75 levels each: each level takes 1% off each hit's chance or each new snare's turns.
+
+Tune it with `ensnaringShare`, `snareChance` and `SNARE_TURNS`.
+`tests/ensnaring.test.ts` covers it, and `tests/threat-research.test.ts` the research.
 
 ### Shielded (built)
 

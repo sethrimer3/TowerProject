@@ -236,10 +236,10 @@ export const FOE_REACH = { scale: 36, limit: (range: number) => 25 * range * ran
  * Parry % (every shot is parried), the shroud (whole for every shot) taking
  * what it can of the rest, then the Aether Shield; the card trees' DEF and
  * shroud against it count (`facing`). */
-export function shotDamage(player: Player, enemy: Enemy) {
+export function shotDamage(player: Player, enemy: Enemy, multiplier = 1) {
   player = facing(player, enemy);
   enemy = lessened(player, enemy);
-  const struck = struckDamage(enemy.attack, player.defense, strikeCut(player));
+  const struck = struckDamage(enemy.attack, player.defense, strikeCut(player), multiplier);
   const shrouded = Math.min(player.shroud ?? 0, struck), rest = snap(struck - shrouded), shielded = Math.min(player.shield ?? 0, rest);
   return { damage: snap(rest - shielded), shrouded, ...(shielded ? { shielded } : {}) };
 }

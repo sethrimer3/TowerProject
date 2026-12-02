@@ -18,6 +18,7 @@ import { goldIcon, itemSprite, uiSprite } from "./dom.ts";
 import { researched, type ArchivesSave as Archives } from "../progression/archives.ts";
 import { assassinCritCut } from "../enemies/assassin.ts";
 import { addVenom, venomTotal } from "../enemies/venomous.ts";
+import { cutSnareChance, snareTotal, snareTurns } from "../enemies/ensnaring.ts";
 import type { Run } from "../runs.ts";
 
 /** What the inspect panel says about one board tile. */
@@ -191,7 +192,7 @@ function flyerInfo(e: Enemy, p: Player, gold: number, archives?: Archives) {
     gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
   const aggro = e.aggro ? "<br><small>Aggroed: it closes in on you as fast as it shoots</small>" : "";
-  return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${archives ? venomLine(e, archives) : ""}${necroLine(e)}${familiarLines(e)}`;
+  return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${archives ? venomLine(e, archives) + snareLine(e, archives) : ""}${necroLine(e)}${familiarLines(e)}`;
 }
 
 /** An Assassin's critical strikes (enemies/assassin.ts): the chance each of
@@ -202,7 +203,7 @@ function assassinLine(e: Enemy, p: Player, archives: Archives) {
   if (!e.assassin) return "";
   const a = assassinCritCut(e.assassin, { chance: researched(archives, "assassinCritChanceCut"), factor: researched(archives, "assassinCritFactorCut") });
   const crit = struckDamage(e.attack, p.defense, strikeCut(p), a.factor), round = (n: number) => Math.round(n * 100) / 100;
-  return `<br><small>Assassin: each strike has a ${round(a.chance)}% chance to be critical, ×${round(a.factor)} damage (<span class="hit-hurt">-${popupStat(crit)}/crit</span>). The prediction leaves its crits out.</small>`;
+  return `<br><small>Assassin: each strike or shot has a ${round(a.chance)}% chance to be critical, ×${round(a.factor)} damage (<span class="hit-hurt">-${popupStat(crit)}/crit</span>). The prediction leaves its crits out.</small>`;
 }
 
 /** What a Venomous enemy's hits do to the hero's Regen (enemies/venomous.ts),
@@ -212,18 +213,27 @@ function venomLine(e: Enemy, archives: Archives) {
   const [stack] = addVenom([], e.venomous, 1, { effect: researched(archives, "venomEffectCut"), duration: researched(archives, "venomDurationCut") });
   return stack ? `<br><small>Venomous: each hit, −${percentText(stack.percent)} Regen for ${stack.turns} turns</small>` : "";
 }
+/** What an Ensnaring enemy's hits may do to the hero's Dash
+ * (enemies/ensnaring.ts), after the research that cuts them. */
+function snareLine(e: Enemy, archives: Archives) {
+  if (!e.ensnaring) return "";
+  const cut = { chance: researched(archives, "snareChanceCut"), duration: researched(archives, "snareDurationCut") };
+  return `<br><small>Ensnaring: each hit, a ${percentText(cutSnareChance(e.ensnaring, cut))} chance of −1 Dash tile for ${snareTurns(cut)} turns</small>`;
+}
 /** A percent to two decimals at most. */
 const percentText = (n: number) => `${Math.round(n * 100) / 100}%`;
 
 /** The hero's buffs and debuffs running, one row each with what it does all
  * told and the turns it has left (on average, for venom's many stacks). */
-export function heroEffects(run: Pick<Run, "boosts" | "venom">): string[] {
+export function heroEffects(run: Pick<Run, "boosts" | "venom" | "snare">): string[] {
   const rows: string[] = [], turns = (n: number) => `${n} ${n === 1 ? "turn" : "turns"}`;
   const attack = run.boosts?.attack, defense = run.boosts?.defense;
   if (attack) rows.push(`Vanguard Banner: +${whole(attack.amount)} ATK · ${turns(attack.turns)}`);
   if (defense) rows.push(`Aegis charm: +${whole(defense.amount)} DEF · ${turns(defense.turns)}`);
   const venom = venomTotal(run.venom);
   if (venom.count) rows.push(`Venom${venom.count > 1 ? ` ×${venom.count}` : ""}: −${percentText(venom.percent)} Regen · ${turns(Math.round(venom.turns))}${venom.count > 1 ? " avg" : ""}`);
+  const snare = snareTotal(run.snare);
+  if (snare.count) rows.push(`Snare${snare.count > 1 ? ` ×${snare.count}` : ""}: −${snare.tiles} Dash ${snare.tiles === 1 ? "tile" : "tiles"} · ${turns(Math.round(snare.turns))}${snare.count > 1 ? " avg" : ""}`);
   return rows;
 }
 
@@ -240,7 +250,7 @@ const DESCRIBE: Partial<Record<Kind, Describe>> = {
     const next = broken === undefined ? r : predict(p, { ...e, broken });
     return {
       title: enemyTitle(e, g.save.settings.legacyEnemies),
-      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + assassinLine(e, p, g.save.archives) + venomLine(e, g.save.archives) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
+      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + assassinLine(e, p, g.save.archives) + venomLine(e, g.save.archives) + snareLine(e, g.save.archives) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
     };
   },
   wall: () => ({ title: "Wall", body: "Impassable obstacle." }),

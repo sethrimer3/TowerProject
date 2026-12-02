@@ -441,6 +441,7 @@ const MARKS = {
   up: art(".#.", "###", ".#."),
   cross: art("#.#", ".#.", "#.#"),
   drop: art(".#.", "###", "###"),
+  boot: art("..#..", "#.#..", "..###"),
 } as const;
 
 /** A key's bow and the lock it opens, by its colour: round, square or diamond. */
@@ -538,15 +539,17 @@ const painted = contentsFrom({
 });
 
 /** Each tile's contents (an Armored enemy wearing a small shield, an
- * Assassin a cross at its left and a Venomous enemy a droplet at its top,
- * white rather than the themes' steel, red and green). */
+ * Assassin a cross at its left, a Venomous enemy a droplet at its top and
+ * an Ensnaring one a minus and a boot at its top right (top left under a Ranged arrow), white rather than the themes'
+ * steel, red, green and brown). */
 function contents(c: CanvasRenderingContext2D, t: Tile) {
   const e = t.enemy;
-  if (!e?.armored && !e?.assassin && !e?.venomous) return painted(c, t);
-  painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined, venomous: undefined } });
+  if (!e?.armored && !e?.assassin && !e?.venomous && !e?.ensnaring) return painted(c, t);
+  painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined, venomous: undefined, ensnaring: undefined } });
   if (e.armored) marked(c, MARKS.shield, 9, 5);
   if (e.assassin) marked(c, MARKS.cross, 0, 5);
   if (e.venomous) marked(c, MARKS.drop, 4.5, 0);
+  if (e.ensnaring) marked(c, MARKS.boot, e.ranged ? 0 : 7, 0);
 }
 
 const isOpen = (t: Tile | undefined) => !!t && t.kind !== "wall";

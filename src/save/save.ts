@@ -5,6 +5,7 @@ import { count, dropInvalid, finite, fraction, isRecord, wholeIn } from "./decod
 import { TIERS } from "../tiers.ts";
 import { GOLD_SHOP, PROVISION_BOOST_MAX_TURNS, USED_PROVISIONS } from "../economy/provisions.ts";
 import { VENOM_TURNS } from "../enemies/venomous.ts";
+import { SNARE_TURNS } from "../enemies/ensnaring.ts";
 import { SAVE_KEY, TOWER_WIDTH, WIDTH } from "../config.ts";
 import { OUTSIDE_SIZE } from "../outside.ts";
 import { TRAINING, TRAINING_GROUPS, amountAt, trainingCeiling, trainingDef, type TrainingGroup } from "../progression/training.ts";
@@ -237,6 +238,7 @@ const RUN_FIELD_CHECKS = {
   boosts: (v: unknown) => isRecord(v) && Object.entries(v).every(([k, b]: [string, any]) => (k === "attack" || k === "defense") && isRecord(b) && finite(b.amount) && b.amount >= 0 && wholeIn(b.turns, 1, PROVISION_BOOST_MAX_TURNS)),
   keyFloor: (v: unknown) => wholeIn(v, 0, 1e9),
   venom: (v: unknown) => Array.isArray(v) && v.length > 0 && v.length <= 1000 && v.every((s: any) => isRecord(s) && finite(s.percent) && s.percent > 0 && wholeIn(s.turns, 1, VENOM_TURNS) && wholeIn(s.count, 1, 1e6)),
+  snare: (v: unknown) => Array.isArray(v) && v.length > 0 && v.length <= 1000 && v.every((s: any) => isRecord(s) && wholeIn(s.turns, 1, SNARE_TURNS) && wholeIn(s.count, 1, 1e6)),
   sparksUsed: (v: unknown) => wholeIn(v, 0, 99),
   regain: (v: unknown) => isRecord(v) && Object.entries(v).every(([k, n]) => ["ignore", "target"].includes(k) && wholeIn(n, 1, 1e6)),
   ignored: (v: any) => isRecord(v) && wholeIn(v.floor, 0, 1e6) && Array.isArray(v.tiles) && v.tiles.every((t: unknown) => typeof t === "string" && POINT_KEY.test(t)),

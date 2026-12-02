@@ -82,7 +82,7 @@ Every 1,000 floors adds 10% to the chance and 1 to the multiplier: 20% and ×3 o
 Your parry cuts a critical hit, and your shroud and Aether Shield then take what they can of it.
 Its critical hits on you glow as yours do.
 The prediction leaves them out, so a fight it says you win can still fell you; tapping an Assassin shows its chance, its multiplier and what a critical hit would cost you.
-Its shots, if it is Ranged, are never critical.
+Its shots, if it is Ranged or Flying, may be critical too, with the same chance and multiplier.
 Tower VII's floor 40 Goal opens two research projects in the Archives.
 Assassin Critical Chance takes 1% off an Assassin's chance a level, and Assassin Critical Factor 1% off what its critical hits add, up to 75% each.
 From Tower VIII and Delve VIII on, some monsters are **Venomous** (as many as Assassins one tower below; never a boss): named *Venomous …*, with a green droplet on their tile, they pay 1 Gold more.
@@ -92,8 +92,17 @@ Poisons add up: five of them leave you 95% of your Regen.
 With enough of them your Regen turns into a loss each turn, but poison never takes you below 1 HP.
 Your Aether Shield's Regen shrinks with your Regen, and stops at none.
 A green droplet over you shows each new poison, with how many you carry beside it.
-Tap your hero during a climb to see every boost and poison on you, with the turns left.
+Tap your hero during a climb to see every boost, poison and snare on you, with the turns left.
 Tower VIII's floor 40 Goal opens Venomous Effect and Venomous Duration, which take 1% a level off each new poison's Regen and turns, up to 75% each.
+From Tower IX and Delve IX on, some monsters are **Ensnaring** (as many as Venomous monsters one tower below; never a boss): named *Ensnaring …*, with a minus sign and a brown boot on their tile, they pay 1 Gold more.
+Each of an Ensnaring monster's strikes, and each of its shots, may snare you, even one your DEF stops.
+Each hit has a 10% chance to snare you, and 1% more every 100 floors: 20% on floor 1,000.
+A snare takes 1 tile off your Dash for 200 turns.
+Snares add up, and can leave you no Dash at all.
+End Rush's own tiles toward the stairs stay, and fewer dashes start fewer Dash Combos.
+A minus sign and a boot over you show each new snare, with how many you carry in the minus (*-2*).
+Tower IX's floor 40 Goal opens Snare Chance and Snare Duration, which take 1% a level off each hit's chance and each new snare's turns, up to 75% each.
+The **Venom Debuffs** and **Snare Debuffs** settings in Visual Settings hide the droplet and the boot; the debuffs land all the same.
 From Tower IV and Delve IV on, a floor may hold one **Shielded** monster (4% of floors at first, 1% more a tower and 1% more every 250 floors to floor 4,000): the monster nearest the way up, boss aside, named *Shielded …*, inside a glowing green bubble.
 While it stands, the hero's strikes and arrows on every monster in its bubble, itself included, do 60% less after DEF; a strike that gets past DEF still lands, so no monster becomes unbeatable, and the inspect panel and damage numbers count the cut.
 Felling it bursts the bubble at once.

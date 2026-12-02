@@ -215,7 +215,7 @@ onSpritesLoaded(() => bakedEnemies.clear());
 
 export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false) {
   const e = t.enemy!;
-  const key = `${kitEnemy(e, legacy)}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}|${!!e.assassin}|${!!e.venomous}`;
+  const key = `${kitEnemy(e, legacy)}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}|${!!e.assassin}|${!!e.venomous}|${!!e.ensnaring}`;
   let baked = bakedEnemies.get(key);
   if (!baked) bakedEnemies.set(key, (baked = bakeEnemy(e, legacy)));
   c.save();
@@ -269,6 +269,8 @@ function bakeEnemy(e: Enemy, legacy: boolean) {
   if (e.armored) drawKit(oc, COMBAT_MARKS.armored, m + 15, m + 16, 9, 8);
   if (e.assassin) drawKit(oc, COMBAT_MARKS.assassin, m, m + 15, 9, 9);
   if (e.venomous) drawKit(oc, COMBAT_MARKS.venomous, m + 8, m + 15, 7, 9);
+  // A minus and a boot at the right, between the top marks and the Armored shield (at the left when Fast and Ranged fill the right).
+  if (e.ensnaring) drawKit(oc, COMBAT_MARKS.ensnaring, e.fast && e.ranged ? m : m + 14, m + 8, 10, 8);
   return out;
 }
 
