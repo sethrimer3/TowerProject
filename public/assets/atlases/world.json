@@ -1,6 +1,6 @@
 {
   "image": "assets/atlases/world.png",
-  "revision": "e403d827e1d6508f",
+  "revision": "8e84ac2c1542005a",
   "width": 2048,
   "height": 8192,
   "padding": 2,
@@ -116,19 +116,19 @@
     "assets/style/caravan-driver.png": {
       "width": 24,
       "height": 32,
-      "x": 138,
-      "y": 4206
+      "x": 402,
+      "y": 4326
     },
     "assets/style/caravan-mule.png": {
       "width": 24,
       "height": 32,
-      "x": 166,
-      "y": 4206
+      "x": 430,
+      "y": 4326
     },
     "assets/style/caravan-wagon.png": {
       "width": 72,
       "height": 48,
-      "x": 1652,
+      "x": 1872,
       "y": 4106
     },
     "assets/style/combat-shield-144.png": {
@@ -164,128 +164,134 @@
     "assets/style/desert-cactus.png": {
       "width": 24,
       "height": 36,
-      "x": 1988,
-      "y": 4106
+      "x": 238,
+      "y": 4326
     },
     "assets/style/desert-column-fallen.png": {
       "width": 56,
       "height": 24,
-      "x": 194,
-      "y": 4206
+      "x": 458,
+      "y": 4326
     },
     "assets/style/desert-column.png": {
       "width": 24,
       "height": 56,
-      "x": 1624,
+      "x": 1844,
       "y": 4106
     },
     "assets/style/desert-dead-tree.png": {
       "width": 48,
       "height": 64,
-      "x": 1572,
+      "x": 1792,
       "y": 4106
     },
     "assets/style/desert-dune-edge-h.png": {
       "width": 48,
       "height": 24,
-      "x": 254,
-      "y": 4206
+      "x": 518,
+      "y": 4326
     },
     "assets/style/desert-dune-edge-v.png": {
       "width": 24,
       "height": 48,
-      "x": 1908,
-      "y": 4106
+      "x": 158,
+      "y": 4326
     },
     "assets/style/desert-dune-large.png": {
       "width": 72,
       "height": 48,
-      "x": 1728,
+      "x": 1948,
       "y": 4106
     },
     "assets/style/desert-dune-small.png": {
       "width": 48,
       "height": 36,
-      "x": 1936,
-      "y": 4106
+      "x": 186,
+      "y": 4326
     },
     "assets/style/desert-gate.png": {
       "width": 72,
       "height": 72,
-      "x": 880,
+      "x": 1100,
       "y": 4106
     },
     "assets/style/desert-grass.png": {
       "width": 24,
       "height": 24,
-      "x": 358,
-      "y": 4206
+      "x": 622,
+      "y": 4326
     },
     "assets/style/desert-obelisk.png": {
       "width": 24,
       "height": 72,
-      "x": 956,
+      "x": 1176,
       "y": 4106
     },
     "assets/style/desert-ribcage.png": {
       "width": 48,
       "height": 24,
-      "x": 306,
-      "y": 4206
+      "x": 570,
+      "y": 4326
     },
     "assets/style/desert-road.png": {
-      "width": 24,
-      "height": 24,
-      "x": 386,
-      "y": 4206
+      "width": 48,
+      "height": 48,
+      "x": 2,
+      "y": 4326
     },
     "assets/style/desert-rock-0.png": {
       "width": 24,
       "height": 24,
-      "x": 414,
-      "y": 4206
+      "x": 650,
+      "y": 4326
     },
     "assets/style/desert-rock-1.png": {
       "width": 24,
       "height": 24,
-      "x": 442,
-      "y": 4206
+      "x": 678,
+      "y": 4326
     },
     "assets/style/desert-sand-ripples.png": {
       "width": 96,
       "height": 96,
-      "x": 580,
+      "x": 800,
       "y": 4106
     },
     "assets/style/desert-sand-shade.png": {
       "width": 96,
       "height": 96,
-      "x": 680,
+      "x": 900,
       "y": 4106
     },
     "assets/style/desert-sand.png": {
       "width": 96,
       "height": 96,
-      "x": 780,
+      "x": 1000,
       "y": 4106
     },
     "assets/style/desert-statue-head.png": {
       "width": 48,
       "height": 48,
-      "x": 1804,
-      "y": 4106
+      "x": 54,
+      "y": 4326
     },
     "assets/style/desert-temple.png": {
       "width": 120,
       "height": 96,
+      "x": 676,
+      "y": 4106
+    },
+    "assets/style/desert-tower-base.png": {
+      "width": 216,
+      "height": 216,
       "x": 456,
       "y": 4106
     },
     "assets/style/desert-well.png": {
       "width": 48,
       "height": 48,
-      "x": 1856,
-      "y": 4106
+      "x": 106,
+      "y": 4326
     },
     "assets/style/dungeon-blends.png": {
       "width": 96,
@@ -1010,31 +1016,31 @@
     "assets/style/journey-caravan-0.png": {
       "width": 64,
       "height": 32,
-      "x": 2,
-      "y": 4206
+      "x": 266,
+      "y": 4326
     },
     "assets/style/journey-caravan-1.png": {
       "width": 64,
       "height": 32,
-      "x": 70,
-      "y": 4206
+      "x": 334,
+      "y": 4326
     },
     "assets/style/journey-dunes.png": {
       "width": 192,
       "height": 64,
-      "x": 984,
+      "x": 1204,
       "y": 4106
     },
     "assets/style/journey-forest.png": {
       "width": 192,
       "height": 64,
-      "x": 1180,
+      "x": 1400,
       "y": 4106
     },
     "assets/style/journey-scrub.png": {
       "width": 192,
       "height": 64,
-      "x": 1376,
+      "x": 1596,
       "y": 4106
     },
     "assets/style/lake-dock.png": {

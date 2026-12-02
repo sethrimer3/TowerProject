@@ -6,6 +6,10 @@ import type { Mode } from "../entities.ts";
 import { FRAME_TINTS } from "../render/frame-tints.ts";
 import { themeAt } from "../render/themes.ts";
 import { towerTileset } from "../sprites/dungeon.ts";
+import { DESERT_TIER } from "../desert.ts";
+
+/** The Sunken Sands' open sand, Tower II's outside. */
+export const DESERT_TINT = "#d2a865";
 
 export type FrameSpot = {
   mode: Mode;
@@ -19,10 +23,10 @@ export type FrameSpot = {
 };
 
 /** The mean floor colour of the tileset at `spot`: the forest's grass or
- * the lake's water outside, a numbered tower's own floor, Tower I's floor
+ * the lake's water or the Sunken Sands outside, a numbered tower's own floor, Tower I's floor
  * tone for the height, or the Delve's stone for the region underfoot. */
 export function frameBase(spot: FrameSpot): string {
-  if (spot.outside) return spot.atLake ? FRAME_TINTS.lake : FRAME_TINTS.forest;
+  if (spot.outside) return spot.atLake ? FRAME_TINTS.lake : spot.mode === "tower" && spot.tier === DESERT_TIER ? DESERT_TINT : FRAME_TINTS.forest;
   const set = towerTileset(spot.mode, spot.tier);
   if (set) return FRAME_TINTS.towers[set]!;
   const tone = themeAt(spot.mode, spot.height, spot.x, spot.y, spot.seed).decor;

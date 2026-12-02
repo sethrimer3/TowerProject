@@ -57,7 +57,7 @@ export class OutdoorWeather {
   }
   draw(c: CanvasRenderingContext2D, size: number, seed: number, frame: WeatherFrame, shadows?: (seconds: number) => void) {
     this.follow(seed);
-    const weather: Weather = outsideWeather(seed);
+    const weather: Weather = frame.weather ?? outsideWeather(seed);
     const live = frame.active && !frame.reduceMotion;
     if (live) this.elapsed += frame.dt;
     if (!live || !frame.sound) this.silence();
@@ -88,7 +88,7 @@ export class OutdoorWeather {
 }
 
 /** One frame's timing and settings for the weather. */
-export type WeatherFrame = { dt: number; reduceMotion: boolean; active: boolean; sound: boolean };
+export type WeatherFrame = { weather?: Weather; dt: number; reduceMotion: boolean; active: boolean; sound: boolean };
 /** Thunder follows a strike by two to five seconds. */
 const rumbleDue = (since: number) => since >= 2 && since < 5;
 type Sky = { c: CanvasRenderingContext2D; size: number; seed: number; elapsed: number };

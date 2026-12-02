@@ -10,7 +10,7 @@ import { PROVISION_KEY_FLOORS, USED_PROVISIONS, provisionBoost } from "../econom
 import { reviewDue } from "../review-prompt.ts";
 import { provisionsOpen, researchOpen } from "../progression/loadout.ts";
 import { arcanaOpen } from "../arcana/arcana.ts";
-import { outsideWeather } from "../outside.ts";
+import { weatherOutside } from "../desert.ts";
 import { tierNumeral, tierRewardText } from "../tiers.ts";
 import { MODES, milestones } from "../modes.ts";
 import { batteryCardIconUrl } from "../render/boards/battery-board.ts";
@@ -345,7 +345,7 @@ export function renderBoardHeading(game: Game, overlay: BoardOverlay) {
   text("board-title", boardTitle(game));
   if (game.run.outside) {
     const labels = { cloudy: "CLOUDY", sunny: "SUNNY", evening: "EVENING", rain: "RAINING", storm: "THUNDERSTORM" };
-    text("board-subtitle", game.atLake ? `QUIET LAKE · ${labels[outsideWeather(game.run.seed)]}` : tiers ?? `FOREST CLEARING · ${labels[outsideWeather(game.run.seed)]}`);
+    text("board-subtitle", game.atLake ? `QUIET LAKE · ${labels[weatherOutside(game.run.seed, false)]}` : tiers ?? `FOREST CLEARING · ${labels[weatherOutside(game.run.seed, game.inDesert)]}`);
     // The sign down the path stands where this hint would, and a lesson's
     // note says what to do next instead.
     el("inspect").textContent = game.atLake ? "Walk onto the dock to speak to the fisherman." : game.canSwapForest || game.boardLesson ? "" : words.begin;

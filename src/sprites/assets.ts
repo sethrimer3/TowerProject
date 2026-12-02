@@ -354,6 +354,7 @@ export const SPRITE_ASSETS = [
   "assets/style/desert-sand.png",
   "assets/style/desert-statue-head.png",
   "assets/style/desert-temple.png",
+  "assets/style/desert-tower-base.png",
   "assets/style/desert-well.png",
   "assets/style/door-steel.png",
   "assets/style/door-wood.png",

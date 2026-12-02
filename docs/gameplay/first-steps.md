@@ -57,6 +57,10 @@ He asks you to come back at character level 10; from level 10 onward, he takes y
 Close the dialogue with Farewell or Escape; it does not repeat while you continue along the dock, but he greets you again after you leave it and return.
 Follow the path east to return to Tower I, or use the right arrow.
 Reloading at the lake or on the dock restores your location.
+Tower II stands far from the forest, in the Sunken Sands: open sand round a sandstone tower half buried in drifts, with the caravan that brought you resting by the west road, a ruined gate over the path, a sunken temple, an obelisk, columns, a giant stone head, an old well and dunes.
+Its ground has rolling dunes: by day they cast short shadows down and to the right, and on an evening the low sun throws long shadows east from every ruin and the tower.
+It never rains there; the weather is sunny, a long evening, or cloudy, when nothing casts a shadow.
+Your hero leaves footprints on the sand, though not on the old road; the wind fills each one in over about a minute.
 The new screen pauses for 0.1 seconds before your hero walks in from the opposite side; movement waits until the walk finishes.
 Fast transitions shorten the walk, while Instant transitions and Reduce motion keep the pause and place the hero directly on its landing tile.
 Grass still moves around the hero; turning environmental decoration off hides that grass and extra floor plants while keeping the forest's trees and rocks.
