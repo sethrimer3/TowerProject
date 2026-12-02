@@ -654,9 +654,9 @@ export function enemiesKnown(save: Save): { strengths: Set<EnemyStrength>; trait
   return { strengths, traits };
 }
 
-const TRAITS: readonly Trait[] = ["fast", "ranged", "shielded", "flying", "armored", "assassin", "aggroed"];
+const TRAITS: readonly Trait[] = ["fast", "ranged", "shielded", "flying", "armored", "assassin", "venomous", "aggroed"];
 const STRENGTH_NAMES: Record<EnemyStrength, string> = { weak: "Weak", normal: "Base", strong: "Strong", elite: "Elite", boss: "Boss", greaterBoss: "Greater Boss" };
-const TRAIT_NAMES: Record<Trait, string> = { fast: "Fast", ranged: "Ranged", shielded: "Shielded", flying: "Flying", armored: "Armored", assassin: "Assassin", aggroed: "Aggroed" };
+const TRAIT_NAMES: Record<Trait, string> = { fast: "Fast", ranged: "Ranged", shielded: "Shielded", flying: "Flying", armored: "Armored", assassin: "Assassin", venomous: "Venomous", aggroed: "Aggroed" };
 
 /** How a fight plays out and how its damage is counted (combat.ts), in the player's words. */
 const FIGHT_BASICS: CodexEntry[] = [

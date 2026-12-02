@@ -132,7 +132,8 @@ import type { TournamentInfo } from "./tournament/server.ts";
 import { raised, wornEffects } from "./equipment/effects.ts";
 import { hoardFactor, jackpotFactor, powerOf, TETHER_ROWS, yieldFactor, type GearRun, type YieldKind } from "./equipment/powers.ts";
 import type { Played } from "./game/fight-playback.ts";
-import { heroHit, isBoss } from "./combat.ts";
+import { heroHit, isBoss, replies } from "./combat.ts";
+import { addVenom, tickVenom, venomedRegen, venomTotal } from "./enemies/venomous.ts";
 import { bearing } from "./exact.ts";
 import { ghostRush } from "./volley.ts";
 import { RARITY_TIERS, type EquipRarity } from "./equipment/balance.ts";
@@ -358,6 +359,10 @@ export class Game {
   /** When the Aether Shield last reformed (performance.now()), for the board's
    * growing bubble and sparkles. */
   shieldFormedAt = -Infinity;
+  /** The latest venom stacks taken (enemies/venomous.ts): when they reached
+   * the hero (performance.now()) and how many stacks it then carried, for the
+   * board's fading droplet. A newer one replaces it. */
+  venomShown: { at: number; count: number } | null = null;
   /** The training points the latest level-up earned, which the board
    * raises over the hero once its burst is over. */
   levelUpPoints = 0;
@@ -1445,6 +1450,30 @@ export class Game {
     return tileRandom(hx, hy, (this.run.seed ^ REAPER_SALT ^ Math.imul(this.floorOf(x, y), 0x9e3779b1) ^ Math.imul(enemy.spawn ?? 0, 0x85ebca6b)) | 0) * 100 < chance;
   }
   /** Raptor Blade's chain for the fight about to be taken, while it is worn. */
+  /** What research cuts from an Assassin's crits, in percent: Assassin
+   * Critical Chance and Assassin Critical Factor (`assassinCritCut`). */
+  get assassinCut() {
+    return { chance: researched(this.save.archives, "assassinCritChanceCut"), factor: researched(this.save.archives, "assassinCritFactorCut") };
+  }
+  /** `hits` hits of the Venomous `enemy` reached the hero at `at`
+   * (performance time): a venom stack each, cut by Venomous Effect and
+   * Duration research, shown as a droplet over the hero. */
+  private poison(enemy: Enemy | undefined, hits: number, at = performance.now()) {
+    if (!enemy?.venomous || hits <= 0) return;
+    const archives = this.save.archives;
+    const venom = addVenom(this.run.venom, enemy.venomous, hits, { effect: researched(archives, "venomEffectCut"), duration: researched(archives, "venomDurationCut") });
+    if (!venom.length) return;
+    this.run.venom = venom;
+    this.venomShown = { at, count: venomTotal(venom).count };
+  }
+  /** The venom stacks a turn later (`tickVenom`). */
+  private tickVenom() {
+    const venom = this.run.venom;
+    if (!venom) return;
+    const left = tickVenom(venom);
+    if (left.length) this.run.venom = left;
+    else delete this.run.venom;
+  }
   get superChain() {
     const length = powerOf(this.worn, "raptorBlade", "chain");
     return length ? { length, carried: this.run.gear?.chain ?? 0 } : undefined;
@@ -1892,8 +1921,9 @@ export class Game {
   get stepRules(): StepRules {
     // Regen research raises the HP each step regains by its percent, and HEAL's tree by its own.
     const tree = this.powerBonus;
+    // Venom on the hero cuts it by its stacks' percent, past nothing into a loss.
     const regen = this.run.outside || !this.run.player.regen ? 0
-      : snap((this.run.player.regen * researched(this.save.archives, "regenPercent") * powerFactor(tree, "regen")) / 100);
+      : venomedRegen(snap((this.run.player.regen * researched(this.save.archives, "regenPercent") * powerFactor(tree, "regen")) / 100), this.run.venom);
     const worn = this.worn, potionHeal = raised(researched(this.save.archives, "potionHeal"), worn.potionHeal);
     const crit = this.crit, keys = this.handBonus.keys;
     // KEY's tree adds to every colour's percent, the key cards' adding to their own; each colour's own tree multiplies its keys'.
@@ -2668,6 +2698,8 @@ export class Game {
       this.turnFought = true;
       if (this.run.combo) this.run.combo = { next: this.run.combo.next + 1, idle: 0 };
       this.afterFight(played);
+      // Each enemy strike that reached the hero poisons it, whatever it took.
+      this.poison(t.enemy, played ? played.hits : replies(outcome.combat!));
       this.springRicochet(dest);
     }
     return won;
@@ -2861,6 +2893,7 @@ export class Game {
     if (!from || this.run.outside || this.fallen) return;
     this.comboTurn(fought, dashed);
     this.tickBoosts();
+    this.tickVenom();
     syncShield(this.save, this.run, this.mode);
     if (tickRegrow(this.run)) this.shieldFormedAt = performance.now();
     const beams = this.arcana.beams;
@@ -2904,6 +2937,12 @@ export class Game {
     p.hp = out.hp;
     if (out.shield !== undefined) p.shield = out.shield;
     startRegrow(this.save, this.run, this.mode);
+    // A Venomous shooter's shots poison the hero as they land, as its strikes do.
+    for (const s of out.shots) {
+      if (s.by !== "enemy" || s.sparked || out.fell) continue;
+      const t = this.world.tile(s.from.x, s.from.y);
+      this.poison(t.kind === "enemy" ? t.enemy : t.flyer, 1, landsAt({ at, ms, shots: out.shots }, s));
+    }
     if (out.hurt) {
       this.markDamaged();
       this.events.hurt(this.mode, this.run.seed);

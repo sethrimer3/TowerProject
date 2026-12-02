@@ -1554,6 +1554,11 @@
       "width": 9,
       "height": 9
     },
+    "combat-venom": {
+      "file": "combat-venom.png",
+      "width": 7,
+      "height": 9
+    },
     "combat-fast": {
       "file": "combat-fast.png",
       "width": 12,

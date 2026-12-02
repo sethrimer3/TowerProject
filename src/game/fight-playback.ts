@@ -1,5 +1,6 @@
 import { bout, chainedCrits, critAgainst, DEFEAT_MS, guaranteedCrits, type FoeCrits, landsSuperCrit, heroHpAfter, heroHpDuring, resume, REVIVE_PAUSE_MS, revivals, shieldDuring, sparkings, summarize, type Bout, type CritRule, type Crits, type Revival, type Wings } from "../combat.ts";
 import type { Enemy, Mode, Player } from "../entities.ts";
+import { assassinCritCut } from "../enemies/assassin.ts";
 import type { Run } from "../runs.ts";
 import { snap } from "../exact.ts";
 import { tileRandom } from "../random.ts";
@@ -27,6 +28,8 @@ export interface FightHost {
   /** Raptor Blade's chain, while it is worn: the strikes a Super Crit makes
    * Super Crits after it, and those still owed from the fights before. */
   readonly superChain?: { length: number; carried: number };
+  /** What research cuts from an Assassin's crits, in percent (`assassinCritCut`). */
+  readonly assassinCut?: { chance: number; factor: number };
 }
 
 /** A step into an enemy as fight playback carries it: what it resolved to
@@ -37,19 +40,22 @@ export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; 
 /** What a fight played out leaves the worn Uniques' powers (equipment/powers.ts):
  * Raptor Blade's Super Crits still owed (`chain`), the damage the hero took
  * to HP and the Aether Shield (`taken`) and the Retribution the first strike
- * spent (`retributed`). */
-export type Played = { chain?: number; taken: number; retributed: number };
+ * spent (`retributed`), and the enemy strikes that reached the hero, a
+ * Phoenix Spark's aside (`hits`, which a Venomous enemy's venom counts). */
+export type Played = { chain?: number; taken: number; retributed: number; hits: number };
 /** What `fight` leaves the powers, its crits being `crits`. */
 function playedOf(fight: Bout, crits: Crits | undefined): Played {
-  let taken = 0, retributed = 0, strikes = 0;
+  let taken = 0, retributed = 0, strikes = 0, hits = 0;
   for (const s of fight.strikes) {
-    if (s.by === "enemy") taken = snap(taken + s.damage + (s.shielded ?? 0));
-    else {
+    if (s.by === "enemy") {
+      taken = snap(taken + s.damage + (s.shielded ?? 0));
+      if (!s.sparked) hits++;
+    } else {
       strikes++;
       retributed = snap(retributed + (s.retribution ?? 0));
     }
   }
-  return { ...(crits?.chainLeft ? { chain: crits.chainLeft(strikes) } : {}), taken, retributed };
+  return { ...(crits?.chainLeft ? { chain: crits.chainLeft(strikes) } : {}), taken, retributed, hits };
 }
 /** Whether the hero taken into a fight carries a power the fight must be played out for. */
 const carriesPower = (p: Player) => p.retribution !== undefined || !!p.amber;
@@ -236,7 +242,7 @@ export class FightPlayback<S extends FoughtStep> {
    * (`critRolls`): a fixed number per run, floor, tile and enemy strike, so
    * fighting it again lands the same crits. Undefined for any other enemy. */
   private foeCritRolls(at: { x: number; y: number }, enemy: Enemy): FoeCrits | undefined {
-    const rule = enemy.assassin, { run, mode } = this.host;
+    const { run, mode, assassinCut } = this.host, rule = enemy.assassin && (assassinCut ? assassinCritCut(enemy.assassin, assassinCut) : enemy.assassin);
     if (!rule) return undefined;
     const floor = mode === "tower" ? run.height + 1 : 0, seed = run.seed ^ FOE_CRIT_SALT ^ Math.imul(floor, 0x9e3779b1);
     const sure = guaranteedCrits(rule.chance), rest = snap(rule.chance - 100 * sure);

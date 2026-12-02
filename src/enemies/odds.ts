@@ -10,6 +10,7 @@ import { flyingShare } from "./flying.ts";
 import { shieldShare } from "./shielded.ts";
 import { armoredShare } from "./armored.ts";
 import { assassinShare } from "./assassin.ts";
+import { venomousShare } from "./venomous.ts";
 import { isBossFloor } from "../tower/index.ts";
 import { snap } from "../exact.ts";
 
@@ -18,7 +19,7 @@ import { snap } from "../exact.ts";
  * boss guards; a Greater Boss's, 100 once it has appeared), and a
  * balanced enemy of it as the board makes it, with the Gold its kill pays. */
 export type StrengthOdds = { strength: EnemyStrength; chance: number; hp: number; attack: number; defense: number; gold: number; enemy: Enemy };
-export type Trait = "fast" | "ranged" | "shielded" | "flying" | "armored" | "assassin" | "aggroed";
+export type Trait = "fast" | "ranged" | "shielded" | "flying" | "armored" | "assassin" | "venomous" | "aggroed";
 /** A trait's row: its chance in percent (an enemy's, but Shielded's, which
  * is the floor's chance of holding one), and the shots (Ranged, Flying) or
  * steps (Aggroed) it takes every 10 turns. */
@@ -58,7 +59,7 @@ const per10Turns = (cost: number) => snap((10 * FOE_GAIN) / cost);
  * at 0% wherever an enemy can become Aggroed (a Flying one, once an arrow
  * wounds it), since none appears so. A Flying roll comes first and the Fast
  * and Ranged rolls pass Flying enemies by, so theirs are of the rest; Armored
- * and Assassin roll for every enemy alike. */
+ * Assassin and Venomous roll for every enemy alike. */
 export function traitOdds(tier: number, floor: number): TraitOdds[] {
   const f = floor + 1, flying = flyingShare(tier, f) / 1000, rest = 1 - flying / 100;
   const speed = per10Turns(foeShotCost(f));
@@ -69,6 +70,7 @@ export function traitOdds(tier: number, floor: number): TraitOdds[] {
     { trait: "flying", chance: snap(flying), attackSpeed: speed },
     { trait: "armored", chance: snap(armoredShare(tier, f) / 1000) },
     { trait: "assassin", chance: snap(assassinShare(tier, f) / 1000) },
+    { trait: "venomous", chance: snap(venomousShare(tier, f) / 1000) },
   ];
   return [...rows.filter((r) => r.chance > 0), ...(flying > 0 ? [{ trait: "aggroed" as const, chance: 0, moveSpeed: speed }] : [])];
 }

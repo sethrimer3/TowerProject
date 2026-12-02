@@ -83,6 +83,17 @@ Your parry cuts a critical hit, and your shroud and Aether Shield then take what
 Its critical hits on you glow as yours do.
 The prediction leaves them out, so a fight it says you win can still fell you; tapping an Assassin shows its chance, its multiplier and what a critical hit would cost you.
 Its shots, if it is Ranged, are never critical.
+Tower VII's floor 40 Goal opens two research projects in the Archives.
+Assassin Critical Chance takes 1% off an Assassin's chance a level, and Assassin Critical Factor 1% off what its critical hits add, up to 75% each.
+From Tower VIII and Delve VIII on, some monsters are **Venomous** (as many as Assassins one tower below; never a boss): named *Venomous …*, with a green droplet on their tile, they pay 1 Gold more.
+Each of a Venomous monster's strikes, and each of its shots, poisons you, even one your DEF stops.
+Each poison takes 1% of your Regen for 200 turns, and 1% more every 1,000 floors.
+Poisons add up: five of them leave you 95% of your Regen.
+With enough of them your Regen turns into a loss each turn, but poison never takes you below 1 HP.
+Your Aether Shield's Regen shrinks with your Regen, and stops at none.
+A green droplet over you shows each new poison, with how many you carry beside it.
+Tap your hero during a climb to see every boost and poison on you, with the turns left.
+Tower VIII's floor 40 Goal opens Venomous Effect and Venomous Duration, which take 1% a level off each new poison's Regen and turns, up to 75% each.
 From Tower IV and Delve IV on, a floor may hold one **Shielded** monster (4% of floors at first, 1% more a tower and 1% more every 250 floors to floor 4,000): the monster nearest the way up, boss aside, named *Shielded …*, inside a glowing green bubble.
 While it stands, the hero's strikes and arrows on every monster in its bubble, itself included, do 60% less after DEF; a strike that gets past DEF still lands, so no monster becomes unbeatable, and the inspect panel and damage numbers count the cut.
 Felling it bursts the bubble at once.

@@ -52,6 +52,12 @@ const UNLOCK_ICONS = Object.fromEntries((Object.keys(GOAL_SPRITES) as GoalUnlock
 const TOWER_ICON = kitIcon("tower", "", "goal-icon");
 /** What each unlock does, shown once it is claimed and again whenever its claimed reward is pressed. */
 const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
+  assassinResearch: `<p>Assassin Critical Chance and Assassin Critical Factor open in the Archives.</p>` +
+    `<p>Each level of Chance takes 1% off an Assassin's chance to crit you. Each level of Factor takes 1% off what its crits add to the damage.</p>` +
+    `<p class="hint">Each has 75 levels, so both stop at a 75% cut.</p>`,
+  venomResearch: `<p>Venomous Effect and Venomous Duration open in the Archives.</p>` +
+    `<p>Each level of Effect takes 1% off how much Regen a venom stack takes. Each level of Duration takes 1% off how many turns it lasts.</p>` +
+    `<p class="hint">Each has 75 levels, so both stop at a 75% cut. Tap your hero during a climb to see the venom on you.</p>`,
   aetherShield: `<p>Once you own the Shield HP and Regrow Shield skills, their research opens in the Archives. Your shield holds more HP, and grows back sooner after it breaks.</p>`,
   superCriticalResearch: `<p>Once you own the Super Critical skill, Super Critical Chance and Super Critical Factor research open in the Archives. Critical hits turn Super Critical more often, and hit harder when they do.</p>`,
   flyingEnemyCard: `<p>The Flying Enemy card joins your deck. It walks you toward the closest Flying enemy your arrows can hurt, then stops and holds still once that enemy is within your Attack Range.</p>` +

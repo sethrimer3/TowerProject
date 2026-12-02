@@ -47,6 +47,7 @@ function outputs(): Record<string, string> {
       out[`tower fast ${seed}/${room}`] = digest(new RoomWorld(seed * 7919, room, {}, 0, 3).cells);
       out[`tower armored ${seed}/${room}`] = digest(new RoomWorld(seed * 7919, room, {}, 0, 6).cells);
       out[`tower assassin ${seed}/${room}`] = digest(new RoomWorld(seed * 7919, room, {}, 0, 7).cells);
+      out[`tower venomous ${seed}/${room}`] = digest(new RoomWorld(seed * 7919, room, {}, 0, 8).cells);
     }
   // Shielded enemies and their extras, on floors far enough up to hold them.
   for (let seed = 1; seed <= 12; seed++)

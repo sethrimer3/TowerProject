@@ -63,14 +63,18 @@ import { seesAll } from "./access.ts";
  * Familiar Research (floor 60: the Archives' five familiar Cooldown
  * projects, read by FamiliarDesk.values), and Tower VI's Catacombs (floor
  * 20: reveals the Inspiration skill Reveal Catacombs, `revealGoal` in
- * progression/skill-trees.ts, which opens them, docs/CATACOMBS.md). */
+ * progression/skill-trees.ts, which opens them, docs/CATACOMBS.md), and
+ * Tower VII's Assassin Critical Reduction (floor 40: the Archives' Assassin
+ * Critical Chance and Factor, enemies/assassin.ts) and Tower VIII's Venomous
+ * Debuff Reduction (floor 40: the Archives' Venomous Effect and Duration,
+ * enemies/venomous.ts). */
 export type GoalUnlock =
   | "damagePrediction" | "combatForecast" | "attackLore" | "warp" | "damageVisual" | "relativeDamageColor" | "equipment" | "tournament" | "events" | "researchSpeed"
   | "shardAttack" | "shardDefense" | "parryPercent"
   | "shrines" | "firstBoonChoice" | "improveTradeoffs" | "autoPickBoons" | "boonOptions" | "banBoons" | "autoPickRanking"
   | "badgeSlots" | "noteTaking" | "archerCard" | "attackRange" | "attackSpeed" | "attackPerTile" | "chargedShot" | "multishot" | "rapidFire"
   | "trainingDiscount" | "cardGroups" | "flyingEnemyCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
-  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs";
+  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch";
 export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   damagePrediction: "Damage Prediction", combatForecast: "Combat Forecast", attackLore: "Attack Lore", warp: "Warp", damageVisual: "Damage Visual",
   relativeDamageColor: "Relative Damage Color", equipment: "Equipment", tournament: "Tournament", events: "Events",
@@ -84,6 +88,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", aetherShield: "Unlock Aether Shield",
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
+  assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction",
 };
 /** What a checkpoint pays: an unlock, the next tower opened, an amount of a
  * currency or of Breakthrough points, or a relic. A `breakthrough` reward is
@@ -272,15 +277,15 @@ const TOWER_SEVEN: Record<number, CheckpointSet> = {
   10: { reward: gold(4_000_000), premium: gold(8_000_000) },
   20: { reward: gems(40), premium: gems(50) },
   30: { reward: breakthrough(4), premium: gold(10_000_000) },
-  40: { reward: gems(45), premium: gems(55) },
+  40: { reward: unlock("assassinResearch"), premium: gems(55) },
   50: { reward: gold(7_500_000), premium: gold(15_000_000) },
   60: { reward: arcanite(10), premium: arcanite(15) },
   70: { reward: gold(10_000_000), premium: gold(20_000_000) },
   80: { reward: breakthrough(4), premium: arcanite(20) },
   90: { reward: gold(12_500_000), premium: gold(25_000_000) },
   100: { reward: opens(8), premium: gems(60) },
-  150: { reward: gems(50), premium: gems(60) },
-  200: { reward: gems(55), premium: gems(65) },
+  150: { reward: gems(45), premium: gems(60) },
+  200: { reward: gems(50), premium: gems(65) },
   250: { reward: gems(55), premium: gems(70) },
   300: { reward: gems(60), premium: gems(75) },
   400: { reward: arcanite(10), premium: arcanite(20) },
@@ -297,7 +302,7 @@ const TOWER_EIGHT: Record<number, CheckpointSet> = {
   10: { reward: unlock("aetherShield"), premium: gold(50_000_000) },
   20: { reward: gems(45), premium: gems(55) },
   30: { reward: breakthrough(4), premium: arcanite(10) },
-  40: { reward: gems(50), premium: gems(60) },
+  40: { reward: unlock("venomResearch"), premium: gems(60) },
   50: { reward: gold(50_000_000), premium: gold(75_000_000) },
   60: { reward: breakthrough(4), premium: gems(70) },
   70: { reward: gold(100_000_000), premium: gold(150_000_000) },

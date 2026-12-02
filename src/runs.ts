@@ -9,6 +9,7 @@ import type { LevelSkips } from "./enemies/level-skips.ts";
 import type { RunNotes } from "./run-notes.ts";
 import type { TournamentRun } from "./tournament/run.ts";
 import type { Volleys } from "./enemies/ranged.ts";
+import type { VenomStack } from "./enemies/venomous.ts";
 import type { LifespringRun } from "./arcana/lifespring.ts";
 import type { DilationRun } from "./arcana/time-dilation.ts";
 import type { PhantasmRun } from "./arcana/phantasm.ts";
@@ -150,6 +151,9 @@ export type RunCore = {
   /** Ranged enemies' and the Archer's cooldowns, and the turns taken
    * inside (enemies/ranged.ts); absent until the first shot is due. */
   volleys?: Volleys;
+  /** The venom stacks on the hero (enemies/venomous.ts), each cutting its
+   * Regen for the turns it has left; absent while there are none. */
+  venom?: VenomStack[];
   /** The card badges on the hand's cards as the run went inside
    * (cards/badges.ts), each card's top slot first, fixed for the run. */
   badges?: RunBadges;

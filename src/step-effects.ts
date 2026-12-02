@@ -262,8 +262,10 @@ export const healAfterVictory = (hp: number, maxHp: number, rules: StepRules) =>
   rules.victoryHeal && hp > 0 && hp < maxHp ? snap(Math.min(maxHp, hp + (maxHp * rules.victoryHeal) / 100)) : hp;
 
 /** `hp` after a step's Regen under `rules`, up to `maxHp`; a fallen hero
- * (0 HP) regains nothing. */
+ * (0 HP) regains nothing. Regen below 0 (venom, enemies/venomous.ts) drains
+ * HP instead, down to 1 at the least: venom never fells the hero. */
 export const regenerate = (hp: number, maxHp: number, rules: StepRules) => {
+  if (rules.regen < 0) return hp > 1 ? snap(Math.max(1, hp + rules.regen)) : hp;
   const top = regenCeiling(maxHp, rules);
   return rules.regen && hp > 0 && hp < top ? snap(Math.min(top, hp + rules.regen)) : hp;
 };
@@ -273,9 +275,10 @@ export const regenCeiling = (maxHp: number, rules: StepRules) =>
   rules.regenOverheal ? snap(maxHp + ((hpCeiling(maxHp, rules) - maxHp) * rules.regenOverheal) / 100) : maxHp;
 
 /** A standing `shield` after a step's Shield Regen, its share of the step's
- * Regen, up to `max`; one down regains nothing, and one above max keeps what it has. */
+ * Regen (so venom cuts it too), up to `max`; one down regains nothing, one
+ * above max keeps what it has, and Regen at or below 0 neither fills nor drains it. */
 export const regenerateShield = (shield: number, max: number, rules: StepRules) =>
-  rules.shieldRegen && rules.regen && shield > 0 && shield < max ? snap(Math.min(max, shield + (rules.regen * rules.shieldRegen) / 100)) : shield;
+  rules.shieldRegen && rules.regen > 0 && shield > 0 && shield < max ? snap(Math.min(max, shield + (rules.regen * rules.shieldRegen) / 100)) : shield;
 
 /** A fight the player would not survive. */
 export const isLethal = (effect: StepEffect) => !!effect.combat && !effect.combat.survivable;

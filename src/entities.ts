@@ -41,6 +41,9 @@ export type Enemy = {
   /** An Assassin (enemies/assassin.ts): each of its strikes in a fight is
    * critical with `chance` percent, multiplying its damage past DEF by `factor`. */
   assassin?: { chance: number; factor: number };
+  /** A Venomous enemy (enemies/venomous.ts): each of its hits on the hero
+   * adds a venom stack taking this percent of the hero's Regen. */
+  venomous?: number;
   /** A Flying enemy (enemies/flying.ts) hovers over a floor tile (`Tile.flyer`):
    * it shoots the hero as a Ranged one does, and the hero can only shoot
    * it, walking under it as over open floor. */

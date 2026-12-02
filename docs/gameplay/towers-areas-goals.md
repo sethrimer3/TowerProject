@@ -70,6 +70,8 @@ The Breakthrough skill **Voidwell Research** opens the Archives' two **Voidwell*
 Tower V's floor 30 opens the Archives' **Parry %** research (once the Parry skill is owned): +0.2% Parry % a level for 50 levels (5,000 Gold and 53 minutes for the first, about 6 billion Gold and 87 hours for the last), taking effect the moment a level completes; however it is raised, a parry cuts a strike's damage by at most 98%.
 Tower VI's floor 20 is **Catacombs**: it reveals the Inspiration skill **Reveal Catacombs** (40 Inspiration), which opens the Catacombs ([The Catacombs](catacombs.md)); its premium reward pays 40 Gems.
 Tower V's floor 60 is **Familiar Research**: it opens the Archives' five familiar Cooldown projects ([Familiars](familiars.md)); its premium reward pays 50 Gems.
+Tower VII's floor 40 is **Assassin Critical Reduction**: it opens the Archives' Assassin Critical Chance and Assassin Critical Factor, 75 levels each ([Fights](fights.md)); its premium reward pays 55 Gems.
+Tower VIII's floor 40 is **Venomous Debuff Reduction**: it opens the Archives' Venomous Effect and Venomous Duration, 75 levels each ([Fights](fights.md)); its premium reward pays 60 Gems.
 Floor 100's checkpoint in Towers I to VIII unlocks the next tower (and the Delve's cave of the same number); beating floor 100's boss makes it claimable.
 Tapping a claimed unlock shows what it does again.
 A green check beside a checkpoint marks its area cleared.

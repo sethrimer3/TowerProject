@@ -215,7 +215,7 @@ onSpritesLoaded(() => bakedEnemies.clear());
 
 export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false) {
   const e = t.enemy!;
-  const key = `${kitEnemy(e, legacy)}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}|${!!e.assassin}`;
+  const key = `${kitEnemy(e, legacy)}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}|${!!e.assassin}|${!!e.venomous}`;
   let baked = bakedEnemies.get(key);
   if (!baked) bakedEnemies.set(key, (baked = bakeEnemy(e, legacy)));
   c.save();
@@ -268,6 +268,7 @@ function bakeEnemy(e: Enemy, legacy: boolean) {
   if (e.fast) drawKit(oc, COMBAT_MARKS.fast, m + 12, m + (e.ranged ? 8 : 0), 12, 8);
   if (e.armored) drawKit(oc, COMBAT_MARKS.armored, m + 15, m + 16, 9, 8);
   if (e.assassin) drawKit(oc, COMBAT_MARKS.assassin, m, m + 15, 9, 9);
+  if (e.venomous) drawKit(oc, COMBAT_MARKS.venomous, m + 8, m + 15, 7, 9);
   return out;
 }
 

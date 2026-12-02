@@ -79,6 +79,7 @@ export const TRAIT_BRIEFS: Record<Trait, string> = {
   flying: "Hovers out of reach: only arrows can hurt it.",
   armored: "Twice the DEF.",
   assassin: "Its strikes may be critical.",
+  venomous: "Each hit poisons you, cutting your Regen for a while.",
   aggroed: "A wounded Flying enemy, closing in on you.",
 };
 

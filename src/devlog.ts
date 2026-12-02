@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-02", text: "Venomous enemies in Tower VIII poison your Regen. New research cuts Assassin crits and venom. Tap your hero for effects." },
   { date: "2026-12-02", text: "Choose from three adventurer skins at startup or change your hero in Visual Settings." },
   { date: "2026-12-02", text: "Assassins join Tower VII and Delve VII: their strikes may crit you. Super Critical numbers now end in a \"!\"." },
   { date: "2026-12-02", text: "The Codex Story has four new chapters: Tower II, the Catacombs, the Blacksmith and the Tournament." },

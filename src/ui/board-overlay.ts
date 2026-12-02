@@ -250,9 +250,9 @@ export class BoardOverlay {
     this.route = route?.length ? route : null;
     this.placed = "";
     this.track();
-    // A floor (but a lit torch's) or wall has little to say, so its feedback fades on its own.
-    const kind = this.game.world.tile(x, y).kind;
-    this.fadeAway(kind === "wall" || (kind === "floor" && !litTorches(this.game.world).has(point(x, y))));
+    // A floor (but a lit torch's or the hero's) or wall has little to say, so its feedback fades on its own.
+    const kind = this.game.world.tile(x, y).kind, p = this.game.run.player, hero = !this.game.run.outside && p.x === x && p.y === y;
+    this.fadeAway(!hero && (kind === "wall" || (kind === "floor" && !litTorches(this.game.world).has(point(x, y)))));
   }
 
   /** Starts the feedback fading out (`on`), to be hidden once it has, or

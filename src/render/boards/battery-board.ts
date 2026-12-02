@@ -440,6 +440,7 @@ const MARKS = {
   shield: art("###", "###", ".#."),
   up: art(".#.", "###", ".#."),
   cross: art("#.#", ".#.", "#.#"),
+  drop: art(".#.", "###", "###"),
 } as const;
 
 /** A key's bow and the lock it opens, by its colour: round, square or diamond. */
@@ -536,14 +537,16 @@ const painted = contentsFrom({
   },
 });
 
-/** Each tile's contents (an Armored enemy wearing a small shield and an
- * Assassin a cross at its left, white rather than the themes' steel and red). */
+/** Each tile's contents (an Armored enemy wearing a small shield, an
+ * Assassin a cross at its left and a Venomous enemy a droplet at its top,
+ * white rather than the themes' steel, red and green). */
 function contents(c: CanvasRenderingContext2D, t: Tile) {
   const e = t.enemy;
-  if (!e?.armored && !e?.assassin) return painted(c, t);
-  painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined } });
+  if (!e?.armored && !e?.assassin && !e?.venomous) return painted(c, t);
+  painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined, venomous: undefined } });
   if (e.armored) marked(c, MARKS.shield, 9, 5);
   if (e.assassin) marked(c, MARKS.cross, 0, 5);
+  if (e.venomous) marked(c, MARKS.drop, 4.5, 0);
 }
 
 const isOpen = (t: Tile | undefined) => !!t && t.kind !== "wall";

@@ -12,6 +12,7 @@ import { boltMark, necroMark, shockMark, stunMark, rangedCells, springMark, woun
 import { skippedTile } from "../enemies/level-skips.ts";
 import { armoredCells } from "../enemies/armored.ts";
 import { assassinCells } from "../enemies/assassin.ts";
+import { venomousCells } from "../enemies/venomous.ts";
 import { flyingCells } from "../enemies/flying.ts";
 import { tournamentStatFactor, tournamentTile } from "../tournament/run.ts";
 import { addEnemies, extraGround, extrasKey, extrasSeed, hasExtras, type ExtraEnemies } from "../enemies/more-enemies.ts";
@@ -264,7 +265,7 @@ export class World implements Board {
       const doors = withRunDoors(this.generated(index), this.seed, this.run.doorOdds, (x, y) => woodDurability("delve", this.tier, depthAt(this.seed, x, y, ownerAt(this.seed, x, y), this.tier)));
       // CHEST's Treasure Floor rolls each equivalent floor once.
       const scaled = tierCells(withTreasureFloors(doors, this.seed, this.run.treasureFloor ?? 0, floorAt), this.tier);
-      const lifted = flyingCells(assassinCells(armoredCells(scaled, this.tier, this.seed, floorAt), this.tier, this.seed, floorAt), this.tier, this.seed, floorAt);
+      const lifted = flyingCells(venomousCells(assassinCells(armoredCells(scaled, this.tier, this.seed, floorAt), this.tier, this.seed, floorAt), this.tier, this.seed, floorAt), this.tier, this.seed, floorAt);
       const cells = rangedCells(fastCells(lifted, "delve", this.tier, this.seed, floorAt), this.tier, this.seed, floorAt);
       chunk = this.run.tournament ? new Map([...cells].map(([k, t]) => [k, this.inLeague(t)])) : cells;
       this.chunks.set(index, chunk);

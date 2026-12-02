@@ -15,6 +15,10 @@ import { point } from "../entities.ts";
 import { itemSpriteId } from "../sprites/items.ts";
 import { snap } from "../exact.ts";
 import { goldIcon, itemSprite, uiSprite } from "./dom.ts";
+import { researched, type ArchivesSave as Archives } from "../progression/archives.ts";
+import { assassinCritCut } from "../enemies/assassin.ts";
+import { addVenom, venomTotal } from "../enemies/venomous.ts";
+import type { Run } from "../runs.ts";
 
 /** What the inspect panel says about one board tile. */
 export type TileInfo = { color: string; title: string; body: string };
@@ -178,7 +182,7 @@ const familiarLines = (e: Enemy) =>
  * hero's arrows takes off it before ATK / m and critical hits, its ATK with
  * what each of its shots does to the hero, its DEF, and the Gold killing it
  * would bank; then that only arrows reach it, and whether it is Aggroed. */
-function flyerInfo(e: Enemy, p: Player, gold: number) {
+function flyerInfo(e: Enemy, p: Player, gold: number, archives?: Archives) {
   const shot = shotDamage(p, e).damage, arrow = Math.max(0, arrowDamage(p, e));
   const line = statLines(
     stat(uiSprite("health", "stat-sprite"), "HP", popupStat(e.hp), ` (<span class="hit-hurt">-${popupStat(arrow)}/hit</span>)`),
@@ -187,17 +191,40 @@ function flyerInfo(e: Enemy, p: Player, gold: number) {
     gold ? stat(goldIcon(), "Gold", `<span class="hit-gold">${popupStat(gold)}</span>`) : "",
   );
   const aggro = e.aggro ? "<br><small>Aggroed: it closes in on you as fast as it shoots</small>" : "";
-  return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${necroLine(e)}${familiarLines(e)}`;
+  return `${line}${brokenLine(e, p)}<br><small>Flying: it shoots you from the air; only your arrows reach it, and you walk under it freely</small>${aggro}${archives ? venomLine(e, archives) : ""}${necroLine(e)}${familiarLines(e)}`;
 }
 
 /** An Assassin's critical strikes (enemies/assassin.ts): the chance each of
  * its strikes has, the multiplier, and what a critical strike does to the
- * hero (after DEF and a parry). Predictions leave them out. */
-function assassinLine(e: Enemy, p: Player) {
-  const a = e.assassin;
-  if (!a) return "";
+ * hero (after DEF and a parry), after the research that cuts them.
+ * Predictions leave them out. */
+function assassinLine(e: Enemy, p: Player, archives: Archives) {
+  if (!e.assassin) return "";
+  const a = assassinCritCut(e.assassin, { chance: researched(archives, "assassinCritChanceCut"), factor: researched(archives, "assassinCritFactorCut") });
   const crit = struckDamage(e.attack, p.defense, strikeCut(p), a.factor), round = (n: number) => Math.round(n * 100) / 100;
   return `<br><small>Assassin: each strike has a ${round(a.chance)}% chance to be critical, ×${round(a.factor)} damage (<span class="hit-hurt">-${popupStat(crit)}/crit</span>). The prediction leaves its crits out.</small>`;
+}
+
+/** What a Venomous enemy's hits do to the hero's Regen (enemies/venomous.ts),
+ * after the research that cuts them. */
+function venomLine(e: Enemy, archives: Archives) {
+  if (!e.venomous) return "";
+  const [stack] = addVenom([], e.venomous, 1, { effect: researched(archives, "venomEffectCut"), duration: researched(archives, "venomDurationCut") });
+  return stack ? `<br><small>Venomous: each hit, −${percentText(stack.percent)} Regen for ${stack.turns} turns</small>` : "";
+}
+/** A percent to two decimals at most. */
+const percentText = (n: number) => `${Math.round(n * 100) / 100}%`;
+
+/** The hero's buffs and debuffs running, one row each with what it does all
+ * told and the turns it has left (on average, for venom's many stacks). */
+export function heroEffects(run: Pick<Run, "boosts" | "venom">): string[] {
+  const rows: string[] = [], turns = (n: number) => `${n} ${n === 1 ? "turn" : "turns"}`;
+  const attack = run.boosts?.attack, defense = run.boosts?.defense;
+  if (attack) rows.push(`Vanguard Banner: +${whole(attack.amount)} ATK · ${turns(attack.turns)}`);
+  if (defense) rows.push(`Aegis charm: +${whole(defense.amount)} DEF · ${turns(defense.turns)}`);
+  const venom = venomTotal(run.venom);
+  if (venom.count) rows.push(`Venom${venom.count > 1 ? ` ×${venom.count}` : ""}: −${percentText(venom.percent)} Regen · ${turns(Math.round(venom.turns))}${venom.count > 1 ? " avg" : ""}`);
+  return rows;
 }
 
 /** What a Shielded enemy's bubble does to an enemy standing in it (enemies/shielded.ts). */
@@ -213,7 +240,7 @@ const DESCRIBE: Partial<Record<Kind, Describe>> = {
     const next = broken === undefined ? r : predict(p, { ...e, broken });
     return {
       title: enemyTitle(e, g.save.settings.legacyEnemies),
-      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + assassinLine(e, p) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
+      body: enemyStats(e, p, next, gold, broken) + brokenLine(e, p, broken) + assassinLine(e, p, g.save.archives) + venomLine(e, g.save.archives) + guardLine(e) + stunnedLine(e) + necroLine(e) + familiarLines(e) + prediction(r, p, g, c) + forecast(p, e, r.impervious ? 0 : r.turns, g, !!crit),
     };
   },
   wall: () => ({ title: "Wall", body: "Impassable obstacle." }),
@@ -266,14 +293,22 @@ const DESCRIBE: Partial<Record<Kind, Describe>> = {
     : { title: "Clearing Chest", body: `Every enemy in the area below was defeated: +${clearedInspiration(g.run.height)} Inspiration, already yours.` },
 };
 
+const HERO_COLOR = "#c7cedb";
+
 /** Title, colour and HTML body for the tile at (x, y), as seen by the player. */
 export function tileInfo(g: Board, x: number, y: number): TileInfo {
   const t = g.world.tile(x, y);
   if (g.atPortal?.(x, y)) return { color: DIVINE_COLOR, title: "Divine Portal", body: g.inDivineRoom ? "Return to source." : "A unique opportunity." };
   if (g.inDivineRoom && t.kind === "reward") return { color: DIVINE_COLOR, title: "Divine Relic", body: "A unique opportunity, granted by the builders themselves." };
   if (g.inDivineRoom && t.kind === "floor" && litTorches(g.world).has(point(x, y))) return { color: "#f2b25c", title: "Torch", body: "The builders lit this torch. It never goes out." };
+  // The hero's own tile tells what is running on it.
+  const p = g.run.player;
+  if (!g.run.outside && x === p.x && y === p.y) {
+    const rows = heroEffects(g.run);
+    return { color: HERO_COLOR, title: "Hero", body: rows.length ? rows.join("<br>") : "No active effects." };
+  }
   const describe = DESCRIBE[t.kind];
-  if (t.flyer) return { color: KIND_COLORS.enemy!, title: enemyTitle(t.flyer, g.save.settings.legacyEnemies), body: flyerInfo(t.flyer, g.run.player, g.run.outside ? 0 : g.enemyGold(x, y)) };
+  if (t.flyer) return { color: KIND_COLORS.enemy!, title: enemyTitle(t.flyer, g.save.settings.legacyEnemies), body: flyerInfo(t.flyer, g.run.player, g.run.outside ? 0 : g.enemyGold(x, y), g.save.archives) };
   if (t.kind === "door") return { color: doorColor(t), ...describe!(t, g.run.player, g, { x, y }) };
   // A floor tile holding a lit torch is the torch.
   if (t.kind === "floor" && litTorches(g.world).has(point(x, y)))

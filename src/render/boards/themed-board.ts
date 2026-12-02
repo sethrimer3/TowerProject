@@ -2,7 +2,7 @@ import type { Tile, Torch } from "../../entities.ts";
 import type { Facing } from "../../shown.ts";
 import type { FrameContext } from "../render-frame.ts";
 import type { GoldenLook } from "../tile-painters.ts";
-import { armorMark, assassinMark } from "../armor-mark.ts";
+import { armorMark, assassinMark, venomMark } from "../armor-mark.ts";
 
 /** How a Game theme other than Classic draws the dungeon board in place of
  * its lit art: the ground, each tile's contents, torches and the hero, each
@@ -41,5 +41,6 @@ export function contentsFrom(painters: ContentPainters): ThemedBoard["contents"]
     if (t.kind !== "wall" && t.kind !== "floor") painters[t.kind](c, t);
     if (t.enemy?.armored) armorMark(c);
     if (t.enemy?.assassin) assassinMark(c);
+    if (t.enemy?.venomous) venomMark(c);
   };
 }

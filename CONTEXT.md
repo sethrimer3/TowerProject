@@ -275,13 +275,20 @@ How many enemies a floor should hold and the share of each strength and profile,
 _Avoid_: enemy budget, spawn rate, enemy quota
 
 **Enemy trait**:
-What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded, Armored and Assassin so far, with Piercing and Enraged among the candidates. One enemy may carry several.
+What an enemy may carry beyond its strength and profile, on its own roll: Fast, Ranged, Flying, Shielded, Armored, Assassin and Venomous so far, with Piercing and Enraged among the candidates. One enemy may carry several.
 
 **Armored enemy**:
 An enemy with twice its DEF, from Tower VI and Delve VI on; never a boss or Greater Boss.
 
 **Assassin**:
 An enemy whose strikes in a fight may be critical, from Tower VII and Delve VII on; never a boss or Greater Boss.
+
+**Venomous enemy**:
+An enemy whose every hit on the hero, strike or shot, adds a venom stack, from Tower VIII and Delve VIII on; never a boss or Greater Boss.
+
+**Venom stack**:
+A debuff on the hero that cuts its Regen by a percent for a number of turns.
+Stacks add up, so many can turn Regen into a loss each turn, which stops at 1 HP.
 _Avoid_: modifier, affix, enemy type (the profile and name already are)
 
 ### Fights

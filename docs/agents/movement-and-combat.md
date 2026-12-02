@@ -87,7 +87,7 @@ All three live on the run, so the save carries them.
 A strike's damage goes shroud, then shield, then HP: `enemyBlow` in `play` (`BoutState.shield`, `Strike.shielded` and `shieldBroke`), `lifestealEnding`, `predict` (closed form, `CombatPrediction.shieldAfter`, which `resolveStep` applies), `shotDamage` and `volleyTurn` (`Shot.shielded`, `shieldBroke`, `VolleyOutcome.shield`), and `damageByStrikes` in the forecast, which takes shroud and shield as one pool.
 Door tolls and `afterExtra` stay on HP, and a badge's `scale` applies to what reaches HP; `run.damaged` follows the HP lost, as with the shroud.
 A strike on a standing shield costs the enemy `shieldThorn` (`Player.shieldThorns`, a loadout stat from Shield Thorns research, reaching a run through `changeLoadout` as Parry %'s does) rather than its thorns, even if it breaks the shield; since that makes thorns differ by strike, `thornRounds` and the forecast's `totalThorns` read `thornsByStrike`.
-`regenerateShield` (`StepRules.shieldRegen`, percent of the step's Regen) runs beside each `regenerate`, only on a standing shield, up to the most.
+`regenerateShield` (`StepRules.shieldRegen`, percent of the step's Regen, venom's cut counted, nothing while it is at or below 0) runs beside each `regenerate`, only on a standing shield, up to the most.
 `Game.enter` and `endTurn` call `startRegrow` once a commit leaves it at 0, and `endTurn` calls `tickRegrow` each turn, setting `game.shieldFormedAt`; `fights.shieldBrokeAt` is when the breaking strike or shot lands.
 `regrowTurns` (`progression/training.ts`) floors the count at `REGROW_FLOOR`; it is read once, as the shield breaks.
 Proving Grounds' tactical fights have their own combat, which doesn't read the shield.
@@ -159,6 +159,15 @@ The inspect panel's Assassin line gives the chance, the multiplier and what a cr
 Ranged shots (`enemies/ranged.ts`) never crit.
 `RunPurse.killGold` pays `ASSASSIN_GOLD` more.
 `tests/assassin.test.ts` covers it.
+Assassin Critical Chance and Factor research (`assassinCritChanceCut`, `assassinCritFactorCut`, opened by Tower VII's floor 40 Goal) cut its rule through `assassinCritCut`: `Game.assassinCut` hands them to `FightPlayback` (`FightHost.assassinCut`), and the inspect panel reads them itself.
+**Venomous enemies** (`src/enemies/venomous.ts`; `docs/ENEMY_SCHEDULE.md`): from the eighth tier, `venomousCells` marks any enemy but a boss or Greater Boss on its own tile roll (`VENOMOUS_SALT`, `venomousShare`), right after `assassinCells` in both worlds, setting `Enemy.venomous` to its floor's `venomPercent`.
+Its hits poison the hero: `Game.enter` counts a won fight's enemy strikes (`Played.hits` from the fight played out, Phoenix Spark's aside, or `replies` from the prediction), the turn's volley each enemy shot that lands on a hero still standing, and `Game.poison` adds that many stacks (`addVenom`, cut by Venomous Effect and Duration research, `venomEffectCut` and `venomDurationCut`, opened by Tower VIII's floor 40 Goal) to `run.venom`.
+A `VenomStack` holds its percent, turns left and count, alike stacks sharing an entry; the save drops malformed ones.
+`playTurn` ticks them after the boosts (`tickVenom`), so a stack counts the turn it landed as its first.
+`Game.stepRules` cuts `regen` by the stacks' total percent (`venomedRegen`), so `resolveStep`, the planners and previews see it; past 100% it turns negative, and `regenerate` then drains HP down to 1 at the least, Overheal included, while `regenerateShield` regains nothing.
+Tapping the hero's own tile inside a run shows `heroEffects` (`ui/tile-info.ts`): a row each for the Vanguard Banner, the Aegis charm and the venom all told, with its stack count and average turns left.
+`RunPurse.killGold` pays `VENOMOUS_GOLD` more.
+`tests/venomous.test.ts` covers it, `tests/threat-research.test.ts` the research.
 **Shielded enemies** (`src/enemies/shielded.ts`, from the fourth tier, one at most a floor; `docs/ENEMY_SCHEDULE.md`): the board sets `enemy.guard` (`SHIELD_CUT`, 60) on every enemy tile within a standing Shielded enemy's bubble as it reads it (`guardedTile`; never saved), and `guarded` in `combat.ts` cuts what gets past DEF by it in `heroHit` and `arrowDamage`, so `predict`, `bout`, the crit forecast, the planners, Damage Visual (`DamagePredictions` keys by `guard`) and the inspect panel (which notes it) all count it; a hit that can't get past DEF stays impervious, and one that does still lands. Thorns are not cut; Lifesteal heals from the cut hit. `attackForFewerHits` guesses through the cut. `RunPurse.killGold` pays `SHIELDED_GOLD` more.
 `tests/shielded.test.ts` covers it.
 Each revival's strike first raises the same skull (`fights.struckDown`, the hero's HP shown at 0 meanwhile, `heroHpDuring`), and `bout` holds the fight's next strike back `REVIVE_PAUSE_MS` (the skull's `DEFEAT_MS` and the fire's `REVIVE_MS`), as `summarize` does its next round (`showRevivals` sets both lists).

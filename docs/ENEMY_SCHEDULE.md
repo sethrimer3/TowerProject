@@ -206,6 +206,22 @@ An Assassin (`src/enemies/assassin.ts`) may land critical strikes, so a fight th
 The legacy roster's "Assassin" becomes "Rogue", keeping its art, so no enemy reads "Assassin Assassin".
 Tune it with `assassinShare` and `assassinCrit`.
 `tests/assassin.test.ts` covers it.
+Tower VII's floor 40 Goal (`assassinResearch`) opens Assassin Critical Chance and Assassin Critical Factor in the Archives, 75 levels each: each level takes 1% off its chance, or off what its multiplier adds past ×1 (`assassinCritCut`, read by `FightPlayback.foeCritRolls` and the inspect panel).
+
+### Venomous (built)
+
+A Venomous enemy (`src/enemies/venomous.ts`) poisons the hero with every hit, so a long climb through them wears the hero's Regen down.
+
+- **Who:** any enemy but a boss or Greater Boss, from Tower VIII and Delve VIII up, on its own roll, so it may carry any other attribute as well.
+- **Share** (`venomousShare`): the Assassin share of the tower below, growing as it does.
+- **Roll:** one `tileRandom` number per run seed, floor and tile (`VENOMOUS_SALT`), straight after the Assassin roll and before the Flying, Fast and Ranged rolls (`venomousCells`), which carry it along.
+- **Venom** (`venomPercent`, by the equivalent floor): each enemy strike in a fight and each shot that reaches the hero, whatever HP it takes (a Phoenix Spark's aside), adds a stack taking 1% of the hero's Regen, 1% more every 1,000 floors (2% on floor 1,000), for 200 turns (`VENOM_TURNS`). Stacks add up: five of 1% leave 95% of Regen. Past 100% Regen turns into a loss each turn, down to 1 HP at the least. Shield Regen is its share of the venomed Regen, and stops at none.
+- **Pay:** 1 Gold more (`VENOMOUS_GOLD`), beside the other attributes'.
+- **Look:** "Venomous" after "Assassin" and before its strength (*Assassin Venomous Elite Goblin*), and a green droplet at the tile's bottom middle (`COMBAT_MARKS.venomous` on Classic, `venomMark` on every Game theme). A stack taken shows a droplet over the hero, fading over 0.25 s, with the stack count beside it once there are two or more.
+- **Research:** Tower VIII's floor 40 Goal (`venomResearch`) opens Venomous Effect and Venomous Duration in the Archives, 75 levels each: each level takes 1% off a new stack's percent or turns.
+
+Tune it with `venomousShare`, `venomPercent` and `VENOM_TURNS`.
+`tests/venomous.test.ts` covers it, and `tests/threat-research.test.ts` the research.
 
 ### Shielded (built)
 

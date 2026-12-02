@@ -57,6 +57,8 @@ export const hoursMinutes = (minutes: number) => {
 };
 /** Turns taken off a cooldown. */
 const fewerTurns = (n: number) => (n ? `-${n} ${n === 1 ? "turn" : "turns"}` : "None");
+/** A percent taken off. */
+const cut = (n: number) => (n ? `−${n}%` : "0%");
 /** A one-level unlock: open or not. */
 const opened = (n: number) => (n ? "Open" : "Locked");
 /** The numbers research can change, each with its name, the base the game
@@ -105,6 +107,14 @@ export const RESEARCH_TARGETS = {
   superCritChance: { name: "Super Critical Chance", base: 0, shown: tenths },
   /** The percent of the SCrit x training's factor that the hero has, from 100. */
   superCritFactorPercent: { name: "Super Critical Factor", base: 100, shown: percent },
+  /** The percent cut from an Assassin's critical chance (enemies/assassin.ts), from 0. */
+  assassinCritChanceCut: { name: "Assassin Critical Chance", base: 0, shown: cut },
+  /** The percent cut from what an Assassin's critical multiplier adds past ×1, from 0. */
+  assassinCritFactorCut: { name: "Assassin Critical Factor", base: 0, shown: cut },
+  /** The percent cut from each new venom stack's Regen percent (enemies/venomous.ts), from 0. */
+  venomEffectCut: { name: "Venomous Effect", base: 0, shown: cut },
+  /** The percent cut from each new venom stack's turns, from 0. */
+  venomDurationCut: { name: "Venomous Duration", base: 0, shown: cut },
   /** The percent a turn the Archer's ready arrow waits unfired adds to its next arrow's ATK, from 0. */
   chargedShotPercent: { name: "Charge / Turn", base: 0, shown: (v: number) => `+${v}%` },
   /** The percent of the max HP a run starts with that the hero has, from 100. */
@@ -379,6 +389,16 @@ const critLevels = (target: ResearchTarget) => Array.from({ length: 100 }, (_, i
   const m = i + 1 - POTION_HP_START.length, seconds = POTION_HP_START[i]?.[1] ?? 900 * m + 36 * m * m;
   return { gold: 30 + 8 * i * i * i, hours: seconds / 3600, effect: { target, op: "add", value: 2 } };
 });
+
+/** Assassin Critical Chance and Factor research (1% off an Assassin's
+ * chance, or off what its multiplier adds past ×1, a level, for 75 levels):
+ * Critical Chance's hours at a hundred times its Gold, level n costing
+ * 3,000 + 800 × (n − 1)³ (3,000, 3,800, 9,400 … 1.07 million at level 12,
+ * 164 million at 60, 324 million at 75). With `times`, that Gold times more:
+ * Venomous Effect and Duration ask three times as much. */
+const assassinCutLevels = (target: ResearchTarget, times = 1) => critLevels(target).slice(0, 75).map((level): ResearchLevel => ({
+  ...level, gold: 100 * times * level.gold, effect: { target, op: "add", value: 1 },
+}));
 
 /** Super Critical Chance and Factor research: level n costs 200,000 + 11,936
  * × (n³ − 1) Gold, three significant figures (200,000 at level 1, 1.68
@@ -1028,6 +1048,34 @@ export const RESEARCH = {
     categories: ["defense"],
     requires: [{ upgrade: "archives" }, { upgrade: "shieldThorns" }],
     levels: shieldSkillLevels("shieldThornsPercent", SHIELD_THORNS_SECONDS),
+  },
+  assassinCritChance: {
+    name: "Assassin Critical Chance",
+    description: "Assassins' strikes are less likely to be critical.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "assassinResearch" }],
+    levels: assassinCutLevels("assassinCritChanceCut"),
+  },
+  assassinCritFactor: {
+    name: "Assassin Critical Factor",
+    description: "Assassins' critical strikes multiply their damage by less.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "assassinResearch" }],
+    levels: assassinCutLevels("assassinCritFactorCut"),
+  },
+  venomEffect: {
+    name: "Venomous Effect",
+    description: "Each venom stack cuts your Regen by less.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "venomResearch" }],
+    levels: assassinCutLevels("venomEffectCut", 3),
+  },
+  venomDuration: {
+    name: "Venomous Duration",
+    description: "Each venom stack wears off sooner.",
+    categories: ["defense"],
+    requires: [{ upgrade: "archives" }, { goalUnlock: "venomResearch" }],
+    levels: assassinCutLevels("venomDurationCut", 3),
   },
   maxHp: {
     name: "Max HP",

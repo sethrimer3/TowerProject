@@ -58,6 +58,7 @@ import { drawSmite, SMITE_MS } from "./effects/smite.ts";
 import { drawExplosion, EXPLOSION_MS } from "./effects/explosion.ts";
 import { drawBoostGlow } from "./effects/boost-glow.ts";
 import { drawShieldBubble, SHIELD_FORM_MS, SHIELD_POP_MS } from "./effects/shield-bubble.ts";
+import { drawVenomDrop, VENOM_DROP_MS } from "./effects/venom-drop.ts";
 import { POSITION_HALOS_ENABLED } from "./lighting.ts";
 import { drawStellarStars } from "./stellar-stars.ts";
 import { drawHeroLight, drawStairsLights } from "./effects/position-lights.ts";
@@ -242,6 +243,7 @@ export class Renderer {
     this.echoes.draw(f, themed ? (c, facing) => themed.hero(c, facing) : (c) => paintHero(c, f.heroFacing, 0, true, f.look.heroSkin));
     if (!f.look.outside) drawBoostGlow(f, this.boosts);
     if (!f.look.outside) drawShieldBubble(f, { up: this.game.fights.shownShield(now) > 0, brokeAt: this.game.fights.shieldBrokeAt, formedAt: this.game.shieldFormedAt });
+    if (!f.look.outside) drawVenomDrop(f, this.game.venomShown);
     this.drawOverlays(f);
     const walkIn = this.game.walkIn;
     if (walkIn?.stage === "gone" && f.look.outside) this.zoomIntoEntrance(f, walkIn);
@@ -284,6 +286,7 @@ export class Renderer {
     drawThemedBoard(f, board, this.enemyLunge, () => drawBatteryRoute(f, g.shownPath.length ? g.shownPath : this.previewRoute ?? [], g.run.player), g.run.player, wrap, () => this.drawFloorFields(f));
     this.echoes.draw(f, (c, facing) => BATTERY_BOARD.hero(c, facing));
     if (!f.look.outside) drawShieldBubble(f, { up: g.fights.shownShield(f.now) > 0, brokeAt: g.fights.shieldBrokeAt, formedAt: g.shieldFormedAt });
+    if (!f.look.outside) drawVenomDrop(f, g.venomShown);
     this.drawOverlays(f, true);
     monochrome(f);
     // Battery saver's white at the brightness chosen: everything scaled
@@ -1191,7 +1194,7 @@ export class Renderer {
       (!sparkle || now - sparkle.at >= GEM_SPARKLE_MS) && (!scarab || now - scarab.at >= GEM_SPARKLE_MS) && (!g.volley || volleyOver(g.volley, now)) && this.inFlight.over(now) &&
       (!POSITION_HALOS_ENABLED || g.save.settings.reduceMotion || !this.boosts.length) &&
       this.familiars.over(now, g.familiarView, g.save.settings.reduceMotion) &&
-      now - g.fights.shieldBrokeAt >= SHIELD_POP_MS && now - g.shieldFormedAt >= SHIELD_FORM_MS;
+      now - g.fights.shieldBrokeAt >= SHIELD_POP_MS && now - g.shieldFormedAt >= SHIELD_FORM_MS && (!g.venomShown || now - g.venomShown.at >= VENOM_DROP_MS);
   }
   /** Active torches roughly within the camera viewport, padded so a torch
    * whose center is just offscreen can still light visible ground. Cheap

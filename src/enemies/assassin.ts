@@ -37,6 +37,15 @@ export function rollsAssassin(seed: number, tier: number, floor: number, x: numb
   return share > 0 && tileRandom(x, y, (seed ^ ASSASSIN_SALT ^ Math.imul(floor, 0x9e3779b1)) | 0) * 100_000 < share;
 }
 
+/** An Assassin's crits `rule` after the research Assassin Critical Chance and
+ * Assassin Critical Factor (opened by Tower VII's floor 40 Goal): `cut.chance`
+ * percent off its chance, and `cut.factor` percent off what its multiplier
+ * adds past ×1. */
+export function assassinCritCut(rule: { chance: number; factor: number }, cut: { chance: number; factor: number }) {
+  if (!cut.chance && !cut.factor) return rule;
+  return { chance: snap((rule.chance * (100 - cut.chance)) / 100), factor: snap(1 + ((rule.factor - 1) * (100 - cut.factor)) / 100) };
+}
+
 /** `cells` (as they stand in tier `tier`, `tierCells`) with each enemy that
  * rolls Assassin made one, carrying its floor's crits; `floorAt` gives each
  * tile's equivalent floor. The same map below the seventh tier. */
