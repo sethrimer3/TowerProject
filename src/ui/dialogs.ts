@@ -1,5 +1,5 @@
 import { playDeathLoop } from "./death-loop.ts";
-import { keyCount, whole, wholeChange, wholeHp } from "../whole.ts";
+import { keyCount, shortAmount, whole, wholeChange, wholeHp } from "../whole.ts";
 import { GOLD_BOOST_FACTOR } from "../economy/gold-boost.ts";
 import { MODES } from "../modes.ts";
 import { CARDS, type Blocker } from "../cards/cards.ts";
@@ -172,15 +172,18 @@ export class RunEndDialog {
     const { game } = this.ctx, rules = MODES[game.mode], slice = game.save[game.mode], run = game.run;
     const stat = (value: string | number, label: string, icon = "") => `<div><strong>${icon}${value}</strong>${label}</div>`;
     const highest = tierHighest(game), record = slice.runRecord && !run.outside;
-    const stats = [
+    // Where it stands first, then on a row of their own the Gold and XP, shortened (12.3K).
+    const places = [
       stat(displayedProgress(run.height, !!run.outside), rules.words.progress.toUpperCase()),
       record && run.height === highest ? "" : stat(displayedProgress(highest, !!run.outside), "HIGHEST"),
-      stat(whole(slice.runGold), "GOLD", uiSprite("gold")),
       rules.pays ? stat(slice.runCurrency, rules.pays.currency.toUpperCase(), uiSprite(CURRENCY_SPRITES[game.mode])) : "",
-      stat(run.xp ?? 0, "XP"),
+    ].join("");
+    const gains = [
+      stat(shortAmount(whole(slice.runGold), 1000), "GOLD", uiSprite("gold")),
+      stat(shortAmount(whole(run.xp ?? 0), 1000), "XP"),
     ].join("");
     const cheer = record ? `<p class="summary-record">Highest ${rules.words.progress.toLowerCase()} reached!</p>` : "";
-    return `${cheer}<div class="summary-stats compact">${stats}</div>${this.boostLine()}${this.tournamentBlock()}${this.notesButton()}`;
+    return `${cheer}<div class="summary-stats compact">${places}</div><div class="summary-stats compact summary-gains">${gains}</div>${this.boostLine()}${this.tournamentBlock()}${this.notesButton()}`;
   }
 
   /** At the end of the run's totals, once Note Taking is researched: the

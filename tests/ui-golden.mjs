@@ -954,7 +954,7 @@ try {
     await click("#unlock-visit");
     // The first look opens with the welcome: its tickets, rates and pity.
     await shot("equipment.welcome");
-    await click("#eq-welcome-later");
+    await click("#eq-welcome-close");
     await shot("equipment.loadout");
     // The i beside the heading shows the welcome again, and its More
     // Details holds what the views leave unsaid.
@@ -963,6 +963,11 @@ try {
     await click("#eq-welcome-more");
     await shot("equipment.details");
     await click("#eq-details-close");
+    // Its Bonuses lists what the worn pieces add up to.
+    await click("#equip-info");
+    await click("#eq-welcome-bonuses");
+    await shot("equipment.bonuses");
+    await click("#eq-close");
     // An empty slot in the loadout ring shows only its category below.
     await click('[data-eq-slot="helmet"]');
     await shot("equipment.slot");

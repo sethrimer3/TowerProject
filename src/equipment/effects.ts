@@ -88,8 +88,12 @@ export const shortNumber = (n: number) => String(Math.round(n * 100) / 100);
 /** One effect as words: "+3.5 ATK", "+5% Gold found", "−10% max HP",
  * "1.5% of max HP healed after each victory". */
 export function effectText(kind: EffectKind, value: number, mode?: Mode) {
-  const t = EFFECTS[kind], sign = value < 0 ? "−" : t.lead ?? "+";
-  const number = `${sign}${shortNumber(Math.abs(value))}${t.percent ? "%" : ""}`;
-  const words = t.plural && Math.abs(value) !== 1 ? t.plural : t.words;
+  const { number, words } = effectParts(kind, value);
   return `${number} ${words}${mode ? ` (${mode === "tower" ? "Tower" : "Delve"} only)` : ""}`;
+}
+/** `effectText` in its two parts, for a table: the amount ("+3.5", "+5%")
+ * and the words after it ("ATK", "Gold found"). */
+export function effectParts(kind: EffectKind, value: number) {
+  const t = EFFECTS[kind], sign = value < 0 ? "−" : t.lead ?? "+";
+  return { number: `${sign}${shortNumber(Math.abs(value))}${t.percent ? "%" : ""}`, words: t.plural && Math.abs(value) !== 1 ? t.plural : t.words };
 }

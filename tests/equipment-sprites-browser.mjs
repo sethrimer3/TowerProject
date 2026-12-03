@@ -49,7 +49,9 @@ try {
   const border = selector => page.locator(selector).first().evaluate(e => getComputedStyle(e).borderImageSource);
   for (const r of ["common", "uncommon", "rare"]) assert.ok((await border(`.eq-grid .rar-${r}`)).includes(`ui-equip-frame-${r}`));
   assert.ok((await border(".eq-ghost")).includes("ui-equip-frame-empty"));
-  assert.ok(await page.locator(".eq-slots .eq-tile-worn .sprite-replacement").first().isVisible());
+  // The worn mark shows in the inventory; the loadout, where every piece is worn, leaves it out.
+  assert.ok(await page.locator(".eq-grid .eq-tile-worn .sprite-replacement").first().isVisible());
+  assert.equal(await page.locator(".eq-slots .eq-tile-worn").first().isVisible(), false);
   assert.ok(await page.locator(".eq-slots .eq-tile-unique .sprite-replacement").first().isVisible());
   assert.equal(await page.locator('.eq-grid [data-eq-item="e1"] .eq-tile-level').textContent(), "12");
   for (const width of [390, 1024]) {
@@ -88,7 +90,7 @@ try {
     }, { uiTheme, gameTheme, sprites });
     // The frames follow the UI theme; the PNG marks (worn, Unique) show under every theme.
     assert.equal((await border(".eq-grid .rar-common")).includes("ui-equip-frame-common"), shown);
-    assert.equal(await page.locator(".eq-tile-worn .sprite-replacement").first().isVisible(), true);
+    assert.equal(await page.locator(".eq-grid .eq-tile-worn .sprite-replacement").first().isVisible(), true);
   }
   await page.reload(); await openGear(); await ready("#gear");
   await page.locator('[data-eq-view="assemble"]').click(); await page.locator('[data-eq-target]').first().click(); await ready("#gear");

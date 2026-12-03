@@ -31,7 +31,8 @@ Bombs used come back only with the next run.
 A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen.
 Its tabs are Equip (the hero's starting slots in a plus-shaped grid, with the Tower/Delve switch at its top left), Assemble and Buy Equipment.
 Under the tabs, every tab shows the same grid of every piece owned, with Type, Rarity and Sort dropdowns and Select to its left.
-The i beside the loadout's heading shows the welcome again, and its More Details explains how Equipment works.
+The i beside the loadout's heading shows the welcome again.
+Its More Details explains how Equipment works, and its Bonuses lists what your worn pieces add up to.
 Initially, only Helmet (top), Shield (left), Chestplate (center), Sword (right) and Boots (bottom) are open.
 Other categories have no unlock schedule yet; existing owned categories remain open.
 The hero wears one piece in each open category; the inventory (up to 500 pieces) is shared, and the Tower's and the Delve's heroes each wear their own loadout.

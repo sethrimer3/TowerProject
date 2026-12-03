@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-02", text: "A roomier Equipment loadout, worn bonuses behind the i button, and shortened Gold and XP after a run." },
   { date: "2026-12-02", text: "Refine, Improve and salvage now use bars too; ore is only for smelting at the Forge." },
   { date: "2026-12-02", text: "A Forge tab smelts ore into Fire, Water, Air and Earth Bars, even while away; leveling Equipment now costs bars." },
   { date: "2026-12-02", text: "Steadier checks behind the Equipment screen's art." },

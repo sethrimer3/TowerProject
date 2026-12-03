@@ -12,7 +12,10 @@ import {
   autoMerges, availableCategories, categoryOpen, categoryOf, defaultFodder, findItem, fodderFits, isProtected, isUnique, levelCap, levelCost, maxLevel, mergeFodder, mergePlan,
   openSlotCount, salvageTotals, wornIn, type EffectChoice, type EffectSlot, type EquipItem, type MergePlan,
 } from "../equipment/inventory.ts";
-import { effectText, equipmentEffects, pieceEfficiency, pieceMain } from "../equipment/effects.ts";
+import { effectParts, effectText, equipmentEffects, pieceEfficiency, pieceMain } from "../equipment/effects.ts";
+import type { EffectKind } from "../equipment/catalog.ts";
+import { unlockAt } from "../goals.ts";
+import { tierNumeral } from "../tiers.ts";
 import { FAMILIES, slotEffectDef, slotEffectName, slotValue } from "../equipment/slot-effects.ts";
 import {
   choicesLeft, effectCap, improveCost, nextMilestone, refineCost, slotEffects, slotPlan, slotPool, type SlotRefusal,
@@ -131,42 +134,40 @@ export class EquipmentPanel {
 
   /** A piece as a square tile: its icon on its rarity's colour, the rarity
    * mark, its level, a check when the shown loadout wears it, a lock. */
-  private tile(item: EquipItem, attr: string, extra = "") {
+  private tile(item: EquipItem, attr: string, extra = "", inside = "") {
     const def = itemDef(item.def)!, worn = this.e.equipped[this.mode][def.category] === item.id;
     const label = `${def.name}, ${rarityName(item)}, Level ${item.level}${worn ? `, worn in the ${MODE_NAMES[this.mode]}` : ""}${item.locked ? ", locked" : ""}`;
     return `<button class="eq-tile rar-${item.rarity}${extra}" data-${attr}="${item.id}" title="${label}" aria-label="${label}">${itemIcon(def.id, "eq-tile-icon")}
       <span class="eq-tile-mark">${RARITY_TIERS[item.rarity].mark}${item.stars ? `<span class="eq-tile-stars">★${item.stars}</span>` : ""}</span><span class="eq-tile-level">${item.level}</span>
-      ${worn ? kitIcon("ui-equip-worn", "✓", "eq-tile-worn") : ""}${item.locked ? `<span class="eq-tile-lock">${ACTION_ICONS.lock}</span>` : ""}${def.class === "unique" ? kitIcon("ui-equip-unique", "★", "eq-tile-unique") : ""}</button>`;
+      ${worn ? kitIcon("ui-equip-worn", "✓", "eq-tile-worn") : ""}${item.locked ? `<span class="eq-tile-lock">${ACTION_ICONS.lock}</span>` : ""}${def.class === "unique" ? kitIcon("ui-equip-unique", "★", "eq-tile-unique") : ""}${inside}</button>`;
   }
   /** An empty place for a piece of `category`, its icon dimmed. */
-  private ghost(category: CategoryId, attr = "", label = CATEGORIES[category].name) {
-    return `<${attr ? "button" : "span"} class="eq-tile eq-ghost"${attr} title="${label}" aria-label="${label}">${categoryIcon(category, "eq-tile-icon")}</${attr ? "button" : "span"}>`;
+  private ghost(category: CategoryId, attr = "", label = CATEGORIES[category].name, inside = "") {
+    return `<${attr ? "button" : "span"} class="eq-tile eq-ghost"${attr} title="${label}" aria-label="${label}">${categoryIcon(category, "eq-tile-icon")}${inside}</${attr ? "button" : "span"}>`;
   }
 
   // --- Equip: the loadout ---
 
   /** The mode's loadout: its switch at the top left, Equipment's i by its
    * heading, the unlocked slots in a
-   * 3×3 grid shaped like the hero, and what they add up to. A worn piece
+   * 3×3 grid shaped like the hero (what they add up to is behind the i's
+   * Bonuses). A worn piece
    * opens its details; an empty slot shows only that category below. */
   private loadoutHtml() {
     const worn = this.e.equipped[this.mode], delve = this.game.tournament.unlocked, other = this.mode === "tower" ? "delve" : "tower";
     const slots = GRID.map((c) => {
       if (!categoryOpen(this.e, c)) return `<div class="eq-slot eq-slot-reserved" aria-hidden="true"></div>`;
       const item = worn[c] ? findItem(this.e, worn[c]!) : undefined;
-      const name = item ? `<small class="eq-slot-name rar-${item.rarity}">${nameOf(item)}</small>` : `<small class="eq-slot-name">${CATEGORIES[c].name}</small>`;
-      return `<div class="eq-slot${item ? ` rar-${item.rarity}` : ""}" data-eq-category="${c}">${item ? this.tile(item, "eq-item") : this.ghost(c, ` data-eq-slot="${c}"`, `${CATEGORIES[c].name}: empty`)}${name}${this.oreHtml(c)}</div>`;
+      // The category's name sits inside its box, to spare a line under each.
+      const name = `<small class="eq-slot-name">${CATEGORIES[c].name}</small>`;
+      return `<div class="eq-slot${item ? ` rar-${item.rarity}` : ""}" data-eq-category="${c}">${item ? this.tile(item, "eq-item", "", name) : this.ghost(c, ` data-eq-slot="${c}"`, `${CATEGORIES[c].name}: empty`, name)}${this.oreHtml(c)}</div>`;
     }).join("");
     const switcher = delve
       ? `<button class="eq-mode" data-eq-mode="${other}" title="Showing the ${MODE_NAMES[this.mode]} loadout: switch to the ${MODE_NAMES[other]}'s">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span><b aria-hidden="true">${controlIcon("swap")}</b></button>`
       : `<span class="eq-mode">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span></span>`;
-    const totals = equipmentEffects(this.e, this.mode), lines = (Object.entries(totals) as [keyof typeof totals, number][]).filter(([, v]) => v);
-    // A power reads as its piece's name and its words.
-    const line = ([k, v]: [keyof typeof totals, number]) => (isPowerKind(k) ? `<li><strong>${itemDef(k)!.name}</strong>: ${POWER_TEXT[k](v)}</li>` : `<li>${effectText(k, v)}</li>`);
-    const summary = lines.length ? `<ul class="eq-totals">${lines.map(line).join("")}</ul>` : `<p class="eq-totals-empty">Nothing worn yet.</p>`;
     const copy = delve ? `<button class="link-button eq-copy" data-eq-copy="${other}">Copy the ${MODE_NAMES[other]}'s</button>` : "";
     return `<div class="eq-loadout" aria-label="${MODE_NAMES[this.mode]} loadout"><div class="eq-loadout-head">${switcher}<h3>Loadout<button class="tree-help eq-info" id="equip-info" aria-label="About Equipment" title="About Equipment">i</button></h3>${copy}</div>
-      <div class="eq-slots">${slots}</div>${summary}</div>`;
+      <div class="eq-slots">${slots}</div></div>`;
   }
 
   /** The pieces shown after the filters, in the chosen order. */
@@ -196,7 +197,7 @@ export class EquipmentPanel {
 
   private inventoryHtml() {
     const items = this.shown();
-    const head = `<h3 class="eq-section">Pieces <small>${this.e.items.length} / ${EQUIPMENT_CAPACITY}</small></h3>`;
+    const head = `<h3 class="eq-section">Inventory <small>${this.e.items.length} / ${EQUIPMENT_CAPACITY}</small></h3>`;
     const grid = items.length ? `<div class="eq-grid">${items.map((i) => this.inventoryTile(i)).join("")}</div>`
       : `<p class="hint">${this.e.items.length ? "No pieces match these filters." : "No equipment yet."}</p>`;
     // The grid scrolls on its own, the controls beside it staying put.
@@ -385,7 +386,7 @@ export class EquipmentPanel {
   private pullsHtml() {
     const c = this.pullCategory, all = c === "all", gems = this.game.save.gems;
     const off = `<span class="pull-off">−${PULL_ALL_DISCOUNT}%</span>`;
-    const cats = `<button class="pull-cat pull-all" data-eq-pullcat="all" aria-pressed="${all}">${off}<span class="pull-all-icons">${availableCategories(this.e).slice(0, 4).map((id) => categoryIcon(id)).join("")}</span><span>All types</span><small>${this.e.pity.all}/${PITY}</small></button>`
+    const cats = `<button class="pull-cat pull-all" data-eq-pullcat="all" aria-pressed="${all}">${off}<span class="pull-all-icons">${availableCategories(this.e).map((id) => categoryIcon(id)).join("")}</span><span>All types</span><small>${this.e.pity.all}/${PITY}</small></button>`
       + availableCategories(this.e).map((id) => `<button class="pull-cat" data-eq-pullcat="${id}" aria-pressed="${c === id}">${categoryIcon(id)}<span>${CATEGORIES[id].name}</span><small>${this.e.pity[id]}/${PITY}</small></button>`).join("");
     // The same buttons for every category; only the price follows it.
     const button = (n: PullCount) => {
@@ -394,7 +395,7 @@ export class EquipmentPanel {
       const gemPart = price ? `<span class="price">${price}</span>${gemIcon()}` : "";
       const ticketPart = paid.tickets ? `<b>${paid.tickets}</b>${equipTicketIcon()}${price ? `<span class="pull-plus">+</span>` : ""}` : "";
       const label = `Buy ${n} for ${[paid.tickets ? `${paid.tickets} Equipment Ticket${paid.tickets === 1 ? "" : "s"}` : "", price ? `${price} Gems` : ""].filter(Boolean).join(" and ") || "free"}`;
-      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" title="${label}">Buy ×${n} ${ticketPart}${gemPart}</button>`;
+      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" title="${label}"><span>Buy ×${n}</span><span class="pull-cost">${ticketPart}${gemPart}</span></button>`;
     };
     return `<div class="pull-cats">${cats}</div>
       <div class="pull-buttons">${button(1)}${button(10)}<button class="pull-rates" id="eq-rates" aria-label="Draw rates">Rates</button></div>${this.onePieceHtml()}`;
@@ -478,7 +479,13 @@ export class EquipmentPanel {
       el("eq-to-rates").onclick = () => this.showRates();
       return;
     }
-    if (result === "room" || result === "locked") {
+    if (result === "locked") {
+      modal.innerHTML = `<h2>Equipment is locked</h2><p>Claim Tower ${tierNumeral(unlockAt("equipment").tower)}'s floor ${unlockAt("equipment").floor} Goal to buy equipment.</p><div class="dialog-actions"><button id="eq-close">Close</button></div>`;
+      modal.showModal();
+      el("eq-close").onclick = () => modal.close();
+      return;
+    }
+    if (result === "room") {
       modal.innerHTML = `<h2>No room</h2><p>The inventory holds ${EQUIPMENT_CAPACITY} pieces. Dismantle some to make room for ${count}.</p><div class="dialog-actions"><button id="eq-close">Close</button></div>`;
       modal.showModal();
       el("eq-close").onclick = () => modal.close();
@@ -634,20 +641,45 @@ export class EquipmentPanel {
     const tickets = held
       ? `<p>${again ? "You have" : "The Blacksmith gives you"} ${equipTicketIcon()} <b>${held}</b> Equipment Ticket${held === 1 ? "" : "s"}. Each pays for one pull in place of its Gems; pulls use your tickets first, then Gems for the rest.${this.e.welcome.epic ? ` One of your first ${this.e.welcome.left} ticket pulls is sure to bring an Epic Unique.` : ""}</p>`
       : `<p>Each pull costs ${gemIcon()} Gems; an Equipment Ticket pays for one in place of its Gems.</p>`;
-    modal.innerHTML = `<h2>Equip your hero</h2>${tickets}
+    modal.innerHTML = `${dialogHead("Equip your hero", "eq-welcome-close")}${tickets}
       <p>Each pull in Buy Equipment brings a piece at a rolled rarity:</p>
       <table class="eq-welcome-rates"><tbody>${rows}</tbody></table>
       <p><b>Pity.</b> The ${PITY}th pull in a row without an Epic or better is sure to bring an Epic Unique. Each category, and pulls of all types, counts its own.</p>
       <p class="hint">Spend your tickets, then tap the pieces they bring in Equip to wear them. Each one raises your stats, and Uniques add powers of their own.</p>
-      <div class="dialog-actions eq-welcome-actions"><button id="eq-welcome-more">More Details</button><button id="eq-welcome-later">${again ? "Close" : "Later"}</button><button id="eq-welcome-go" class="eq-go">Buy Equipment</button></div>`;
+      <div class="dialog-actions eq-welcome-actions"><button id="eq-welcome-more">More Details</button><button id="eq-welcome-bonuses">Bonuses</button><button id="eq-welcome-go" class="eq-go">Buy Equipment</button></div>`;
     if (!modal.open) modal.showModal();
     el("eq-welcome-more").onclick = () => this.showDetails();
-    el("eq-welcome-later").onclick = () => modal.close();
+    el("eq-welcome-close").onclick = () => modal.close();
+    el("eq-welcome-bonuses").onclick = () => this.showBonuses();
     el("eq-welcome-go").onclick = () => {
       modal.close();
       this.view = "pulls";
       this.rerender();
     };
+  }
+
+  /** What the worn pieces add up to, in a table: each bonus by loadout
+   * (the Delve's once it is open), then the Uniques' powers. */
+  showBonuses() {
+    const { modal } = this.ctx, modes: Mode[] = this.game.tournament.unlocked ? ["tower", "delve"] : ["tower"];
+    const totals = modes.map((m) => equipmentEffects(this.e, m));
+    const kinds = (Object.keys(totals[0]!) as EffectKind[]).filter((k) => totals.some((t) => t[k]));
+    const stats = kinds.filter((k) => !isPowerKind(k)), powers = kinds.filter(isPowerKind);
+    const head = modes.length > 1 ? `<thead><tr><th>Bonus</th>${modes.map((m) => `<th>${MODE_NAMES[m]}</th>`).join("")}</tr></thead>` : "";
+    const rows = stats.map((k) => {
+      const words = effectParts(k, totals.find((t) => t[k])![k]).words;
+      return `<tr><th>${words[0]!.toUpperCase()}${words.slice(1)}</th>${totals.map((t) => `<td>${t[k] ? effectParts(k, t[k]).number : "—"}</td>`).join("")}</tr>`;
+    }).join("");
+    const powerLines = powers.map((k) => {
+      const where = modes.length > 1 && !totals.every((t) => t[k]) ? ` (${MODE_NAMES[modes[totals.findIndex((t) => t[k])]!]} only)` : "";
+      return `<li><strong>${itemDef(k)!.name}</strong>${where}: ${POWER_TEXT[k](Math.max(...totals.map((t) => t[k])))}</li>`;
+    }).join("");
+    const body = rows || powerLines
+      ? `${rows ? `<table class="eq-bonus-table">${head}<tbody>${rows}</tbody></table>` : ""}${powerLines ? `<h3>Powers</h3><ul class="eq-bonus-powers">${powerLines}</ul>` : ""}`
+      : `<p class="hint">Wear pieces in Equip to gain bonuses.</p>`;
+    modal.innerHTML = `${dialogHead("Bonuses")}${body}`;
+    if (!modal.open) modal.showModal();
+    el("eq-close").onclick = () => modal.close();
   }
 
   private rerender() {
