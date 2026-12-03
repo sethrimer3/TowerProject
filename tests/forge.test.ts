@@ -4,15 +4,60 @@ import { defaults, decode } from "../src/save/save.ts";
 import { Game } from "../src/state.ts";
 import { decodeEquipment, defaultEquipment } from "../src/equipment/inventory.ts";
 import {
-  canQueue, FORGE_BASE, msLeft, progressOf, queueOrders, queueRoom, queuedOf, setAuto, settleForge, type ForgeStats,
+  canQueue, decodeForge, FORGE_BASE, FORGE_MAX_LEVEL, forgeLevelCost, forgeStats, msLeft, progressOf, queueOrders, queueRoom, queuedOf, setAuto, settleForge, type ForgeStats,
 } from "../src/equipment/forge.ts";
-import { forgeTimer } from "../src/ui/forge-panel.ts";
+import { forgeTimer, workerGrid } from "../src/ui/forge-panel.ts";
 
-const MIN = 300_000;
+/** An order's smelting time (ms). */
+const MIN = 600_000;
 const forge = (ore = 0) => { const e = defaultEquipment(); e.unlocked = true; e.materials.whetstone = ore; return e; };
 
-test("the furnace's base: 20 slots, one order at a time, 300 seconds, 10 ore a bar", () => {
-  assert.deepEqual(FORGE_BASE, { slots: 20, workers: 1, seconds: 300, ore: 10, bars: 1, auto: false });
+test("the furnace's base: 20 slots, one order at a time, 600 seconds, 10 ore a bar", () => {
+  assert.deepEqual(FORGE_BASE, { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: false });
+});
+
+test("each Forge level adds a worker, up to level 40", () => {
+  assert.deepEqual([1, 2, 7, FORGE_MAX_LEVEL].map((l) => forgeStats(l).workers), [1, 2, 7, 40]);
+  assert.equal(FORGE_MAX_LEVEL, 40);
+});
+
+test("a Forge level costs floor((level - 1) + 1.5^(level - 1)) Brass Ingots, nothing past the top", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 10].map(forgeLevelCost), [1, 2, 4, 6, 9, 47]);
+  assert.equal(forgeLevelCost(39), Math.floor(38 + 1.5 ** 38));
+  assert.equal(forgeLevelCost(FORGE_MAX_LEVEL), null);
+});
+
+test("the workers keep to five rows, in as many columns as that takes, shared evenly", () => {
+  assert.deepEqual([1, 5, 6, 10, 11, 16, 40].map(workerGrid), [
+    { columns: 1, rows: 1 }, { columns: 1, rows: 5 }, { columns: 2, rows: 3 }, { columns: 2, rows: 5 },
+    { columns: 3, rows: 4 }, { columns: 4, rows: 4 }, { columns: 8, rows: 5 },
+  ]);
+});
+
+test("leveling the Forge pays Brass Ingots, and the new worker starts the next order at once", () => {
+  const g = new Game(defaults()), e = g.save.equipment;
+  e.unlocked = true;
+  e.materials.whetstone = 30;
+  g.clock = () => 1000;
+  g.forge.queue("whetstone", 3);
+  assert.equal(g.forge.levelUp(), false, "no Brass, no level");
+  g.save.catacombs.ingots.brass = 3;
+  g.clock = () => 2000;
+  assert.equal(g.forge.levelUp(), true);
+  assert.deepEqual([g.forge.level, g.save.catacombs.ingots.brass, g.forge.stats.workers], [2, 2, 2]);
+  assert.deepEqual(e.forge.queue.map((o) => o.startedAt), [1000, 2000, undefined]);
+  assert.equal(g.forge.levelUp(), true, "level 2 to 3 costs 2");
+  assert.deepEqual([g.forge.level, g.save.catacombs.ingots.brass], [3, 0]);
+  e.forge.level = FORGE_MAX_LEVEL;
+  g.save.catacombs.ingots.brass = 1e12;
+  assert.deepEqual([g.forge.levelCost, g.forge.canLevelUp, g.forge.levelUp()], [null, false, false], "no level past the top");
+});
+
+test("the saved level comes back, and a bad one is level 1", () => {
+  assert.equal(decodeForge({ level: 12, queue: [] }).level, 12);
+  for (const level of [0, 41, 2.5, "3", null]) assert.equal(decodeForge({ level }).level, 1);
+  const working = decodeForge({ level: 2, queue: [{ ore: "padding", startedAt: 5 }, { ore: "padding", startedAt: 6 }, { ore: "padding", startedAt: 7 }] });
+  assert.deepEqual(working.queue.map((o) => o.startedAt), [5, 6, undefined], "two workers keep their starts");
 });
 
 test("queuing pays the ore at once, stops at the slots or the ore, and starts an idle furnace", () => {
@@ -88,11 +133,11 @@ test("bars and the queue survive a save, and leveling pays bars, not ore", () =>
   assert.deepEqual(back.forge, e.forge);
   assert.equal(back.bars.rivets, 7);
   assert.deepEqual(decodeEquipment({ forge: { queue: [{ ore: "nope" }, { ore: "padding", startedAt: -1 }, 5], auto: ["padding", "x"] } }).forge,
-    { queue: [{ ore: "padding" }], auto: ["padding"] }, "unknown ores and bad starts are dropped");
+    { level: 1, queue: [{ ore: "padding" }], auto: ["padding"] }, "unknown ores and bad starts are dropped");
   g.clock = () => 10_000 + MIN;
   assert.deepEqual(g.forge.settle(), { padding: 1 });
 });
 
 test("the timer counts down by tenths of a second", () => {
-  assert.deepEqual([MIN, 299_951, 100, 1, 0].map(forgeTimer), ["300.0s", "300.0s", "0.1s", "0.1s", "0.0s"]);
+  assert.deepEqual([300_000, 299_951, 100, 1, 0].map(forgeTimer), ["300.0s", "300.0s", "0.1s", "0.1s", "0.0s"]);
 });

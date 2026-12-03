@@ -110,6 +110,11 @@ _Avoid_: ingot (the Catacombs' own currency)
 The Gear page's tab between Provisions and Equipment, open with Equipment, where ore is smelted into **Bars**: each **order** pays its ore as it is queued, waits in the furnace's queue and smelts on the wall clock, whether the app is open or not.
 _Avoid_: smelter, furnace (the furnace is the Forge's machine, named only by its upgrades)
 
+**Forge Level**:
+How far the Forge has been built up, from 1 to 40, bought with Brass **Ingots**: each level adds a **worker**, one more order smelting at once.
+Some furnace upgrades will need a minimum Forge Level.
+_Avoid_: furnace level, tier
+
 **Craft**:
 Making a Common Standard piece by spending every upgrade material in its recipe.
 _Avoid_: Assemble (raising rarity by consuming copies)
@@ -1200,6 +1205,7 @@ _Avoid_: souls, essence
 
 **Ingot**:
 A lasting currency in four metals, Brass, Iron, Steel and Nickel, found in a hall's treasure rooms.
+Brass Ingots raise the **Forge Level**.
 _Avoid_: bar, ore
 
 **Catacomb screen**:

@@ -100,7 +100,21 @@ Each row shows an element's orders in the queue out of its slots, the ore and ba
 **+1** queues one order, and holding it queues three a second; **Max** queues as many as your ore and the free slots allow.
 An order takes its ore when you queue it.
 The buttons dim when an element's ore or the queue's slots run out.
-The queue holds 20 orders, each glowing in its element's colour, and the furnace smelts the first, which pulses, for 300 seconds under its progress bar.
-When it finishes, the bar is yours, the queue moves up and the next order starts.
+The queue holds 20 orders, each glowing in its element's colour.
+Each worker smelts one order at a time, for 600 seconds under its own progress bar, and the orders being smelted pulse.
+When one finishes, the bar is yours, the queue moves up and the next order starts.
 Smelting goes on while you play elsewhere and while the game is closed; the bars smelted while away show when you return, under any Offline Gold.
-Furnace upgrades will come with the Catacombs: more orders at once, faster smelting, better ratios and an Auto toggle that keeps an element's orders queued.
+
+**Forge Level.** The Forge starts at level 1, with one worker.
+Each level adds another worker, and its progress bar.
+The heading over the queue shows the level, with **Upgrade** beside it and the Brass Ingots the next level costs under the word.
+Brass Ingots come from the Catacombs' treasure rooms.
+Upgrade is greyed out while you hold too few.
+The new level's number flashes and showers sparks, and the new worker starts the next waiting order at once.
+Each level costs more: 1 Brass Ingot for level 2, then 2, 4, 6, 9 and on up, half as much again each time.
+Once the Forge is fully built, Upgrade turns gold and reads MAX.
+Up to five workers stand in one column; with more they split into columns of five or fewer, shared out evenly.
+
+**Furnace Upgrades** sit under the queue, with your Ingots listed beside the heading once the Catacombs are open.
+They will come with the Catacombs: faster smelting, better ratios and an Auto toggle that keeps an element's orders queued.
+Some will need a minimum Forge Level.

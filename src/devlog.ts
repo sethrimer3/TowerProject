@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-02", text: "The Forge now has levels: Brass Ingots add workers that smelt side by side. Smelting an order takes 600 seconds." },
   { date: "2026-12-02", text: "Salvaging Equipment gives ore again, to smelt into bars at the Forge. Clearer Inspiration and Breakthrough help." },
   { date: "2026-12-02", text: "Catacomb Drops pay a fixed amount. The Obelisk trial is now the Monolith. Tidier Inspiration tabs and Deck Rubies." },
   { date: "2026-12-02", text: "A roomier Equipment loadout, worn bonuses behind the i button, and shortened Gold and XP after a run." },

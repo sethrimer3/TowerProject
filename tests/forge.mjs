@@ -1,5 +1,6 @@
 // The Forge tab in a real browser: its icons and tabs, the four rows, +1,
-// a held +1, Max, the queue's slots and the progress bar, at phone widths.
+// a held +1, Max, the queue's slots and the progress bar, the Forge level's
+// Upgrade, its workers in columns and the Ingots held, at phone widths.
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { startPreview, bounded } from "./snapshot-preview.mjs";
@@ -27,6 +28,7 @@ try {
     Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);
     Object.assign(s.settings,{transition:"instant",weatherSound:false});
     Object.assign(s.equipment.materials,{whetstone:1234,hobnails:25,padding:5,rivets:0});
+    s.catacombs.ingots.brass=5;
     const g=new Game(s);g.newRun({outside:true,seed:7});
     sessionStorage.setItem("forgeFixture",JSON.stringify(g.save));
   });
@@ -47,7 +49,7 @@ try {
   await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText("1/20");
   await expect(page.locator('[data-forge-ore="whetstone"]')).toHaveText("1.22K");
   await expect(page.locator(".forge-slot.working.ore-whetstone")).toHaveCount(1);
-  await expect(page.locator(".forge-timer")).toHaveText(/^(300\.0|299\.\d)s$/);
+  await expect(page.locator(".forge-timer")).toHaveText(/^(600\.0|599\.\d)s$/);
   // Max takes what the ore pays for: Water's 25 ore make two orders.
   await page.locator('[data-forge-max="hobnails"]').click();
   await expect(page.locator('[data-forge-count="hobnails"]')).toHaveText("2/20");
@@ -61,6 +63,23 @@ try {
   await page.waitForTimeout(500);
   assert.equal(Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]),held,"letting go stops it");
   await expect(page.locator(".forge-upgrades")).toContainText("Visit the Catacombs to unlock upgrades");
+  await expect(page.locator(".forge-ingots")).toHaveCount(0);
+  // The Forge's level: Upgrade costs 1 Brass Ingot, then 2; each level adds a
+  // worker, which takes the next order at once; the number flashes and sparks.
+  await expect(page.locator(".forge-level-head h3")).toHaveText("Forge Level 1");
+  await expect(page.locator("[data-forge-level-up]")).toHaveText("Upgrade1");
+  await page.locator("[data-forge-level-up]").click();
+  await expect(page.locator(".forge-level-head h3")).toHaveText("Forge Level 2");
+  await expect(page.locator("[data-forge-level].flash")).toHaveCount(1);
+  await expect(page.locator(".forge-level-sparks i")).toHaveCount(18);
+  await expect(page.locator(".forge-progress")).toHaveCount(2);
+  await expect(page.locator(".forge-slot.working")).toHaveCount(2);
+  await expect(page.locator("[data-forge-level-up]")).toHaveText("Upgrade2");
+  await page.locator("[data-forge-level-up]").click();
+  await expect(page.locator(".forge-level-head h3")).toHaveText("Forge Level 3");
+  await expect(page.locator("[data-forge-level-up]")).toHaveText("Upgrade4");
+  await expect(page.locator("[data-forge-level-up]")).toBeDisabled();
+  await expect(page.locator(".forge-level-sparks")).toHaveCount(0,{timeout:3000});
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no sideways scroll at ${width}`);
@@ -68,12 +87,13 @@ try {
   }
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1")).equipment.forge);
   assert.equal(saved.queue.length,held+2,"every order is saved");
-  // 300 seconds on, the first order's bar is banked, sparkling, and the next starts.
-  await page.clock.setFixedTime(new Date(FIXED_TIME.getTime()+300_000));
+  assert.equal(saved.level,3,"the level is saved");
+  // 600 seconds on, the three workers' bars are banked, sparkling, and the next orders start.
+  await page.clock.setFixedTime(new Date(FIXED_TIME.getTime()+600_000));
   await expect(page.locator('[data-forge-bar="whetstone"]')).toHaveText("1");
-  await expect(page.locator(".forge-sparkle")).toHaveCount(1);
+  await expect(page.locator(".forge-sparkle")).toHaveCount(2); // Fire and Water, smelting side by side
   await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText(`${held-1}/20`);
-  await expect(page.locator(".forge-timer")).toHaveText("300.0s");
+  await expect(page.locator('[data-forge-work="0"] .forge-timer')).toHaveText("600.0s");
   // Reopened as if the order in the furnace began an hour ago: what smelted
   // meanwhile shows on its own (no Offline Gold owed), by element.
   await page.evaluate(()=>{
@@ -86,6 +106,29 @@ try {
   await page.locator("#modal").screenshot({path:"test-results/forge/offline.png"});
   await page.locator("#offline-claim").click();
   await expect(page.locator("#modal")).not.toBeVisible();
+  // With the Catacombs open the Ingots show beside Furnace Upgrades; at
+  // level 11 the workers fill three columns of four or fewer, at 40 eight of
+  // five, and the Upgrade reads MAX in gold.
+  for(const [level,columns,rows] of [[11,3,4],[40,8,5]]){
+    await page.evaluate(level=>{
+      const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.equipment.forge.level=level;s.upgrades.catacombs=1;
+      Object.assign(s.catacombs.ingots,{brass:12,iron:3456,steel:0,nickel:7});
+      sessionStorage.setItem("forgeFixture",JSON.stringify(s));
+    },level);
+    await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+    await page.locator('[data-tab="gear"]').click();await page.locator('[data-geartab="forge"]').click();
+    await expect(page.locator(".forge-progress")).toHaveCount(level);
+    const grid=await page.locator(".forge-workers").evaluate(w=>({columns:getComputedStyle(w).gridTemplateColumns.split(" ").length,rows:getComputedStyle(w).gridTemplateRows.split(" ").length}));
+    assert.deepEqual(grid,{columns,rows},`level ${level}'s workers`);
+    await expect(page.locator(".forge-ingots b")).toHaveText(["12","3.45K","0","7"]);
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no sideways scroll at ${width}, level ${level}`);
+      await page.locator("#gear").screenshot({path:`test-results/forge/forge-level-${level}-${width}.png`});
+    }
+  }
+  await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
+  await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
   assert.deepEqual(errors,[]);
   console.log("Forge browser checks passed.");
 } finally {

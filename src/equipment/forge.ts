@@ -4,25 +4,35 @@
 // start, so time away smelts exactly what time present would have.
 // Pure functions over the Equipment save, so tests drive them directly;
 // the game's ForgeDesk wraps them with the clock.
+import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
 
 /** One smelting order: the ore it was paid in, and when it began smelting
  * (wall clock ms), absent while it waits its turn. */
 export type ForgeOrder = { ore: EquipMaterialId; startedAt?: number };
-/** What the save keeps of the Forge: the queue, oldest first, and the ores
- * whose Auto is on. */
-export type ForgeSave = { queue: ForgeOrder[]; auto: EquipMaterialId[] };
-export const defaultForge = (): ForgeSave => ({ queue: [], auto: [] });
+/** What the save keeps of the Forge: its level, the queue, oldest first,
+ * and the ores whose Auto is on. */
+export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[] };
+export const defaultForge = (): ForgeSave => ({ level: 1, queue: [], auto: [] });
+
+/** The Forge's highest level. Shown nowhere but as MAX once reached. */
+export const FORGE_MAX_LEVEL = 40;
+/** The Brass Ingots that raise the Forge from `level` to the next:
+ * floor((level − 1) + 1.5^(level − 1)), or null at the highest level.
+ * `intPow` keeps the price the same in every engine. */
+export const forgeLevelCost = (level: number) =>
+  level >= FORGE_MAX_LEVEL ? null : Math.floor(level - 1 + intPow(1.5, level - 1));
 
 /** How the furnace works: queue slots, orders smelted at once, seconds an
  * order takes, the ore an order costs and the bars it makes, and whether
  * Auto-queue is open. */
 export type ForgeStats = { slots: number; workers: number; seconds: number; ore: number; bars: number; auto: boolean };
-export const FORGE_BASE: ForgeStats = { slots: 20, workers: 1, seconds: 300, ore: 10, bars: 1, auto: false };
-// TODO: the furnace upgrades (more slots and workers, faster smelting,
-// better ratios, Auto-queue) raise these; until they exist it is the base.
-export const forgeStats = (): ForgeStats => FORGE_BASE;
+export const FORGE_BASE: ForgeStats = { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: false };
+// TODO: the furnace upgrades (more slots, faster smelting, better ratios,
+// Auto-queue) raise these too; some will need a Forge level.
+/** The furnace at Forge level `level`: a worker for each level. */
+export const forgeStats = (level = 1): ForgeStats => ({ ...FORGE_BASE, workers: FORGE_BASE.workers + level - 1 });
 
 /** The Forge's rows, in the order the screen shows them, each element's
  * name, its bar's name and the colour its orders glow in the queue. */
@@ -116,12 +126,14 @@ export function settleForge(e: ForgeHeld, now: number, stats = forgeStats()): Ba
   return made;
 }
 
-/** The saved Forge: orders of known ores up to the slots, a start only on
- * an order in a working place (one missing it starts at the next settle),
- * and Auto on known ores. */
-export function decodeForge(raw: unknown, stats = forgeStats()): ForgeSave {
+/** The saved Forge: its level (1 when missing or out of range), orders of
+ * known ores up to the slots, a start only on an order in a working place
+ * (one missing it starts at the next settle), and Auto on known ores. */
+export function decodeForge(raw: unknown): ForgeSave {
   const f = defaultForge();
   if (!isRecord(raw)) return f;
+  if (wholeIn(raw.level, 1, FORGE_MAX_LEVEL)) f.level = raw.level;
+  const stats = forgeStats(f.level);
   const ore = (v: unknown): v is EquipMaterialId => EQUIP_MATERIAL_IDS.includes(v as EquipMaterialId);
   if (Array.isArray(raw.queue))
     for (const o of raw.queue.slice(0, stats.slots)) {
