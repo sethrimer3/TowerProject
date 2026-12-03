@@ -71,7 +71,7 @@ html.ui-sprites .shell:not(#_) {
 
 
 html.ui-sprites:where(.legacy-borders) :is(.stats, .card, .upgrade, .shop, .theme-card, .weekly,
-  .mission, .event-boost, .archivist, .research, .pull-box, .eq-loadout,
+  .mission, .event-boost, .archivist, .research, .eq-loadout,
   .training-boost,
   .tournament-standing, .tournament-tickets, .badge-box, .deck-reserve,
   .card-reveal, .badge-reveal, .skill-tree, .goals-stage,
@@ -88,7 +88,7 @@ html.ui-sprites:where(.legacy-borders) :is(.stats, .card, .upgrade, .shop, .them
 }
 
 html.ui-sprites:where(:not(.legacy-borders)) :is(.stats, .card, .upgrade, .shop, .theme-card, .weekly,
-  .mission, .event-boost, .archivist, .research, .pull-box, .eq-loadout,
+  .mission, .event-boost, .archivist, .research, .eq-loadout,
   .training-boost,
   .tournament-standing, .tournament-tickets, .badge-box, .deck-reserve,
   .card-reveal, .badge-reveal, .skill-tree, .goals-stage,

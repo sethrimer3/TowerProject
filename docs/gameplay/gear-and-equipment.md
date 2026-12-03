@@ -28,7 +28,9 @@ Bombs used come back only with the next run.
 ## Equipment
 
 **Equipment** opens by claiming Tower II's floor 60 checkpoint on the Goals screen, whose dialog offers to visit the Blacksmith.
-A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen: the hero's starting slots in a plus-shaped grid (the Tower/Delve switch at its top left) over a grid of every piece owned (Type, Rarity and Sort dropdowns and Select to its left), with List, Assemble and Buy Equipment along the bottom.
+A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen.
+Its tabs are Equip (the hero's starting slots in a plus-shaped grid, with the Tower/Delve switch at its top left), Assemble and Buy Equipment.
+Under the tabs, every tab shows the same grid of every piece owned, with Type, Rarity and Sort dropdowns and Select to its left.
 The i beside the loadout's heading shows the welcome again, and its More Details explains how Equipment works.
 Initially, only Helmet (top), Shield (left), Chestplate (center), Sword (right) and Boots (bottom) are open.
 Other categories have no unlock schedule yet; existing owned categories remain open.
@@ -58,8 +60,8 @@ A boss or Greater Boss has a 1.5% chance to drop upgrade materials and a 0.5% ch
 The Archives' Common Drop Chance research (Tower IV's floor 70 Goal) gives each boss a further chance, 0.1% a level up to 1%, to drop a Common piece. With the Chest card in the hand, a treasure chest may be a Supply Chest (upgrade materials) or an Equipment Chest (a Standard piece, up to Rare); see [The hand and cards](hand-and-cards.md#card-bonuses).
 Pieces assemble into the next rarity, keeping the level of the one you choose: three copies of an Uncommon or Rare piece; two copies of an Epic or Legendary piece and one more piece of its category at that rarity (a Standard piece serves, and is chosen first); two Mythic copies make an Ancestral; and an Ancestral piece with a Legendary copy of itself gains a Star.
 Common pieces never merge (wear them as they are or salvage them), and Standard pieces go no higher than Legendary.
-Assemble shows the recipe in words with the pieces going in, numbered, beside the result; pressing Assemble melts them into glowing pixel slag that flows together and rises into the new piece, then *Assemble Complete!*.
-**Auto-assemble**, beside *Choose the piece to keep*, lists every rarity merge your pieces make at once (never a Star), each checked: worn pieces take no part, a locked piece is only ever the one kept, and each merge keeps the highest-level piece and uses up the lowest-level copies and the cheapest third piece.
+Assemble shows the recipe in words with the pieces going in, numbered, beside the result, and you choose them from the pieces below (those that can't take part are dimmed; tap the kept piece again to start over); pressing Assemble melts them into glowing pixel slag that flows together and rises into the new piece, then *Assemble Complete!*.
+**Auto-assemble**, beside *Choose the piece to keep below*, lists every rarity merge your pieces make at once (never a Star), each checked: worn pieces take no part, a locked piece is only ever the one kept, and each merge keeps the highest-level piece and uses up the lowest-level copies and the cheapest third piece.
 Uncheck any to leave them out, then Assemble makes the rest at once, without the melt; the ✕ or a press outside the list cancels.
 Dismantling breaks unwanted pieces into their recipe's first base resource, never returning what leveling cost.
 Locked and worn pieces are never dismantled or merged away.

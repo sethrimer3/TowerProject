@@ -961,7 +961,7 @@ try {
     await shot("equipment.info");
     await click("#eq-welcome-more");
     await shot("equipment.details");
-    await click("#eq-details-ok");
+    await click("#eq-details-close");
     // An empty slot in the loadout ring shows only its category below.
     await click('[data-eq-slot="helmet"]');
     await shot("equipment.slot");

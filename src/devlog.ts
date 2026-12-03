@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-02", text: "Equipment tabs sit above one shared inventory, List is now Equip, and Buy Equipment is one row of buttons." },
   { date: "2026-12-02", text: "Equipment hides Craft, Acquire is now Buy Equipment, and an i button reopens its guide with More Details." },
   { date: "2026-12-02", text: "Equipment materials are now Fire, Earth, Air and Water Ore, shown on the loadout; the piece list uses dropdowns." },
   { date: "2026-12-02", text: "Your first trip from Tower I to Tower II now shows the caravan's journey into the desert, once." },

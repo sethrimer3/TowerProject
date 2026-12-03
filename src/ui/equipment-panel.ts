@@ -1,11 +1,11 @@
 import { controlIcon } from "./control-icon.ts";
 import type { Mode } from "../entities.ts";
 import {
-  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, itemDef, materialsOf, hasMaterials, standardsOf, uniquesOf,
+  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, itemDef, materialsOf, hasMaterials, standardsOf,
   type CategoryId, type EquipMaterialId,
 } from "../equipment/catalog.ts";
 import {
-  CRAFT_MATERIAL, EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, PITY, PULL_ALL_DISCOUNT, PULL_GEMS, PULL_RATES, pullGems, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, REFINE_GUARANTEE_EVERY,
+  CRAFT_MATERIAL, EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, PITY, PULL_ALL_DISCOUNT, PULL_RATES, pullGems, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, REFINE_GUARANTEE_EVERY,
   STARS, starPercent, type EquipRarity, type PullCount,
 } from "../equipment/balance.ts";
 import {
@@ -21,7 +21,7 @@ import type { AppContext } from "./app.ts";
 import { askForGems } from "./dialogs.ts";
 import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
-import { currencyAmount, devAmount, priceAmount } from "./hud.ts";
+import { currencyAmount, priceAmount } from "./hud.ts";
 import { ACTION_ICONS, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
 import { playSlagMerge } from "./slag-merge.ts";
 import { drawTogglesOpen, pullRates } from "../equipment/acquire.ts";
@@ -31,10 +31,10 @@ import { isPowerKind } from "../equipment/catalog.ts";
 import { kitIcon } from "../sprites/kit.ts";
 
 /** The Equipment screen's views, chosen by the tabs along its bottom: the
- * list (the loadout over the inventory), Assemble (merging) and Buy Equipment
+ * loadout (Equip), Assemble (merging) and Buy Equipment
  * (Gem pulls). Craft is hidden for now: pieces are bought or found in a climb. */
 type View = "list" | "assemble" | "craft" | "pulls";
-const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "List" }, { id: "assemble", name: "Assemble" }, { id: "pulls", name: "Buy Equipment" }];
+const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "Equip" }, { id: "assemble", name: "Assemble" }, { id: "pulls", name: "Buy Equipment" }];
 type SortKey = "rarity" | "level" | "category" | "newest" | "name";
 const SORTS: { id: SortKey; name: string }[] = [
   { id: "rarity", name: "Rarity" }, { id: "level", name: "Level" }, { id: "category", name: "Category" }, { id: "newest", name: "Newest" }, { id: "name", name: "Name" },
@@ -63,6 +63,9 @@ const matAmount = (id: EquipMaterialId, n: number) => `${materialIcon(id)}<b>${c
  * right, the Cape (Shield and Boots) bottom left, the Gloves (Sword and
  * Boots) bottom right. Corners stay empty until opened. */
 const GRID: readonly CategoryId[] = ["amulet", "helmet", "belt", "shield", "chestplate", "weapon", "cape", "boots", "gloves"];
+/** A dialog's title with its close button at the right edge of the same row. */
+const dialogHead = (title: string, id = "eq-close") =>
+  `<div class="eq-dialog-head"><span class="eq-dialog-pad" aria-hidden="true"></span><h2>${title}</h2><button id="${id}" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button></div>`;
 /** Sets what pressing the button `sel` finds does, if it is there. */
 const onPress = (sel: string, fn: () => void) => { const b = document.querySelector<HTMLButtonElement>(sel); if (b) b.onclick = fn; };
 
@@ -105,11 +108,14 @@ export class EquipmentPanel {
   }
 
   html() {
-    const body = this.view === "list" ? this.listHtml() : this.view === "assemble" ? this.assembleHtml() : this.view === "craft" ? this.craftHtml() : this.pullsHtml();
+    const top = this.view === "list" ? this.loadoutHtml() : this.view === "assemble" ? this.assembleHtml() : this.view === "craft" ? this.craftHtml() : this.pullsHtml();
     const ready = this.mergeable().length > 0;
-    return `<div class="eq-screen">${body}</div>
+    // The view's own area keeps one height on every view, so the tabs and
+    // the inventory below them stay in place.
+    return `<div class="eq-screen"><div class="eq-top eq-top-${this.view}">${top}</div>
       <div class="eq-views" role="group" aria-label="Equipment views">${VIEWS.map((v) =>
-        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" title="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" title="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>`;
+        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" title="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" title="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>
+      ${this.inventoryHtml()}</div>`;
   }
 
   /** The balance of the ore a starting outer piece is made of, centred
@@ -136,13 +142,9 @@ export class EquipmentPanel {
     return `<${attr ? "button" : "span"} class="eq-tile eq-ghost"${attr} title="${label}" aria-label="${label}">${categoryIcon(category, "eq-tile-icon")}</${attr ? "button" : "span"}>`;
   }
 
-  // --- List: the loadout over the inventory ---
+  // --- Equip: the loadout ---
 
-  private listHtml() {
-    return this.loadoutHtml() + this.inventoryHtml();
-  }
-
-  /** The mode's loadout: its switch at the top left, Equipment's ? by its
+  /** The mode's loadout: its switch at the top left, Equipment's i by its
    * heading, the unlocked slots in a
    * 3×3 grid shaped like the hero, and what they add up to. A worn piece
    * opens its details; an empty slot shows only that category below. */
@@ -194,13 +196,23 @@ export class EquipmentPanel {
   private inventoryHtml() {
     const items = this.shown();
     const head = `<h3 class="eq-section">Pieces <small>${this.e.items.length} / ${EQUIPMENT_CAPACITY}</small></h3>`;
-    const grid = items.length ? `<div class="eq-grid">${items.map((i) => {
-      const extra = this.selected.has(i.id) ? " selected" : this.selecting && isProtected(this.e, i) ? " eq-blocked" : "";
-      return this.tile(i, "eq-item", extra);
-    }).join("")}</div>`
+    const grid = items.length ? `<div class="eq-grid">${items.map((i) => this.inventoryTile(i)).join("")}</div>`
       : `<p class="hint">${this.e.items.length ? "No pieces match these filters." : "No equipment yet."}</p>`;
     // The grid scrolls on its own, the controls beside it staying put.
     return `${head}<div class="eq-inventory">${this.filtersHtml()}<div class="eq-grid-scroll">${grid}</div></div>${this.salvageHtml()}`;
+  }
+
+  /** An inventory tile. While selecting, a press chooses it; in Assemble it
+   * becomes the piece kept, or a copy used up, the others dimmed; elsewhere
+   * it opens the piece's details. */
+  private inventoryTile(item: EquipItem) {
+    if (this.selecting) return this.tile(item, "eq-item", this.selected.has(item.id) ? " selected" : isProtected(this.e, item) ? " eq-blocked" : "");
+    if (this.view !== "assemble") return this.tile(item, "eq-item");
+    const target = this.target ? findItem(this.e, this.target) : undefined, plan = target && mergePlan(target);
+    if (!target || !plan) return this.mergeable().includes(item) ? this.tile(item, "eq-target") : this.tile(item, "eq-item", " eq-blocked");
+    if (item.id === target.id) return this.tile(item, "eq-untarget", " eq-kept");
+    if (this.copies.includes(item.id)) return this.tile(item, "eq-unpick", " selected");
+    return mergeFodder(this.e, target).some((i) => i.id === item.id) ? this.tile(item, "eq-pick") : this.tile(item, "eq-item", " eq-blocked");
   }
 
   /** The selection's actions: dismantle what can be, compare two. */
@@ -266,12 +278,10 @@ export class EquipmentPanel {
     const target = this.target ? findItem(this.e, this.target) : undefined, plan = target && mergePlan(target);
     if (!target || !plan) {
       this.target = null;
-      const ready = this.mergeable();
-      const list = ready.length ? `<div class="eq-grid">${ready.map((i) => this.tile(i, "eq-target")).join("")}</div>`
-        : `<p class="hint">None are ready yet.</p>`;
+      const none = this.mergeable().length ? "" : `<p class="hint">None are ready yet.</p>`;
       const empty = `<span class="eq-tile eq-ghost" aria-hidden="true"></span>`;
       return `<div class="eq-assemble"><div class="eq-recipe"><span class="eq-inputs">${this.inputsHtml([empty, empty, empty])}</span><span class="eq-arrow" aria-hidden="true">${controlIcon("forward", "▶")}</span><span class="eq-tile eq-ghost eq-result-slot" aria-hidden="true">?</span></div>
-        <div class="eq-need-row"><p class="eq-need">Choose the piece to keep</p><button id="eq-auto-asm"${autoMerges(this.e).length ? "" : " disabled"}>${ACTION_ICONS.merge} Auto-assemble</button></div></div><h3 class="eq-section">List</h3>${list}${this.assembleActions(false)}`;
+        <div class="eq-need-row"><p class="eq-need">Choose the piece to keep below</p><button id="eq-auto-asm"${autoMerges(this.e).length ? "" : " disabled"}>${ACTION_ICONS.merge} Auto-assemble</button></div></div>${none}${this.assembleActions(false)}`;
     }
     const need = plan.need, category = categoryOf(target);
     const fodder = mergeFodder(this.e, target), copies = this.copies.map((id) => fodder.find((i) => i.id === id)).filter((i): i is EquipItem => !!i);
@@ -284,15 +294,13 @@ export class EquipmentPanel {
     const blocked = this.e.items.filter((i) => i.id !== target.id && isProtected(this.e, i) && (plan.kind === "star"
       ? i.def === target.def && i.rarity === STARS.fodder
       : i.rarity === target.rarity && (plan.any ? categoryOf(i) === category : i.def === target.def)));
-    const left = fodder.filter((i) => !this.copies.includes(i.id));
-    const list = left.length ? `<div class="eq-grid">${left.map((i) => this.tile(i, "eq-pick")).join("")}</div>` : `<p class="hint">No other pieces left to choose.</p>`;
     const sameNote = plan.kind === "rarity" && plan.any && copies.length === need && !ready ? `: ${plan.same - 1} must be ${nameOf(target)}` : "";
     return `<div class="eq-assemble"><p class="eq-formula">${this.formulaHtml(target, plan)}</p>
       <div class="eq-recipe"><span class="eq-inputs">${inputs}</span><span class="eq-arrow" aria-hidden="true">${controlIcon("forward", "▶")}</span>${this.tile(result, "eq-result", " eq-result-slot")}</div>
       <p class="eq-need">${copies.length + 1} of ${need + 1} pieces chosen${ready ? ": ready to assemble" : copies.length < need ? `: choose ${need - copies.length} more below` : sameNote}</p></div>
       <p class="hint">${this.mergeHint(target, plan)}</p>
       ${warning}${blocked.length ? `<p class="hint">Not offered (locked or worn): ${blocked.map((i) => `${nameOf(i)} Lv ${i.level}`).join(", ")}.</p>` : ""}
-      <h3 class="eq-section">List</h3>${list}${this.assembleActions(ready)}`;
+      ${this.assembleActions(ready)}`;
   }
 
   /** The pieces going in, numbered 1 to 3 and joined by +. */
@@ -301,7 +309,7 @@ export class EquipmentPanel {
   }
 
   private assembleActions(ready: boolean) {
-    return `<div class="eq-assemble-actions"><button id="eq-asm-cancel" class="danger"${this.target ? "" : " disabled"}>Cancel</button><button id="eq-asm-go" class="eq-go"${ready ? "" : " disabled"}>${ACTION_ICONS.merge} Assemble</button></div>`;
+    return `<div class="eq-assemble-actions"><button id="eq-asm-go" class="eq-go"${ready ? "" : " disabled"}>${ACTION_ICONS.merge} Assemble</button></div>`;
   }
 
   /** Assembles the chosen piece, melts the three into the new one, then
@@ -396,30 +404,17 @@ export class EquipmentPanel {
     const off = `<span class="pull-off">−${PULL_ALL_DISCOUNT}%</span>`;
     const cats = `<button class="pull-cat pull-all" data-eq-pullcat="all" aria-pressed="${all}">${off}<span class="pull-all-icons">${availableCategories(this.e).slice(0, 4).map((id) => categoryIcon(id)).join("")}</span><span>All types</span><small>${this.e.pity.all}/${PITY}</small></button>`
       + availableCategories(this.e).map((id) => `<button class="pull-cat" data-eq-pullcat="${id}" aria-pressed="${c === id}">${categoryIcon(id)}<span>${CATEGORIES[id].name}</span><small>${this.e.pity[id]}/${PITY}</small></button>`).join("");
-    const rates = pullRates(this.e, c, this.epicMore).map(({ rarity, chance }) => `${rarityTag(rarity)} ${chance}%`).join(" ");
+    // The same buttons for every category; only the price follows it.
     const button = (n: PullCount) => {
       const paid = this.game.equipment.pullPrice(n, c);
-      if (!paid.tickets) {
-        const price = pullGems(n, all), short = !this.game.free && gems < price;
-        const was = all ? `<s class="was">${PULL_GEMS[n]}</s> ` : "";
-        return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}">Pull ×${n} · ${gemIcon()} ${was}<span class="price">${price}</span></button>`;
-      }
-      // Tickets first, then Gems for the pulls they don't cover.
-      const short = gems < paid.gems, rest = n - paid.tickets;
-      const was = all && paid.gems ? `<s class="was">${(PULL_GEMS[n] * rest) / n}</s> ` : "";
-      const gemPart = paid.gems ? `<span class="pull-plus">+</span>${gemIcon()} ${was}<span class="price">${paid.gems}</span>` : "";
-      const label = `Pull ×${n} for ${paid.tickets} Equipment Ticket${paid.tickets === 1 ? "" : "s"}${paid.gems ? ` and ${paid.gems} Gems` : ""}`;
-      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" title="${label}">Pull ×${n} · ${equipTicketIcon()}<b>${paid.tickets}</b>${gemPart}</button>`;
+      const price = paid.tickets ? paid.gems : pullGems(n, all), short = !this.game.free && gems < price;
+      const gemPart = price ? `<span class="price">${price}</span>${gemIcon()}` : "";
+      const ticketPart = paid.tickets ? `<b>${paid.tickets}</b>${equipTicketIcon()}${price ? `<span class="pull-plus">+</span>` : ""}` : "";
+      const label = `Buy ${n} for ${[paid.tickets ? `${paid.tickets} Equipment Ticket${paid.tickets === 1 ? "" : "s"}` : "", price ? `${price} Gems` : ""].filter(Boolean).join(" and ") || "free"}`;
+      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" title="${label}">Buy ×${n} ${ticketPart}${gemPart}</button>`;
     };
-    const tickets = this.e.tickets ? ` · ${equipTicketIcon()} ${this.e.tickets} Equipment Ticket${this.e.tickets === 1 ? "" : "s"}` : "";
-    const pity = `Pity ${this.e.pity[c]}/${PITY}: the ${PITY}th pull without an Epic or better brings an Epic Unique.`;
-    const box = all
-      ? `<h3>All types ${off}</h3><p class="hint">Rates: ${rates} · ${pity}</p>`
-      : `<h3>${categoryIcon(c)} ${CATEGORIES[c].plural}</h3><ul class="pull-pool">${uniquesOf(c).map((d) => `<li class="${this.e.drawOff.includes(d.id) ? "pull-off-draw" : ""}">${itemIcon(d.id)}<span><strong>${d.name}</strong>: ${d.identity}</span></li>`).join("")}</ul>
-        <p class="hint">Common to Rare bring a ${CATEGORIES[c].name} Standard piece, Epic and Legendary a Unique. Rates: ${rates} · ${pity}</p>`;
     return `<div class="pull-cats">${cats}</div>
-      <div class="pull-box${all ? " pull-box-all" : ""}">${box}
-      <div class="pull-buttons">${button(1)}${button(10)}<button class="pull-rates" id="eq-rates" aria-label="Draw rates">Rates</button></div><p class="hint">${gemIcon()} ${devAmount(this.game, gems)}${tickets} held</p></div>${this.onePieceHtml()}`;
+      <div class="pull-buttons">${button(1)}${button(10)}<button class="pull-rates" id="eq-rates" aria-label="Draw rates">Rates</button></div>${this.onePieceHtml()}`;
   }
 
   /** One Piece Tickets held (Champion Status's): each redeems a free
@@ -469,15 +464,14 @@ export class EquipmentPanel {
       const list = pieces.map(({ def, chance: share }) => {
         const d = itemDef(def)!, off = this.e.drawOff.includes(def);
         const box = toggles && d.class === "unique" ? `<input type="checkbox" data-eq-draw="${def}"${off ? "" : " checked"} aria-label="Include ${d.name} in Gem pulls">` : "";
-        return `<li class="${off ? "pull-off-draw" : ""}">${box}${itemIcon(def)}<span>${d.name}</span><b>${percent(share)}</b></li>`;
+        return `<li class="${off ? "pull-off-draw" : ""}">${box}<span>${d.name}</span><b>${percent(share)}</b></li>`;
       }).join("");
       return `<tr><th>${rarityTag(rarity)}</th><td>${percent(chance)}</td></tr><tr><td colspan="2"><ul class="pull-rate-pieces">${list}</ul></td></tr>`;
     }).join("");
     const note = toggles ? `<p class="hint">Uncheck a Unique to leave it out of future pulls; its share goes evenly to the others of its rarity.</p>` : "";
-    modal.innerHTML = `<div class="eq-rates"><button id="eq-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
-      <small>GEM PULLS</small><h2>Draw rates · ${c === "all" ? "All types" : CATEGORIES[c].plural}</h2>
+    modal.innerHTML = `<div class="eq-rates">${dialogHead(`Draw rates · ${c === "all" ? "All types" : CATEGORIES[c].plural}`)}
       <table class="pull-rate-table"><tbody>${rows}</tbody></table>${note}
-      <p class="hint">Pity: if ${PITY - 1} pulls in a row bring nothing Epic or better, the next is an Epic Unique.</p></div>`;
+      <p class="hint">Pity: the ${PITY}th pull in a row without an Epic or better is sure to bring an Epic Unique.</p></div>`;
     if (!modal.open) modal.showModal();
     el("eq-close").onclick = () => modal.close();
     modal.querySelectorAll<HTMLInputElement>("[data-eq-draw]").forEach((box) => (box.onchange = () => {
@@ -569,7 +563,7 @@ export class EquipmentPanel {
       },
       eqSalvageAll: (v) => this.confirmDismantle(this.e.items.filter((i) => i.rarity === v && !isProtected(this.e, i)).map((i) => i.id)),
       eqTarget: (v) => { this.assemble(v); this.rerender(); },
-      eqUntarget: () => { this.target = null; this.rerender(); },
+      eqUntarget: () => { this.target = null; this.copies = []; this.rerender(); },
       eqPick: (v) => {
         const target = this.target ? findItem(this.e, this.target) : undefined;
         const plan = target && mergePlan(target);
@@ -586,7 +580,6 @@ export class EquipmentPanel {
       document.querySelectorAll<HTMLElement>(`#gear [data-${attr}]`).forEach((b) => (b.onclick = () => handle(b.dataset[key]!, b)));
     }
     const on = (id: string, fn: () => void) => { const b = document.querySelector<HTMLButtonElement>(`#gear #${id}`); if (b) b.onclick = fn; };
-    on("eq-asm-cancel", () => { this.target = null; this.copies = []; this.rerender(); });
     on("eq-one-piece", () => this.showOnePiece());
     on("eq-asm-go", () => this.doAssemble());
     on("eq-auto-asm", () => this.showAutoAssemble());
@@ -604,11 +597,11 @@ export class EquipmentPanel {
 
   /** How Equipment works, in short sections, opened by the welcome's More
    * Details. It leaves out what the welcome already says (tickets, rates,
-   * pity), and its Back returns there. */
+   * pity). */
   showDetails() {
     const { modal } = this.ctx;
     const part = (title: string, lines: string[]) => `<section><h3>${title}</h3>${lines.map((l) => `<p>${l}</p>`).join("")}</section>`;
-    modal.innerHTML = `<small>EQUIPMENT</small><h2>More details</h2><div class="eq-details">
+    modal.innerHTML = `${dialogHead("More details", "eq-details-close")}<div class="eq-details">
       ${part("Wearing pieces", [
         "Your hero wears one piece in each slot. The first slots are Helmet, Shield, Chestplate, Sword and Boots, and more open later.",
         "The Tower and the Delve each have their own loadout.",
@@ -642,10 +635,9 @@ export class EquipmentPanel {
         `Choose a category to buy from, or buy from all types for ${PULL_ALL_DISCOUNT}% less.`,
         "Rates shows the chance of each piece.",
       ])}
-      </div><div class="dialog-actions"><button id="eq-details-back">Back</button><button id="eq-details-ok">Got it</button></div>`;
+      </div>`;
     if (!modal.open) modal.showModal();
-    el("eq-details-back").onclick = () => this.showWelcome(true);
-    el("eq-details-ok").onclick = () => modal.close();
+    el("eq-details-close").onclick = () => modal.close();
   }
 
   /** The welcome on first opening Equipment, and again from the i beside
@@ -660,11 +652,11 @@ export class EquipmentPanel {
     const tickets = held
       ? `<p>${again ? "You have" : "The Blacksmith gives you"} ${equipTicketIcon()} <b>${held}</b> Equipment Ticket${held === 1 ? "" : "s"}. Each pays for one pull in place of its Gems; pulls use your tickets first, then Gems for the rest.${this.e.welcome.epic ? ` One of your first ${this.e.welcome.left} ticket pulls is sure to bring an Epic Unique.` : ""}</p>`
       : `<p>Each pull costs ${gemIcon()} Gems; an Equipment Ticket pays for one in place of its Gems.</p>`;
-    modal.innerHTML = `<small>EQUIPMENT</small><h2>Equip your hero</h2>${tickets}
+    modal.innerHTML = `<h2>Equip your hero</h2>${tickets}
       <p>Each pull in Buy Equipment brings a piece at a rolled rarity:</p>
       <table class="eq-welcome-rates"><tbody>${rows}</tbody></table>
       <p><b>Pity.</b> The ${PITY}th pull in a row without an Epic or better is sure to bring an Epic Unique. Each category, and pulls of all types, counts its own.</p>
-      <p class="hint">Spend your tickets, then tap the pieces they bring in List to wear them. Each one raises your stats, and Uniques add powers of their own.</p>
+      <p class="hint">Spend your tickets, then tap the pieces they bring in Equip to wear them. Each one raises your stats, and Uniques add powers of their own.</p>
       <div class="dialog-actions eq-welcome-actions"><button id="eq-welcome-more">More Details</button><button id="eq-welcome-later">${again ? "Close" : "Later"}</button><button id="eq-welcome-go" class="eq-go">Buy Equipment</button></div>`;
     if (!modal.open) modal.showModal();
     el("eq-welcome-more").onclick = () => this.showDetails();

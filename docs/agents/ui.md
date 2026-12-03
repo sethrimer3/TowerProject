@@ -194,9 +194,9 @@ Canvas pointer-up resolves the tile in the last rendered camera view; the contro
 The navigation and frame loop own only Tower/Delve and the supported progression pages; the retired city-defense page, tab and debug hook are removed.
 Legacy remains a skill-tree upgrade and no longer advertises another game mode.
 
-Equipment's List view reserves a 3×3 grid with Helmet/Chestplate/Boots down the center and Shield/Sword left/right.
+Equipment's Equip view reserves a 3×3 grid with Helmet/Chestplate/Boots down the center and Shield/Sword left/right.
 Future corners render empty until open; a preserved legacy Ring sits below the grid.
-Its three views are List, Assemble and Buy Equipment (the Craft view's code stays, hidden from `VIEWS` for now); Buy Equipment and the List's Type dropdown list only open categories.
+Its three views are Equip, Assemble and Buy Equipment (the Craft view's code stays, hidden from `VIEWS` for now), their tabs under each view's fixed-height area and over the inventory every view shares; Buy Equipment and the Type dropdown list only open categories.
 
 ## Raster interface migration
 
