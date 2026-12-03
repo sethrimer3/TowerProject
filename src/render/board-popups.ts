@@ -9,7 +9,7 @@ import { snap } from "../exact.ts";
 import { paintContents } from "./tile-painters.ts";
 import { drawGemArt } from "./effects/gem-art.ts";
 import { RARITY_TIERS } from "../equipment/balance.ts";
-import { barPixels, iconPixels, materialPixels, pieceSpriteId } from "../ui/equipment-icons.ts";
+import { iconPixels, materialPixels, pieceSpriteId } from "../ui/equipment-icons.ts";
 import { drawKit, INSPIRATION_SPRITE, kitImage } from "../sprites/kit.ts";
 import { tileCenter, toTileSpace, type FrameContext } from "./render-frame.ts";
 /** What the popups need of a frame: the canvas, the time, the tiles in view
@@ -608,7 +608,7 @@ function stackRank(p: Stacked): number {
   if ("ruby" in art) return 6;
   if ("cell" in art) return 7;
   if ("kit" in art) return 8;
-  if ("equipMaterial" in art || "equipBar" in art) return 9;
+  if ("equipMaterial" in art) return 9;
   if ("equipPiece" in art) return 10;
   return 11;
 }
@@ -637,12 +637,12 @@ function struckAt(fight: ShownFight, s: Strike, won: boolean) {
 /** Art drawn without an image: a tile's contents, the Gem, Equipment's
  * pixel icons, or on a themed board the Heart Door's heart. */
 const paintsItself = (art: GainArt, themed: boolean) =>
-  "tile" in art || "gem" in art || "cell" in art || "kit" in art || "ruby" in art || "equipMaterial" in art || "equipBar" in art || "equipPiece" in art || (themed && "heart" in art);
+  "tile" in art || "gem" in art || "cell" in art || "kit" in art || "ruby" in art || "equipMaterial" in art || "equipPiece" in art || (themed && "heart" in art);
 
 /** The image a gain's art draws from, or null where it has none or it is
  * still loading. */
 function artImage(art: GainArt): CanvasImageSource | null {
-  if ("equipMaterial" in art || "equipBar" in art || "equipPiece" in art) return null;
+  if ("equipMaterial" in art || "equipPiece" in art) return null;
   if ("heart" in art) return heart();
   return "coin" in art ? coinImage(art.coin) : null;
 }
@@ -675,9 +675,8 @@ function paintArt(c: CanvasRenderingContext2D, f: PopupFrame, p: Popup & { gain:
     mark(c, p.gain.text.split(" ")[0], { x: 10, y: 12 }, { color: RUBY_COLOR, size: 10, align: "right", styled: f.look.styledSprites });
     return;
   }
-  if ("equipMaterial" in art || "equipBar" in art) {
-    const sprite = "equipBar" in art ? `equip-bar-${art.equipBar}` : `equip-${art.equipMaterial}`;
-    if (!(f.look.styledSprites && drawKit(c, sprite))) paintPixels(c, "equipBar" in art ? barPixels(art.equipBar) : materialPixels(art.equipMaterial));
+  if ("equipMaterial" in art) {
+    if (!(f.look.styledSprites && drawKit(c, `equip-${art.equipMaterial}`))) paintPixels(c, materialPixels(art.equipMaterial));
     if (art.quantity > 1) mark(c, `×${art.quantity}`, { x: 18, y: 21 }, { color: REWARD_COLOR, size: 8, align: "left", styled: f.look.styledSprites });
     return;
   }

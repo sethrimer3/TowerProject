@@ -2110,6 +2110,8 @@ dialog p {
   line-height: 1.7;
   color: #99a8bd;
 }
+/* A paragraph set apart from the one above it (a help dialog's second topic). */
+dialog p.help-gap { margin-top: 26px; }
 .dialog-actions {
   display: flex;
   gap: 10px;

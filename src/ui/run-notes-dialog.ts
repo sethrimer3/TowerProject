@@ -6,7 +6,6 @@ import type { Mode } from "../entities.ts";
 import type { Run } from "../runs.ts";
 import type { Save } from "../save/shape.ts";
 import { EQUIP_MATERIALS, type EquipMaterialId } from "../equipment/catalog.ts";
-import { BAR_NAMES } from "../equipment/forge.ts";
 import { MODES } from "../modes.ts";
 import { defaultFinds, newNotes } from "../run-notes.ts";
 import { keyCount, whole } from "../whole.ts";
@@ -25,9 +24,8 @@ export function elapsed(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), pad = (n: number) => String(n).padStart(2, "0");
   return h ? `${h}h ${pad(m)}m ${pad(s % 60)}s` : `${m}m ${pad(s % 60)}s`;
 }
-/** A find's name: an ore, or (`bar-<element>`, from salvage) a bar. */
 const materialName = (id: string) =>
-  id in EQUIP_MATERIALS ? EQUIP_MATERIALS[id as EquipMaterialId].name : id.startsWith("bar-") && id.slice(4) in BAR_NAMES ? BAR_NAMES[id.slice(4) as EquipMaterialId] : id;
+  id in EQUIP_MATERIALS ? EQUIP_MATERIALS[id as EquipMaterialId].name : id;
 /** A group's lines, or a single "None" when it has none. */
 const orNone = (rows: [string, string][]): [string, string][] => (rows.length ? rows : [["None", "—"]]);
 

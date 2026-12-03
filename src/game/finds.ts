@@ -4,7 +4,6 @@ import { compounded, doorStat, foeStat, keyStat, type PowerBonus } from "../card
 import type { ChestKind, Enemy, Mode, Tile, KeyColor } from "../entities.ts";
 import { RARITY_TIERS } from "../equipment/balance.ts";
 import { EQUIP_MATERIALS, itemDef } from "../equipment/catalog.ts";
-import { BAR_NAMES } from "../equipment/forge.ts";
 import { snap } from "../exact.ts";
 import { boostMaxHp } from "../progression/hero-stats.ts";
 import type { EventMissionType } from "../events/catalog.ts";
@@ -264,7 +263,7 @@ function equipmentGains(loot: EquipmentLoot | null): { text: string; art: GainAr
   const gains: { text: string; art: GainArt }[] = [];
   if (loot.materials) gains.push({ text: `+${loot.materials.quantity} ${EQUIP_MATERIALS[loot.materials.id].name}`, art: { equipMaterial: loot.materials.id, quantity: loot.materials.quantity } });
   if (loot.item) gains.push({ text: `${RARITY_TIERS[loot.item.rarity].name} ${itemDef(loot.item.def)!.name}!`, art: { equipPiece: loot.item.def, rarity: loot.item.rarity } });
-  if (loot.salvaged) gains.push({ text: `${loot.salvaged.auto ? "Auto-salvaged" : "Inventory full"} · +${loot.salvaged.quantity} ${BAR_NAMES[loot.salvaged.id]}${loot.salvaged.quantity === 1 ? "" : "s"}`, art: { equipBar: loot.salvaged.id, quantity: loot.salvaged.quantity } });
+  if (loot.salvaged) gains.push({ text: `${loot.salvaged.auto ? "Auto-salvaged" : "Inventory full"} · +${loot.salvaged.quantity} ${EQUIP_MATERIALS[loot.salvaged.id].name}`, art: { equipMaterial: loot.salvaged.id, quantity: loot.salvaged.quantity } });
   return gains;
 }
 /** A kill's Gold (when it paid any) and Silver, as the status line names them. */

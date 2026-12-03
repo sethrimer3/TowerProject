@@ -78,7 +78,7 @@ export type EquipmentSave = {
   /** The Uniques a five-Star copy has been made of, once each: the first
    * leaves its piece out of draws. */
   maxed: string[];
-  /** The player's choice to salvage Common chest pieces into their bars
+  /** The player's choice to salvage Common chest pieces into their ore
    * as they drop, instead of keeping them (the Salvage section's toggle). */
   autoSalvage: boolean;
   /** Equipment Tickets held: each pays for one Gem pull in place of its Gems. */
@@ -156,7 +156,7 @@ export function curveCost(level: number) {
   for (let l = 1; l <= level; l++) { gold += upgradeGold(l); bars += upgradeBars(l); }
   return { gold, bars };
 }
-/** The bars a dismantled `item` returns, of its category's first element:
+/** The ore a dismantled `item` returns, of its category's first element:
  * its rarity's salvage (twice for a Unique), never what leveling it cost. */
 export const salvageOf = (item: Pick<EquipItem, "def" | "rarity">) => RARITY_TIERS[item.rarity].salvage * (isUnique(item) ? UNIQUE_SALVAGE : 1);
 
@@ -329,7 +329,7 @@ export function levelUp(e: EquipmentSave, purse: { gold: number }, id: string, l
 
 /** Why a dismantle was refused. */
 export type DismantleRefusal = "missing" | "protected" | "empty";
-/** The bars dismantling `ids` returns, by element. */
+/** The ore dismantling `ids` returns, by element. */
 export function salvageTotals(e: EquipmentSave, ids: string[]) {
   const totals: Partial<Record<EquipMaterialId, number>> = {};
   for (const id of ids) {
@@ -348,7 +348,7 @@ export function dismantle(e: EquipmentSave, ids: string[]): Partial<Record<Equip
   if (items.some((i) => !i)) return "missing";
   if (items.some((i) => isProtected(e, i!))) return "protected";
   const totals = salvageTotals(e, unique);
-  for (const [m, n] of Object.entries(totals) as [EquipMaterialId, number][]) e.bars[m] += n;
+  for (const [m, n] of Object.entries(totals) as [EquipMaterialId, number][]) e.materials[m] += n;
   const gone = new Set(unique);
   e.items = e.items.filter((i) => !gone.has(i.id));
   return totals;

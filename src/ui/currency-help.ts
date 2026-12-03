@@ -16,14 +16,14 @@ export function currencyHelp(save: Save, tree: NoticeTree) {
   const p = (text: string) => `<p>${text}</p>`;
   if (tree === "breakthrough")
     return {
-      title: "Earning Breakthrough",
-      body: p("Claim a Tower Goal to earn a Breakthrough point: +1 for each Goal's reward you claim.") +
-        `<p class="hint">Spend them on breakthroughs. Each one unlocks a new limit to reach. Premium rewards pay no Breakthrough points.</p>`,
+      title: "Earning Breakthrough Points",
+      body: p("Reach Tower Goals to earn Breakthrough points. You get +1 for each Goal reward you claim.") +
+        `<p class="hint">Spend them to push beyond your limits. Premium rewards pay no Breakthrough points.</p>`,
     };
   const far = furthest(save);
-  const body = p("Climb past your highest floor to earn Inspiration: +1 for each new floor you complete, paid as you climb its stairs.") +
-    p("Clear every enemy from an area of ten floors (1–10, 11–20 …) to earn its floors' Inspiration again, once per area in each tower.");
-  const later = [far >= 100 ? "Past floor 100, a point takes 10 new floors." : "", far >= 1000 ? "Past floor 1,000, a point takes 100 new floors, up to floor 10,000." : ""]
+  const body = p("Climb above your highest floor to earn Inspiration. You get +1 for each new floor you complete.") +
+    `<p class="help-gap">Clearing every enemy from a set of ten floors (1–10, 11–20, …) earns +1 bonus Inspiration, once per set in each tower.</p>`;
+  const later = [far >= 100 ? "Past floor 100, every 10 floors earns +1 Inspiration." : "", far >= 1000 ? "Past floor 1,000, every 100 floors earns +1 Inspiration, up to floor 10,000." : ""]
     .filter(Boolean).map(p).join("");
-  return { title: "Earning Inspiration", body: body + later + `<p class="hint">Ground you have climbed before never pays again, so beat your record to earn more.</p>` };
+  return { title: "Earning Inspiration Points", body: body + later + `<p class="hint">Beat your record to earn more.</p>` };
 }

@@ -99,7 +99,7 @@ Mirror Vault's store of the damage the hero has taken, multiplied, struck back a
 
 **Upgrade material**:
 One of four shared equipment resources, an ore for each element: Fire Ore, Earth Ore, Air Ore and Water Ore, held by Supply Chests and returned by dismantling.
-Ore is only smelted at the Forge: a piece's recipe uses one, two or all four elements, and leveling, crafting, Refinement and salvage go by the same inputs in their **Bars**.
+Ore is spent only at the Forge, smelted into **Bars**: a piece's recipe uses one, two or all four elements, and leveling, crafting and Refinement go by the same inputs in bars. Salvage returns ore.
 _Avoid_: crafting material, monster part
 
 **Bar**:

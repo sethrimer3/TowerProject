@@ -26,7 +26,7 @@ Five categories open with Equipment: Helmet, Shield, Chestplate, Sword and Boots
 The remaining categories have no automatic unlock schedule; already-owned pieces keep their categories usable.
 There are exactly four resource currencies (`save.equipment.materials`), not inventory pieces, and the four bars smelted from them at the Forge (`save.equipment.bars`, section 7).
 Ore is only smelted into bars at the Forge.
-Leveling, Craft, Refine and Improve pay bars of every input in the category recipe; salvage returns bars of only its first input.
+Leveling, Craft, Refine and Improve pay bars of every input in the category recipe; salvage returns ore of only its first input, which the Forge smelts into bars.
 
 | Category | Recipe inputs | Starting position |
 |---|---|---|
@@ -53,17 +53,17 @@ Each category's icon (on Buy Equipment's categories and empty slots), each piece
 Rarity always shows as a word and a letter mark (C, U, R, E, L, M, A) beside its colour, and its border thickens with it, so it never depends on colour alone.
 Names and colours come from the Shop's rarity table (`shop/rarity.ts`); everything else is a row of `RARITY_TIERS` in `balance.ts`.
 
-| Rarity | Mark | Max level | Merges into | Recipe | Dismantle returns (bars) |
+| Rarity | Mark | Max level | Merges into | Recipe | Dismantle returns (ore) |
 |---|---|---:|---|---|---:|
-| Common | C | 20 | never (worn as is or salvaged) | — | 1 |
-| Uncommon | U | 40 | Rare | 3 of the piece | 2 |
-| Rare | R | 60 | Epic | 3 of the piece | 8 |
-| Epic | E | 80 | Legendary | 2 of the piece + 1 more of its category | 25 |
-| Legendary | L | 120 | Mythic (Uniques only) | 2 of the piece + 1 more of its category | 90 |
-| Mythic | M | 160 | Ancestral | 2 of the piece | 300 |
-| Ancestral | A | 200 | Stars instead | Ancestral + 1 Legendary of the piece = one Star | 1,000 |
+| Common | C | 20 | never (worn as is or salvaged) | — | 5 |
+| Uncommon | U | 40 | Rare | 3 of the piece | 20 |
+| Rare | R | 60 | Epic | 3 of the piece | 75 |
+| Epic | E | 80 | Legendary | 2 of the piece + 1 more of its category | 250 |
+| Legendary | L | 120 | Mythic (Uniques only) | 2 of the piece + 1 more of its category | 900 |
+| Mythic | M | 160 | Ancestral | 2 of the piece | 3,000 |
+| Ancestral | A | 200 | Stars instead | Ancestral + 1 Legendary of the piece = one Star | 10,000 |
 
-Common pieces never merge (their tier's `merge` is null): they are only worn as they are or salvaged, thinning the drop pool and giving bars.
+Common pieces never merge (their tier's `merge` is null): they are only worn as they are or salvaged, thinning the drop pool and giving ore.
 **Standard** pieces drop only up to Rare (`STANDARD_DROP_TOP`) and merge no higher than Legendary (`STANDARD_TOP`), so a Standard's cap is 120.
 A Unique piece dismantles for twice its rarity's amount (`UNIQUE_SALVAGE`), since it was bought with Gems.
 
@@ -253,9 +253,9 @@ A merge's result never joins another in the same list: pressing again offers mer
 
 ## 9. Dismantling
 
-Dismantling breaks pieces into bars of their recipe's first element (section 4 amounts). From the inventory's Select mode (any number of pieces, across categories) or its Salvage quick buttons (every unprotected piece of a rarity). The confirmation shows the count, the rarities, the bars returned, and a warning for valuable pieces (Rare or above, Unique or leveled). Locked and worn pieces can't be selected or dismantled; unlock or take them off first. The bars gained rise from their balances under the loadout (*+2*).
+Dismantling breaks pieces into ore of their recipe's first element (section 4 amounts). From the inventory's Select mode (any number of pieces, across categories) or its Salvage quick buttons (every unprotected piece of a rarity). The confirmation shows the count, the rarities, the ore returned, and a warning for valuable pieces (Rare or above, Unique or leveled). Locked and worn pieces can't be selected or dismantled; unlock or take them off first. The ore gained rises, as ore icons, from the element's slot under the loadout (*+20*).
 
-The Salvage section also holds the **Auto-salvage common drops** toggle (`save.equipment.autoSalvage`, off by default, kept between sessions): while it is on, a Common piece an Equipment Chest holds is dismantled at once into its bars (`keepDrop`) instead of joining the inventory, and the status line says *Auto-salvaged · +1 Fire Bar* (on the board, the bar rises as its icon with its count; the run's notes list it among the Materials). A Gem pull's Common pieces are dismantled the same way once pulled (`EquipmentDesk.pull`): the result screen still shows each, dimmed, with the bars it returned. Pieces above Common are always kept.
+The Salvage section also holds the **Auto-salvage common drops** toggle (`save.equipment.autoSalvage`, off by default, kept between sessions): while it is on, a Common piece an Equipment Chest holds is dismantled at once into its ore (`keepDrop`) instead of joining the inventory, and the status line says *Auto-salvaged · +5 Fire Ore* (on the board, the ore rises as its icon with its count; the run's notes list it among the Materials). A Gem pull's Common pieces are dismantled the same way once pulled (`EquipmentDesk.pull`): the result screen still shows each, dimmed, with the ore it returned. Pieces above Common are always kept.
 
 ## 10. Inventory
 

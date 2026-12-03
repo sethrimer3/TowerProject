@@ -17,7 +17,7 @@ import { affordsGems, type DeskHost } from "./desk.ts";
 export type PullRefusal = "locked" | "gems" | "room" | "excluded";
 /** One piece a Gem pull brought: whether pity made it, whether it was the
  * welcome's sure Epic Unique (`sure`), and, when Auto-salvage dismantled it
- * once pulled, the bars it returned. */
+ * once pulled, the ore it returned. */
 export type Pulled = { item: EquipItem; pity: boolean; sure?: true; salvaged?: { id: EquipMaterialId; quantity: number } };
 
 /** The Equipment screen's commands (the Gear page's Equipment tab, and the
@@ -78,7 +78,7 @@ export class EquipmentDesk {
     return result;
   }
 
-  /** Breaks down `ids` (none locked or worn) into their bars. */
+  /** Breaks down `ids` (none locked or worn) into their ore. */
   dismantle(ids: string[]) {
     return this.open ? dismantle(this.e, ids) : ("missing" as const);
   }
@@ -182,7 +182,7 @@ export class EquipmentDesk {
    * the rest (`pullPrice`), and resolved one by one (pity counting through
    * them): Standard pieces at Common to Rare, Uniques at Epic and Legendary;
    * one of the welcome's ticket pulls a sure Epic Unique. With Auto-salvage
-   * on, each Common piece pulled is then dismantled into its bars. */
+   * on, each Common piece pulled is then dismantled into its ore. */
   pull(category: CategoryId | "all", count: PullCount): Pulled[] | PullRefusal {
     if (category !== "all" && !categoryOpen(this.e, category)) return "locked";
     const refusal = this.pullRefusal(count, category);

@@ -26,20 +26,20 @@ export type RarityTier = {
   /** How this rarity merges up; null where it never does: Common (only worn
    * as it is or salvaged) and Ancestral (which takes Stars instead). */
   merge: MergeRecipe | null;
-  /** The bars (of its category's element) a dismantled piece of this rarity returns. */
+  /** The ore (of its category's first element) a dismantled piece of this rarity returns. */
   salvage: number;
 };
 const tier = (id: EquipRarity, mark: string, maxLevel: number, merge: MergeRecipe | null, salvage: number): RarityTier => ({
   name: SHOP_RARITIES[id].displayName, mark, color: SHOP_RARITIES[id].color, maxLevel, merge, salvage,
 });
 export const RARITY_TIERS: Record<EquipRarity, RarityTier> = {
-  common: tier("common", "C", 20, null, 1),
-  uncommon: tier("uncommon", "U", 40, { next: "rare", same: 3, any: 0 }, 2),
-  rare: tier("rare", "R", 60, { next: "epic", same: 3, any: 0 }, 8),
-  epic: tier("epic", "E", 80, { next: "legendary", same: 2, any: 1 }, 25),
-  legendary: tier("legendary", "L", 120, { next: "mythic", same: 2, any: 1 }, 90),
-  mythic: tier("mythic", "M", 160, { next: "ancestral", same: 2, any: 0 }, 300),
-  ancestral: tier("ancestral", "A", 200, null, 1000),
+  common: tier("common", "C", 20, null, 5),
+  uncommon: tier("uncommon", "U", 40, { next: "rare", same: 3, any: 0 }, 20),
+  rare: tier("rare", "R", 60, { next: "epic", same: 3, any: 0 }, 75),
+  epic: tier("epic", "E", 80, { next: "legendary", same: 2, any: 1 }, 250),
+  legendary: tier("legendary", "L", 120, { next: "mythic", same: 2, any: 1 }, 900),
+  mythic: tier("mythic", "M", 160, { next: "ancestral", same: 2, any: 0 }, 3000),
+  ancestral: tier("ancestral", "A", 200, null, 10000),
 };
 export const rarityRank = (r: EquipRarity) => EQUIP_RARITIES.indexOf(r);
 /** Whether `r` is `from` or above. */

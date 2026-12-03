@@ -25,7 +25,7 @@ import { askForGems } from "./dialogs.ts";
 import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
 import { currencyAmount, priceAmount } from "./hud.ts";
-import { ACTION_ICONS, barIcon, categoryIcon, itemIcon } from "./equipment-icons.ts";
+import { ACTION_ICONS, barIcon, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
 import { BAR_NAMES } from "../equipment/forge.ts";
 import { playSlagMerge } from "./slag-merge.ts";
 import { drawTogglesOpen, pullRates } from "../equipment/acquire.ts";
@@ -233,7 +233,7 @@ export class EquipmentPanel {
     }).join("");
     const auto = this.e.autoSalvage;
     const toggle = `<button class="eq-auto-salvage" data-eq-auto-salvage="1" aria-pressed="${auto}"><span class="eq-check" aria-hidden="true">${auto ? kitIcon("check", "✓", "eq-check-icon") : ""}</span>${kitIcon("ui-equip-salvage", "", "eq-salvage-icon")}Auto-salvage common drops</button>`;
-    return `<details class="eq-salvage"${this.salvageOpen ? " open" : ""}><summary>${ACTION_ICONS.dismantle} Salvage</summary><div class="equip-quick">${quick}</div>${toggle}<p class="hint">While on, a ${RARITY_TIERS.common.name} piece from an Equipment Chest or a Gem pull is broken down into its bars right away, instead of going to your inventory.</p></details>`;
+    return `<details class="eq-salvage"${this.salvageOpen ? " open" : ""}><summary>${ACTION_ICONS.dismantle} Salvage</summary><div class="equip-quick">${quick}</div>${toggle}<p class="hint">While on, a ${RARITY_TIERS.common.name} piece from an Equipment Chest or a Gem pull is broken down into its ore right away, instead of going to your inventory.</p></details>`;
   }
 
   // --- Assemble: pieces alike into the next rarity, or a Star ---
@@ -507,12 +507,12 @@ export class EquipmentPanel {
 
   /** The full screen shown after an assemble or a pull: what came of it,
    * each piece with its name and rarity (and, for one Auto-salvage
-   * dismantled, the bars it returned), and OK. */
+   * dismantled, the ore it returned), and OK. */
   private showResult(title: string, items: EquipItem[], pity: string[] = [], note = "", salvaged = new Map<string, { id: EquipMaterialId; quantity: number }>(), sure: string[] = []) {
     const { modal } = this.ctx;
     const salvage = (id: string) => {
       const s = salvaged.get(id);
-      return s ? `<span class="eq-result-salvaged">${barIcon(s.id)} Salvaged +${s.quantity} ${BAR_NAMES[s.id]}${s.quantity === 1 ? "" : "s"}</span>` : "";
+      return s ? `<span class="eq-result-salvaged">${materialIcon(s.id)} Salvaged +${s.quantity} ${EQUIP_MATERIALS[s.id].name}</span>` : "";
     };
     const cards = items.map((item) => `<div class="eq-result-item${salvaged.has(item.id) ? " salvaged" : ""}">${this.tile(item, "eq-shown")}<strong>${nameOf(item)}</strong>${rarityTag(item.rarity)}${pity.includes(item.id) ? `<small>Pity</small>` : ""}${sure.includes(item.id) ? `<small>Sure</small>` : ""}${salvage(item.id)}</div>`).join("");
     modal.classList.add("eq-result");
@@ -616,7 +616,7 @@ export class EquipmentPanel {
         "Once a piece is Ancestral, more copies add Stars, and each Star makes it stronger.",
       ])}
       ${part("Salvaging", [
-        "Dismantle pieces you don't need to get bars back. Upgrades put into them aren't returned.",
+        "Dismantle pieces you don't need to get ore back. Smelt it into bars at the Forge. Upgrades put into them aren't returned.",
         "Locked and worn pieces are never dismantled.",
         "With Auto-salvage on, Common pieces are dismantled as soon as you get them.",
       ])}
@@ -944,7 +944,7 @@ export class EquipmentPanel {
     const { modal } = this.ctx;
     modal.innerHTML = `<small>${ACTION_ICONS.dismantle} SALVAGE</small><h2>Dismantle ${items.length} piece${items.length === 1 ? "" : "s"}?</h2>
       <p>${byRarity.map(([r, n]) => `${n} ${rarityTag(r)}`).join(" ")}</p>
-      <p class="salvage-total">Returns ${(Object.entries(totals) as [EquipMaterialId, number][]).map(([m, n]) => `${barIcon(m)} +${n} ${BAR_NAMES[m]}${n === 1 ? "" : "s"}`).join(" · ")}</p>${warn}
+      <p class="salvage-total">Returns ${(Object.entries(totals) as [EquipMaterialId, number][]).map(([m, n]) => `${materialIcon(m)} +${n} ${EQUIP_MATERIALS[m].name}`).join(" · ")}</p>${warn}
       <p class="hint">This can't be undone.</p><div class="dialog-actions"><button id="eq-cancel">Keep them</button><button id="eq-do-dismantle" class="danger">Dismantle</button></div>`;
     modal.showModal();
     el("eq-cancel").onclick = () => modal.close();
@@ -955,9 +955,9 @@ export class EquipmentPanel {
       this.selected.clear();
       this.ctx.save();
       this.rerender();
-      // A light reward: each element's bars gained rise from its balance on the loadout.
+      // A light reward: each element's ore gained rises, as ore, from its slot on the loadout.
       for (const [m, n] of Object.entries(result) as [EquipMaterialId, number][])
-        riseFrom(document.querySelector<HTMLElement>(`#gear [data-eq-bar="${m}"]`), `${barIcon(m)} +${n}`);
+        riseFrom(document.querySelector<HTMLElement>(`#gear [data-eq-bar="${m}"]`), `${materialIcon(m)} +${n}`);
     };
   }
 

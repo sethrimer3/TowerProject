@@ -69,7 +69,7 @@ Its tallies are rounded down, and shortened from a million (1.23M).
 
 ## Rewards and purchases
 
-Rewards are credited as you climb (Inspiration for each Tower floor completed beyond your highest, paid as you climb its stairs, and 10 for each area cleared; past floor 100 a point takes 10 floors, past floor 1,000 100 floors, and past floor 10,000 they stop; the Delve's depth pays none, and only scores a tournament), so ending a run simply starts a fresh one.
+Rewards are credited as you climb (Inspiration for each Tower floor completed beyond your highest, paid as you climb its stairs, and 1 for each area cleared; past floor 100 a point takes 10 floors, past floor 1,000 100 floors, and past floor 10,000 they stop; the Delve's depth pays none, and only scores a tournament), so ending a run simply starts a fresh one.
 A run still in the forest takes everything bought there at once (skills, training, gear, provisions and research); skills bought while another run is inside apply to that run from its next ascent; Wayfinder, Revive, and Phoenix Spark charges unlock immediately.
 In the forest, Automove still avoids lethal fights; it and the hand pause off the board, in dialogs, and when hidden.
 No offline progress is calculated.
