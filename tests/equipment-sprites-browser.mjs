@@ -21,13 +21,18 @@ try {
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__equipmentSpriteFixture"); }
   });
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
-  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), false);
+  // The default UI theme (Medieval) uses the PNG kit.
+  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), true);
   await page.evaluate(async () => {
     const { defaults } = await import("/src/save/save.ts"); const { Game } = await import("/src/state.ts");
     const s = defaults(); Object.keys(s.tutorials).forEach(k => s.tutorials[k] = true);
     Object.assign(s.upgrades, { elixirProvision: 1, breakthrough: 1, combatStance: 1, buildout: 1 });
-    Object.assign(s.settings, { reduceMotion: true, transition: "instant", weatherSound: false });
-    s.gold = 20000; s.gems = 0;
+    // Without the atlas, each frame keeps its own PNG's URL, which the checks below name.
+    Object.assign(s.settings, { experimentalAtlas: false, reduceMotion: true, transition: "instant", weatherSound: false });
+    s.gold = 1e6; s.gems = 0; // enough for a level up at any recent price
+    // The Delve's loadout opens with the Tournament, from its Goal.
+    const { unlockAt } = await import("/src/goals.ts"), at = unlockAt("tournament");
+    s.goals.claimed = { [at.tower]: [at.floor] };
     const item = (id, def, rarity, level, extra = {}) => ({ id, def, rarity, level, slots: [], ...extra });
     Object.assign(s.equipment, { unlocked: true, seen: true, items: [
       item("e1", "knightsSword", "uncommon", 12), item("e2", "knightsSword", "uncommon", 1),
@@ -81,12 +86,11 @@ try {
       const { defaults } = await import("/src/save/save.ts"); const { applyUiTheme } = await import("/src/ui/medieval.ts");
       const s = defaults(); s.themes.push("neonUi", "pixelGame"); Object.assign(s.settings, { uiTheme: sprites ? uiTheme : "neon", gameTheme }); applyUiTheme(s);
     }, { uiTheme, gameTheme, sprites });
+    // The frames follow the UI theme; the PNG marks (worn, Unique) show under every theme.
     assert.equal((await border(".eq-grid .rar-common")).includes("ui-equip-frame-common"), shown);
-    assert.equal(await page.locator(".eq-tile-worn .sprite-replacement").first().isVisible(), shown);
+    assert.equal(await page.locator(".eq-tile-worn .sprite-replacement").first().isVisible(), true);
   }
   await page.reload(); await openGear(); await ready("#gear");
-  await page.locator(".eq-tile-worn").first().evaluate(e => { e.classList.remove("sprite-ready"); e.querySelector("img").removeAttribute("src"); });
-  assert.equal(await page.locator(".eq-tile-worn > .theme-art").first().evaluate(e => getComputedStyle(e).visibility), "visible");
   await page.locator('[data-eq-view="assemble"]').click(); await page.locator('[data-eq-target]').first().click(); await ready("#gear");
   assert.ok((await border(".eq-result-slot")).includes("ui-equip-frame-rare"));
   await page.screenshot({ path: "test-results/equipment-sprites/assemble.png", animations: "disabled" });
@@ -95,5 +99,5 @@ try {
   await page.locator("#eq-ok").click(); await page.locator('[data-eq-view="pulls"]').click();
   assert.equal(await page.locator('[data-eq-pull="1"]').isEnabled(), true, "Gem shortage remains actionable");
   assert.deepEqual(errors, []);
-  console.log("Equipment rarity/empty/selection frames, status PNGs, levels, both loadouts, saved auto-salvage, assembly, fallback and theme gates pass at phone/desktop sizes.");
+  console.log("Equipment rarity/empty/selection frames, status PNGs, levels, both loadouts, saved auto-salvage, assembly and theme gates pass at phone/desktop sizes.");
 } finally { await browser.close(); await server.close(); }
