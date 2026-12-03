@@ -993,7 +993,7 @@ export class Renderer {
     if (f.look.styledSprites) {
       for (const p of shocked) {
         c.save(); toTileSpace(c, f, p.x, p.y);
-        paintShockStatus(c, f.now, !!f.look.spriteAnimations && !f.look.reduceMotion); c.restore();
+        paintShockStatus(c, f.now, !!f.look.spriteAnimations && !f.look.reduceMotion, !f.look.reduceMotion); c.restore();
       }
       return;
     }

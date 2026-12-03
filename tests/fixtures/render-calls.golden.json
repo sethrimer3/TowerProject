@@ -227,10 +227,10 @@
  "spriteTowerNine.after": "3141f4e21d7f0651",
  "spriteTowerNine.ripples": "7b5264f80dc91dc2",
  "spriteTowerNine.later": "a15b9aa977941dd6",
- "nativeSpellArt.activation": "6fcf0c90b9feda60",
- "nativeSpellArt.later": "d41bf59c1475db7d",
- "nativeSpellArt.reducedMotion": "bae158803eafa66e",
- "nativeSpellArt.expired": "ae5750a6f6bc3c85",
+ "nativeSpellArt.activation": "c2f22d8f7c875a7f",
+ "nativeSpellArt.later": "633e360d5528d4c0",
+ "nativeSpellArt.reducedMotion": "69a0a0c4c2843a23",
+ "nativeSpellArt.expired": "7c4a070ec8f0322f",
  "pixelLevelUp.flash": "9fad83861502a4f1",
  "pixelLevelUp.burst": "6c959f793ed12317",
  "pixelLevelUp.settled": "14e6d037a42185f7",
@@ -239,7 +239,7 @@
  "pixelLevelUp.reducedMotion": "fbbeefed1b0cb0ee",
  "pixelLevelUp.expired": "8aa229a48f1912ce",
  "catacombSprites.mausoleum": "ada65071e5c48f6f",
- "catacombSprites.undeadAndBuffs": "2d489685521b0e94",
- "catacombSprites.demon": "5f18ddf2becf34bd",
- "catacombSprites.collected": "3115423990ed7895"
+ "catacombSprites.undeadAndBuffs": "c4b2c51399f181c5",
+ "catacombSprites.demon": "f6fe8b6e0aed4a04",
+ "catacombSprites.collected": "74d869fdfa28d4b9"
 }

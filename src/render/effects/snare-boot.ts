@@ -2,6 +2,7 @@ import { tileTransform, type FrameContext } from "../render-frame.ts";
 import { drawKit } from "../../sprites/kit.ts";
 import { COMBAT_MARKS } from "../../sprites/combat.ts";
 import { boardFont } from "../../sprites/font.ts";
+import { drawStatusOutline } from "../../sprites/status-outline.ts";
 
 /** How long the boot shown as a snare reaches the hero takes to fade out. */
 export const SNARE_BOOT_MS = 250;
@@ -27,6 +28,7 @@ export function drawSnareBoot(f: FrameContext, snare: ShownSnare, raised = false
   c.setTransform(tileTransform(f, f.playerX, f.playerY));
   c.globalAlpha = 1 - age / SNARE_BOOT_MS;
   if (snare.count <= 1) {
+    if (!f.look.battery) drawStatusOutline(c, COMBAT_MARKS.ensnaring, "snare", f.now, !f.look.reduceMotion, { x: 12 - ICON_W / 2, y, w: ICON_W, h: ICON_H });
     drawKit(c, COMBAT_MARKS.ensnaring, 12 - ICON_W / 2, y, ICON_W, ICON_H);
     c.restore();
     return;
@@ -44,8 +46,9 @@ export function drawSnareBoot(f: FrameContext, snare: ShownSnare, raised = false
   c.fillText(text, bootX - 1, y + 4);
   // The icon's boot alone: the minus is clipped away, the count standing in for it.
   c.beginPath();
-  c.rect(bootX, y, bootW, ICON_H);
+  c.rect(bootX, y - 1, bootW + 1, ICON_H + 2);
   c.clip();
+  if (!f.look.battery) drawStatusOutline(c, COMBAT_MARKS.ensnaring, "snare", f.now, !f.look.reduceMotion, { x: bootX - BOOT_X, y, w: ICON_W, h: ICON_H });
   drawKit(c, COMBAT_MARKS.ensnaring, bootX - BOOT_X, y, ICON_W, ICON_H);
   c.restore();
 }

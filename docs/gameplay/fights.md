@@ -101,6 +101,8 @@ A snare takes 1 tile off your Dash for 200 turns.
 Snares add up, and can leave you no Dash at all.
 End Rush's own tiles toward the stairs stay, and fewer dashes start fewer Dash Combos.
 A minus sign and a boot over you show each new snare, with how many you carry in the minus (*-2*).
+Every status effect's icon wears a thin outline in its own colour: orange for burning, violet for stunned, yellow for shocked, green for venom and tan for a snare.
+The outlines slowly brighten and darken together, like breathing, and hold still under Reduce motion.
 Tower IX's floor 40 Goal opens Snare Chance and Snare Duration, which take 1% a level off each hit's chance and each new snare's turns, up to 75% each.
 The **Venom Debuffs** and **Snare Debuffs** settings in Visual Settings hide the droplet and the boot; the debuffs land all the same.
 From Tower IV and Delve IV on, a floor may hold one **Shielded** monster (4% of floors at first, 1% more a tower and 1% more every 250 floors to floor 4,000): the monster nearest the way up, boss aside, named *Shielded …*, inside a glowing green bubble.

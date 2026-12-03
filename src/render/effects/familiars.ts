@@ -7,6 +7,7 @@ import type { Point } from "../../entities.ts";
 import { tileRandom } from "../../random.ts";
 import type { ShownClock } from "../../shown.ts";
 import { drawKit, kitImage } from "../../sprites/kit.ts";
+import { drawStatusOutline } from "../../sprites/status-outline.ts";
 import { forEachViewTile, tileCenter, toTileSpace, type FrameContext } from "../render-frame.ts";
 
 // Familiars on the board (docs/agents/familiars.md): presentation only, all
@@ -262,7 +263,7 @@ export class FamiliarLayer {
 /** The icons enemies wear, in every look: the burn at the top center, the
  * stun at the bottom center (Battery saver's board draws its own). */
 export function drawEnemyStates(f: FrameContext, battery = false) {
-  const { c } = f, flicker = !!f.look.spriteAnimations && !f.look.reduceMotion;
+  const { c } = f, flicker = !!f.look.spriteAnimations && !f.look.reduceMotion, breathe = !f.look.reduceMotion;
   forEachViewTile(f, (x, y) => {
     const t = f.world.tile(x, y), enemy = t?.enemy ?? t?.flyer;
     if (!enemy) return;
@@ -272,10 +273,14 @@ export function drawEnemyStates(f: FrameContext, battery = false) {
     toTileSpace(c, f, x, y);
     if (enemy.burned) {
       const image = battery ? silhouette("familiar-burn") : kitImage("familiar-burn"), lift = flicker ? Math.floor(f.now / 160 + x + y) % 2 : 0;
+      if (!battery) drawStatusOutline(c, "familiar-burn", "burn", f.now, breathe, { x: 8, y: -lift, w: 8, h: 8 });
       c.imageSmoothingEnabled = false;
       if (image) c.drawImage(image, 0, 0, 8, 8, 8, -lift, 8, 8);
     }
-    if (stunned) drawKit(c, "familiar-stun", 6, 16, 11, 8);
+    if (stunned) {
+      drawStatusOutline(c, "familiar-stun", "stun", f.now, breathe, { x: 6, y: 16, w: 11, h: 8 });
+      drawKit(c, "familiar-stun", 6, 16, 11, 8);
+    }
     c.restore();
   });
 }
