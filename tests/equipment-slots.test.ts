@@ -170,12 +170,13 @@ test("a paid Refine never replaces the effect held: keeping it costs nothing mor
   const item = piece(e, "chronoStrider", "common", 5);
   const held = { ...settle(e, item, 0) };
   const purse = { gold: REFINE_COST.common.gold };
-  const before = e.materials.hobnails;
+  const before = e.bars.hobnails, ore = e.materials.hobnails;
   const offer = refine(e, purse, item.id, 0, false, seed);
   assert.ok(Array.isArray(offer));
   assert.equal(offer.length, EFFECT_CANDIDATES);
   assert.equal(purse.gold, 0);
-  assert.equal(e.materials.hobnails, before - REFINE_COST.common.material);
+  assert.equal(e.bars.hobnails, before - REFINE_COST.common.bars, "Refine pays bars");
+  assert.equal(e.materials.hobnails, ore, "and no ore");
   assert.equal(item.slots[0].effect, held.effect, "still held while the candidates wait");
   assert.equal(refine(e, rich(), item.id, 0, false, seed), "offered", "one offer at a time");
   assert.equal(keepCurrent(e, item.id, 0), true);

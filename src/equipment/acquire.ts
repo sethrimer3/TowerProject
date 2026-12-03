@@ -121,14 +121,14 @@ export function rollCommonPiece(rng: () => number, categories: readonly Category
 }
 
 /** Takes an Equipment Chest's piece into the inventory, or salvages it at
- * once into its material: a Common one while the player has Auto-salvage on
+ * once into its bars: a Common one while the player has Auto-salvage on
  * (`auto`), any one when the inventory is full. */
 export function keepDrop(e: EquipmentSave, drop: { def: string; rarity: EquipRarity; category: CategoryId }) {
   const auto = e.autoSalvage && drop.rarity === "common";
   const item = auto ? null : addItem(e, drop.def, drop.rarity);
   if (item) return { item, salvaged: 0, auto };
   const salvaged = salvageOf(drop);
-  e.materials[materialOf(drop.category)] += salvaged;
+  e.bars[materialOf(drop.category)] += salvaged;
   return { item: null, salvaged, auto };
 }
 

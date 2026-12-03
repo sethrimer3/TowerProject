@@ -1,11 +1,11 @@
 import { controlIcon } from "./control-icon.ts";
 import type { Mode } from "../entities.ts";
 import {
-  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, itemDef, materialsOf, hasMaterials, standardsOf,
+  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, itemDef, materialsOf, hasMaterials,
   type CategoryId, type EquipMaterialId,
 } from "../equipment/catalog.ts";
 import {
-  CRAFT_MATERIAL, EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, PITY, PULL_ALL_DISCOUNT, PULL_RATES, pullGems, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, REFINE_GUARANTEE_EVERY,
+  EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, PITY, PULL_ALL_DISCOUNT, PULL_RATES, pullGems, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, REFINE_GUARANTEE_EVERY,
   STARS, starPercent, type EquipRarity, type PullCount,
 } from "../equipment/balance.ts";
 import {
@@ -22,7 +22,7 @@ import { askForGems } from "./dialogs.ts";
 import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
 import { currencyAmount, priceAmount } from "./hud.ts";
-import { ACTION_ICONS, barIcon, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
+import { ACTION_ICONS, barIcon, categoryIcon, itemIcon } from "./equipment-icons.ts";
 import { BAR_NAMES } from "../equipment/forge.ts";
 import { playSlagMerge } from "./slag-merge.ts";
 import { drawTogglesOpen, pullRates } from "../equipment/acquire.ts";
@@ -33,8 +33,8 @@ import { kitIcon } from "../sprites/kit.ts";
 
 /** The Equipment screen's views, chosen by the tabs along its bottom: the
  * loadout (Equip), Assemble (merging) and Buy Equipment
- * (Gem pulls). Craft is hidden for now: pieces are bought or found in a climb. */
-type View = "list" | "assemble" | "craft" | "pulls";
+ * (Gem pulls). Craft is not in the interface: pieces are bought or found in a climb. */
+type View = "list" | "assemble" | "pulls";
 const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "Equip" }, { id: "assemble", name: "Assemble" }, { id: "pulls", name: "Buy Equipment" }];
 type SortKey = "rarity" | "level" | "category" | "newest" | "name";
 const SORTS: { id: SortKey; name: string }[] = [
@@ -43,7 +43,7 @@ const SORTS: { id: SortKey; name: string }[] = [
 const MODE_NAMES: Record<Mode, string> = { tower: "Tower", delve: "Delve" };
 /** Why a slot command was refused, for the player. */
 const REFUSALS: Partial<Record<SlotRefusal, string>> = {
-  gold: "Not enough Gold.", material: "Not enough material.", offered: "Choose a candidate or keep the current substat first.",
+  gold: "Not enough Gold.", bars: "Not enough bars.", offered: "Choose a candidate or keep the current substat first.",
 };
 const idNumber = (item: EquipItem) => Number(item.id.slice(1));
 const nameOf = (item: EquipItem) => itemDef(item.def)!.name;
@@ -58,7 +58,7 @@ function mainLines(item: EquipItem) {
   const main = pieceMain(item), eff = pieceEfficiency(item);
   return [...(main ? [effectText(main.kind, main.value)] : []), ...(eff ? [`+${String(Math.round(eff * 100) / 100)}% to the other worn pieces' main effects`] : [])];
 }
-const matAmount = (id: EquipMaterialId, n: number) => `${materialIcon(id)}<b>${currencyAmount(n)}</b>`;
+const barAmount = (id: EquipMaterialId, n: number) => `${barIcon(id)}<b>${currencyAmount(n)}</b>`;
 /** The starting plus, each future corner between the two pieces it joins:
  * the Amulet (Shield and Helmet) top left, the Belt (Helmet and Sword) top
  * right, the Cape (Shield and Boots) bottom left, the Gloves (Sword and
@@ -109,7 +109,7 @@ export class EquipmentPanel {
   }
 
   html() {
-    const top = this.view === "list" ? this.loadoutHtml() : this.view === "assemble" ? this.assembleHtml() : this.view === "craft" ? this.craftHtml() : this.pullsHtml();
+    const top = this.view === "list" ? this.loadoutHtml() : this.view === "assemble" ? this.assembleHtml() : this.pullsHtml();
     const ready = this.mergeable().length > 0;
     // The view's own area keeps one height on every view, so the tabs and
     // the inventory below them stay in place.
@@ -119,14 +119,14 @@ export class EquipmentPanel {
       ${this.inventoryHtml()}</div>`;
   }
 
-  /** The balance of the ore a starting outer piece is made of, centred
+  /** The balance of the bars a starting outer piece levels with, centred
    * under its place on the loadout (none under the Chestplate, which uses
    * all four, or a future corner). */
   private oreHtml(category: CategoryId) {
     const ores = materialsOf(category);
     if (ores.length !== 1) return "";
-    const m = ores[0], def = EQUIP_MATERIALS[m];
-    return `<span class="mat-balance eq-slot-ore" data-eq-ore="${m}" title="${def.name}: ${def.description}" aria-label="${def.name}: ${this.e.materials[m]}">${matAmount(m, this.e.materials[m])}</span>`;
+    const m = ores[0], name = BAR_NAMES[m];
+    return `<span class="mat-balance eq-slot-ore" data-eq-bar="${m}" title="${name}: smelted from ${EQUIP_MATERIALS[m].name} at the Forge" aria-label="${name}: ${this.e.bars[m]}">${barAmount(m, this.e.bars[m])}</span>`;
   }
 
   /** A piece as a square tile: its icon on its rarity's colour, the rarity
@@ -232,7 +232,7 @@ export class EquipmentPanel {
     }).join("");
     const auto = this.e.autoSalvage;
     const toggle = `<button class="eq-auto-salvage" data-eq-auto-salvage="1" aria-pressed="${auto}"><span class="eq-check" aria-hidden="true">${auto ? kitIcon("check", "✓", "eq-check-icon") : ""}</span>${kitIcon("ui-equip-salvage", "", "eq-salvage-icon")}Auto-salvage common drops</button>`;
-    return `<details class="eq-salvage"${this.salvageOpen ? " open" : ""}><summary>${ACTION_ICONS.dismantle} Salvage</summary><div class="equip-quick">${quick}</div>${toggle}<p class="hint">While on, a ${RARITY_TIERS.common.name} piece from an Equipment Chest or a Gem pull is broken down into its material right away, instead of going to your inventory.</p></details>`;
+    return `<details class="eq-salvage"${this.salvageOpen ? " open" : ""}><summary>${ACTION_ICONS.dismantle} Salvage</summary><div class="equip-quick">${quick}</div>${toggle}<p class="hint">While on, a ${RARITY_TIERS.common.name} piece from an Equipment Chest or a Gem pull is broken down into its bars right away, instead of going to your inventory.</p></details>`;
   }
 
   // --- Assemble: pieces alike into the next rarity, or a Star ---
@@ -380,24 +380,6 @@ export class EquipmentPanel {
     modal.showModal();
   }
 
-  // --- Craft: deterministic Standard pieces from base resources ---
-
-  private craftHtml() {
-    return `<h3 class="eq-section">Craft equipment</h3><p class="hint">A Common Standard piece costs ${CRAFT_MATERIAL} of each resource its category's recipe shows. Chestplates use all four.</p>
-      <div class="eq-crafts">${availableCategories(this.e).flatMap((c) => standardsOf(c).map((def) => {
-        const ready = this.game.free || hasMaterials(this.e.materials, c, CRAFT_MATERIAL);
-        const price = materialsOf(c).map(m => `<span title="${EQUIP_MATERIALS[m].name}">${materialIcon(m)} ${CRAFT_MATERIAL}</span>`).join(" + ");
-        return `<article class="eq-craft" data-eq-recipe="${def.id}">${itemIcon(def.id)}<strong>${def.name}</strong><p>${def.identity}</p><div class="eq-recipe-cost">${price}</div><button data-eq-craft="${def.id}"${ready ? "" : " disabled"}>Craft</button></article>`;
-      })).join("")}</div>`;
-  }
-
-  private craft(def: string) {
-    const result = this.game.equipment.craft(def);
-    if (typeof result === "string") return;
-    this.changed();
-    this.showResult("Craft complete!", [result]);
-  }
-
   // --- Buy Equipment: Gem pulls ---
 
   private pullsHtml() {
@@ -518,12 +500,12 @@ export class EquipmentPanel {
 
   /** The full screen shown after an assemble or a pull: what came of it,
    * each piece with its name and rarity (and, for one Auto-salvage
-   * dismantled, the material it returned), and OK. */
+   * dismantled, the bars it returned), and OK. */
   private showResult(title: string, items: EquipItem[], pity: string[] = [], note = "", salvaged = new Map<string, { id: EquipMaterialId; quantity: number }>(), sure: string[] = []) {
     const { modal } = this.ctx;
     const salvage = (id: string) => {
       const s = salvaged.get(id);
-      return s ? `<span class="eq-result-salvaged">${materialIcon(s.id)} Salvaged +${s.quantity} ${EQUIP_MATERIALS[s.id].name}</span>` : "";
+      return s ? `<span class="eq-result-salvaged">${barIcon(s.id)} Salvaged +${s.quantity} ${BAR_NAMES[s.id]}${s.quantity === 1 ? "" : "s"}</span>` : "";
     };
     const cards = items.map((item) => `<div class="eq-result-item${salvaged.has(item.id) ? " salvaged" : ""}">${this.tile(item, "eq-shown")}<strong>${nameOf(item)}</strong>${rarityTag(item.rarity)}${pity.includes(item.id) ? `<small>Pity</small>` : ""}${sure.includes(item.id) ? `<small>Sure</small>` : ""}${salvage(item.id)}</div>`).join("");
     modal.classList.add("eq-result");
@@ -572,7 +554,6 @@ export class EquipmentPanel {
         this.rerender();
       },
       eqUnpick: (v) => { this.copies = this.copies.filter((id) => id !== v); this.rerender(); },
-      eqCraft: (v) => this.craft(v),
       eqPullcat: (v) => { this.pullCategory = v as CategoryId | "all"; this.rerender(); },
       eqPull: (v) => this.pull(Number(v) as PullCount),
     };
@@ -618,7 +599,7 @@ export class EquipmentPanel {
         "Uniques come only from Buy Equipment.",
       ])}
       ${part("Leveling up", [
-        "Leveling up a piece costs Gold and ore. Each slot's ore, and how much you have, is shown under it on the loadout.",
+        "Leveling up a piece costs Gold and bars, smelted from ore at the Forge. Each slot's bars, and how many you have, are shown under it on the loadout.",
         "Chestplates use all four ores.",
         "Rarer pieces can reach higher levels.",
       ])}
@@ -628,7 +609,7 @@ export class EquipmentPanel {
         "Once a piece is Ancestral, more copies add Stars, and each Star makes it stronger.",
       ])}
       ${part("Salvaging", [
-        "Dismantle pieces you don't need to get ore back. Upgrades put into them aren't returned.",
+        "Dismantle pieces you don't need to get bars back. Upgrades put into them aren't returned.",
         "Locked and worn pieces are never dismantled.",
         "With Auto-salvage on, Common pieces are dismantled as soon as you get them.",
       ])}
@@ -708,8 +689,8 @@ export class EquipmentPanel {
   private levelHtml(item: EquipItem) {
     const cost = levelCost(item), mat = categoryOf(item);
     if (cost) {
-      const price = { gold: cost.gold, material: cost.bars }, off = this.affords(price, mat, "bars") ? "" : " disabled";
-      return `<p class="level-cost">Next level: ${this.costText(price, mat, "bars")}</p>
+      const off = this.affords(cost, mat) ? "" : " disabled";
+      return `<p class="level-cost">Next level: ${this.costText(cost, mat)}</p>
         <div class="dialog-actions"><button id="eq-level"${off}>${ACTION_ICONS.upgrade} Level up</button><button id="eq-level10"${off}>+10</button><button id="eq-levelmax"${off}>Max</button></div>`;
     }
     return `<p class="hint">At ${rarityName(item)}'s highest level.${this.nextStepText(item)}</p>`;
@@ -759,15 +740,14 @@ export class EquipmentPanel {
     modal.querySelectorAll<HTMLElement>("[data-eq-off]").forEach((b) => (b.onclick = () => { this.game.equipment.unequip(b.dataset.eqOff as Mode, categoryOf(item)); this.changed(); again(); }));
   }
 
-  /** A price in Gold and `category`'s ores (or, for leveling, their
-   * bars), as icons and amounts. */
-  private costText(c: { gold: number; material: number }, category: CategoryId, paid: "ore" | "bars" = "ore") {
+  /** A price in Gold and bars of each of `category`'s elements, as icons and amounts. */
+  private costText(c: { gold: number; bars: number }, category: CategoryId) {
     return `${uiSprite("gold", "ui-sprite gold-icon")} ${priceAmount(c.gold)} + ${materialsOf(category).map(m =>
-      paid === "bars" ? `<span title="${BAR_NAMES[m]}">${barIcon(m)} ${c.material}</span>` : `<span title="${EQUIP_MATERIALS[m].name}">${materialIcon(m)} ${c.material}</span>`).join(" + ")}`;
+      `<span title="${BAR_NAMES[m]}">${barIcon(m)} ${c.bars}</span>`).join(" + ")}`;
   }
-  /** Whether the Gold and the ores (or bars) held pay `c` (always, with free purchases on). */
-  private affords(c: { gold: number; material: number }, category: CategoryId, paid: "ore" | "bars" = "ore") {
-    return this.game.free || (this.game.save.gold >= c.gold && hasMaterials(paid === "bars" ? this.e.bars : this.e.materials, category, c.material));
+  /** Whether the Gold and the bars held pay `c` (always, with free purchases on). */
+  private affords(c: { gold: number; bars: number }, category: CategoryId) {
+    return this.game.free || (this.game.save.gold >= c.gold && hasMaterials(this.e.bars, category, c.bars));
   }
 
   /** Where `item` stands on its way up: what merging next raises its cap to. */
@@ -921,7 +901,7 @@ export class EquipmentPanel {
   }
 
   /** Asks before dismantling `ids` (none locked or worn): how many, their
-   * rarities, the materials returned, and a warning for valuable ones. */
+   * rarities, the bars returned, and a warning for valuable ones. */
   private confirmDismantle(ids: string[]) {
     const items = ids.map((id) => findItem(this.e, id)).filter((i): i is EquipItem => !!i && !isProtected(this.e, i));
     if (!items.length) return;
@@ -932,7 +912,7 @@ export class EquipmentPanel {
     const { modal } = this.ctx;
     modal.innerHTML = `<small>${ACTION_ICONS.dismantle} SALVAGE</small><h2>Dismantle ${items.length} piece${items.length === 1 ? "" : "s"}?</h2>
       <p>${byRarity.map(([r, n]) => `${n} ${rarityTag(r)}`).join(" ")}</p>
-      <p class="salvage-total">Returns ${(Object.entries(totals) as [EquipMaterialId, number][]).map(([m, n]) => `${materialIcon(m)} +${n} ${EQUIP_MATERIALS[m].name}`).join(" · ")}</p>${warn}
+      <p class="salvage-total">Returns ${(Object.entries(totals) as [EquipMaterialId, number][]).map(([m, n]) => `${barIcon(m)} +${n} ${BAR_NAMES[m]}${n === 1 ? "" : "s"}`).join(" · ")}</p>${warn}
       <p class="hint">This can't be undone.</p><div class="dialog-actions"><button id="eq-cancel">Keep them</button><button id="eq-do-dismantle" class="danger">Dismantle</button></div>`;
     modal.showModal();
     el("eq-cancel").onclick = () => modal.close();
@@ -943,9 +923,9 @@ export class EquipmentPanel {
       this.selected.clear();
       this.ctx.save();
       this.rerender();
-      // A light reward: each ore gained rises from its balance on the loadout.
+      // A light reward: each element's bars gained rise from its balance on the loadout.
       for (const [m, n] of Object.entries(result) as [EquipMaterialId, number][])
-        riseFrom(document.querySelector<HTMLElement>(`#gear [data-eq-ore="${m}"]`), `${materialIcon(m)} +${n}`);
+        riseFrom(document.querySelector<HTMLElement>(`#gear [data-eq-bar="${m}"]`), `${barIcon(m)} +${n}`);
     };
   }
 

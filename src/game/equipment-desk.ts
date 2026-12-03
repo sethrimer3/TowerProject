@@ -1,7 +1,7 @@
 import { relicAmount } from "../economy/relic-effects.ts";
 import type { Mode } from "../entities.ts";
 import { stream } from "../random.ts";
-import { CRAFT_MATERIAL, EQUIP_RARITIES, pullPrice, type PullCount } from "../equipment/balance.ts";
+import { CRAFT_BARS, EQUIP_RARITIES, pullPrice, type PullCount } from "../equipment/balance.ts";
 import { itemDef, materialOf, hasMaterials, spendMaterials, type CategoryId, type EquipMaterialId } from "../equipment/catalog.ts";
 import { canPull, drawTogglesOpen, pull } from "../equipment/acquire.ts";
 import {
@@ -17,7 +17,7 @@ import { affordsGems, type DeskHost } from "./desk.ts";
 export type PullRefusal = "locked" | "gems" | "room" | "excluded";
 /** One piece a Gem pull brought: whether pity made it, whether it was the
  * welcome's sure Epic Unique (`sure`), and, when Auto-salvage dismantled it
- * once pulled, the material it returned. */
+ * once pulled, the bars it returned. */
 export type Pulled = { item: EquipItem; pity: boolean; sure?: true; salvaged?: { id: EquipMaterialId; quantity: number } };
 
 /** The Equipment screen's commands (the Gear page's Equipment tab, and the
@@ -39,16 +39,16 @@ export class EquipmentDesk {
     return this.e.unlocked;
   }
 
-  /** Crafts a Common of the Standard piece `def`, using every base resource
-   * in its category's recipe. */
-  craft(def: string): EquipItem | "locked" | "room" | "material" {
+  /** Crafts a Common of the Standard piece `def`, for `CRAFT_BARS` bars of
+   * every element in its category's recipe. Not offered in the interface. */
+  craft(def: string): EquipItem | "locked" | "room" | "bars" {
     const piece = itemDef(def);
     if (!piece || piece.class !== "standard") return "locked";
     const category = piece.category;
     if (!this.open || !categoryOpen(this.e, category)) return "locked";
     if (roomLeft(this.e) <= 0) return "room";
-    if (!this.host.free && !hasMaterials(this.e.materials, category, CRAFT_MATERIAL)) return "material";
-    if (!this.host.free) spendMaterials(this.e.materials, category, CRAFT_MATERIAL);
+    if (!this.host.free && !hasMaterials(this.e.bars, category, CRAFT_BARS)) return "bars";
+    if (!this.host.free) spendMaterials(this.e.bars, category, CRAFT_BARS);
     const item = addItem(this.e, def, "common")!;
     this.host.eventDone("equipment", 1);
     return item;
@@ -78,7 +78,7 @@ export class EquipmentDesk {
     return result;
   }
 
-  /** Breaks down `ids` (none locked or worn) into their materials. */
+  /** Breaks down `ids` (none locked or worn) into their bars. */
   dismantle(ids: string[]) {
     return this.open ? dismantle(this.e, ids) : ("missing" as const);
   }
@@ -182,7 +182,7 @@ export class EquipmentDesk {
    * the rest (`pullPrice`), and resolved one by one (pity counting through
    * them): Standard pieces at Common to Rare, Uniques at Epic and Legendary;
    * one of the welcome's ticket pulls a sure Epic Unique. With Auto-salvage
-   * on, each Common piece pulled is then dismantled into its material. */
+   * on, each Common piece pulled is then dismantled into its bars. */
   pull(category: CategoryId | "all", count: PullCount): Pulled[] | PullRefusal {
     if (category !== "all" && !categoryOpen(this.e, category)) return "locked";
     const refusal = this.pullRefusal(count, category);

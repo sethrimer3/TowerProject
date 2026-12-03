@@ -25,7 +25,8 @@ What a loadout does is never written into the hero's stats: `loadout(save, mode)
 Five categories open with Equipment: Helmet, Shield, Chestplate, Sword and Boots, in a plus with Shield left and Sword right.
 The remaining categories have no automatic unlock schedule; already-owned pieces keep their categories usable.
 There are exactly four resource currencies (`save.equipment.materials`), not inventory pieces, and the four bars smelted from them at the Forge (`save.equipment.bars`, section 7).
-Craft, Refine and Improve use every input in the category recipe in ore, and leveling in bars; salvage returns only its first input, in ore.
+Ore is only smelted into bars at the Forge.
+Leveling, Craft, Refine and Improve pay bars of every input in the category recipe; salvage returns bars of only its first input.
 
 | Category | Recipe inputs | Starting position |
 |---|---|---|
@@ -41,7 +42,7 @@ Craft, Refine and Improve use every input in the category recipe in ore, and lev
 
 There is no Ring: saved Rings, and loadouts wearing one, are dropped as unknown pieces.
 
-The Craft view (hidden from players for now: pieces are bought or found in a climb) makes a Common of any of an open category's Standard pieces for 25 of every input, without Gold or Gems; full inventories and locked categories refuse before any payment.
+The Craft view (hidden from players for now: pieces are bought or found in a climb) makes a Common of any of an open category's Standard pieces for 3 bars of every input (`CRAFT_BARS`), without Gold or Gems; it is not in the interface at all, even hidden; full inventories and locked categories refuse before any payment.
 Gem pulls and Equipment Chests choose only open categories; Supply Chests and mission rewards choose only the four base resources.
 Old five removed material balances split into their recipe's two inputs, preserving every unit; owned equipment, slots, levels and loadouts remain.
 
@@ -52,17 +53,17 @@ Each category's icon (on Buy Equipment's categories and empty slots), each piece
 Rarity always shows as a word and a letter mark (C, U, R, E, L, M, A) beside its colour, and its border thickens with it, so it never depends on colour alone.
 Names and colours come from the Shop's rarity table (`shop/rarity.ts`); everything else is a row of `RARITY_TIERS` in `balance.ts`.
 
-| Rarity | Mark | Max level | Merges into | Recipe | Dismantle returns |
+| Rarity | Mark | Max level | Merges into | Recipe | Dismantle returns (bars) |
 |---|---|---:|---|---|---:|
-| Common | C | 20 | never (worn as is or salvaged) | — | 5 |
-| Uncommon | U | 40 | Rare | 3 of the piece | 20 |
-| Rare | R | 60 | Epic | 3 of the piece | 75 |
-| Epic | E | 80 | Legendary | 2 of the piece + 1 more of its category | 250 |
-| Legendary | L | 120 | Mythic (Uniques only) | 2 of the piece + 1 more of its category | 900 |
-| Mythic | M | 160 | Ancestral | 2 of the piece | 3,000 |
-| Ancestral | A | 200 | Stars instead | Ancestral + 1 Legendary of the piece = one Star | 10,000 |
+| Common | C | 20 | never (worn as is or salvaged) | — | 1 |
+| Uncommon | U | 40 | Rare | 3 of the piece | 2 |
+| Rare | R | 60 | Epic | 3 of the piece | 8 |
+| Epic | E | 80 | Legendary | 2 of the piece + 1 more of its category | 25 |
+| Legendary | L | 120 | Mythic (Uniques only) | 2 of the piece + 1 more of its category | 90 |
+| Mythic | M | 160 | Ancestral | 2 of the piece | 300 |
+| Ancestral | A | 200 | Stars instead | Ancestral + 1 Legendary of the piece = one Star | 1,000 |
 
-Common pieces never merge (their tier's `merge` is null): they are only worn as they are or salvaged, thinning the drop pool and giving material.
+Common pieces never merge (their tier's `merge` is null): they are only worn as they are or salvaged, thinning the drop pool and giving bars.
 **Standard** pieces drop only up to Rare (`STANDARD_DROP_TOP`) and merge no higher than Legendary (`STANDARD_TOP`), so a Standard's cap is 120.
 A Unique piece dismantles for twice its rarity's amount (`UNIQUE_SALVAGE`), since it was bought with Gems.
 
@@ -252,9 +253,9 @@ A merge's result never joins another in the same list: pressing again offers mer
 
 ## 9. Dismantling
 
-Dismantling breaks pieces into their recipe's first base resource (section 4 amounts). From the inventory's Select mode (any number of pieces, across categories) or its Salvage quick buttons (every unprotected piece of a rarity). The confirmation shows the count, the rarities, the materials returned, and a warning for valuable pieces (Rare or above, Unique or leveled). Locked and worn pieces can't be selected or dismantled; unlock or take them off first. The materials gained rise from their balances (*+20*).
+Dismantling breaks pieces into bars of their recipe's first element (section 4 amounts). From the inventory's Select mode (any number of pieces, across categories) or its Salvage quick buttons (every unprotected piece of a rarity). The confirmation shows the count, the rarities, the bars returned, and a warning for valuable pieces (Rare or above, Unique or leveled). Locked and worn pieces can't be selected or dismantled; unlock or take them off first. The bars gained rise from their balances under the loadout (*+2*).
 
-The Salvage section also holds the **Auto-salvage common drops** toggle (`save.equipment.autoSalvage`, off by default, kept between sessions): while it is on, a Common piece an Equipment Chest holds is dismantled at once into its material (`keepDrop`) instead of joining the inventory, and the status line says *Auto-salvaged · +5 …* (on the board, the material rises as its icon with its count). A Gem pull's Common pieces are dismantled the same way once pulled (`EquipmentDesk.pull`): the result screen still shows each, dimmed, with the material it returned. Pieces above Common are always kept.
+The Salvage section also holds the **Auto-salvage common drops** toggle (`save.equipment.autoSalvage`, off by default, kept between sessions): while it is on, a Common piece an Equipment Chest holds is dismantled at once into its bars (`keepDrop`) instead of joining the inventory, and the status line says *Auto-salvaged · +1 Fire Bar* (on the board, the bar rises as its icon with its count; the run's notes list it among the Materials). A Gem pull's Common pieces are dismantled the same way once pulled (`EquipmentDesk.pull`): the result screen still shows each, dimmed, with the bars it returned. Pieces above Common are always kept.
 
 ## 10. Inventory
 
@@ -467,15 +468,15 @@ Rolls draw from the save's Equipment stream, and an offer is saved with its slot
 
 | Piece rarity | Refine cost |
 |---|---|
-| Common | 1,000 Gold + 10 material |
-| Uncommon | 5,000 Gold + 40 material |
-| Rare | 20,000 Gold + 120 material |
-| Epic | 2m Gold + 400 material |
-| Legendary | 100m Gold + 1,200 material |
-| Mythic | 10b Gold + 4,000 material |
-| Ancestral | 1t Gold + 12,000 material |
+| Common | 1,000 Gold + 1 bar |
+| Uncommon | 5,000 Gold + 4 bars |
+| Rare | 20,000 Gold + 12 bars |
+| Epic | 2m Gold + 40 bars |
+| Legendary | 100m Gold + 120 bars |
+| Mythic | 10b Gold + 400 bars |
+| Ancestral | 1t Gold + 1,200 bars |
 
-The material is every input of the piece's category's recipe (`REFINE_COST`); Improve costs three times as much.
+The bars are of every input of the piece's category's recipe (`REFINE_COST`); Improve costs three times as much.
 Epic and above are placeholders, to be tuned in play.
 
 ### Refinement and milestones

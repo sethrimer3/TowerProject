@@ -210,6 +210,7 @@ try {
           ],
           equipped: { tower: { weapon: "e1", shield: "e5" }, delve: {} },
           materials: { ...s.equipment.materials, whetstone: 40, rivets: 12, amber: 3 },
+          bars: { ...s.equipment.bars, whetstone: 4, rivets: 2 },
           pity: { ...s.equipment.pity, shield: 117 },
           nextId: 8,
         });

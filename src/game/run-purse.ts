@@ -446,10 +446,11 @@ export class RunPurse {
     return this.keepPiece(up && this.equipmentRng() * 100 < up ? { ...rolled, rarity: rarityAbove(rolled.rarity) } : rolled);
   }
 
-  /** A dropped piece kept (or salvaged into its category's material). */
+  /** A dropped piece kept (or salvaged into its category's bars, tallied
+   * among the run's finds as `bar-<element>`). */
   private keepPiece(drop: Parameters<typeof keepDrop>[1]): EquipmentLoot {
     const e = this.save.equipment, kept = keepDrop(e, drop), material = CATEGORIES[drop.category].materials[0];
-    if (!kept.item) tallyIn(this.slice.runFinds.materials, material, kept.salvaged);
+    if (!kept.item) tallyIn(this.slice.runFinds.materials, `bar-${material}`, kept.salvaged);
     return { materials: null, item: kept.item, salvaged: kept.item ? null : { id: material, quantity: kept.salvaged, auto: kept.auto } };
   }
 

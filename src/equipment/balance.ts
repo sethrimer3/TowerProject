@@ -26,20 +26,20 @@ export type RarityTier = {
   /** How this rarity merges up; null where it never does: Common (only worn
    * as it is or salvaged) and Ancestral (which takes Stars instead). */
   merge: MergeRecipe | null;
-  /** Upgrade material a dismantled piece of this rarity returns. */
+  /** The bars (of its category's element) a dismantled piece of this rarity returns. */
   salvage: number;
 };
 const tier = (id: EquipRarity, mark: string, maxLevel: number, merge: MergeRecipe | null, salvage: number): RarityTier => ({
   name: SHOP_RARITIES[id].displayName, mark, color: SHOP_RARITIES[id].color, maxLevel, merge, salvage,
 });
 export const RARITY_TIERS: Record<EquipRarity, RarityTier> = {
-  common: tier("common", "C", 20, null, 5),
-  uncommon: tier("uncommon", "U", 40, { next: "rare", same: 3, any: 0 }, 20),
-  rare: tier("rare", "R", 60, { next: "epic", same: 3, any: 0 }, 75),
-  epic: tier("epic", "E", 80, { next: "legendary", same: 2, any: 1 }, 250),
-  legendary: tier("legendary", "L", 120, { next: "mythic", same: 2, any: 1 }, 900),
-  mythic: tier("mythic", "M", 160, { next: "ancestral", same: 2, any: 0 }, 3000),
-  ancestral: tier("ancestral", "A", 200, null, 10000),
+  common: tier("common", "C", 20, null, 1),
+  uncommon: tier("uncommon", "U", 40, { next: "rare", same: 3, any: 0 }, 2),
+  rare: tier("rare", "R", 60, { next: "epic", same: 3, any: 0 }, 8),
+  epic: tier("epic", "E", 80, { next: "legendary", same: 2, any: 1 }, 25),
+  legendary: tier("legendary", "L", 120, { next: "mythic", same: 2, any: 1 }, 90),
+  mythic: tier("mythic", "M", 160, { next: "ancestral", same: 2, any: 0 }, 300),
+  ancestral: tier("ancestral", "A", 200, null, 1000),
 };
 export const rarityRank = (r: EquipRarity) => EQUIP_RARITIES.indexOf(r);
 /** Whether `r` is `from` or above. */
@@ -162,16 +162,16 @@ export const PITY_RARITY: EquipRarity = "epic";
 /** Substat slots: how many candidates each roll offers. */
 export const EFFECT_CANDIDATES = 3;
 
-/** What one paid Refine of a slot costs, by the item's rarity: Gold and its
- * category's recipe inputs. A slot's first roll is free. */
-export const REFINE_COST: Record<EquipRarity, { gold: number; material: number }> = {
-  common: { gold: 1000, material: 10 },
-  uncommon: { gold: 5000, material: 40 },
-  rare: { gold: 20000, material: 120 },
-  epic: { gold: 2 * M, material: 400 },
-  legendary: { gold: 100 * M, material: 1200 },
-  mythic: { gold: 10 * B, material: 4000 },
-  ancestral: { gold: 1 * T, material: 12000 },
+/** What one paid Refine of a slot costs, by the item's rarity: Gold and
+ * bars of each element in its category's recipe. A slot's first roll is free. */
+export const REFINE_COST: Record<EquipRarity, { gold: number; bars: number }> = {
+  common: { gold: 1000, bars: 1 },
+  uncommon: { gold: 5000, bars: 4 },
+  rare: { gold: 20000, bars: 12 },
+  epic: { gold: 2 * M, bars: 40 },
+  legendary: { gold: 100 * M, bars: 120 },
+  mythic: { gold: 10 * B, bars: 400 },
+  ancestral: { gold: 1 * T, bars: 1200 },
 };
 /** Improving a slot's effect one rarity costs this many Refines' worth. */
 export const IMPROVE_COST_FACTOR = 3;
@@ -185,8 +185,9 @@ export const REFINE_CHOICE_EVERY = 10;
 /** The most of an enemy's DEF the hero's strikes can ignore (Piercing). */
 export const PIERCE_CAP = 50;
 
-/** A Common Standard piece: no Gold or Gems, this much of every recipe input. */
-export const CRAFT_MATERIAL = 25;
+/** Crafting a Common Standard piece: no Gold or Gems, this many bars of
+ * every element in its recipe. Crafting is not in the interface. */
+export const CRAFT_BARS = 3;
 
 /** A star count's factor on the main effect, as a percent: 100 + 4 a Star. */
 export const starPercent = (stars: number) => 100 + STARS.boost * stars;

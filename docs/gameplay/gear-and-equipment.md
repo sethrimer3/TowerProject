@@ -48,12 +48,13 @@ The first time you open Equipment, a welcome explains tickets, the rates and pit
 **Rates**, beside the buttons, shows each piece's chance; once you own a five-Star piece it lets you leave Uniques out of future pulls (a piece's first five-Star copy leaves it out at once), and pulls whose every Unique is left out can't be bought until you turn some back on.
 There are four equipment resources, one ore for each element: Air Ore for Helmets, Earth Ore for Shields, Fire Ore for Swords, and Water Ore for Boots.
 Each ore's balance shows under its piece on the loadout.
-Crafting is hidden for now, so pieces are bought in Buy Equipment or found in a climb.
+Pieces are bought in Buy Equipment or found in a climb.
 Chestplates require all four resources.
 The future corner pieces each combine their two neighbours' resources: an Amulet between the Shield and the Helmet uses Earth Ore and Air Ore.
 A piece starts at level 0, and leveling raises only its **main effect**: Swords ATK, Shields DEF, Helmets Arcanum Damage and Boots Gold found, each a percent that starts at its rarity's base (+1% ATK at Common, +30% at Ancestral) and grows with every level.
 A Chestplate raises max HP the same way, and its efficiency also raises the other worn pieces' main effects by a smaller percent; each Star multiplies a piece's main effect by 1.04 more (×1.20 at five).
-Leveling, Refine and Improve require every input in the same recipe: Refine and Improve in ore, leveling in that ore's bars (a tenth of the ore, rounded up, at least one), smelted at the Forge; leveling also costs Gold (2,000 for level 1, rising to quintillions near 300) and stops at the rarity's cap: Common 20, Uncommon 40, Rare 60, Epic 80, Legendary 120, Mythic 160, Ancestral 200, and 20 more for each Star, up to 300.
+Ore is smelted into bars at the Forge, and bars are what work on a piece costs.
+Leveling, Refine and Improve require bars of every input in the same recipe (leveling's are a tenth of the old ore price, rounded up, at least one); leveling also costs Gold (2,000 for level 1, rising to quintillions near 300) and stops at the rarity's cap: Common 20, Uncommon 40, Rare 60, Epic 80, Legendary 120, Mythic 160, Ancestral 200, and 20 more for each Star, up to 300.
 Supply Chests and mission rewards pay only the four base resources, and Equipment Chests and Gem pulls only produce unlocked categories.
 Old material balances convert into the corresponding base resources without losing units.
 A boss or Greater Boss has a 1.5% chance to drop upgrade materials and a 0.5% chance to drop a Standard piece; other kills drop neither (without an enemy card's tree).

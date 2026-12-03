@@ -16,7 +16,7 @@ import {
 } from "./balance.ts";
 import { effectPool, inPool, rollsAt, slotEffectDef } from "./slot-effects.ts";
 import { categoryOf, findItem, maxLevel, openSlotCount, rarityFor, reachableLevel, type EffectChoice, type EffectSlot, type EquipItem, type EquipmentSave } from "./inventory.ts";
-import { materialOf, hasMaterials, spendMaterials } from "./catalog.ts";
+import { hasMaterials, spendMaterials } from "./catalog.ts";
 import { rollRarity, withSavedStream } from "./acquire.ts";
 
 /** The rarest effect `item`'s slots may hold. */
@@ -42,15 +42,16 @@ export function nextMilestone(slot: EffectSlot) {
   return { at, reward: at % REFINE_CHOICE_EVERY === 0 ? ("choice" as const) : ("guarantee" as const) };
 }
 
-/** What one Refine of `item`'s slot costs: Gold and its category's recipe inputs. */
+/** What one Refine of `item`'s slot costs: Gold and bars of each element
+ * in its category's recipe. */
 export function refineCost(item: EquipItem) {
   const c = REFINE_COST[item.rarity];
-  return { gold: c.gold, material: c.material, materialId: materialOf(categoryOf(item)), category: categoryOf(item) };
+  return { gold: c.gold, bars: c.bars, category: categoryOf(item) };
 }
 /** What improving a slot's effect one rarity costs. */
 export function improveCost(item: EquipItem) {
   const c = refineCost(item);
-  return { ...c, gold: c.gold * IMPROVE_COST_FACTOR, material: c.material * IMPROVE_COST_FACTOR };
+  return { ...c, gold: c.gold * IMPROVE_COST_FACTOR, bars: c.bars * IMPROVE_COST_FACTOR };
 }
 
 /** The substats slot `index` may be offered: the category's pool less those
@@ -78,7 +79,7 @@ export function rollCandidates(item: EquipItem, index: number, guaranteed: boole
 }
 
 /** Why a slot command was refused. */
-export type SlotRefusal = "missing" | "closed" | "chosen" | "empty" | "offered" | "none" | "pick" | "top" | "gold" | "material" | "choice";
+export type SlotRefusal = "missing" | "closed" | "chosen" | "empty" | "offered" | "none" | "pick" | "top" | "gold" | "bars" | "choice";
 
 /** Finds `index`'s open slot on item `id`, or why it can't be used. */
 function openSlot(e: EquipmentSave, id: string, index: number): { item: EquipItem; slot: EffectSlot } | SlotRefusal {
@@ -87,13 +88,13 @@ function openSlot(e: EquipmentSave, id: string, index: number): { item: EquipIte
   if (!Number.isInteger(index) || index < 0 || index >= openSlotCount(item) || !item.slots[index]) return "closed";
   return { item, slot: item.slots[index] };
 }
-/** Pays `cost` from `purse` and the item's material balance, unless `free`. */
+/** Pays `cost` from `purse` and the item's bars, unless `free`. */
 function pay(e: EquipmentSave, purse: { gold: number }, cost: ReturnType<typeof refineCost>, free: boolean): SlotRefusal | null {
   if (free) return null;
   if (purse.gold < cost.gold) return "gold";
-  if (!hasMaterials(e.materials, cost.category, cost.material)) return "material";
+  if (!hasMaterials(e.bars, cost.category, cost.bars)) return "bars";
   purse.gold = snap(purse.gold - cost.gold);
-  spendMaterials(e.materials, cost.category, cost.material);
+  spendMaterials(e.bars, cost.category, cost.bars);
   return null;
 }
 

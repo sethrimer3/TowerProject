@@ -214,14 +214,14 @@ test("a full inventory salvages a chest's piece at once", () => {
   for (let i = 0; i < EQUIPMENT_CAPACITY; i++) addItem(e, "kiteShield", "common");
   assert.equal(addItem(e, "kiteShield", "common"), null);
   const kept = keepDrop(e, { def: "knightsSword", rarity: "uncommon", category: "weapon" });
-  assert.deepEqual([kept.item, kept.salvaged, e.materials.whetstone], [null, RARITY_TIERS.uncommon.salvage, RARITY_TIERS.uncommon.salvage]);
+  assert.deepEqual([kept.item, kept.salvaged, e.bars.whetstone, e.materials.whetstone], [null, RARITY_TIERS.uncommon.salvage, RARITY_TIERS.uncommon.salvage, 0]);
 });
 
 test("Auto-salvage dismantles Common chest pieces and keeps the rest, and is saved", () => {
   const e = open();
   e.autoSalvage = true;
   const common = keepDrop(e, { def: "knightsSword", rarity: "common", category: "weapon" });
-  assert.deepEqual([common.item, common.salvaged, common.auto, e.items.length, e.materials.whetstone], [null, RARITY_TIERS.common.salvage, true, 0, RARITY_TIERS.common.salvage]);
+  assert.deepEqual([common.item, common.salvaged, common.auto, e.items.length, e.bars.whetstone], [null, RARITY_TIERS.common.salvage, true, 0, RARITY_TIERS.common.salvage]);
   const uncommon = keepDrop(e, { def: "knightsSword", rarity: "uncommon", category: "weapon" });
   assert.deepEqual([uncommon.item?.rarity, uncommon.auto, e.items.length], ["uncommon", false, 1]);
   assert.equal(decodeEquipment(JSON.parse(JSON.stringify(e))).autoSalvage, true);
@@ -294,7 +294,7 @@ test("with Auto-salvage on, a pull's Common pieces are dismantled once pulled", 
   assert.ok(commons.length && commons.length < pulled.length, "the pulls brought Common pieces and others");
   for (const p of pulled) assert.equal(!!p.salvaged, p.item.rarity === "common");
   assert.deepEqual(e.items.map((i) => i.id), pulled.filter((p) => p.item.rarity !== "common").map((p) => p.item.id));
-  assert.equal(e.materials.whetstone, commons.reduce((n, p) => n + p.salvaged!.quantity, 0));
+  assert.equal(e.bars.whetstone, commons.reduce((n, p) => n + p.salvaged!.quantity, 0));
   assert.equal(commons[0].salvaged!.quantity, RARITY_TIERS.common.salvage, "a Common pulled is a Standard piece");
 });
 
@@ -549,7 +549,7 @@ test("Common pieces never merge: they are only worn as they are or salvaged", ()
   assert.deepEqual(e.items.map((i) => i.rarity), ["common", "common", "common"]);
 });
 
-test("dismantling returns the rarity's salvage (Uniques twice), never the investment, and never takes protected pieces", () => {
+test("dismantling returns the rarity's salvage in bars (Uniques twice), never the investment, and never takes protected pieces", () => {
   const e = open();
   const common = addItem(e, "knightsSword", "common")!, rare = addItem(e, "raptorBlade", "rare")!, worn = addItem(e, "knightsSword", "uncommon")!;
   common.level = 15;
@@ -558,8 +558,9 @@ test("dismantling returns the rarity's salvage (Uniques twice), never the invest
   assert.equal(dismantle(e, [common.id, worn.id]), "protected");
   assert.equal(dismantle(e, []), "empty");
   assert.deepEqual(salvageTotals(e, [common.id, rare.id]), { whetstone: RARITY_TIERS.common.salvage + RARITY_TIERS.rare.salvage * 2 });
-  assert.deepEqual(dismantle(e, [common.id, rare.id]), { whetstone: 5 + 150 });
-  assert.equal(e.materials.whetstone, 155);
+  assert.deepEqual(dismantle(e, [common.id, rare.id]), { whetstone: 1 + 16 });
+  assert.equal(e.bars.whetstone, 17);
+  assert.equal(e.materials.whetstone, 0, "no ore");
   assert.deepEqual(e.items.map((i) => i.id), [worn.id]);
   assert.ok(isProtected(e, worn));
   unequip(e, "delve", "weapon");

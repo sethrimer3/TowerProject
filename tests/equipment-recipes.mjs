@@ -24,8 +24,8 @@ try {
       const s=defaults();s.equipment.unlocked=true;s.equipment.seen=true;s.gold=10000;s.settings.uiTheme=theme;
       Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);
       Object.assign(s.settings,{reduceMotion:true,transition:"instant",weatherSound:false});
-      Object.keys(s.equipment.materials).forEach(k=>s.equipment.materials[k]=100);
-      if(missing)s.equipment.materials.whetstone=0;
+      Object.keys(s.equipment.materials).forEach(k=>s.equipment.materials[k]=s.equipment.bars[k]=100);
+      if(missing)s.equipment.bars.whetstone=0;
       if(legacy)for(const def of ["woolCloak","amberPrison","cradleOfLife","zenithGuard"])s.equipment.items.push({id:`e${s.equipment.nextId++}`,def,rarity:"common",level:1,slots:[{}]});
       const g=new Game(s);g.newRun({outside:true,seed:7});
       sessionStorage.setItem("equipmentRecipeFixture",JSON.stringify(g.save));
@@ -41,7 +41,7 @@ try {
   for(const width of [320,390,570,1024]) {
     await page.setViewportSize({width,height:844});
     await expect(page.locator("[data-eq-category]")).toHaveCount(5);
-    await expect(page.locator("[data-eq-ore]")).toHaveCount(4); // An ore under each outer piece.
+    await expect(page.locator("[data-eq-bar]")).toHaveCount(4); // A bar balance under each outer piece.
     const boxes=await page.locator("[data-eq-category]").evaluateAll(es=>Object.fromEntries(es.map(e=>{
       const r=e.getBoundingClientRect();return [e.dataset.eqCategory,{x:r.x+r.width/2,y:r.y+r.height/2}];
     })));
@@ -52,7 +52,7 @@ try {
     await page.locator("#gear").screenshot({path:`test-results/equipment-recipes/plus-${width}.png`});
   }
   await page.setViewportSize({width:390,height:844});
-  // Craft is hidden for now: pieces are bought or found in a climb.
+  // Craft is not in the interface: pieces are bought or found in a climb.
   await expect(page.locator('[data-eq-view="craft"]')).toHaveCount(0);
   await expect(page.locator('[data-eq-view="pulls"]')).toContainText("Buy Equipment");
   await page.locator('[data-eq-view="pulls"]').click();
@@ -72,5 +72,5 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log("Equipment browser checks passed: five-slot plus, four ores, no Craft tab, locked pools, cape slot, native sprites and mobile layouts.");
+  console.log("Equipment browser checks passed: five-slot plus, four bar balances, no Craft tab, locked pools, cape slot, native sprites and mobile layouts.");
 } finally {await bounded(browser.close());await bounded(server.close());}

@@ -31,7 +31,7 @@ export type Gain = { x: number; y: number; text: string; art: GainArt | null; dr
  * from its tile with it rises together, stacked a row each (`BoardPopups`). */
 export type Drop = true;
 export type GainArt = { tile: Tile; spent?: true } | { heart: true; raised?: true } | { gem: true; kind?: "golden" | "stellar" } | { coin: Coin } | { cell: true } | { ruby: true }
-  | { equipMaterial: EquipMaterialId; quantity: number } | { equipPiece: string; rarity: EquipRarity }
+  | { equipMaterial: EquipMaterialId; quantity: number } | { equipBar: EquipMaterialId; quantity: number } | { equipPiece: string; rarity: EquipRarity }
   /** CHEST's Double and Triple: the times over a chest paid, flashed over it. */
   | { multiplier: number }
   /** A kit sprite after its amount, written in `color` (the Catacomb's Spirit, Ingots and MXP). */

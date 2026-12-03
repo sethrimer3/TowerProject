@@ -5982,13 +5982,6 @@ html.trial-running :is(#focus-stat, #ignore-stat, #target-stat, #bomb-stat, #hea
 /* Four base materials and a plus-shaped starting loadout. */
 .eq-slot-reserved { visibility: hidden; pointer-events: none; }
 .eq-views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.eq-crafts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
-.eq-craft { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border: 1px solid #526071; text-align: center; min-width: 0; }
-.eq-craft > .equip-icon { width: 36px; height: 36px; }
-.eq-craft p { margin: 0; font-size: 10px; }
-.eq-recipe-cost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; font-size: 10px; }
-.eq-recipe-cost > span { display: inline-flex; align-items: center; gap: 3px; }
-.eq-craft button { margin-top: auto; }
 
 .eq-views button { min-width: 0; font-size: 10px; letter-spacing: .3px; white-space: nowrap; }
 @media (max-width: 480px) { .eq-views button { font-size: 8px; } }
