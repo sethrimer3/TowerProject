@@ -2617,6 +2617,11 @@ nav {
 .tree-points :is(.sprite-icon, img) { width: 20px; height: 20px; }
 /* How the tree's currency is earned. */
 .tree-help { display: inline-grid; place-items: center; width: 22px; height: 22px; min-height: 0; margin-left: 8px; padding: 0; border-radius: 50%; font: inherit; font-size: 13px; font-weight: 700; vertical-align: 1px; color: var(--tree-color, #e5d5b8); }
+.eq-details { text-align: left; }
+.eq-details section + section { margin-top: 10px; }
+.eq-details h3 { margin: 0 0 4px; font-size: 15px; }
+.eq-details p { margin: 0 0 4px; }
+.eq-welcome-actions { flex-wrap: wrap; }
 .tree-heading p, .tree-lock { font-size: 11px; color: #a3afbc; text-align: center; line-height: 1.7; }
 .tree-lock { border: 1px solid #38414b; padding: 9px; }
 /* The Inspiration tree's lesson on a new game's first skills, over the
@@ -5920,7 +5925,7 @@ html.trial-running :is(#focus-stat, #ignore-stat, #target-stat, #bomb-stat, #hea
 
 /* Four base materials and a plus-shaped starting loadout. */
 .eq-slot-reserved { visibility: hidden; pointer-events: none; }
-.eq-views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eq-views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .eq-crafts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
 .eq-craft { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border: 1px solid #526071; text-align: center; min-width: 0; }
 .eq-craft > .equip-icon { width: 36px; height: 36px; }

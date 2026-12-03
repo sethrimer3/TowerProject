@@ -90,7 +90,7 @@ Owning the Champion's Bundle makes the player a **Champion** (`shop/champion.ts`
 
 A Daily Training Points claim rolls ×5 at its chance, else ×3 at its, else ×2 at its. Offline Gems are the Offline Gems share of the Gems the Recent Floors per Minute (each Tower climb's new floors over its time, kept with the Recent Gold per Hour) would have found in the time paid: the floors' Gem timer (one a cooldown, a floor at most) and Gem chance, each at its kinds' average worth. The Club's Gold is its own line in the Gold multipliers (*Champion's Club*), and its Silver a factor of its own on Silver found.
 
-The Tier 14+ row shows how many **One Piece Tickets** the tiers have opened and how many were claimed, with a Claim button while one waits (the Club button wears a dot then). A ticket, held in `save.champion.tickets`, is redeemed on the Equipment page's Acquire view: its box opens a list of every Unique of the open categories, and the one chosen comes at Ancestral with five Stars, leaving future Gem pulls like a five-Star copy merged. The currencies list shows One Piece Tickets once one has been claimed.
+The Tier 14+ row shows how many **One Piece Tickets** the tiers have opened and how many were claimed, with a Claim button while one waits (the Club button wears a dot then). A ticket, held in `save.champion.tickets`, is redeemed on the Equipment page's Buy Equipment view: its box opens a list of every Unique of the open categories, and the one chosen comes at Ancestral with five Stars, leaving future Gem pulls like a five-Star copy merged. The currencies list shows One Piece Tickets once one has been claimed.
 
 ### The Shop day and server time
 

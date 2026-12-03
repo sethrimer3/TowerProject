@@ -196,7 +196,7 @@ Legacy remains a skill-tree upgrade and no longer advertises another game mode.
 
 Equipment's List view reserves a 3×3 grid with Helmet/Chestplate/Boots down the center and Shield/Sword left/right.
 Future corners render empty until open; a preserved legacy Ring sits below the grid.
-Its four views include Craft, which displays all recipe inputs and disables crafting until every input is affordable; Acquire and the List's Type dropdown list only open categories.
+Its three views are List, Assemble and Buy Equipment (the Craft view's code stays, hidden from `VIEWS` for now); Buy Equipment and the List's Type dropdown list only open categories.
 
 ## Raster interface migration
 

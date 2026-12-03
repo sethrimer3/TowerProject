@@ -7,7 +7,8 @@
 ## 1. Unlock
 
 - Equipment opens by claiming Tower II's **floor 60** checkpoint reward on the Goals screen (the `equipment` unlock in `goals.ts`; `claimGoal` calls `openEquipment`, which sets `save.equipment.unlocked` and gives the welcome's 10 Equipment Tickets, section 13). The claim's dialog offers *Visit the Blacksmith*. Reaching a floor opens nothing by itself.
-- The first time the Equipment screen opens (`seen`), a welcome dialog (`EquipmentPanel.showWelcome`) explains that tickets and Gems buy pulls, shows the rarity chances and pity, and urges spending the tickets and wearing what they bring; its *To Acquire* opens the pulls.
+- The first time the Equipment screen opens (`seen`), a welcome dialog (`EquipmentPanel.showWelcome`) explains that tickets and Gems buy pulls, shows the rarity chances and pity, and urges spending the tickets and wearing what they bring; its *Buy Equipment* opens the pulls, and its *More Details* opens how Equipment works in short sections (`showDetails`, with Back to the welcome).
+The i beside the loadout's heading shows the welcome again (`showWelcome(true)`).
 - The moment it opens inside a run, a golden burst reads *EQUIPMENT UNLOCKED · A Blacksmith opens in the forest*, and the status line says so. Back in the forest, a dialog explains it once and offers to visit the Blacksmith.
 - From then on the **Blacksmith** stands in the forest clearing, up and left of the path (a stone forge with a red banner bearing a breastplate). Tapping it opens the Equipment screen. Before the unlock it isn't there at all.
 - The Gear tab opens with Equipment even with no provision open (only its Equipment tab then), and wears a dot until the Equipment screen is first seen.
@@ -40,11 +41,11 @@ Craft, level, Refine and Improve use every input in the category recipe; salvage
 
 There is no Ring: saved Rings, and loadouts wearing one, are dropped as unknown pieces.
 
-The Craft view makes a Common of any of an open category's Standard pieces for 25 of every input, without Gold or Gems; full inventories and locked categories refuse before any payment.
+The Craft view (hidden from players for now: pieces are bought or found in a climb) makes a Common of any of an open category's Standard pieces for 25 of every input, without Gold or Gems; full inventories and locked categories refuse before any payment.
 Gem pulls and Equipment Chests choose only open categories; Supply Chests and mission rewards choose only the four base resources.
 Old five removed material balances split into their recipe's two inputs, preserving every unit; owned equipment, slots, levels and loadouts remain.
 
-Each category's icon (on Acquire's categories and empty slots), each piece's icon (every piece its own, so pieces of a category tell apart at a glance: the first Standard piece of a starting category wears its category's, the others are recoloured from it, and the new Uniques reuse or recolour earlier drawings; their 24 × 24 PNGs sit in `public/assets/style/equip-<id>.png`), each ore's glyph (a flat ring round a solid shape in its element's colour, drawn on its PNG's own 24 × 24 grid: Fire a red diamond, Earth a green disc, Air a yellow triangle, Water a blue square), and the dismantle (hammer), merge (three arrows into one), level up (arrow) and lock icons are pixel art exported as PNGs (`ui/equipment-icons.ts`).
+Each category's icon (on Buy Equipment's categories and empty slots), each piece's icon (every piece its own, so pieces of a category tell apart at a glance: the first Standard piece of a starting category wears its category's, the others are recoloured from it, and the new Uniques reuse or recolour earlier drawings; their 24 × 24 PNGs sit in `public/assets/style/equip-<id>.png`), each ore's glyph (a flat ring round a solid shape in its element's colour, drawn on its PNG's own 24 × 24 grid: Fire a red diamond, Earth a green disc, Air a yellow triangle, Water a blue square), and the dismantle (hammer), merge (three arrows into one), level up (arrow) and lock icons are pixel art exported as PNGs (`ui/equipment-icons.ts`).
 
 ## 4. Rarity
 
@@ -277,7 +278,7 @@ It holds **5** in tower I and **2** more in each tower after (7 in tower II, 9 i
 
 ## 13. Gem pulls
 
-The Acquire view pulls in one chosen category, or of **all types** for 10% less (`PULL_ALL_DISCOUNT`).
+The Buy Equipment view pulls in one chosen category, or of **all types** for 10% less (`PULL_ALL_DISCOUNT`).
 Each pull rolls its rarity first: at Common, Uncommon or Rare it brings one of its category's Standard pieces, evenly; at Epic or Legendary one of its Uniques, evenly among those left in draws (`pullOne`).
 An all-types pull draws its category evenly from the open categories first (for an Epic or Legendary, among those with a Unique left in draws).
 The pieces pulled show on a full-screen result, titled by the best Epic or Legendary among them.
@@ -308,7 +309,7 @@ The buttons always look active; short of Gems, the price turns red and a press o
 
 **Equipment Tickets** (`save.equipment.tickets`): each pays for one pull, in any category or of all types, in place of its Gems.
 Opening Equipment gives 10 (`WELCOME_TICKETS`, `openEquipment`); nothing else gives them yet.
-A pull uses the tickets held first, one a pull, and Gems for the rest at that pull's price per pull (`pullPrice`: ×10 of all types with 3 tickets is 3 tickets and 126 Gems); its button shows both (ticket icon and count, then *+* and the Gems), and the Acquire tab wears the count held.
+A pull uses the tickets held first, one a pull, and Gems for the rest at that pull's price per pull (`pullPrice`: ×10 of all types with 3 tickets is 3 tickets and 126 Gems); its button shows both (ticket icon and count, then *+* and the Gems), and the Buy Equipment tab wears the count held.
 One of the first 10 ticket pulls (`save.equipment.welcome`: how many are left and whether the sure one is still to come) is a sure Epic Unique of the pull's category (a random open one for all types), marked *Sure* on the result: each ticket pull left is as likely as any other to be it, drawn from the pull's saved stream, and the last one left always is.
 It counts as an Epic for pity; every other ticket pull rolls the usual rates.
 Gem pulls never touch the welcome, and with Dev free purchases no tickets are spent.

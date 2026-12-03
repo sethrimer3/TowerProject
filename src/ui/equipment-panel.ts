@@ -18,7 +18,7 @@ import {
   choicesLeft, effectCap, improveCost, nextMilestone, refineCost, slotEffects, slotPlan, slotPool, type SlotRefusal,
 } from "../equipment/slots.ts";
 import type { AppContext } from "./app.ts";
-import { askForGems, helpButton, showHelp } from "./dialogs.ts";
+import { askForGems } from "./dialogs.ts";
 import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
 import { currencyAmount, devAmount, priceAmount } from "./hud.ts";
@@ -31,10 +31,10 @@ import { isPowerKind } from "../equipment/catalog.ts";
 import { kitIcon } from "../sprites/kit.ts";
 
 /** The Equipment screen's views, chosen by the tabs along its bottom: the
- * list (the loadout over the inventory), Assemble (merging), Craft and Acquire
- * (Gem pulls). */
+ * list (the loadout over the inventory), Assemble (merging) and Buy Equipment
+ * (Gem pulls). Craft is hidden for now: pieces are bought or found in a climb. */
 type View = "list" | "assemble" | "craft" | "pulls";
-const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "List" }, { id: "assemble", name: "Assemble" }, { id: "craft", name: "Craft" }, { id: "pulls", name: "Acquire" }];
+const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "List" }, { id: "assemble", name: "Assemble" }, { id: "pulls", name: "Buy Equipment" }];
 type SortKey = "rarity" | "level" | "category" | "newest" | "name";
 const SORTS: { id: SortKey; name: string }[] = [
   { id: "rarity", name: "Rarity" }, { id: "level", name: "Level" }, { id: "category", name: "Category" }, { id: "newest", name: "Newest" }, { id: "name", name: "Name" },
@@ -162,7 +162,7 @@ export class EquipmentPanel {
     const line = ([k, v]: [keyof typeof totals, number]) => (isPowerKind(k) ? `<li><strong>${itemDef(k)!.name}</strong>: ${POWER_TEXT[k](v)}</li>` : `<li>${effectText(k, v)}</li>`);
     const summary = lines.length ? `<ul class="eq-totals">${lines.map(line).join("")}</ul>` : `<p class="eq-totals-empty">Nothing worn yet.</p>`;
     const copy = delve ? `<button class="link-button eq-copy" data-eq-copy="${other}">Copy the ${MODE_NAMES[other]}'s</button>` : "";
-    return `<div class="eq-loadout" aria-label="${MODE_NAMES[this.mode]} loadout"><div class="eq-loadout-head">${switcher}<h3>Loadout${helpButton("How Equipment works", "equip-help")}</h3>${copy}</div>
+    return `<div class="eq-loadout" aria-label="${MODE_NAMES[this.mode]} loadout"><div class="eq-loadout-head">${switcher}<h3>Loadout<button class="tree-help eq-info" id="equip-info" aria-label="About Equipment" title="About Equipment">i</button></h3>${copy}</div>
       <div class="eq-slots">${slots}</div>${summary}</div>`;
   }
 
@@ -389,7 +389,7 @@ export class EquipmentPanel {
     this.showResult("Craft complete!", [result]);
   }
 
-  // --- Acquire: Gem pulls ---
+  // --- Buy Equipment: Gem pulls ---
 
   private pullsHtml() {
     const c = this.pullCategory, all = c === "all", gems = this.game.save.gems;
@@ -602,35 +602,72 @@ export class EquipmentPanel {
     choose("eq-sort", (v) => (this.sort = v as SortKey));
   }
 
-  /** How Equipment works: the text kept off its views, behind the ? beside
-   * the page's heading. */
-  showHelp() {
-    const salvage = EQUIP_RARITIES.map((r) => `${RARITY_TIERS[r].name} ${RARITY_TIERS[r].salvage}`).join(" · ");
-    const caps = EQUIP_RARITIES.map((r) => `${RARITY_TIERS[r].name} ${RARITY_TIERS[r].maxLevel}`).join(" · ");
-    showHelp(this.ctx, "GEAR", "Equipment", `<p><b>Wearing.</b> Each hero wears one piece of each kind; the Tower and the Delve keep separate loadouts. Tap a piece to equip, level or lock it. Start with Helmet, Shield, Chestplate, Sword and Boots. Other slots await future unlocks. Each category has three Standard pieces, from Equipment Chests, crafting and Gem pulls, and three Uniques, from Gem pulls only.</p>
-      <p><b>Leveling.</b> Pieces start at level 0. Leveling raises only the piece's main effect: Swords ATK, Shields DEF, Helmets Arcanum Damage, Boots Gold found and Chestplates max HP, and a Chestplate also raises the other worn pieces' main effects. Each rarity has its level cap (${caps}); each Star adds ${STARS.levels}, up to ${levelCap("ancestral", STARS.most)}. Substat slots open at levels 1, 41, 61, 81, 121, 161, 201 and 241.</p>
-      <p><b>Craft.</b> Craft Common Standard pieces with the four elemental ores. Helmets use Air Ore, Shields Earth Ore, Swords Fire Ore and Boots Water Ore. Each ore's balance shows under its piece on the loadout. Chestplates use all four. Later pieces combine two ores, such as Earth Ore and Air Ore for an Amulet. Leveling and Refinement use the same recipes.</p><p><b>Assemble.</b> Three copies of a piece make one of the next rarity from Uncommon to Rare and Rare to Epic; two copies and one more piece of its category at the same rarity from Epic to Legendary and Legendary to Mythic; two Mythic copies make an Ancestral. An Ancestral and a Legendary copy of it add a Star (up to ${STARS.most}), each raising the main effect by ${STARS.boost}% of itself. Common pieces never merge, and Standard pieces go no higher than Legendary. The piece kept keeps its level, substat slots and Refinement; what was put into the others is lost. Locked and worn pieces don't count. Auto-assemble lists every rarity merge your unworn pieces make at once, to make all you leave checked.</p>
-      <p><b>Acquire.</b> Each pull brings a piece at a rolled rarity, of the chosen category, or of a random one for ${PULL_ALL_DISCOUNT}% less: a Standard piece at Common, Uncommon or Rare, a Unique at Epic or Legendary. The ${PITY}th pull in a row without an Epic or better brings an Epic Unique; each category and pulls of all types count their own. An Equipment Ticket pays for one pull in place of its Gems: pulls use tickets first, then Gems for the rest. Rates, beside the buttons, shows each piece's chance; once you own a five-Star piece, it lets you leave Uniques out of future pulls.</p>
-      <p><b>Salvage.</b> Dismantling turns a piece into its recipe's first base resource (${salvage}; Unique twice that), not returning upgrades. Locked and worn pieces are never included; tap Select to choose pieces one by one. With Auto-salvage on, Common pieces Equipment Chests hold are dismantled as they are found, and those Gem pulls bring once pulled.</p>`);
+  /** How Equipment works, in short sections, opened by the welcome's More
+   * Details. It leaves out what the welcome already says (tickets, rates,
+   * pity), and its Back returns there. */
+  showDetails() {
+    const { modal } = this.ctx;
+    const part = (title: string, lines: string[]) => `<section><h3>${title}</h3>${lines.map((l) => `<p>${l}</p>`).join("")}</section>`;
+    modal.innerHTML = `<small>EQUIPMENT</small><h2>More details</h2><div class="eq-details">
+      ${part("Wearing pieces", [
+        "Your hero wears one piece in each slot. The first slots are Helmet, Shield, Chestplate, Sword and Boots, and more open later.",
+        "The Tower and the Delve each have their own loadout.",
+        "Tap a piece to wear it, level it up or lock it.",
+      ])}
+      ${part("What pieces do", [
+        "Swords raise ATK, Shields raise DEF and Helmets raise Arcanum Damage. Boots raise the Gold you find, and Chestplates raise max HP.",
+        "A Chestplate also makes your other worn pieces stronger.",
+        "Pieces gain extra bonuses, called substats, as they level up.",
+      ])}
+      ${part("Finding pieces", [
+        "Standard pieces come from Equipment Chests in a climb and from Buy Equipment.",
+        "Uniques come only from Buy Equipment.",
+      ])}
+      ${part("Leveling up", [
+        "Leveling up a piece costs Gold and ore. Each slot's ore, and how much you have, is shown under it on the loadout.",
+        "Chestplates use all four ores.",
+        "Rarer pieces can reach higher levels.",
+      ])}
+      ${part("Assembling", [
+        "In Assemble, combine copies of a piece to raise it to the next rarity. Common pieces can't be assembled.",
+        "The piece you keep keeps its level and upgrades. The copies are used up.",
+        "Once a piece is Ancestral, more copies add Stars, and each Star makes it stronger.",
+      ])}
+      ${part("Salvaging", [
+        "Dismantle pieces you don't need to get ore back. Upgrades put into them aren't returned.",
+        "Locked and worn pieces are never dismantled.",
+        "With Auto-salvage on, Common pieces are dismantled as soon as you get them.",
+      ])}
+      ${part("Buying", [
+        `Choose a category to buy from, or buy from all types for ${PULL_ALL_DISCOUNT}% less.`,
+        "Rates shows the chance of each piece.",
+      ])}
+      </div><div class="dialog-actions"><button id="eq-details-back">Back</button><button id="eq-details-ok">Got it</button></div>`;
+    if (!modal.open) modal.showModal();
+    el("eq-details-back").onclick = () => this.showWelcome(true);
+    el("eq-details-ok").onclick = () => modal.close();
   }
 
-  /** The welcome on first opening Equipment: what tickets and Gems buy, the
-   * rarity chances, pity, and a push to spend the tickets and wear what
-   * they bring. Its Acquire button leads to the pulls. */
-  showWelcome() {
+  /** The welcome on first opening Equipment, and again from the i beside
+   * the loadout's heading (`again`): what tickets and Gems buy, the rarity
+   * chances, pity, and a push to spend the tickets and wear what they
+   * bring. Its More Details opens `showDetails`, and Buy Equipment the
+   * pulls. */
+  showWelcome(again = false) {
     const { modal } = this.ctx, held = this.e.tickets;
     const rows = pullRates(this.e, "all", this.epicMore).map(({ rarity, chance }) =>
       `<tr><th>${rarityTag(rarity)}</th><td>${chance}%</td><td>${rarityRank(rarity) >= rarityRank("epic") ? "a Unique" : "a Standard piece"}</td></tr>`).join("");
     const tickets = held
-      ? `<p>The Blacksmith gives you ${equipTicketIcon()} <b>${held}</b> Equipment Ticket${held === 1 ? "" : "s"}. Each pays for one pull in place of its Gems; pulls use your tickets first, then Gems for the rest.${this.e.welcome.epic ? ` One of your first ${this.e.welcome.left} ticket pulls is sure to bring an Epic Unique.` : ""}</p>`
+      ? `<p>${again ? "You have" : "The Blacksmith gives you"} ${equipTicketIcon()} <b>${held}</b> Equipment Ticket${held === 1 ? "" : "s"}. Each pays for one pull in place of its Gems; pulls use your tickets first, then Gems for the rest.${this.e.welcome.epic ? ` One of your first ${this.e.welcome.left} ticket pulls is sure to bring an Epic Unique.` : ""}</p>`
       : `<p>Each pull costs ${gemIcon()} Gems; an Equipment Ticket pays for one in place of its Gems.</p>`;
     modal.innerHTML = `<small>EQUIPMENT</small><h2>Equip your hero</h2>${tickets}
-      <p>Each pull in Acquire brings a piece at a rolled rarity:</p>
+      <p>Each pull in Buy Equipment brings a piece at a rolled rarity:</p>
       <table class="eq-welcome-rates"><tbody>${rows}</tbody></table>
       <p><b>Pity.</b> The ${PITY}th pull in a row without an Epic or better is sure to bring an Epic Unique. Each category, and pulls of all types, counts its own.</p>
       <p class="hint">Spend your tickets, then tap the pieces they bring in List to wear them. Each one raises your stats, and Uniques add powers of their own.</p>
-      <div class="dialog-actions"><button id="eq-welcome-later">Later</button><button id="eq-welcome-go" class="eq-go">To Acquire</button></div>`;
+      <div class="dialog-actions eq-welcome-actions"><button id="eq-welcome-more">More Details</button><button id="eq-welcome-later">${again ? "Close" : "Later"}</button><button id="eq-welcome-go" class="eq-go">Buy Equipment</button></div>`;
     if (!modal.open) modal.showModal();
+    el("eq-welcome-more").onclick = () => this.showDetails();
     el("eq-welcome-later").onclick = () => modal.close();
     el("eq-welcome-go").onclick = () => {
       modal.close();

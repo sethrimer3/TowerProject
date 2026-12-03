@@ -28,7 +28,8 @@ Bombs used come back only with the next run.
 ## Equipment
 
 **Equipment** opens by claiming Tower II's floor 60 checkpoint on the Goals screen, whose dialog offers to visit the Blacksmith.
-A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen: the hero's starting slots in a plus-shaped grid (the Tower/Delve switch at its top left) over a grid of every piece owned (Type, Rarity and Sort dropdowns and Select to its left), with List, Assemble, Craft and Acquire along the bottom, and how it all works behind the ? beside the loadout's heading.
+A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen: the hero's starting slots in a plus-shaped grid (the Tower/Delve switch at its top left) over a grid of every piece owned (Type, Rarity and Sort dropdowns and Select to its left), with List, Assemble and Buy Equipment along the bottom.
+The i beside the loadout's heading shows the welcome again, and its More Details explains how Equipment works.
 Initially, only Helmet (top), Shield (left), Chestplate (center), Sword (right) and Boots (bottom) are open.
 Other categories have no unlock schedule yet; existing owned categories remain open.
 The hero wears one piece in each open category; the inventory (up to 500 pieces) is shared, and the Tower's and the Delve's heroes each wear their own loadout.
@@ -36,7 +37,7 @@ Each piece has its own pixel icon, so pieces of one category tell apart at a gla
 Pieces come in Common, Uncommon, Rare, Epic, Legendary, Mythic and Ancestral, shown by word, letter (C, U, R, E, L, M, A) and colour, and an Ancestral piece can carry up to five Stars (*Ancestral ★3*).
 With Settings → **Sprites** on, Common, Uncommon and Rare have matching pixel-art PNG frames (Epic and above wear the Rare frame in their own colour for now), empty slots have recessed frames, selected pieces have brass corner marks, and worn and Unique pieces have PNG symbols.
 Names, rarity letters and levels remain readable text; Sprites defaults to off and non-default UI themes supply their own look.
-Each starting category has three Standard pieces, from Equipment Chests, the Craft view or Gem pulls, and three Uniques, from Gem pulls only.
+Each starting category has three Standard pieces, from Equipment Chests or Gem pulls, and three Uniques, from Gem pulls only.
 A Gem pull (20 Gems, or 200 for ten, in one category; or 10% less, 18 and 180, for a piece of any unlocked category) is 60% Common, 29% Uncommon and 8% Rare, each a Standard piece, and 2.5% Epic and 0.5% Legendary, each a Unique; the 120th pull in a row without an Epic or better is an Epic Unique, each category and pulls of all types counting their own.
 A **One Piece Ticket** (from the Champion's Club's Tier 14 on) shows in a box under the pull buttons; Redeem lists every Unique of your open categories, and the one you choose comes at Ancestral with five Stars, left out of future Gem pulls.
 Opening Equipment gives you 10 **Equipment Tickets**: each pays for one pull in place of its Gems, and pulls use your tickets first, then Gems for the rest (the buttons show both).
@@ -45,7 +46,7 @@ The first time you open Equipment, a welcome explains tickets, the rates and pit
 **Rates**, beside the buttons, shows each piece's chance; once you own a five-Star piece it lets you leave Uniques out of future pulls (a piece's first five-Star copy leaves it out at once), and pulls whose every Unique is left out can't be bought until you turn some back on.
 There are four equipment resources, one ore for each element: Air Ore for Helmets, Earth Ore for Shields, Fire Ore for Swords, and Water Ore for Boots.
 Each ore's balance shows under its piece on the loadout.
-Crafting a Common Standard costs 25 of each resource in its recipe, without Gold or Gems.
+Crafting is hidden for now, so pieces are bought in Buy Equipment or found in a climb.
 Chestplates require all four resources.
 The future corner pieces each combine their two neighbours' resources: an Amulet between the Shield and the Helmet uses Earth Ore and Air Ore.
 A piece starts at level 0, and leveling raises only its **main effect**: Swords ATK, Shields DEF, Helmets Arcanum Damage and Boots Gold found, each a percent that starts at its rarity's base (+1% ATK at Common, +30% at Ancestral) and grows with every level.

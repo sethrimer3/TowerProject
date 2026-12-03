@@ -955,13 +955,13 @@ try {
     await shot("equipment.welcome");
     await click("#eq-welcome-later");
     await shot("equipment.loadout");
-    await click('[data-eq-view="craft"]');
-    await shot("equipment.craft");
-    await click('[data-eq-view="list"]');
-    // The ? beside the heading holds what the views leave unsaid.
-    await click("#equip-help");
-    await shot("equipment.help");
-    await click("#tree-help-ok");
+    // The i beside the heading shows the welcome again, and its More
+    // Details holds what the views leave unsaid.
+    await click("#equip-info");
+    await shot("equipment.info");
+    await click("#eq-welcome-more");
+    await shot("equipment.details");
+    await click("#eq-details-ok");
     // An empty slot in the loadout ring shows only its category below.
     await click('[data-eq-slot="helmet"]');
     await shot("equipment.slot");

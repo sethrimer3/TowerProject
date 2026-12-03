@@ -257,7 +257,7 @@ export const iconPixels = (def: string) => pixels(pieceRows(def));
 /** An upgrade material's icon as coloured pixels (a kill's materials rising
  * off the board). */
 export const materialPixels = (id: EquipMaterialId) => pixels(MATERIAL_ROWS[id]);
-/** A category's icon (the shape of its piece), for Acquire's categories and empty places. */
+/** A category's icon (the shape of its piece), for Buy Equipment's categories and empty places. */
 export const categoryIcon = (id: CategoryId, className = "equip-icon") => kitIcon(`equip-${id}`, "", className);
 /** A piece's own icon, by its definition id. */
 export const itemIcon = (def: string, className = "equip-icon") => kitIcon(pieceSpriteId(def), "", className);

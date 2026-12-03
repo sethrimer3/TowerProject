@@ -70,9 +70,9 @@ export class GearPage {
     this.bind();
     if (this.tab === "equipment") {
       this.equipment.bind();
-      // Only the list's loadout carries Equipment's ? button.
-      const help = document.getElementById("equip-help");
-      if (help) help.onclick = () => this.equipment.showHelp();
+      // Only the list's loadout carries Equipment's i button, which shows the welcome again.
+      const info = document.getElementById("equip-info");
+      if (info) info.onclick = () => this.equipment.showWelcome(true);
     } else if (this.tab === "arcana") this.arcana.bind();
     else el("gear-help").onclick = () => this.showHelp();
   }
