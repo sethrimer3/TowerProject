@@ -6,9 +6,9 @@ import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
 import { bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
 
-export const OBELISK_DEFAULT_TURNS = 100;
-export const OBELISK_SHOT_INTERVAL = 3;
-export const OBELISK_SPECIAL_INTERVAL = 8;
+export const MONOLITH_DEFAULT_TURNS = 100;
+export const MONOLITH_SHOT_INTERVAL = 3;
+export const MONOLITH_SPECIAL_INTERVAL = 8;
 export const VARIANT_MINION_INTERVAL = 6;
 export const MAX_VARIANT_MINIONS = 4;
 export const MAX_VARIANT_PICKUPS = 10;
@@ -66,7 +66,7 @@ export type CombatRound = {
 };
 
 export type BossVariantState = {
-  variant: "magic-tower" | "obelisk";
+  variant: "magic-tower" | "monolith";
   multiPart: boolean;
   bossAtk: number;
   bossDef: number;
@@ -105,7 +105,7 @@ const COIN_OFFSETS: readonly Spot[] = [
 const distance = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 export function variantBossMaxHp(
-  variant: "magic-tower" | "obelisk",
+  variant: "magic-tower" | "monolith",
   player: { attack: number },
   level: number,
 ): number {
@@ -117,24 +117,24 @@ export function variantBossMaxHp(
 }
 
 export function newBossVariant(
-  variant: "magic-tower" | "obelisk",
+  variant: "magic-tower" | "monolith",
   player: { maxHp: number; attack: number; defense: number },
   level: number,
   options: { multiPart?: boolean; turnLimit?: number; savedBoss?: SavedBossProgress } = {},
 ): { bossHp: number; bossMaxHp: number; state: BossVariantState } {
   const factor = difficultyMultiplier(level);
-  const bossMaxHp = (variant === "obelisk" && options.savedBoss?.level === level ? options.savedBoss.maxHp : undefined) ?? variantBossMaxHp(variant, player, level);
+  const bossMaxHp = (variant === "monolith" && options.savedBoss?.level === level ? options.savedBoss.maxHp : undefined) ?? variantBossMaxHp(variant, player, level);
   const savedDamage = options.savedBoss?.level === level ? Math.max(0, options.savedBoss.damage) : 0;
-  const bossHp = variant === "obelisk" ? Math.max(1, bossMaxHp - savedDamage) : bossMaxHp;
+  const bossHp = variant === "monolith" ? Math.max(1, bossMaxHp - savedDamage) : bossMaxHp;
   const bossAtk = Math.max(2, Math.ceil(player.maxHp * (variant === "magic-tower" ? 0.06 : 0.05) * factor));
   const bossDef = Math.max(0, Math.floor(player.attack * 0.12 * factor));
   const bossRegen = variant === "magic-tower" ? Math.max(1, Math.round(player.attack * 0.22 * factor)) : 0;
-  const turnLimit = variant === "obelisk" ? Math.max(10, Math.floor(options.turnLimit ?? OBELISK_DEFAULT_TURNS)) : 0;
+  const turnLimit = variant === "monolith" ? Math.max(10, Math.floor(options.turnLimit ?? MONOLITH_DEFAULT_TURNS)) : 0;
   const multiPart = !!options.multiPart;
   const partMaxHp = Math.max(20, Math.ceil(bossMaxHp * 0.16));
   const parts: BossPart[] = multiPart
     ? PART_SPOTS.map((spec) => {
-        const partLost = variant === "obelisk" && options.savedBoss?.level === level ? (options.savedBoss.partDamage?.[spec.id] ?? 0) : 0;
+        const partLost = variant === "monolith" && options.savedBoss?.level === level ? (options.savedBoss.partDamage?.[spec.id] ?? 0) : 0;
         return {
           id: spec.id,
           name: spec.name,
@@ -245,7 +245,7 @@ function spawnVariantMinion(s: TrialState) {
   v.minions.push({
     ...target,
     id,
-    name: v.variant === "magic-tower" ? "Arcane Wisp" : "Obelisk Sentry",
+    name: v.variant === "magic-tower" ? "Arcane Wisp" : "Monolith Sentry",
     hp: maxHp,
     maxHp,
     attack,
@@ -266,7 +266,7 @@ export function enterBossVariant(s: TrialState): { changed: boolean; message: st
   }
   return {
     changed: true,
-    message: `Obelisk${v.multiPart ? " (2b Multi-Part)" : ""}: ${v.turnLimit} turns to inflict damage (${Math.ceil(s.bossHp)}/${Math.ceil(s.bossMaxHp)} HP left). Damage is saved across runs!`,
+    message: `Monolith${v.multiPart ? " (2b Multi-Part)" : ""}: ${v.turnLimit} turns to inflict damage (${Math.ceil(s.bossHp)}/${Math.ceil(s.bossMaxHp)} HP left). Damage is saved across runs!`,
     fired: false,
   };
 }
@@ -385,7 +385,7 @@ function advanceVariantMinions(s: TrialState, step: number, engagedId?: number):
   return { message, round };
 }
 
-/** Resolves one turn in the Magic Tower or Obelisk arena. */
+/** Resolves one turn in the Magic Tower or Monolith arena. */
 export function bossVariantStep(s: TrialState, x: number, y: number): { changed: boolean; message: boolean | string; fired: boolean } & { message: string } {
   const v = s.bossVariant!;
   const nextStep = s.steps + 1;
@@ -418,7 +418,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
         step: nextStep,
         from: { x: s.player.x, y: s.player.y },
         to: { x: s.elemental.x, y: s.elemental.y },
-        targetName: v.variant === "magic-tower" ? "Arcane Spire" : "Dread Obelisk",
+        targetName: v.variant === "magic-tower" ? "Arcane Spire" : "Dread Monolith",
         heroDamage: actualBossDmg,
         enemyDamage: 0,
         coins,
@@ -426,7 +426,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
       };
       return {
         changed: true,
-        message: `Trial complete. The ${v.variant === "magic-tower" ? "Arcane Spire" : "Dread Obelisk"} is defeated!`,
+        message: `Trial complete. The ${v.variant === "magic-tower" ? "Arcane Spire" : "Dread Monolith"} is defeated!`,
         fired: false,
       };
     }
@@ -438,7 +438,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
       step: nextStep,
       from: { x: s.player.x, y: s.player.y },
       to: { x: s.elemental.x, y: s.elemental.y },
-      targetName: v.variant === "magic-tower" ? "Arcane Spire" : "Dread Obelisk",
+      targetName: v.variant === "magic-tower" ? "Arcane Spire" : "Dread Monolith",
       heroDamage: actualBossDmg,
       enemyDamage: bossCounter,
       coins,
@@ -534,7 +534,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   s.steps = nextStep;
   const due = bossTurn(s, s.elemental);
 
-  // Boss Regeneration (Magic Tower always; Obelisk if Regen Conduit part is alive).
+  // Boss Regeneration (Magic Tower always; Monolith if Regen Conduit part is alive).
   const regen = effectiveBossRegen(s);
   if (s.bossHp > 0 && regen > 0 && s.player.hp > 0) {
     const before = s.bossHp;
@@ -555,7 +555,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     spawnVariantMinion(s);
   }
 
-  // Periodic ranged shots & Special attacks (Obelisk + Blaster Turret part).
+  // Periodic ranged shots & Special attacks (Monolith + Blaster Turret part).
   const shots: CombatShot[] = [];
   const turret = v.parts.find((p) => p.id === "turret" && p.hp > 0);
   if (s.player.hp > 0 && turret && bossTurn(s, turret, "turret")(4, 2)) {
@@ -566,8 +566,8 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     message = message ? `${message} Blaster Turret fires for ${dmg} damage!` : `Blaster Turret fires a bolt for ${dmg} damage!`;
   }
 
-  if (s.player.hp > 0 && v.variant === "obelisk") {
-    if (due(OBELISK_SPECIAL_INTERVAL)) {
+  if (s.player.hp > 0 && v.variant === "monolith") {
+    if (due(MONOLITH_SPECIAL_INTERVAL)) {
       const dmg = Math.max(2, Math.round(v.bossAtk * 1.1 - s.player.defense * 0.25));
       s.player.hp = Math.max(0, s.player.hp - dmg);
       shots.push({ from: { x: s.elemental.x, y: s.elemental.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg, special: true });
@@ -580,18 +580,18 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
             id: ++v.spawned,
             x: spot.x,
             y: spot.y,
-            kind: Math.floor(bossClock(s) / (OBELISK_SPECIAL_INTERVAL * 100)) % 2 === 0 ? "attack" : "defense",
+            kind: Math.floor(bossClock(s) / (MONOLITH_SPECIAL_INTERVAL * 100)) % 2 === 0 ? "attack" : "defense",
             amount: Math.max(1, Math.round(s.player.attack * 0.08 * difficultyMultiplier(s.level))),
           });
         }
       }
-      message = message ? `${message} Obelisk Arcane Pulse hits for ${dmg} damage!` : `Obelisk unleashes an Arcane Pulse for ${dmg} damage!`;
-    } else if (due(OBELISK_SHOT_INTERVAL)) {
+      message = message ? `${message} Monolith Arcane Pulse hits for ${dmg} damage!` : `Monolith unleashes an Arcane Pulse for ${dmg} damage!`;
+    } else if (due(MONOLITH_SHOT_INTERVAL)) {
       const dmg = Math.max(1, Math.round(v.bossAtk * 0.6 - s.player.defense * 0.25));
       s.player.hp = Math.max(0, s.player.hp - dmg);
       shots.push({ from: { x: s.elemental.x, y: s.elemental.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg });
       fired = true;
-      message = message ? `${message} Obelisk fires a shot for ${dmg} damage!` : `Obelisk fires an arcane shot for ${dmg} damage!`;
+      message = message ? `${message} Monolith fires a shot for ${dmg} damage!` : `Monolith fires an arcane shot for ${dmg} damage!`;
     }
   }
 
@@ -603,7 +603,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
         step: s.steps,
         from: { x: s.player.x, y: s.player.y },
         to: { x: s.elemental.x, y: s.elemental.y },
-        targetName: v.variant === "obelisk" ? "Dread Obelisk" : "Blaster Turret",
+        targetName: v.variant === "monolith" ? "Dread Monolith" : "Blaster Turret",
         heroDamage: 0,
         enemyDamage: shots.reduce((sum, sh) => sum + sh.damage, 0),
         coins: [],
@@ -617,17 +617,17 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   if (s.player.hp === 0) {
     s.status = "lost";
     s.playing = false;
-    message = v.variant === "obelisk"
-      ? `You were knocked out! ${v.damageThisRun} damage inflicted on the Obelisk has been saved for your next run.`
+    message = v.variant === "monolith"
+      ? `You were knocked out! ${v.damageThisRun} damage inflicted on the Monolith has been saved for your next run.`
       : "The trial ends in defeat. Your Tower progress is safe.";
     return { changed: true, message, fired };
   }
 
-  if (v.variant === "obelisk" && v.turnLimit > 0 && s.steps >= v.turnLimit && s.bossHp > 0) {
+  if (v.variant === "monolith" && v.turnLimit > 0 && s.steps >= v.turnLimit && s.bossHp > 0) {
     s.status = "lost";
     v.outOfTurns = true;
     s.playing = false;
-    message = `Out of turns (${v.turnLimit}/${v.turnLimit})! ${v.damageThisRun} damage inflicted on the Obelisk is saved for your next trial.`;
+    message = `Out of turns (${v.turnLimit}/${v.turnLimit})! ${v.damageThisRun} damage inflicted on the Monolith is saved for your next trial.`;
     return { changed: true, message, fired };
   }
 
@@ -635,7 +635,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
 }
 
 export function decodeBossVariant(raw: unknown, trialRaw: Record<string, unknown>): BossVariantState | undefined {
-  if (!isRecord(raw) || (raw.variant !== "magic-tower" && raw.variant !== "obelisk")) return;
+  if (!isRecord(raw) || (raw.variant !== "magic-tower" && raw.variant !== "monolith")) return;
   if (
     typeof raw.multiPart !== "boolean" ||
     !finite(raw.bossAtk, 1e100) ||

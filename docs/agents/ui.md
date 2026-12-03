@@ -44,7 +44,7 @@ The Deck tab displays one native `deck.png` containing both fanned cards, center
 The Deck's card details use `deck-card-popover.ts`, a nonmodal arrowed pop-up anchored to the real card; a second tap opens its upgrade tree, and the text shows available points and swipe directions.
 `deck-motion.ts` animates swiped cards between their sole location (hand or reserve), with neighbour motion on redraw and no displacement under Reduce motion.
 A full hand refuses swipes and Arrow Up with a shake and the generated error cue, while a deck card dragged onto a full hand's card (not STAIRS) swaps with it (`DeckEditor.place`); `tests/deck-swipes.mjs` exercises real touch, keyboard, cancellation, both hands and persistence.
-The progression selector in `skill-tree-page.ts` uses `.skill-tree-tabs`, with separate icon and name/points wrappers so labels are never anonymous grid items.
+The progression selector in `skill-tree-page.ts` uses `.skill-tree-tabs` with the shared `.page-tabs` look: the Gear and Research tabs' height, icon left of the name.
 Only Inspiration and Breakthrough are offered, each once open or with Access to Everything (which also draws the skills `skillHidden` hides), even with old Legacy unlocks; `shown` also sends any retired focused tree back to Inspiration.
 Its grid wraps to fit the available width, and each button keeps a fixed 24px icon above a single-line name and optional points; rules are scoped to the Upgrades page and do not change card trees or other page tabs.
 DOM icons, relic pendants, tutorial hands and Equipment actions use PNG subjects across themes; `sprites/cards.ts` specifies distinct layered PNG card faces with live card names.

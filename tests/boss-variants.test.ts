@@ -8,9 +8,9 @@ import {
   effectiveBossDef,
   effectiveBossRegen,
   ELEMENTAL,
-  OBELISK_DEFAULT_TURNS,
-  OBELISK_SHOT_INTERVAL,
-  OBELISK_SPECIAL_INTERVAL,
+  MONOLITH_DEFAULT_TURNS,
+  MONOLITH_SHOT_INTERVAL,
+  MONOLITH_SPECIAL_INTERVAL,
   startTrial,
   trialDamageThisRun,
   trialDpt,
@@ -39,7 +39,7 @@ function walkToBossAdjacent(s: ReturnType<typeof startTrial>) {
   assert.equal(s.player.y, ELEMENTAL.y - 1);
 }
 
-describe("Boss Fights / Trials adjustments (Magic Tower & Obelisk)", () => {
+describe("Boss Fights / Trials adjustments (Magic Tower & Monolith)", () => {
   it("resolves one round of combat per turn against the boss, keeps boss ATK constant, and records fight animation data", () => {
     const s = startTrial({ maxHp: 500, attack: 20, defense: 5 }, "manual", [], 1234, 1, "magic-tower");
     enterArena(s);
@@ -137,33 +137,33 @@ describe("Boss Fights / Trials adjustments (Magic Tower & Obelisk)", () => {
     assert.ok(s.player.attack > atkBefore);
   });
 
-  it("Obelisk (Variant 2): very high HP, turn limit (increased by trialTurns research), periodic shots & pulses, and saves damage across runs", () => {
+  it("Monolith (Variant 2): very high HP, turn limit (increased by trialTurns research), periodic shots & pulses, and saves damage across runs", () => {
     const archives = defaultArchives();
-    assert.equal(researched(archives, "trialTurns"), OBELISK_DEFAULT_TURNS);
+    assert.equal(researched(archives, "trialTurns"), MONOLITH_DEFAULT_TURNS);
     archives.levels.trialTurns = 3;
     const turnLimit = researched(archives, "trialTurns");
     assert.equal(turnLimit, 130, "trialTurns Archives research increases turn limit by +10 per level");
 
-    const s = startTrial({ maxHp: 2000, attack: 30, defense: 10 }, "manual", [], 8888, 1, "obelisk", { turnLimit: 18 });
-    assert.ok(s.bossMaxHp >= 30 * 150, "Obelisk has very high HP (~150x player ATK)");
+    const s = startTrial({ maxHp: 2000, attack: 30, defense: 10 }, "manual", [], 8888, 1, "monolith", { turnLimit: 18 });
+    assert.ok(s.bossMaxHp >= 30 * 150, "Monolith has very high HP (~150x player ATK)");
     assert.equal(s.bossVariant?.turnLimit, 18);
 
     enterArena(s);
     walkToBossAdjacent(s);
 
-    // Hit the Obelisk and observe periodic shots (every 3 turns) and special pulse (every 8 turns)
+    // Hit the Monolith and observe periodic shots (every 3 turns) and special pulse (every 8 turns)
     let sawShot = false;
     let sawSpecial = false;
     while (s.status === "active") {
       const res = trialStep(s, 0, 1);
-      if (s.steps % OBELISK_SHOT_INTERVAL === 0 || s.steps % OBELISK_SPECIAL_INTERVAL === 0) {
+      if (s.steps % MONOLITH_SHOT_INTERVAL === 0 || s.steps % MONOLITH_SPECIAL_INTERVAL === 0) {
         assert.equal(res.fired, true);
       }
       if (s.bossVariant?.lastRound?.shots.some((sh) => !sh.special)) sawShot = true;
       if (s.bossVariant?.lastRound?.shots.some((sh) => sh.special)) sawSpecial = true;
     }
-    assert.equal(sawShot, true, "Obelisk fires periodic shots");
-    assert.equal(sawSpecial, true, "Obelisk fires periodic special attacks");
+    assert.equal(sawShot, true, "Monolith fires periodic shots");
+    assert.equal(sawSpecial, true, "Monolith fires periodic special attacks");
     assert.equal(s.status, "lost");
     assert.equal(s.bossVariant?.outOfTurns, true, "Encounter ends when turns run out");
     assert.equal(s.steps, 18);
@@ -175,11 +175,11 @@ describe("Boss Fights / Trials adjustments (Magic Tower & Obelisk)", () => {
     // Save damage inflicted and start the next trial run
     const save = { trialAccess: defaultTrialAccess() };
     assert.equal(saveTrialDamage(save, s), true);
-    assert.equal(save.trialAccess.progress.obelisk?.savedBoss?.damage, Math.round(s.bossMaxHp - s.bossHp));
+    assert.equal(save.trialAccess.progress.monolith?.savedBoss?.damage, Math.round(s.bossMaxHp - s.bossHp));
 
     // Round-trip trialAccess decoding preserves savedBoss
     const decodedAccess = decodeTrialAccess(JSON.parse(JSON.stringify(save.trialAccess)));
-    assert.deepEqual(decodedAccess.progress.obelisk?.savedBoss, save.trialAccess.progress.obelisk?.savedBoss);
+    assert.deepEqual(decodedAccess.progress.monolith?.savedBoss, save.trialAccess.progress.monolith?.savedBoss);
 
     // Next trial run resumes from the saved damage while tracking this run's own damage & DPT from 0
     const s2 = startTrial(
@@ -188,10 +188,10 @@ describe("Boss Fights / Trials adjustments (Magic Tower & Obelisk)", () => {
       [],
       9999,
       1,
-      "obelisk",
-      { turnLimit: 20, savedBoss: decodedAccess.progress.obelisk?.savedBoss },
+      "monolith",
+      { turnLimit: 20, savedBoss: decodedAccess.progress.monolith?.savedBoss },
     );
-    assert.equal(s2.bossHp, s2.bossMaxHp - save.trialAccess.progress.obelisk!.savedBoss!.damage);
+    assert.equal(s2.bossHp, s2.bossMaxHp - save.trialAccess.progress.monolith!.savedBoss!.damage);
     assert.equal(trialDamageThisRun(s2), 0, "Damage this run starts at 0 on the new run");
     enterArena(s2);
     walkToBossAdjacent(s2);
@@ -274,22 +274,22 @@ describe("Boss Fights / Trials adjustments (Magic Tower & Obelisk)", () => {
     assert.deepEqual(decoded, s);
   });
 
-  it("clears saved Obelisk damage upon victory", () => {
-    const s = startTrial({ maxHp: 1000, attack: 500, defense: 20 }, "manual", [], 1111, 1, "obelisk");
+  it("clears saved Monolith damage upon victory", () => {
+    const s = startTrial({ maxHp: 1000, attack: 500, defense: 20 }, "manual", [], 1111, 1, "monolith");
     enterArena(s);
     walkToBossAdjacent(s);
     trialStep(s, 0, 1);
 
     const game = new Game(defaults());
     assert.equal(saveTrialDamage(game.save, s), true);
-    assert.ok(game.save.trialAccess.progress.obelisk?.savedBoss);
+    assert.ok(game.save.trialAccess.progress.monolith?.savedBoss);
 
-    // Finish off the Obelisk
+    // Finish off the Monolith
     s.bossHp = 10;
     trialStep(s, 0, 1);
     assert.equal(s.status, "won");
     settleTrialVictory(game.save, s);
-    assert.equal(game.save.trialAccess.progress.obelisk?.savedBoss, undefined, "Saved damage is cleared when difficulty is won");
+    assert.equal(game.save.trialAccess.progress.monolith?.savedBoss, undefined, "Saved damage is cleared when difficulty is won");
   });
 });
 
@@ -320,15 +320,15 @@ it("collecting Gold funds training once and survives a save round trip", () => {
   assert.equal(decoded.bossVariant!.goldEarned,40);
 });
 
-it("Obelisk HP and knocked-out parts remain fixed after the character improves", () => {
-  const s=startTrial({maxHp:800,attack:15,defense:8},"manual",[],31415,1,"obelisk",{multiPart:true});
+it("Monolith HP and knocked-out parts remain fixed after the character improves", () => {
+  const s=startTrial({maxHp:800,attack:15,defense:8},"manual",[],31415,1,"monolith",{multiPart:true});
   const v=s.bossVariant!;s.bossHp-=100;v.parts[0].hp=0;
   const save=defaults();saveTrialDamage(save,s);
   const access=decodeTrialAccess(JSON.parse(JSON.stringify(save.trialAccess)));
-  const next=startTrial({maxHp:1600,attack:150,defense:80},"manual",[],31415,1,"obelisk",{multiPart:true,savedBoss:access.progress.obelisk!.savedBoss});
+  const next=startTrial({maxHp:1600,attack:150,defense:80},"manual",[],31415,1,"monolith",{multiPart:true,savedBoss:access.progress.monolith!.savedBoss});
   assert.equal(next.bossMaxHp,s.bossMaxHp);assert.equal(next.bossHp,s.bossHp);
   assert.equal(next.bossVariant!.parts[0].hp,0);
-  const standard=startTrial({maxHp:1600,attack:150,defense:80},"manual",[],31415,1,"obelisk",{savedBoss:access.progress.obelisk!.savedBoss});
+  const standard=startTrial({maxHp:1600,attack:150,defense:80},"manual",[],31415,1,"monolith",{savedBoss:access.progress.monolith!.savedBoss});
   saveTrialDamage(save,standard);
-  assert.equal(save.trialAccess.progress.obelisk!.savedBoss!.partDamage![v.parts[0].id],v.parts[0].maxHp);
+  assert.equal(save.trialAccess.progress.monolith!.savedBoss!.partDamage![v.parts[0].id],v.parts[0].maxHp);
 });

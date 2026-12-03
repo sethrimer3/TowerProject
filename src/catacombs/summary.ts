@@ -12,11 +12,9 @@ const titled = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** A percent as the table writes it: 0.6%, 12%. */
 const pct = (v: number) => `${snap(v).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
 
-/** The Loot Drop's effect with Loot Drop Gain's addition on both ends. */
-const lootEffect = (gain: number) => {
-  const x = (v: number) => snap(v + gain).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  return `×${x(DROPS.loot.lo)} to ×${x(DROPS.loot.hi)} Spirit from this undead`;
-};
+/** The Loot Drop's effect with Loot Drop Gain's addition. */
+const lootEffect = (gain: number) =>
+  `×${snap(DROPS.loot.amount + gain).toLocaleString("en-US", { maximumFractionDigits: 2 })} Spirit from this undead`;
 
 /** The rows of the Catacomb stats table for `c`, with `lore` Lore held:
  * the Magician's stats and level, the run, each drop's chance and what it

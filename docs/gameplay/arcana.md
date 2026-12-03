@@ -505,7 +505,7 @@ It can defeat the boss and win the trial, and its damage counts toward Damage th
 **Lifespring** works as above on what stands in the arena, each wave counting for all of it, even what arrives later; a trial pays no kills, so its Health, Gold and Lore Bonuses do nothing there, and neither does DEF Reduction.
 **Time Dilation** works as above on everything in the field: its tally for a counter or bite goes on from one of your hits to the next, a scheduled step or hop is skipped the same way, and a boss's or part's effects count down slower while it stands in the field.
 At 75% a cooldown falls by 0.25 a turn, so a beam due in 10 turns takes 40, and any part of a turn left over counts toward the next.
-A boss's Regen isn't on a cooldown, so it isn't slowed, and an Obelisk's turn limit still counts every turn.
+A boss's Regen isn't on a cooldown, so it isn't slowed, and an Monolith's turn limit still counts every turn.
 **Phantasm** works as above on what stands in the arena, its ghosts striking as each turn ends, wherever you stand then, along the arc they turned; its research counts there too (see [Phantasm research](#phantasm-research)).
 **Necrotic Frost** works as above on what stands in the arena, its research included (Necrotic Freeze stunning the boss half as long, as a Greater Boss), and an incorporeal boss's decay waits until it can be struck again.
 **Voidwell** opens on the arena's floor (with its twin, once Extra Voidwell is researched), and what stands in it takes no steps, while a Blaster Turret's bolts don't count down at all; it still answers your hits. The boss is immune.

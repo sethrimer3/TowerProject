@@ -84,7 +84,7 @@ try {
     await expect(world).toHaveAttribute("data-trial-view-room","arena");
     await page.waitForTimeout(600);
   }
-  for(const id of ["keymaster","light-elemental","obelisk"]) {
+  for(const id of ["keymaster","light-elemental","monolith"]) {
     await trial(id,0);
     const clear=await pixels();
     await trial(id,6);

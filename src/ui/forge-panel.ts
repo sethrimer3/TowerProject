@@ -9,6 +9,9 @@ import { barIcon, materialIcon } from "./equipment-icons.ts";
 
 /** Orders a held +1 adds each second. */
 const HOLD_PER_SECOND = 3;
+/** The rows top to bottom: Air and Earth first, roughly as the Equip
+ * loadout lays them out. */
+const ROW_ORDER: readonly EquipMaterialId[] = ["padding", "rivets", "whetstone", "hobnails"];
 /** How long a new bar's sparkle plays (ms). */
 const SPARKLE_MS = 500;
 
@@ -39,7 +42,7 @@ export class ForgePanel {
   html() {
     const stats = this.game.forge.stats;
     this.shownBars = { ...this.e.bars };
-    const rows = FORGE_ORES.map((m) => {
+    const rows = ROW_ORDER.filter((m) => FORGE_ORES.includes(m)).map((m) => {
       const ore = EQUIP_MATERIALS[m].name, bar = BAR_NAMES[m];
       const auto = stats.auto ? `<button class="forge-auto" data-forge-auto="${m}" aria-pressed="false" aria-label="Auto-queue ${ELEMENT_NAMES[m]}">Auto</button>` : "";
       return `<div class="forge-row ore-${m}" data-forge-row="${m}">
@@ -55,7 +58,7 @@ export class ForgePanel {
     // TODO: define the furnace upgrades' tables (queue slots, working
     // places, smelting time, ore to bar ratios, Auto-queue) and show them
     // here once the Catacombs are revealed.
-    const upgrades = catacombsOpen(this.game.save) ? "" : `<p class="hint">Unlock Catacombs to reveal</p>`;
+    const upgrades = catacombsOpen(this.game.save) ? "" : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
     return `<div class="forge-screen"><p class="hint">Smelt ore into bars. Leveling Equipment costs bars.</p>
       <h3 class="forge-head">Smelting</h3><div class="forge-rows">${rows}</div>
       <div class="forge-works" aria-label="Smelting queue"><div class="forge-queue">${slots}</div>${works}</div>

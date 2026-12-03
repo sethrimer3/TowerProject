@@ -86,16 +86,14 @@ export function drawing<T>(c: CatacombSave, which: CatacombStream, draw: (rng: (
   return out;
 }
 
-/** Rolls each undead's drops at `chances` (percent): a draw a drop, and a
- * draw for the amount of each that lands, every whole amount in its range
- * as likely. */
+/** Rolls each undead's drops at `chances` (percent): a draw a drop, each
+ * that lands at its fixed amount. */
 export function rollDrops(slots: (Slot | null)[], chances: Record<DropId, number>, rng: () => number) {
   for (const slot of slots) {
     if (!slot) continue;
     for (const d of DROP_IDS) {
       if (chances[d] <= 0 || rng() * 100 >= chances[d]) continue;
-      const { lo, hi } = DROPS[d];
-      (slot.drops ??= {})[d] = lo + Math.floor(rng() * (hi - lo + 1));
+      (slot.drops ??= {})[d] = DROPS[d].amount;
     }
   }
   return slots;

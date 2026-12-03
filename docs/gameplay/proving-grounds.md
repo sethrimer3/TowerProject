@@ -150,9 +150,9 @@ Next to the bar, **Damage this run: X** and **DPT: Y** display the total damage 
 Each boss, minion, part or mimic you strike shows its HP bar for a moment, as an enemy does in a climb.
 Damage numbers, healing, pickups and their sounds also work as they do in a climb.
 
-## Single-Round Combat, Magic Tower, and Obelisk
+## Single-Round Combat, Magic Tower, and Monolith
 
-In **Trial 3: Magic Tower** and **Trial 4: Obelisk**, attacking the boss, a boss part, or a boss minion performs **one round of combat per turn** instead of resolving the entire fight to the death in a single turn.
+In **Trial 3: Magic Tower** and **Trial 4: Monolith**, attacking the boss, a boss part, or a boss minion performs **one round of combat per turn** instead of resolving the entire fight to the death in a single turn.
 A fight animation shows the strike and counter-strike results of each round.
 Boss ATK remains constant and does not increase with each hit on you.
 In **Only with cards** or **With both**, you can click any card in your hand at any time to break off combat and target something else in the arena (such as a stat shard, potion, coin drop, minion, or boss part), then click your boss card later to resume attacking the boss.
@@ -163,21 +163,21 @@ The Magic Tower has high HP (around 30× your ATK) and no turn limit, so multipl
 It has a **Regen** stat that restores its HP every turn, meaning turns spent away from combat require dealing more total damage to finish it off.
 Each time you damage the boss, **Gold and Silver coins pop out** as loot drops, which you can use with the in-run training bar and floor stat shards to raise your stats during the encounter and surpass the boss's regeneration threshold.
 
-### Trial 4: Obelisk (Variant 2 & 2b)
+### Trial 4: Monolith (Variant 2 & 2b)
 
-The Obelisk has very high HP (requiring hundreds of turns to defeat), and you are given a fixed number of turns per run to inflict damage, starting at **100 turns** and increasing by +10 per level of the **Trial Turn Limit** research project in the Archives.
-The Obelisk fires periodic arcane shots every 3 turns and an **Arcane Pulse** special attack every 8 turns.
-The encounter ends when the Obelisk is defeated, your turns run out, or you are knocked out.
-When turns run out (or the run ends early), **all damage inflicted on the Obelisk is saved**, and your next trial run at that difficulty resumes from the boss's remaining HP.
+The Monolith has very high HP (requiring hundreds of turns to defeat), and you are given a fixed number of turns per run to inflict damage, starting at **100 turns** and increasing by +10 per level of the **Trial Turn Limit** research project in the Archives.
+The Monolith fires periodic arcane shots every 3 turns and an **Arcane Pulse** special attack every 8 turns.
+The encounter ends when the Monolith is defeated, your turns run out, or you are knocked out.
+When turns run out (or the run ends early), **all damage inflicted on the Monolith is saved**, and your next trial run at that difficulty resumes from the boss's remaining HP.
 
 ### Multi-Part Bosses (1b & 2b)
 
-In the trial details menu for Magic Tower and Obelisk, you can switch between the **Standard Boss** (`1` / `2`) and the **Multi-Part Boss** (`1b` / `2b`).
+In the trial details menu for Magic Tower and Monolith, you can switch between the **Standard Boss** (`1` / `2`) and the **Multi-Part Boss** (`1b` / `2b`).
 In the multi-part sub-variant, the boss is accompanied by three parts on the floor—**Blaster Turret** (fires periodic bolts), **Regen Conduit** (increases boss regeneration), and **Ward Crystal** (increases boss DEF and dampens your DEF)—each with its own stats.
 When you knock out a part, it stops its activity, disappears from the floor, and its HP cannot be regenerated.
 
 Collected Magic Tower Gold exchanges one for one into trial Silver for stat training; it is counted once and does not increase your permanent Gold.
-Obelisk boss and part maximum HP stay fixed between attempts at the same difficulty, so improving your character cannot revive a defeated part.
+Monolith boss and part maximum HP stay fixed between attempts at the same difficulty, so improving your character cannot revive a defeated part.
 
 ## Trial 5: Umbral Warden
 

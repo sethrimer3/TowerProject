@@ -397,7 +397,7 @@ test("out of range, or with no field, nothing is held back", () => {
   assert.equal(slowedAt(s, { x: 12, y: 3 }), 0);
 });
 
-/** The attempt's turns the hero strikes the Obelisk, standing beside it, until `n` have gone by. */
+/** The attempt's turns the hero strikes the Monolith, standing beside it, until `n` have gone by. */
 function pound(s: TrialState, n: number) {
   s.player.x = s.elemental.x;
   s.player.y = s.elemental.y - 1;
@@ -412,7 +412,7 @@ function pound(s: TrialState, n: number) {
 }
 
 test("a boss's counter skips rounds as its tally reaches a whole, across turns", () => {
-  // The turret and Obelisk's own effects aside: the Magic Tower counters and regenerates, no more.
+  // The turret and Monolith's own effects aside: the Magic Tower counters and regenerates, no more.
   const s = fielded("magic-tower", 50);
   s.bossVariant!.minions = [];
   const taken = pound(s, 6);
@@ -428,7 +428,7 @@ test("a boss's counter skips rounds as its tally reaches a whole, across turns",
   assert.ok(pound(none, 4).every((t) => t > 0));
 });
 
-test("the Obelisk's shots come slower in the field, the turn limit doesn't", () => {
+test("the Monolith's shots come slower in the field, the turn limit doesn't", () => {
   const shotsOf = (s: TrialState, n: number) => {
     s.player.x = 10;
     s.player.y = 8;
@@ -440,10 +440,10 @@ test("the Obelisk's shots come slower in the field, the turn limit doesn't", () 
     }
     return count;
   };
-  const plain = shotsOf(fielded("obelisk", 0, 0), 24), slowed = shotsOf(fielded("obelisk", 75), 24);
+  const plain = shotsOf(fielded("monolith", 0, 0), 24), slowed = shotsOf(fielded("monolith", 75), 24);
   assert.equal(plain, 10, "8s and 3s of 24");
   assert.equal(slowed, 2, "a quarter as fast: 6 turns' worth");
-  const s = fielded("obelisk", 75);
+  const s = fielded("monolith", 75);
   shotsOf(s, 24);
   assert.equal(s.steps, 24);
 });

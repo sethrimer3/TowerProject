@@ -23,7 +23,9 @@ function decodeSlot(raw: unknown): Slot | null | undefined {
   const slot: Slot = { id: raw.id, strength: raw.strength, mhp: raw.mhp };
   if (isRecord(raw.drops)) {
     const drops: Partial<Record<DropId, number>> = {};
-    for (const d of DROP_IDS) if (wholeIn(raw.drops[d], DROPS[d].lo, DROPS[d].hi)) drops[d] = raw.drops[d];
+    // A Drop's amount is fixed, so a saved one (even an older save's rolled
+    // amount) pays the current amount.
+    for (const d of DROP_IDS) if (finite(raw.drops[d], MOST) && raw.drops[d] > 0) drops[d] = DROPS[d].amount;
     if (Object.keys(drops).length) slot.drops = drops;
   }
   if (raw.mark === "crosshair" || raw.mark === "gold") slot.mark = raw.mark;

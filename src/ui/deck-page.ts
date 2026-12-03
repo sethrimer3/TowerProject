@@ -279,7 +279,7 @@ export class DeckPage {
   /** The Rubies held, over the Deck section: what cards ascend with. */
   private rubiesHtml() {
     const rubies = this.ctx.game.save.rubies;
-    return `<p class="deck-rubies" title="Rubies: ${rubies.toLocaleString("en-US")}, spent ascending cards">${rubyIcon()}<b>${heldAmount(this.ctx.game, rubies)}</b><small>Rubies</small></p>`;
+    return `<p class="deck-rubies" title="Rubies: ${rubies.toLocaleString("en-US")}, spent ascending cards">${rubyIcon()}<b>${heldAmount(this.ctx.game, rubies)}</b></p>`;
   }
 
   /** The draw buttons over the Badges box, which lists each badge

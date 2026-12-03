@@ -16,7 +16,8 @@ export function decodeTrialAccess(raw: unknown): TrialAccess {
   }
   if(wholeIn(raw.points,0,1e9))access.points=raw.points;
   if(isRecord(raw.progress))for(const id of TRIAL_IDS) {
-    const p=raw.progress[id];if(!isRecord(p))continue;
+    // TODO: drop the "obelisk" fallback once saves from before the Monolith rename are gone.
+    const p=raw.progress[id]??(id==="monolith"?raw.progress.obelisk:undefined);if(!isRecord(p))continue;
     const claimed=Array.isArray(p.claimed)?[...new Set<number>(p.claimed.filter((n:unknown)=>wholeIn(n,1,MAX_TRIAL_LEVEL)))].sort((a,b)=>a-b):[];
     const cleared=Math.max(wholeIn(p.cleared,0,MAX_TRIAL_LEVEL)?p.cleared:0,claimed.at(-1)??0);
     const entry: TrialProgress = {cleared,claimed};

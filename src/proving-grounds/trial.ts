@@ -4,7 +4,7 @@ export { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, aren
 import { newKeymaster, keymasterStep, enterKeymaster, keymasterDoorAt, decodeKeymaster, migrateKeymasterLayout, type KeymasterState } from "./keymaster.ts";
 import { newUmbral, enterUmbral, umbralStep, umbralHp, decodeUmbral, type UmbralState } from "./umbral.ts";
 import { newBossVariant, enterBossVariant, bossVariantStep, decodeBossVariant, type BossVariantState } from "./boss-variants.ts";
-export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, bossMinionAt, floorPickupAt, OBELISK_DEFAULT_TURNS, OBELISK_SHOT_INTERVAL, OBELISK_SPECIAL_INTERVAL, type BossVariantState, type BossPart, type BossMinion, type FloorPickup, type CombatRound } from "./boss-variants.ts";
+export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, bossMinionAt, floorPickupAt, MONOLITH_DEFAULT_TURNS, MONOLITH_SHOT_INTERVAL, MONOLITH_SPECIAL_INTERVAL, type BossVariantState, type BossPart, type BossMinion, type FloorPickup, type CombatRound } from "./boss-variants.ts";
 import { TRAINING, type TrainingId } from "../progression/training.ts";
 import type { Player } from "../entities.ts";
 import { decodeTrialArcana, noteStrike, trialArcanaTurn } from "./trial-arcana.ts";
@@ -82,7 +82,7 @@ export function startTrial(
   options: { multiPart?: boolean; turnLimit?: number; savedBoss?: SavedBossProgress } = {},
 ): TrialState {
   if(!wholeIn(level,1,MAX_TRIAL_LEVEL))throw new RangeError("Invalid trial level");
-  const isVariant = trialId === "magic-tower" || trialId === "obelisk";
+  const isVariant = trialId === "magic-tower" || trialId === "monolith";
   const variantInit = isVariant ? newBossVariant(trialId, player, level, options) : null;
   const bossMaxHp = variantInit ? variantInit.bossMaxHp : trialId === "umbral-warden" ? umbralHp(player.attack, level) : Math.ceil(Math.max(240, player.attack * 24)*bossHpFactor(level));
   const bossHp = variantInit ? variantInit.bossHp : bossMaxHp;
@@ -224,13 +224,15 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   if (raw.version === undefined) return startTrial({maxHp:p.maxHp,attack:p.attack,defense:p.defense});
   const level=raw.level===undefined?1:raw.level;
   if(!wholeIn(level,1,MAX_TRIAL_LEVEL))return;
+  // TODO: remove once saves from before the Obelisk became the Monolith are gone.
+  if(raw.trialId==="obelisk"){raw.trialId="monolith";if(isRecord(raw.bossVariant) && raw.bossVariant.variant==="obelisk")raw.bossVariant.variant="monolith";}
   const trialId=raw.trialId??FIRST_TRIAL;
   if(typeof trialId!=="string" || !Object.hasOwn(TRIALS,trialId))return;
   // Time Dilation's field moves the boss's effects off the turns they fall on otherwise.
   const held=!!decodeTrialArcana(raw.arcana)?.lag?.boss;
   const keymaster=trialId==="keymaster"?decodeKeymaster(raw.keymaster,raw):undefined;
   if(trialId==="keymaster" && !keymaster)return;
-  const isVariant=trialId==="magic-tower" || trialId==="obelisk";
+  const isVariant=trialId==="magic-tower" || trialId==="monolith";
   const bossVariant=isVariant?decodeBossVariant(raw.bossVariant,raw):undefined;
   if(isVariant && !bossVariant)return;
   const umbral=trialId==="umbral-warden"?decodeUmbral(raw.umbral,raw):undefined;
@@ -269,7 +271,7 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     || (raw.mode === "manual" && (raw.hand.length > 0 || raw.playing))
     || !(floorAt(raw.room,p.x,p.y,layoutTrial) || (keymaster && raw.room==="arena" && keymasterDoorAt(p.x,p.y)>=0 && keymaster.doors.some(d=>d.door===keymasterDoorAt(p.x,p.y)))) || (raw.room === "arena" && !elemental.incorporeal && same(position,elemental))
     || (raw.status === "active" && (p.hp === 0 || raw.bossHp === 0))
-    || (raw.status === "won" && raw.bossHp !== 0) || (raw.status === "lost" && p.hp !== 0 && !(bossVariant?.variant === "obelisk" && bossVariant.outOfTurns))
+    || (raw.status === "won" && raw.bossHp !== 0) || (raw.status === "lost" && p.hp !== 0 && !(bossVariant?.variant === "monolith" && bossVariant.outOfTurns))
     || (raw.status !== "active" && raw.playing)) return;
   let displayHand: CardId[] | undefined;
   if(raw.displayHand!==undefined) {

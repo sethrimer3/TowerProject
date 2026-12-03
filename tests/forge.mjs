@@ -60,7 +60,7 @@ try {
   assert.ok(held>=4&&held<=6,`a held +1 queued ${held - 1} more`);
   await page.waitForTimeout(500);
   assert.equal(Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]),held,"letting go stops it");
-  await expect(page.locator(".forge-upgrades")).toContainText("Unlock Catacombs to reveal");
+  await expect(page.locator(".forge-upgrades")).toContainText("Visit the Catacombs to unlock upgrades");
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no sideways scroll at ${width}`);

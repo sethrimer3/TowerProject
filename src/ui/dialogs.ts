@@ -47,7 +47,7 @@ export const helpButton = (about: string, id = "tree-help") =>
  * the ? beside its heading. */
 export function showHelp(ctx: AppContext, eyebrow: string, title: string, body: string) {
   const modal = ctx.modal;
-  modal.innerHTML = `<small>${eyebrow}</small><h2>${title}</h2>${body}<div class="dialog-actions"><button id="tree-help-ok">Got it</button></div>`;
+  modal.innerHTML = `${eyebrow ? `<small>${eyebrow}</small>` : ""}<h2>${title}</h2>${body}<div class="dialog-actions"><button id="tree-help-ok">Got it</button></div>`;
   modal.showModal();
   el("tree-help-ok").onclick = () => modal.close();
 }

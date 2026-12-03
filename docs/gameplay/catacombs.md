@@ -50,9 +50,9 @@ The ≡ button lists every Catacomb stat in one table, with each Drop's chance a
 Forge and Academy open in later updates.
 
 **Drops.** As a hall is made, each undead may roll Drops, shown as native crystal, pouch, boot or heart marks beside it, and beating it pays them all.
-An MXP Drop (purple) gives ×3 to ×5 MXP from that undead, and a Loot Drop (green) ×2 to ×5 Spirit.
-A Speed Drop (yellow) gives 10 to 110 attacks at double speed, which add up and are kept when you fall.
-An MHP Drop (red) gives back 30 to 100 MHP, never past your maximum.
+An MXP Drop (purple) gives ×3 MXP from that undead, and a Loot Drop (green) ×2 Spirit, plus any Loot Drop Gain.
+A Speed Drop (yellow) gives 10 attacks at double speed, which add up and are kept when you fall.
+An MHP Drop (red) gives back 30 MHP, never past your maximum.
 Every Drop's chance starts at 0% and grows with Skills.
 
 **Crosshairs and potions.** While you watch, you can tap the hall for a little extra.

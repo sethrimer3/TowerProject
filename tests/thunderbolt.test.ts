@@ -265,9 +265,9 @@ test("a bolt that fells the boss wins the attempt", () => {
 });
 
 test("bolts strike a variant's boss, parts and minions, counting toward its damage; its parts knock out", () => {
-  const { session, state } = trial("obelisk", { thunderbolt: [0, 15, 0] }, { multiPart: true });
+  const { session, state } = trial("monolith", { thunderbolt: [0, 15, 0] }, { multiPart: true });
   const v = state.bossVariant!;
-  v.minions.push({ id: 90, name: "Obelisk Sentry", x: 5, y: 5, hp: 1, maxHp: 1, attack: 1, defense: 0 });
+  v.minions.push({ id: 90, name: "Monolith Sentry", x: 5, y: 5, hp: 1, maxHp: 1, attack: 1, defense: 0 });
   v.spawned = 90;
   v.parts[0]!.hp = 1;
   state.arcana!.run.timers.thunderbolt = 1;

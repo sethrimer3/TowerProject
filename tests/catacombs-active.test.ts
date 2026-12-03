@@ -64,26 +64,23 @@ test("the Spirit upgrades' stats: MHP, MAtk, Pierce, MXP Gain, MCrits, Max MHP a
   assert.equal(l.spirit.common, 2.6);
 });
 
-test("drops roll as a hall is made, each amount whole within its range, and none at 0%", () => {
+test("drops roll as a hall is made, each at its fixed amount, and none at 0%", () => {
   const c = fresh();
   c.points.fortune = 25;
   c.mxp = mxpForLevel(30);
-  const seen = { mxp: new Set<number>(), loot: new Set<number>(), speed: new Set<number>(), mhp: new Set<number>() };
   let rolled = 0;
   for (let hall = 2; hall < 400; hall++) {
     for (const s of enterHall(c, hall, 1000).slots) {
       if (!s?.drops) continue;
       for (const [d, v] of Object.entries(s.drops) as [keyof typeof DROPS, number][]) {
-        assert.ok(Number.isInteger(v) && v >= DROPS[d].lo && v <= DROPS[d].hi, `${d} ${v}`);
-        seen[d].add(v);
+        assert.equal(v, DROPS[d].amount, d);
         rolled++;
       }
     }
   }
   assert.ok(rolled > 20, `rolled ${rolled}`);
-  assert.deepEqual([...seen.mxp].sort(), [3, 4, 5]);
   assert.equal(rollDrops([slot("wisp")], { mxp: 0, loot: 0, speed: 0, mhp: 0 }, () => { throw new Error("no draw at 0%"); })[0]!.drops, undefined);
-  assert.deepEqual(rollDrops([slot("wisp")], { mxp: 100, loot: 0, speed: 0, mhp: 100 }, () => 0.999)[0]!.drops, { mxp: 5, mhp: 100 });
+  assert.deepEqual(rollDrops([slot("wisp")], { mxp: 100, loot: 0, speed: 0, mhp: 100 }, () => 0.999)[0]!.drops, { mxp: 3, mhp: 30 });
 });
 
 test("a beaten undead pays its drops: MXP and Spirit factors, attacks at double speed, MHP up to the maximum", () => {
@@ -346,7 +343,7 @@ test("Spirit Potion's and Zap's lessons wait once unlocked, one at a time, until
 
 test("decoding keeps the drops, marks, potions, abilities, buffs and upgrades, and drops what doesn't fit", () => {
   const c = fresh();
-  c.run!.slots[0] = { ...slot("wisp"), drops: { mxp: 4, speed: 77 }, mark: "gold" };
+  c.run!.slots[0] = { ...slot("wisp"), drops: { mxp: 3, speed: 10 }, mark: "gold" };
   c.run!.potions = [[1, 7], [15, 9]];
   c.speed = 12;
   c.upgrades = { ...noUpgrades(), unlock: 2, matk: 7, loot: 3 };
@@ -363,7 +360,7 @@ test("decoding keeps the drops, marks, potions, abilities, buffs and upgrades, a
   bad.upgrades = { unlock: 6, matk: 7, loot: 11 };
   bad.abilities.rush.cooldown = 500;
   const d = decodeCatacombs(bad);
-  assert.deepEqual(d.run!.slots[0]!.drops, { speed: 77 });
+  assert.deepEqual(d.run!.slots[0]!.drops, { mxp: 3, speed: 10 });
   assert.equal(d.run!.slots[0]!.mark, undefined);
   assert.deepEqual(d.run!.potions, [[1, 7]]);
   assert.deepEqual(d.upgrades, { ...noUpgrades(), matk: 7 });

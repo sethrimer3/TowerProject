@@ -128,8 +128,8 @@
       "height": 24,
       "batch": "trial-actors"
     },
-    "trial-dread-obelisk": {
-      "file": "trial-dread-obelisk.png",
+    "trial-dread-monolith": {
+      "file": "trial-dread-monolith.png",
       "width": 24,
       "height": 24,
       "batch": "trial-actors"
@@ -140,8 +140,8 @@
       "height": 24,
       "batch": "trial-actors"
     },
-    "trial-obelisk-sentry": {
-      "file": "trial-obelisk-sentry.png",
+    "trial-monolith-sentry": {
+      "file": "trial-monolith-sentry.png",
       "width": 24,
       "height": 24,
       "batch": "trial-actors"
@@ -254,14 +254,14 @@
       "height": 24,
       "batch": "spell-effects"
     },
-    "fx-obelisk-shot": {
-      "file": "fx-obelisk-shot.png",
+    "fx-monolith-shot": {
+      "file": "fx-monolith-shot.png",
       "width": 24,
       "height": 24,
       "batch": "spell-effects"
     },
-    "fx-obelisk-pulse": {
-      "file": "fx-obelisk-pulse.png",
+    "fx-monolith-pulse": {
+      "file": "fx-monolith-pulse.png",
       "width": 24,
       "height": 24,
       "batch": "spell-effects"

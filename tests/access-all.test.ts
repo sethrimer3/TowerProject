@@ -120,9 +120,9 @@ test("a preview trial records no clear, points or damage", () => {
   const g = forest();
   const won = { ...startTrial({ maxHp: 100, attack: 10, defense: 0 }, "manual", [], 7, 1, "light-elemental"), status: "won" as const, bossHp: 0, preview: true as const };
   assert.deepEqual(settleTrialVictory(g.save, won), { changed: false, points: 0 });
-  const obelisk = { ...startTrial({ maxHp: 100, attack: 10, defense: 0 }, "manual", [], 7, 1, "obelisk"), preview: true as const };
-  obelisk.bossHp = obelisk.bossMaxHp - 5;
-  assert.equal(saveTrialDamage(g.save, obelisk), false);
+  const monolith = { ...startTrial({ maxHp: 100, attack: 10, defense: 0 }, "manual", [], 7, 1, "monolith"), preview: true as const };
+  monolith.bossHp = monolith.bossMaxHp - 5;
+  assert.equal(saveTrialDamage(g.save, monolith), false);
   assert.deepEqual(g.save.trialAccess, defaults().trialAccess);
 });
 

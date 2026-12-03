@@ -37,7 +37,7 @@ const MAGIC_TOWER_BOSS = [
   "........................",
 ] as const;
 
-const OBELISK_BOSS = [
+const MONOLITH_BOSS = [
   "...........rr...........",
   "..........rwwr..........",
   ".........rwwwwr.........",
@@ -103,7 +103,7 @@ const MINION_SPRITE = [
 ] as const;
 
 const TOWER_PALETTE = { d: "#1c2434", b: "#32496d", g: "#8a6d3b", h: "#e2c074", c: "#54d2ff", w: "#e8fbff" };
-const OBELISK_PALETTE = { d: "#1a1423", g: "#6a4c7d", h: "#c49ce0", r: "#e84868", w: "#ffd4e2" };
+const MONOLITH_PALETTE = { d: "#1a1423", g: "#6a4c7d", h: "#c49ce0", r: "#e84868", w: "#ffd4e2" };
 
 export function drawMagicTowerBoss(c: CanvasRenderingContext2D, now = 0, reduceMotion = true) {
   c.save();
@@ -112,10 +112,10 @@ export function drawMagicTowerBoss(c: CanvasRenderingContext2D, now = 0, reduceM
   c.restore();
 }
 
-export function drawObeliskBoss(c: CanvasRenderingContext2D, now = 0, reduceMotion = true) {
+export function drawMonolithBoss(c: CanvasRenderingContext2D, now = 0, reduceMotion = true) {
   c.save();
   if (!reduceMotion) c.translate(0, Math.round(Math.sin(now / 680)));
-  sprite(c, OBELISK_BOSS, OBELISK_PALETTE, 1, 12, 12);
+  sprite(c, MONOLITH_BOSS, MONOLITH_PALETTE, 1, 12, 12);
   c.restore();
 }
 
@@ -162,7 +162,7 @@ export function drawCombatRoundOverlay(
     drawCoin(c, coin.kind === "gold" ? "gold" : "silver", cx, cy);
   }
 
-  // 2. Ranged shots & special pulse waves (Obelisk / Turret).
+  // 2. Ranged shots & special pulse waves (Monolith / Turret).
   for (const shot of round.shots) {
     const x0 = px(shot.from.x) + 12;
     const y0 = py(shot.from.y) + 12;

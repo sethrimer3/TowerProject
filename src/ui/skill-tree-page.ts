@@ -97,7 +97,7 @@ export class SkillTreePage {
     const game = this.ctx.game;
     return TREES.filter(t => this.shown(t.id)).map(t => {
       const priced = t.id === "inspiration" || t.id === "breakthrough";
-      return `<button data-tree="${t.id}" aria-pressed="${t.id === this.tree}"${priced && this.tree !== t.id && game.notices.waiting(t.id as "inspiration" | "breakthrough") ? ` class="notify"` : ""}><span class="skill-tree-tab-icon">${uiSprite(TREE_ICONS[t.id] ?? "tower")}</span><span class="skill-tree-tab-label"><span class="skill-tree-tab-name">${t.name}</span></span></button>`;
+      return `<button data-tree="${t.id}" aria-pressed="${t.id === this.tree}"${priced && this.tree !== t.id && game.notices.waiting(t.id as "inspiration" | "breakthrough") ? ` class="notify"` : ""}><span>${uiSprite(TREE_ICONS[t.id] ?? "tower")}</span>${t.name}</button>`;
     }).join("");
   }
 
@@ -151,7 +151,7 @@ export class SkillTreePage {
   /** How the tree's currency is earned. */
   private showHelp(tree: "inspiration" | "breakthrough") {
     const help = currencyHelp(this.ctx.game.save, tree);
-    showHelp(this.ctx, "UPGRADES", help.title, help.body);
+    showHelp(this.ctx, "", help.title, help.body);
   }
 
   /** Why a tree can't be bought from yet, if it can't. */

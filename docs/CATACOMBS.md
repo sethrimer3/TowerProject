@@ -74,7 +74,7 @@ The designer's Spirit upgrades and level table settled these:
 37. **The MXP curve** follows the designer's table's 1.2 growth from a base of 240 (the table's 12, ×20), multiplied out in order. No level cap is set.
 38. **Spirit Potion and Zap** are unlocks, not abilities: they take no ability slot or cooldown, and before them no potion or crosshair appears, nor does either stream draw.
 39. **Stacking.** The Spirit upgrades' flat amounts, chances, Armor Penetration and MCrit damage add to the Skills' (MCrit damage onto the MCrit factor as Might's does); MXP Gain is a different kind of bonus from Focus's, so the two multiply.
-40. **Loot Drop Gain** adds 0.3 a level to a Loot Drop's factor as it pays (×2 to ×5 becomes ×2.3 to ×5.3); the rolled amount saved with the hall is unchanged.
+40. **Loot Drop Gain** adds 0.3 a level to a Loot Drop's factor as it pays (×2 becomes ×2.3); the amount saved with the hall is unchanged.
 41. **MXP Gain's level 7** is 296 Uncommon Spirit as given, though the series would give 299.
 42. **Hall gates** go by the deepest hall reached in any Catacomb (`maxHall`, the largest of `best`), so changing Catacomb never shuts one; they gate buying, not levels already bought.
 43. **Spell Surge's upgrade** adds 2 percentage points to Spell Surge's own MAtk (×1.2 to ×1.22) and MCrit damage (+1 to +1.02 on the factor) a level, and takes a turn off its 60-turn cooldown; it changes nothing else. Its prices follow 600 × 1.2^(level − 1): the table's levels 4 to 15 (10,368 … 77,035) were a digit long.
@@ -304,14 +304,14 @@ Divination and Corruption, opened by Ascension, and upgrades raising a skill's e
 
 ## Drops
 
-As a hall is made, each undead rolls each Drop at the Magician's chance (`rollDrops`, the `drops` stream), and the amount of each that lands, every whole number in its range as likely; an icon (a coloured pip) shows each on the undead, and beating it pays them all (`defeat` in `combat.ts`).
+As a hall is made, each undead rolls each Drop at the Magician's chance (`rollDrops`, the `drops` stream), each that lands at its fixed amount (only upgrades raise it, never a roll); an icon (a coloured pip) shows each on the undead, and beating it pays them all (`defeat` in `combat.ts`).
 
 | Drop | Effect |
 |---|---|
-| MXP Drop | ×3 to ×5 MXP from this undead |
-| Loot Drop | ×2 to ×5 Spirit from this undead |
-| Speed Drop | +10 to +110 attacks at ×2 attack speed (they stack, and are kept through a fall) |
-| MHP Drop | +30 to +100 MHP (never past the maximum) |
+| MXP Drop | ×3 MXP from this undead |
+| Loot Drop | ×2 Spirit from this undead (plus Loot Drop Gain) |
+| Speed Drop | +10 attacks at ×2 attack speed (they stack, and are kept through a fall) |
+| MHP Drop | +30 MHP (never past the maximum) |
 
 The stats table lists each Drop's chance and effect.
 

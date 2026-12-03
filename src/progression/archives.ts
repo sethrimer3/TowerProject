@@ -307,7 +307,7 @@ export const RESEARCH_TARGETS = {
   wispCooldown: { name: "Cooldown", base: 0, shown: fewerTurns },
   /** Badges each card can hold. */
   badgeSlots: { name: "Badge Slots", base: 1, shown: count },
-  /** Turns allowed per Obelisk boss trial run before the encounter ends. */
+  /** Turns allowed per Monolith boss trial run before the encounter ends. */
   trialTurns: { name: "Trial Turns", base: 100, shown: count },
 } as const;
 export type ResearchTarget = keyof typeof RESEARCH_TARGETS;
@@ -1709,7 +1709,7 @@ export const RESEARCH = {
   },
   trialTurns: {
     name: "Trial Turns",
-    description: "Get more turns to inflict damage on the boss in the Obelisk trial.",
+    description: "Get more turns to inflict damage on the boss in the Monolith trial.",
     categories: ["special"],
     requires: [{ upgrade: "archives" }, { playerLevel: 10 }],
     levels: countLevels("trialTurns", 20, 10),

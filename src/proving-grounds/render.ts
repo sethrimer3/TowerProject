@@ -11,7 +11,7 @@ import { ARENA_CRATES, ARENA_POTIONS, ARENA_TORCHES, beamCount, beamDirections, 
 
 import {drawKeymaster,drawKeymasterTransit,drawMimic,drawDoorSpirits} from "./keymaster-art.ts";
 import {KEYMASTER_DOORS,DOOR_FLIGHT_MS} from "./keymaster.ts";
-import {drawMagicTowerBoss,drawObeliskBoss,drawBossPart,drawBossMinion,drawCombatRoundOverlay,drawCoin} from "./boss-variants-art.ts";
+import {drawMagicTowerBoss,drawMonolithBoss,drawBossPart,drawBossMinion,drawCombatRoundOverlay,drawCoin} from "./boss-variants-art.ts";
 import {activeBossParts} from "./boss-variants.ts";
 import { drawLightElemental, drawElementalTransit, TELEPORT_MS } from "./elemental-art.ts";
 export { drawLightElemental } from "./elemental-art.ts";
@@ -262,7 +262,7 @@ export class TrialRenderer {
           c.save(); c.globalAlpha=transit<1?(transit-.78)/.22:1;
           if(s.keymaster)drawKeymaster(c,now,reduceMotion,boss.incorporeal);
           else if(s.trialId==="magic-tower")drawMagicTowerBoss(c,now,reduceMotion);
-          else if(s.trialId==="obelisk")drawObeliskBoss(c,now,reduceMotion);
+          else if(s.trialId==="monolith")drawMonolithBoss(c,now,reduceMotion);
           else drawLightElemental(c,boss.incorporeal,now,reduceMotion);
           c.restore();
         });

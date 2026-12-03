@@ -23,10 +23,10 @@ export function settleTrialVictory(save:Save,state:TrialState) {
   return {changed:true,points};
 }
 
-/** Saves the damage inflicted on the Obelisk (and any parts) when a run ends
+/** Saves the damage inflicted on the Monolith (and any parts) when a run ends
  * before defeating the boss, so the next trial run resumes from that HP. */
 export function saveTrialDamage(save:Pick<Save,"trialAccess">,state:TrialState) {
-  if(state.trialId!=="obelisk" || state.bossHp<=0 || state.preview)return false;
+  if(state.trialId!=="monolith" || state.bossHp<=0 || state.preview)return false;
   const damage=Math.max(0,Math.round(state.bossMaxHp-state.bossHp));
   const previous=save.trialAccess.progress[state.trialId]?.savedBoss;
   const partDamage: Record<string, number> = previous?.level===state.level ? {...previous.partDamage} : {};

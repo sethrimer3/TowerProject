@@ -177,9 +177,9 @@ function trial(trialId: TrialState["trialId"], research: Record<string, number>,
 const wait = (s: TrialState) => assert.ok(trialStep(s, 0, 0).changed);
 
 test("in a trial, Voidwell Damage strikes the boss's minions and parts, mimics and slimes in the vortex, never the boss", () => {
-  const { state } = trial("obelisk", { voidwellDamage: 10 });
+  const { state } = trial("monolith", { voidwellDamage: 10 });
   const v = state.bossVariant!;
-  v.minions.push({ id: 90, name: "Obelisk Sentry", x: 5, y: 5, hp: 120, maxHp: 120, attack: 1, defense: 50 }, { id: 91, name: "Obelisk Sentry", x: 20, y: 12, hp: 120, maxHp: 120, attack: 1, defense: 0 });
+  v.minions.push({ id: 90, name: "Monolith Sentry", x: 5, y: 5, hp: 120, maxHp: 120, attack: 1, defense: 50 }, { id: 91, name: "Monolith Sentry", x: 20, y: 12, hp: 120, maxHp: 120, attack: 1, defense: 0 });
   v.spawned = 91;
   state.arcana!.voidwell!.vortex = { x: 5, y: 5, left: 50, twin: { x: ELEMENTAL.x, y: ELEMENTAL.y } };
   const boss = state.bossHp;
