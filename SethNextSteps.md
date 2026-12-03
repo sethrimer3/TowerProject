@@ -29,8 +29,7 @@ An enemy with one of these attributes does not have to change sprite. These are 
 
 ## Catacomb ingot stamps
 
-- [ ] Stamp each Catacomb ingot icon (the single bars, `catacomb-ingot-*.png` and `catacomb-ingot-ui-*.png`) with an oval indent on its top showing its rank: Roman numeral I, II and III, then a star, for copper, iron, steel and nickel in that order.
-  **Ask Seth first:** the game's first ingot is Brass, not copper. Confirm that "copper" means Brass (Brass I, Iron II, Steel III, Nickel star), or whether Brass should become Copper.
+- [ ] Stamp each Catacomb ingot icon (the single bars, `catacomb-ingot-*.png` and `catacomb-ingot-ui-*.png`) with an oval indent on its top showing its rank: Brass I, Iron II, Steel III and Nickel a star.
 
 ## Equipment Forge art
 
