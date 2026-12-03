@@ -2,6 +2,7 @@ import { tileTransform, type FrameContext } from "../render-frame.ts";
 import { drawKit } from "../../sprites/kit.ts";
 import { COMBAT_MARKS } from "../../sprites/combat.ts";
 import { boardFont } from "../../sprites/font.ts";
+import { drawStatusOutline } from "../../sprites/status-outline.ts";
 
 /** How long the droplet shown as venom reaches the hero takes to fade out. */
 export const VENOM_DROP_MS = 250;
@@ -22,6 +23,7 @@ export function drawVenomDrop(f: FrameContext, venom: ShownVenom) {
   c.setTransform(tileTransform(f, f.playerX, f.playerY));
   c.globalAlpha = 1 - age / VENOM_DROP_MS;
   const x = venom.count > 1 ? 6 : 8.5, y = -5;
+  if (!f.look.battery) drawStatusOutline(c, COMBAT_MARKS.venomous, "poison", f.now, !f.look.reduceMotion, { x, y, w: 7, h: 9 });
   drawKit(c, COMBAT_MARKS.venomous, x, y, 7, 9);
   if (venom.count > 1) {
     c.font = boardFont(f.look.styledSprites, 8);

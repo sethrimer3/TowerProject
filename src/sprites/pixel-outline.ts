@@ -1,6 +1,8 @@
 import { kitImage, onSpritesLoaded } from "./kit.ts";
 
 export type OutlineKind = "gold" | "blue" | "black" | "green";
+/** An outline's three tones (upper-left light, body, lower-right shade), as RGB. */
+export type OutlinePalette = readonly (readonly [number, number, number])[];
 /** Upper-left light, body and lower-right shade, on one native-pixel rim. */
 export const OUTLINE_PALETTES = {
   gold: [[255, 234, 159], [225, 177, 64], [136, 88, 30]],
@@ -15,7 +17,7 @@ export const OUTLINE_PALETTES = {
  * so the silhouette's outer corners stay crisp, like the enemy outline.
  * Interior holes and every original sprite texel stay untouched,
  * including translucent pixels. */
-export function pixelOutline(alpha: Uint8ClampedArray, width: number, height: number, kind: OutlineKind) {
+export function pixelOutline(alpha: Uint8ClampedArray, width: number, height: number, kind: OutlineKind | OutlinePalette) {
   const w = width + 2, h = height + 2, air = new Uint8Array(w * h), queue = new Uint32Array(w * h);
   const opaque = (x: number, y: number) => x >= 1 && y >= 1 && x <= width && y <= height && alpha[(y - 1) * width + x - 1] > 0;
   let head = 0, tail = 1; air[0] = 1;
@@ -26,7 +28,7 @@ export function pixelOutline(alpha: Uint8ClampedArray, width: number, height: nu
       air[next] = 1; queue[tail++] = next;
     }
   }
-  const pixels = new Uint8ClampedArray(w * h * 4), palette = OUTLINE_PALETTES[kind];
+  const pixels = new Uint8ClampedArray(w * h * 4), palette = typeof kind === "string" ? OUTLINE_PALETTES[kind] : kind;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!air[y * w + x]) continue;
     const lit = opaque(x + 1, y) || opaque(x, y + 1);
@@ -50,12 +52,12 @@ export type OutlineSpot = { x?: number; y?: number; w?: number; h?: number; fram
  * The sprite is rasterized at the size it is drawn, so the rim is one world
  * pixel wide whatever the art's own size.
  * A missing image emits no outline; image arrival invalidates warm masks. */
-export function drawPixelOutline(c: CanvasRenderingContext2D, id: string, kind: OutlineKind, { x = 0, y = 0, w = 24, h = 24, frame }: OutlineSpot = {}) {
+export function drawPixelOutline(c: CanvasRenderingContext2D, id: string, kind: OutlineKind | OutlinePalette, { x = 0, y = 0, w = 24, h = 24, frame }: OutlineSpot = {}) {
   if (typeof document === "undefined") return false;
   const source = kitImage(id);
   if (!source) return false;
   const width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
-  const key = `${id}:${kind}:${width}x${height}:${frame ?? ""}`;
+  const key = `${id}:${typeof kind === "string" ? kind : kind.join("/")}:${width}x${height}:${frame ?? ""}`;
   let outline = cache.get(key);
   if (!outline) {
     scratch ??= document.createElement("canvas");

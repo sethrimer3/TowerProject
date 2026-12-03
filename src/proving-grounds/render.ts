@@ -339,7 +339,7 @@ export class TrialRenderer {
         ...(v ? activeBossParts(v).map(p => ({ ...p, key: `part:${p.id}` })) : []),
         ...(v?.minions ?? []).map(p => ({ ...p, key: `minion:${p.id}` })),
       ];
-      for (const p of foes) if (shocked.has(p.key)) tile(p.x, p.y, () => paintShockStatus(c, now, !!options.spriteAnimations && !reduceMotion));
+      for (const p of foes) if (shocked.has(p.key)) tile(p.x, p.y, () => paintShockStatus(c, now, !!options.spriteAnimations && !reduceMotion, !reduceMotion));
     }
     // What rises off the board, as a run's: strikes' and bites' numbers, heals and pickups.
     this.fx.draw({c,now,s:S,n:N,left,bottom,look});

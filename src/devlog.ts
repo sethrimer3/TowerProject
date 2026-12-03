@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-03", text: "Status effect icons now wear an outline in their own colour that slowly breathes light to dark, all together." },
   { date: "2026-12-03", text: "A short to-do list of next steps from the team meeting, for the developers." },
   { date: "2026-12-02", text: "The Forge now has levels: Brass Ingots add workers that smelt side by side. Smelting an order takes 600 seconds." },
   { date: "2026-12-02", text: "Salvaging Equipment gives ore again, to smelt into bars at the Forge. Clearer Inspiration and Breakthrough help." },
