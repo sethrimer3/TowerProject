@@ -24,7 +24,7 @@ import { effectText, equipmentEffects } from "../src/equipment/effects.ts";
 import { efficiency, mainEffect } from "../src/equipment/main-effect.ts";
 import { snap } from "../src/exact.ts";
 import { drawTogglesOpen, keepDrop, pull, pullOne, pullRates, rollRarity } from "../src/equipment/acquire.ts";
-import { ICON_ROWS, pieceRows } from "../src/ui/equipment-icons.ts";
+import { GLYPH_GRID, ICON_ROWS, pieceRows } from "../src/ui/equipment-icons.ts";
 import type { Enemy } from "../src/entities.ts";
 
 const open = (): EquipmentSave => ({ ...defaultEquipment(), unlocked: true });
@@ -50,10 +50,11 @@ test("nine categories share four base resources; each starting one has three Sta
   assert.equal(new Set(ITEMS.map((i) => i.name)).size, ITEMS.length, "names are unique");
 });
 
-test("each icon is a 12×12 grid", () => {
+test("each icon is a 12×12 grid, but the ores' glyphs, drawn on the PNG's own 24×24", () => {
   for (const [id, rows] of Object.entries(ICON_ROWS)) {
-    assert.equal(rows.length, 12, id);
-    for (const row of rows) assert.equal(row.length, 12, `${id}: ${row}`);
+    const n = (EQUIP_MATERIAL_IDS as readonly string[]).includes(id) ? GLYPH_GRID : 12;
+    assert.equal(rows.length, n, id);
+    for (const row of rows) assert.equal(row.length, n, `${id}: ${row}`);
   }
 });
 

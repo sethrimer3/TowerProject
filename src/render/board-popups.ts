@@ -741,10 +741,10 @@ function paintCell(c: CanvasRenderingContext2D) {
 
 /** A 12×12 pixel icon (Equipment's) filling the same 18 px square as a
  * material's sprite. */
-function paintPixels(c: CanvasRenderingContext2D, pixels: { x: number; y: number; color: string }[]) {
+function paintPixels(c: CanvasRenderingContext2D, pixels: { x: number; y: number; size: number; color: string }[]) {
   for (const px of pixels) {
     c.fillStyle = px.color;
-    c.fillRect(3 + px.x * 1.5, 3 + px.y * 1.5, 1.5, 1.5);
+    c.fillRect(3 + px.x * 1.5, 3 + px.y * 1.5, 1.5 * px.size, 1.5 * px.size);
   }
 }
 

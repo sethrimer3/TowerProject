@@ -72,7 +72,7 @@ html.ui-sprites .shell:not(#_) {
 
 html.ui-sprites:where(.legacy-borders) :is(.stats, .card, .upgrade, .shop, .theme-card, .weekly,
   .mission, .event-boost, .archivist, .research, .pull-box, .eq-loadout,
-  .equip-materials, .training-boost,
+  .training-boost,
   .tournament-standing, .tournament-tickets, .badge-box, .deck-reserve,
   .card-reveal, .badge-reveal, .skill-tree, .goals-stage,
   .training-box, label.setting, .inspect-box, .run-menu-frame, .inspection):not(#_) {
@@ -89,7 +89,7 @@ html.ui-sprites:where(.legacy-borders) :is(.stats, .card, .upgrade, .shop, .them
 
 html.ui-sprites:where(:not(.legacy-borders)) :is(.stats, .card, .upgrade, .shop, .theme-card, .weekly,
   .mission, .event-boost, .archivist, .research, .pull-box, .eq-loadout,
-  .equip-materials, .training-boost,
+  .training-boost,
   .tournament-standing, .tournament-tickets, .badge-box, .deck-reserve,
   .card-reveal, .badge-reveal, .skill-tree, .goals-stage,
   .training-box, label.setting, .inspect-box, .run-menu-frame, .inspection):not(#_) {

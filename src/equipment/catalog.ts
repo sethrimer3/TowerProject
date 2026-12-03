@@ -12,7 +12,9 @@ export type CategoryId = "weapon" | "shield" | "chestplate" | "helmet" | "gloves
 export const CATEGORY_IDS: readonly CategoryId[] = ["weapon", "shield", "chestplate", "helmet", "gloves", "boots", "cape", "belt", "amulet"];
 export const STARTER_CATEGORIES: readonly CategoryId[] = ["helmet", "shield", "chestplate", "weapon", "boots"];
 
-/** Four base resources; recipes refer to these instead of separate currencies. */
+/** Four base resources, one for each element; recipes refer to these instead
+ * of separate currencies. Players see Fire, Earth, Air and Water Ore; the ids
+ * keep the names they had before the elements. */
 export type EquipMaterialId = "whetstone" | "rivets" | "padding" | "hobnails";
 export const EQUIP_MATERIAL_IDS: readonly EquipMaterialId[] = ["padding", "rivets", "whetstone", "hobnails"];
 export type CategoryDef = { name: string; plural: string; role: string; materials: readonly EquipMaterialId[] };
@@ -30,10 +32,10 @@ export const CATEGORIES: Record<CategoryId, CategoryDef> = {
 };
 export type EquipMaterialDef = { name: string; category: CategoryId; description: string };
 export const EQUIP_MATERIALS: Record<EquipMaterialId, EquipMaterialDef> = {
-  whetstone: { name: "Whetstone", category: "weapon", description: "Hones swords and forms part of combined recipes." },
-  rivets: { name: "Iron Rivets", category: "shield", description: "Reinforces shields and forms part of combined recipes." },
-  padding: { name: "Quilted Padding", category: "helmet", description: "Lines helmets and forms part of combined recipes." },
-  hobnails: { name: "Hobnails", category: "boots", description: "Studs boots and forms part of combined recipes." },
+  whetstone: { name: "Fire Ore", category: "weapon", description: "Tempers swords and forms part of combined recipes." },
+  rivets: { name: "Earth Ore", category: "shield", description: "Strengthens shields and forms part of combined recipes." },
+  padding: { name: "Air Ore", category: "helmet", description: "Lightens helmets and forms part of combined recipes." },
+  hobnails: { name: "Water Ore", category: "boots", description: "Quickens boots and forms part of combined recipes." },
 };
 export const materialsOf = (category: CategoryId) => CATEGORIES[category].materials;
 /** Salvage returns the recipe's primary base resource. */

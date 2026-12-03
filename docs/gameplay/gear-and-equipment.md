@@ -28,7 +28,7 @@ Bombs used come back only with the next run.
 ## Equipment
 
 **Equipment** opens by claiming Tower II's floor 60 checkpoint on the Goals screen, whose dialog offers to visit the Blacksmith.
-A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen: the hero's starting slots in a plus-shaped grid (the Tower/Delve switch at its top left) over a grid of every piece owned, with List, Assemble, Craft and Acquire along the bottom, and how it all works behind the ? beside the loadout's heading.
+A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen: the hero's starting slots in a plus-shaped grid (the Tower/Delve switch at its top left) over a grid of every piece owned (Type, Rarity and Sort dropdowns and Select to its left), with List, Assemble, Craft and Acquire along the bottom, and how it all works behind the ? beside the loadout's heading.
 Initially, only Helmet (top), Shield (left), Chestplate (center), Sword (right) and Boots (bottom) are open.
 Other categories have no unlock schedule yet; existing owned categories remain open.
 The hero wears one piece in each open category; the inventory (up to 500 pieces) is shared, and the Tower's and the Delve's heroes each wear their own loadout.
@@ -43,10 +43,11 @@ Opening Equipment gives you 10 **Equipment Tickets**: each pays for one pull in 
 One of your first 10 ticket pulls is sure to bring an Epic Unique.
 The first time you open Equipment, a welcome explains tickets, the rates and pity.
 **Rates**, beside the buttons, shows each piece's chance; once you own a five-Star piece it lets you leave Uniques out of future pulls (a piece's first five-Star copy leaves it out at once), and pulls whose every Unique is left out can't be bought until you turn some back on.
-There are four equipment resources: Quilted Padding for Helmets, Iron Rivets for Shields, Whetstones for Swords, and Hobnails for Boots.
+There are four equipment resources, one ore for each element: Air Ore for Helmets, Earth Ore for Shields, Fire Ore for Swords, and Water Ore for Boots.
+Each ore's balance shows under its piece on the loadout.
 Crafting a Common Standard costs 25 of each resource in its recipe, without Gold or Gems.
 Chestplates require all four resources.
-The future corner pieces each combine their two neighbours' resources: an Amulet between the Shield and the Helmet uses Rivets and Padding.
+The future corner pieces each combine their two neighbours' resources: an Amulet between the Shield and the Helmet uses Earth Ore and Air Ore.
 A piece starts at level 0, and leveling raises only its **main effect**: Swords ATK, Shields DEF, Helmets Arcanum Damage and Boots Gold found, each a percent that starts at its rarity's base (+1% ATK at Common, +30% at Ancestral) and grows with every level.
 A Chestplate raises max HP the same way, and its efficiency also raises the other worn pieces' main effects by a smaller percent; each Star multiplies a piece's main effect by 1.04 more (×1.20 at five).
 Leveling, Refine and Improve require every input in the same recipe; leveling also costs Gold (2,000 for level 1, rising to quintillions near 300) and stops at the rarity's cap: Common 20, Uncommon 40, Rare 60, Epic 80, Legendary 120, Mythic 160, Ancestral 200, and 20 more for each Star, up to 300.

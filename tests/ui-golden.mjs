@@ -978,8 +978,8 @@ try {
     await shot("equipment.kept");
     await click("#eq-back");
     await click("#eq-close");
-    await click('[data-eq-cat="weapon"]');
-    await click('[data-eq-rar="uncommon"]');
+    await page.locator("#eq-cat").selectOption("weapon");
+    await page.locator("#eq-rar").selectOption("uncommon");
     await shot("equipment.filtered");
     await click('[data-eq-select="toggle"]');
     await click('.eq-grid [data-eq-item="e2"]');

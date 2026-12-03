@@ -98,7 +98,7 @@ An enemy Soul Reaper has marked: the hero's first strike or arrow destroys it.
 Mirror Vault's store of the damage the hero has taken, multiplied, struck back after a fight's first strike or an arrow.
 
 **Upgrade material**:
-One of four shared equipment resources: Whetstone, Iron Rivets, Quilted Padding and Hobnails, held by Supply Chests and returned by dismantling.
+One of four shared equipment resources, an ore for each element: Fire Ore, Earth Ore, Air Ore and Water Ore, held by Supply Chests and returned by dismantling.
 A piece's recipe uses one, two or all four for crafting, leveling and Refinement.
 _Avoid_: crafting material, monster part
 

@@ -172,23 +172,25 @@ const DRAWN: Record<string, string[]> = {
   ],
 };
 
+/** The ores' glyphs are drawn on the PNG's own 24×24 grid, which a clean
+ * circle needs, where every other icon doubles a 12×12 one. */
+export const GLYPH_GRID = 24;
+/** An ore's flat glyph: a ring of `color` round a solid shape of it, `inside`
+ * taking a pixel's offset from the centre; a shape reaching `GLYPH_REACH`
+ * touches the ring. */
+const GLYPH_REACH = 10.6;
+const glyph = (color: string, inside: (x: number, y: number) => boolean) =>
+  Array.from({ length: GLYPH_GRID }, (_, y) => Array.from({ length: GLYPH_GRID }, (_, x) => {
+    const dx = x + 0.5 - GLYPH_GRID / 2, dy = y + 0.5 - GLYPH_GRID / 2, d = Math.sqrt(dx * dx + dy * dy);
+    return (d > 10.3 && d <= 11.7) || inside(dx, dy) ? color : ".";
+  }).join(""));
+/** Each element's ore: Fire a diamond, Earth a disc, Air a triangle pointing
+ * up and Water a square, each inside its ring. */
 const MATERIAL_ROWS: Record<EquipMaterialId, string[]> = {
-  whetstone: [
-    "............", "............", "............", "..########..", ".#wwwwwwww#.", "#sssssssssd#",
-    "#sssssssssd#", "#dddddddddd#", ".##########.", "............", "............", "............",
-  ],
-  rivets: [
-    "............", "..##....##..", ".#ws#..#ws#.", ".#sd#..#sd#.", "..##....##..", "............",
-    ".....##.....", "....#ws#....", "....#sd#....", ".....##.....", "............", "............",
-  ],
-  padding: [
-    "............", ".##########.", ".#tlttlttl#.", ".#lltllltl#.", ".#tlttlttl#.", ".#lltllltl#.",
-    ".#tlttlttl#.", ".#lltllltl#.", ".#tlttlttl#.", ".##########.", "............", "............",
-  ],
-  hobnails: [
-    "............", ".###....###.", "#wsd#..#wsd#", ".#s#....#s#.", ".#s#....#s#.", "..#......#..",
-    "....###.....", "...#wsd#....", "....#s#.....", "....#s#.....", ".....#......", "............",
-  ],
+  whetstone: glyph("r", (x, y) => Math.abs(x) + Math.abs(y) <= GLYPH_REACH),
+  rivets: glyph("e", (x, y) => Math.sqrt(x * x + y * y) <= 7.4),
+  padding: glyph("g", (x, y) => y <= GLYPH_REACH / 2 && Math.abs(x) <= (y + GLYPH_REACH) / Math.sqrt(3)),
+  hobnails: glyph("u", (x, y) => Math.max(Math.abs(x), Math.abs(y)) <= GLYPH_REACH / Math.SQRT2),
 };
 
 /** `rows` with each letter of `map` swapped for its colour letter. */
@@ -243,15 +245,19 @@ export const pieceRows = (def: string) => ITEM_ROWS[def] ?? CATEGORY_ROWS[itemDe
 /** Only request PNGs that were exported, including category fallbacks for
  * Standard pieces that intentionally share their category's silhouette. */
 export const pieceSpriteId = (def: string) => `equip-${ITEM_ROWS[def] ? def : itemDef(def)?.category ?? "weapon"}`;
-/** Icon rows as coloured pixels on their 12×12 grid, for drawing on a canvas. */
-const pixels = (rows: string[]) => rows.flatMap((row, y) => [...row].flatMap((ch, x) => (PALETTE[ch] ? [{ x, y, color: PALETTE[ch] }] : [])));
+/** Icon rows as coloured pixels measured on the 12×12 grid, for drawing on
+ * a canvas: an ore glyph's finer pixels are each half a cell (`size`). */
+const pixels = (rows: string[]) => {
+  const size = 12 / rows.length;
+  return rows.flatMap((row, y) => [...row].flatMap((ch, x) => (PALETTE[ch] ? [{ x: x * size, y: y * size, size, color: PALETTE[ch] }] : [])));
+};
 /** A piece's icon as coloured pixels (the slag of an assemble, a boss's
  * drop rising off the board). */
 export const iconPixels = (def: string) => pixels(pieceRows(def));
 /** An upgrade material's icon as coloured pixels (a kill's materials rising
  * off the board). */
 export const materialPixels = (id: EquipMaterialId) => pixels(MATERIAL_ROWS[id]);
-/** A category's icon (the shape of its piece), for filters and empty places. */
+/** A category's icon (the shape of its piece), for Acquire's categories and empty places. */
 export const categoryIcon = (id: CategoryId, className = "equip-icon") => kitIcon(`equip-${id}`, "", className);
 /** A piece's own icon, by its definition id. */
 export const itemIcon = (def: string, className = "equip-icon") => kitIcon(pieceSpriteId(def), "", className);

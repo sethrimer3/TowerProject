@@ -28,15 +28,15 @@ Craft, level, Refine and Improve use every input in the category recipe; salvage
 
 | Category | Recipe inputs | Starting position |
 |---|---|---|
-| Helmet | Quilted Padding | Top |
-| Shield | Iron Rivets | Left |
-| Sword | Whetstone | Right |
-| Boots | Hobnails | Bottom |
-| Chestplate | Iron Rivets + Quilted Padding + Whetstone + Hobnails | Center |
-| Amulet | Iron Rivets + Quilted Padding (Shield and Helmet) | Future top left |
-| Belt | Whetstone + Quilted Padding (Sword and Helmet) | Future top right |
-| Cape | Iron Rivets + Hobnails (Shield and Boots) | Future bottom left |
-| Gloves | Whetstone + Hobnails (Sword and Boots) | Future bottom right |
+| Helmet | Air Ore | Top |
+| Shield | Earth Ore | Left |
+| Sword | Fire Ore | Right |
+| Boots | Water Ore | Bottom |
+| Chestplate | Earth Ore + Air Ore + Fire Ore + Water Ore | Center |
+| Amulet | Earth Ore + Air Ore (Shield and Helmet) | Future top left |
+| Belt | Fire Ore + Air Ore (Sword and Helmet) | Future top right |
+| Cape | Earth Ore + Water Ore (Shield and Boots) | Future bottom left |
+| Gloves | Fire Ore + Water Ore (Sword and Boots) | Future bottom right |
 
 There is no Ring: saved Rings, and loadouts wearing one, are dropped as unknown pieces.
 
@@ -44,7 +44,7 @@ The Craft view makes a Common of any of an open category's Standard pieces for 2
 Gem pulls and Equipment Chests choose only open categories; Supply Chests and mission rewards choose only the four base resources.
 Old five removed material balances split into their recipe's two inputs, preserving every unit; owned equipment, slots, levels and loadouts remain.
 
-Each category's icon (on filters and empty slots), each piece's icon (every piece its own, so pieces of a category tell apart at a glance: the first Standard piece of a starting category wears its category's, the others are recoloured from it, and the new Uniques reuse or recolour earlier drawings; their 24 × 24 PNGs sit in `public/assets/style/equip-<id>.png`), each material's icon, and the dismantle (hammer), merge (three arrows into one), level up (arrow) and lock icons are 12 × 12 pixel art drawn as inline SVG (`ui/equipment-icons.ts`).
+Each category's icon (on Acquire's categories and empty slots), each piece's icon (every piece its own, so pieces of a category tell apart at a glance: the first Standard piece of a starting category wears its category's, the others are recoloured from it, and the new Uniques reuse or recolour earlier drawings; their 24 × 24 PNGs sit in `public/assets/style/equip-<id>.png`), each ore's glyph (a flat ring round a solid shape in its element's colour, drawn on its PNG's own 24 × 24 grid: Fire a red diamond, Earth a green disc, Air a yellow triangle, Water a blue square), and the dismantle (hammer), merge (three arrows into one), level up (arrow) and lock icons are pixel art exported as PNGs (`ui/equipment-icons.ts`).
 
 ## 4. Rarity
 
@@ -251,7 +251,7 @@ The Salvage section also holds the **Auto-salvage common drops** toggle (`save.e
 
 ## 10. Inventory
 
-At most **500** pieces (`EQUIPMENT_CAPACITY`). An Equipment Chest's piece that finds the inventory full is dismantled at once into its material; a Gem pull needs room for every piece it brings. The List view shows the loadout (five starting slots in a plus: Helmet top, Shield left, Chestplate center, Sword right and Boots below; each future corner between the two it joins, empty until opened; the Tower/Delve switch at its top left; an empty slot shows only its category below) over the inventory as a grid of square tiles. It filters by category and by rarity together, sorts by rarity, level, category, newest or name, and selects several pieces at once to dismantle or (two) to compare. Each tile shows the icon on its rarity's colour, the rarity mark (with *★n* beside it for an Ancestral piece's Stars), the level, a check when the loadout shown wears it, a lock, and a star mark for a Unique; tapping it opens the piece.
+At most **500** pieces (`EQUIPMENT_CAPACITY`). An Equipment Chest's piece that finds the inventory full is dismantled at once into its material; a Gem pull needs room for every piece it brings. The List view shows the loadout (five starting slots in a plus: Helmet top, Shield left, Chestplate center, Sword right and Boots below; each future corner between the two it joins, empty until opened; the Tower/Delve switch at its top left; an empty slot shows only its category below; under each outer starting piece's name, its ore's icon and balance) over the inventory. The inventory is a column of controls (Type, Rarity and Sort dropdowns, then Select and a selection's actions) beside a grid of square tiles that scrolls on its own. It filters by category and by rarity together, sorts by rarity, level, category, newest or name, and selects several pieces at once to dismantle or (two) to compare. Each tile shows the icon on its rarity's colour, the rarity mark (with *★n* beside it for an Ancestral piece's Stars), the level, a check when the loadout shown wears it, a lock, and a star mark for a Unique; tapping it opens the piece.
 
 ## 11. Equipment Chests (Standard pieces)
 
@@ -527,10 +527,10 @@ None is built: this is the design to build them from.
 
 | Corner | Joins | Place | Materials |
 |---|---|---|---|
-| Amulet | Shield and Helmet | Top left | Iron Rivets + Quilted Padding |
-| Belt | Sword and Helmet | Top right | Whetstone + Quilted Padding |
-| Cape | Shield and Boots | Bottom left | Iron Rivets + Hobnails |
-| Gloves | Sword and Boots | Bottom right | Whetstone + Hobnails |
+| Amulet | Shield and Helmet | Top left | Earth Ore + Air Ore |
+| Belt | Sword and Helmet | Top right | Fire Ore + Air Ore |
+| Cape | Shield and Boots | Bottom left | Earth Ore + Water Ore |
+| Gloves | Sword and Boots | Bottom right | Fire Ore + Water Ore |
 
 A corner piece levels at twice a starting piece's Gold and twice its material, of each of its two materials: half a Chestplate's, which takes all four.
 It crafts, dismantles and merges as a starting piece does, with its two materials wherever a starting piece takes its one.

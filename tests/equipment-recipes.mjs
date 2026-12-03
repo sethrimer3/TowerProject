@@ -21,7 +21,7 @@ try {
   async function seed(legacy=false,missing=false,theme="medieval") {
     await page.evaluate(async({legacy,missing,theme})=>{
       const {defaults}=await import("/snapshot/save.js"),{Game}=await import("/snapshot/state.js");
-      const s=defaults();s.equipment.unlocked=true;s.gold=10000;s.settings.uiTheme=theme;
+      const s=defaults();s.equipment.unlocked=true;s.equipment.seen=true;s.gold=10000;s.settings.uiTheme=theme;
       Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);
       Object.assign(s.settings,{reduceMotion:true,transition:"instant",weatherSound:false});
       Object.keys(s.equipment.materials).forEach(k=>s.equipment.materials[k]=100);
@@ -41,7 +41,7 @@ try {
   for(const width of [320,390,570,1024]) {
     await page.setViewportSize({width,height:844});
     await expect(page.locator("[data-eq-category]")).toHaveCount(5);
-    await expect(page.locator("#equip-materials .mat-balance")).toHaveCount(5); // Gold + four materials.
+    await expect(page.locator("[data-eq-ore]")).toHaveCount(4); // An ore under each outer piece.
     const boxes=await page.locator("[data-eq-category]").evaluateAll(es=>Object.fromEntries(es.map(e=>{
       const r=e.getBoundingClientRect();return [e.dataset.eqCategory,{x:r.x+r.width/2,y:r.y+r.height/2}];
     })));

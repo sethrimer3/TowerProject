@@ -120,7 +120,7 @@ try {
     const box = await page.locator("#world").boundingBox();
     await page.mouse.click(box.x + box.width * column / 20, box.y + box.height * row / 20);
   };
-  await tap(3.5, 9.5); await page.locator("#equip-materials").waitFor();
+  await tap(3.5, 9.5); await page.locator(".eq-slots").waitFor();
   await page.locator('[data-tab="board"]').click();
   await tap(13.5, 9.5); await page.locator("#tournament-back").waitFor();
   await page.locator("#tournament-back").click();

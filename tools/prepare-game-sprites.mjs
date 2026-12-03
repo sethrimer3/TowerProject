@@ -80,11 +80,12 @@ const chunk = (type, data) => {
 };
 if (!cardsOnly || equipmentOnly) for (const [id, rows] of Object.entries(ICON_ROWS)) {
   if (equipmentOnly && !equipmentOnly.includes(id)) continue;
-  const raw = Buffer.alloc((24*4+1)*24);
+  // Most icons double a 12×12 grid; the ores' glyphs are drawn at 24×24.
+  const raw = Buffer.alloc((24*4+1)*24), k = 24 / rows.length;
   rows.forEach((row,y)=>[...row].forEach((key,x)=>{
     const color=ICON_PALETTE[key]; if(!color)return;
     const rgba=Buffer.from([...color.slice(1).matchAll(/../g)].map(m=>parseInt(m[0],16)).concat(255));
-    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++) rgba.copy(raw,(y*2+dy)*(24*4+1)+1+(x*2+dx)*4);
+    for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++) rgba.copy(raw,(y*k+dy)*(24*4+1)+1+(x*k+dx)*4);
   }));
   const header=Buffer.alloc(13);header.writeUInt32BE(24);header.writeUInt32BE(24,4);header[8]=8;header[9]=6;
   const intermediate=join(temp,`${id}.png`);

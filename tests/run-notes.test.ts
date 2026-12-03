@@ -90,7 +90,7 @@ test("the notes come grouped under headings, and copy as text", () => {
   const rows = Object.fromEntries(sections.flatMap((s) => s.rows));
   assert.equal(rows["Steps taken"], "2");
   assert.equal(rows["Blue keys"], "1");
-  assert.equal(rows["Whetstone"], "2");
+  assert.equal(rows["Fire Ore"], "2");
   assert.equal(rows["None"], "—", "no door opened");
   assert.ok(!("Breakthrough" in rows) && !("Inspiration" in rows), "the Delve pays no currency");
   const text = notesText("Descent Notes", sections);

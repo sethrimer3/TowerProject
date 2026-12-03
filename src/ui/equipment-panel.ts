@@ -1,7 +1,7 @@
 import { controlIcon } from "./control-icon.ts";
 import type { Mode } from "../entities.ts";
 import {
-  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, EQUIP_MATERIAL_IDS, itemDef, materialsOf, hasMaterials, standardsOf, uniquesOf,
+  CATEGORIES, CATEGORY_IDS, EQUIP_MATERIALS, itemDef, materialsOf, hasMaterials, standardsOf, uniquesOf,
   type CategoryId, type EquipMaterialId,
 } from "../equipment/catalog.ts";
 import {
@@ -107,15 +107,19 @@ export class EquipmentPanel {
   html() {
     const body = this.view === "list" ? this.listHtml() : this.view === "assemble" ? this.assembleHtml() : this.view === "craft" ? this.craftHtml() : this.pullsHtml();
     const ready = this.mergeable().length > 0;
-    return `${this.materialsHtml()}<div class="eq-screen">${body}</div>
+    return `<div class="eq-screen">${body}</div>
       <div class="eq-views" role="group" aria-label="Equipment views">${VIEWS.map((v) =>
         `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" title="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" title="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>`;
   }
 
-  /** The four material balances, and Gold, always in sight. */
-  private materialsHtml() {
-    const mats = EQUIP_MATERIAL_IDS.map((m) => `<span class="mat-balance" title="${EQUIP_MATERIALS[m].name}: ${EQUIP_MATERIALS[m].description}">${matAmount(m, this.e.materials[m])}</span>`).join("");
-    return `<div class="equip-materials" id="equip-materials" aria-label="Upgrade materials"><span class="mat-balance" title="Gold">${uiSprite("gold", "ui-sprite gold-icon")}<b>${devAmount(this.game, this.game.save.gold)}</b></span>${mats}</div>`;
+  /** The balance of the ore a starting outer piece is made of, centred
+   * under its place on the loadout (none under the Chestplate, which uses
+   * all four, or a future corner). */
+  private oreHtml(category: CategoryId) {
+    const ores = materialsOf(category);
+    if (ores.length !== 1) return "";
+    const m = ores[0], def = EQUIP_MATERIALS[m];
+    return `<span class="mat-balance eq-slot-ore" data-eq-ore="${m}" title="${def.name}: ${def.description}" aria-label="${def.name}: ${this.e.materials[m]}">${matAmount(m, this.e.materials[m])}</span>`;
   }
 
   /** A piece as a square tile: its icon on its rarity's colour, the rarity
@@ -148,7 +152,7 @@ export class EquipmentPanel {
       if (!categoryOpen(this.e, c)) return `<div class="eq-slot eq-slot-reserved" aria-hidden="true"></div>`;
       const item = worn[c] ? findItem(this.e, worn[c]!) : undefined;
       const name = item ? `<small class="eq-slot-name rar-${item.rarity}">${nameOf(item)}</small>` : `<small class="eq-slot-name">${CATEGORIES[c].name}</small>`;
-      return `<div class="eq-slot${item ? ` rar-${item.rarity}` : ""}" data-eq-category="${c}">${item ? this.tile(item, "eq-item") : this.ghost(c, ` data-eq-slot="${c}"`, `${CATEGORIES[c].name}: empty`)}${name}</div>`;
+      return `<div class="eq-slot${item ? ` rar-${item.rarity}` : ""}" data-eq-category="${c}">${item ? this.tile(item, "eq-item") : this.ghost(c, ` data-eq-slot="${c}"`, `${CATEGORIES[c].name}: empty`)}${name}${this.oreHtml(c)}</div>`;
     }).join("");
     const switcher = delve
       ? `<button class="eq-mode" data-eq-mode="${other}" title="Showing the ${MODE_NAMES[this.mode]} loadout: switch to the ${MODE_NAMES[other]}'s">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span><b aria-hidden="true">${controlIcon("swap")}</b></button>`
@@ -176,25 +180,27 @@ export class EquipmentPanel {
       .sort((a, b) => order[this.sort](a, b) || idNumber(a) - idNumber(b));
   }
 
+  /** The inventory's controls, a column of their own beside the grid: the
+   * type, rarity and sort dropdowns, then Select and what a selection does. */
   private filtersHtml() {
-    const cats = `<div class="tree-tabs equip-filter" role="group" aria-label="Category"><button data-eq-cat="all" aria-pressed="${this.category === "all"}">All</button>${availableCategories(this.e).map((c) =>
-      `<button data-eq-cat="${c}" aria-pressed="${this.category === c}" title="${CATEGORIES[c].plural}" aria-label="${CATEGORIES[c].plural}">${categoryIcon(c)}</button>`).join("")}</div>`;
-    const rars = `<div class="tree-tabs equip-filter" role="group" aria-label="Rarity"><button data-eq-rar="all" aria-pressed="${this.rarity === "all"}">Any rarity</button>${EQUIP_RARITIES.map((r) =>
-      `<button data-eq-rar="${r}" aria-pressed="${this.rarity === r}" class="rar-${r}">${RARITY_TIERS[r].name}</button>`).join("")}</div>`;
-    const sort = `<label class="equip-sort">Sort <select id="eq-sort">${SORTS.map((s) => `<option value="${s.id}"${s.id === this.sort ? " selected" : ""}>${s.name}</option>`).join("")}</select></label>`;
-    return `${cats}${rars}<div class="equip-toolbar">${sort}<button data-eq-select="toggle" aria-pressed="${this.selecting}">${this.selecting ? "Done" : "Select"}</button></div>`;
+    const select = (id: string, label: string, options: [string, string][], chosen: string) =>
+      `<label class="equip-filter">${label}<select id="${id}">${options.map(([v, name]) => `<option value="${v}"${v === chosen ? " selected" : ""}>${name}</option>`).join("")}</select></label>`;
+    const cats = select("eq-cat", "Type", [["all", "All types"], ...availableCategories(this.e).map((c): [string, string] => [c, CATEGORIES[c].plural])], this.category);
+    const rars = select("eq-rar", "Rarity", [["all", "Any rarity"], ...EQUIP_RARITIES.map((r): [string, string] => [r, RARITY_TIERS[r].name])], this.rarity);
+    const sort = select("eq-sort", "Sort", SORTS.map((s): [string, string] => [s.id, s.name]), this.sort);
+    return `<div class="equip-toolbar">${cats}${rars}${sort}<button data-eq-select="toggle" aria-pressed="${this.selecting}">${this.selecting ? "Done" : "Select"}</button>${this.selecting ? this.selectionBar() : ""}</div>`;
   }
 
   private inventoryHtml() {
     const items = this.shown();
     const head = `<h3 class="eq-section">Pieces <small>${this.e.items.length} / ${EQUIPMENT_CAPACITY}</small></h3>`;
-    const actions = this.selecting ? this.selectionBar() : "";
     const grid = items.length ? `<div class="eq-grid">${items.map((i) => {
       const extra = this.selected.has(i.id) ? " selected" : this.selecting && isProtected(this.e, i) ? " eq-blocked" : "";
       return this.tile(i, "eq-item", extra);
     }).join("")}</div>`
       : `<p class="hint">${this.e.items.length ? "No pieces match these filters." : "No equipment yet."}</p>`;
-    return head + this.filtersHtml() + actions + grid + this.salvageHtml();
+    // The grid scrolls on its own, the controls beside it staying put.
+    return `${head}<div class="eq-inventory">${this.filtersHtml()}<div class="eq-grid-scroll">${grid}</div></div>${this.salvageHtml()}`;
   }
 
   /** The selection's actions: dismantle what can be, compare two. */
@@ -541,8 +547,6 @@ export class EquipmentPanel {
       eqMode: (v) => { this.mode = v as Mode; this.rerender(); },
       eqCopy: (v) => { this.game.equipment.copyLoadout(v as Mode, this.mode); this.changed(); },
       eqSlot: (v) => { this.category = this.category === v ? "all" : v as CategoryId; this.rerender(); },
-      eqCat: (v) => { this.category = v as CategoryId | "all"; this.rerender(); },
-      eqRar: (v) => { this.rarity = v as EquipRarity | "all"; this.rerender(); },
       eqSelect: (v) => {
         if (v === "toggle") this.selecting = !this.selecting;
         this.selected.clear();
@@ -589,8 +593,13 @@ export class EquipmentPanel {
     on("eq-rates", () => this.showRates());
     const salvage = document.querySelector<HTMLDetailsElement>("#gear .eq-salvage");
     if (salvage) salvage.ontoggle = () => { this.salvageOpen = salvage.open; };
-    const sort = document.querySelector<HTMLSelectElement>("#eq-sort");
-    if (sort) sort.onchange = () => { this.sort = sort.value as SortKey; this.rerender(); };
+    const choose = (id: string, set: (v: string) => void) => {
+      const box = document.querySelector<HTMLSelectElement>(`#gear #${id}`);
+      if (box) box.onchange = () => { set(box.value); this.rerender(); };
+    };
+    choose("eq-cat", (v) => (this.category = v as CategoryId | "all"));
+    choose("eq-rar", (v) => (this.rarity = v as EquipRarity | "all"));
+    choose("eq-sort", (v) => (this.sort = v as SortKey));
   }
 
   /** How Equipment works: the text kept off its views, behind the ? beside
@@ -600,7 +609,7 @@ export class EquipmentPanel {
     const caps = EQUIP_RARITIES.map((r) => `${RARITY_TIERS[r].name} ${RARITY_TIERS[r].maxLevel}`).join(" · ");
     showHelp(this.ctx, "GEAR", "Equipment", `<p><b>Wearing.</b> Each hero wears one piece of each kind; the Tower and the Delve keep separate loadouts. Tap a piece to equip, level or lock it. Start with Helmet, Shield, Chestplate, Sword and Boots. Other slots await future unlocks. Each category has three Standard pieces, from Equipment Chests, crafting and Gem pulls, and three Uniques, from Gem pulls only.</p>
       <p><b>Leveling.</b> Pieces start at level 0. Leveling raises only the piece's main effect: Swords ATK, Shields DEF, Helmets Arcanum Damage, Boots Gold found and Chestplates max HP, and a Chestplate also raises the other worn pieces' main effects. Each rarity has its level cap (${caps}); each Star adds ${STARS.levels}, up to ${levelCap("ancestral", STARS.most)}. Substat slots open at levels 1, 41, 61, 81, 121, 161, 201 and 241.</p>
-      <p><b>Craft.</b> Craft Common Standard pieces with four base resources. Helmets use Padding, Shields Rivets, Swords Whetstones and Boots Hobnails. Chestplates use all four. Later pieces combine two resources, such as Rivets and Padding for an Amulet. Leveling and Refinement use the same recipes.</p><p><b>Assemble.</b> Three copies of a piece make one of the next rarity from Uncommon to Rare and Rare to Epic; two copies and one more piece of its category at the same rarity from Epic to Legendary and Legendary to Mythic; two Mythic copies make an Ancestral. An Ancestral and a Legendary copy of it add a Star (up to ${STARS.most}), each raising the main effect by ${STARS.boost}% of itself. Common pieces never merge, and Standard pieces go no higher than Legendary. The piece kept keeps its level, substat slots and Refinement; what was put into the others is lost. Locked and worn pieces don't count. Auto-assemble lists every rarity merge your unworn pieces make at once, to make all you leave checked.</p>
+      <p><b>Craft.</b> Craft Common Standard pieces with the four elemental ores. Helmets use Air Ore, Shields Earth Ore, Swords Fire Ore and Boots Water Ore. Each ore's balance shows under its piece on the loadout. Chestplates use all four. Later pieces combine two ores, such as Earth Ore and Air Ore for an Amulet. Leveling and Refinement use the same recipes.</p><p><b>Assemble.</b> Three copies of a piece make one of the next rarity from Uncommon to Rare and Rare to Epic; two copies and one more piece of its category at the same rarity from Epic to Legendary and Legendary to Mythic; two Mythic copies make an Ancestral. An Ancestral and a Legendary copy of it add a Star (up to ${STARS.most}), each raising the main effect by ${STARS.boost}% of itself. Common pieces never merge, and Standard pieces go no higher than Legendary. The piece kept keeps its level, substat slots and Refinement; what was put into the others is lost. Locked and worn pieces don't count. Auto-assemble lists every rarity merge your unworn pieces make at once, to make all you leave checked.</p>
       <p><b>Acquire.</b> Each pull brings a piece at a rolled rarity, of the chosen category, or of a random one for ${PULL_ALL_DISCOUNT}% less: a Standard piece at Common, Uncommon or Rare, a Unique at Epic or Legendary. The ${PITY}th pull in a row without an Epic or better brings an Epic Unique; each category and pulls of all types count their own. An Equipment Ticket pays for one pull in place of its Gems: pulls use tickets first, then Gems for the rest. Rates, beside the buttons, shows each piece's chance; once you own a five-Star piece, it lets you leave Uniques out of future pulls.</p>
       <p><b>Salvage.</b> Dismantling turns a piece into its recipe's first base resource (${salvage}; Unique twice that), not returning upgrades. Locked and worn pieces are never included; tap Select to choose pieces one by one. With Auto-salvage on, Common pieces Equipment Chests hold are dismantled as they are found, and those Gem pulls bring once pulled.</p>`);
   }
@@ -902,9 +911,9 @@ export class EquipmentPanel {
       this.selected.clear();
       this.ctx.save();
       this.rerender();
-      // A light reward: each material gained rises from its balance.
+      // A light reward: each ore gained rises from its balance on the loadout.
       for (const [m, n] of Object.entries(result) as [EquipMaterialId, number][])
-        riseFrom(document.querySelector<HTMLElement>(`#equip-materials [title^="${EQUIP_MATERIALS[m].name}"]`), `${materialIcon(m)} +${n}`);
+        riseFrom(document.querySelector<HTMLElement>(`#gear [data-eq-ore="${m}"]`), `${materialIcon(m)} +${n}`);
     };
   }
 
