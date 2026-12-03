@@ -1,7 +1,8 @@
 import { controlIcon } from "./control-icon.ts";
 import { cellIcon, el, ingotIcon, spiritIcon, equipTicketIcon, gemIcon, goldIcon, medalIcon, onePieceIcon, pointsIcon, arcaniteIcon, rubyIcon, ticketIcon, uiSprite, vipIcon } from "./dom.ts";
 import { isChampion } from "../shop/champion.ts";
-import { materialIcon } from "./equipment-icons.ts";
+import { barIcon, materialIcon } from "./equipment-icons.ts";
+import { BAR_NAMES, FORGE_ORES } from "../equipment/forge.ts";
 import { EQUIP_MATERIALS, EQUIP_MATERIAL_IDS } from "../equipment/catalog.ts";
 import { trainingPoints } from "../progression/loadout.ts";
 import { shortAmount, whole } from "../whole.ts";
@@ -49,6 +50,8 @@ export function currencyRows(game: Game): CurrencyRow[] {
     [save.champion.ticketsClaimed > 0, "one-piece", onePieceIcon(), "One Piece Tickets", save.champion.tickets],
     ...EQUIP_MATERIAL_IDS.map((m): [boolean, string, string, string, number] =>
       [save.equipment.unlocked, `material-${m}`, materialIcon(m), EQUIP_MATERIALS[m].name, save.equipment.materials[m]]),
+    ...FORGE_ORES.map((m): [boolean, string, string, string, number] =>
+      [save.equipment.unlocked, `bar-${m}`, barIcon(m), BAR_NAMES[m], save.equipment.bars[m]]),
   ];
   return rows.filter(([open]) => open || dev).map(([, id, icon, name, n]) =>
     ({ id, icon, name, value: heldAmount(game, n), exact: dev ? "∞" : whole(n).toLocaleString("en-US") }));

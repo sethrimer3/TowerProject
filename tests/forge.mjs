@@ -1,0 +1,94 @@
+// The Forge tab in a real browser: its icons and tabs, the four rows, +1,
+// a held +1, Max, the queue's slots and the progress bar, at phone widths.
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+import { startPreview, bounded } from "./snapshot-preview.mjs";
+import { mkdirSync } from "node:fs";
+import { fixClock, FIXED_TIME } from "./fixed-clock.mjs";
+const server = await startPreview(4193);
+const browser = await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH
+  ? {executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"})});
+mkdirSync("test-results/forge",{recursive:true});
+try {
+  const page = await browser.newPage({viewport:{width:390,height:844}}), errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("response",r=>{if(r.url().includes("/assets/")&&r.status()>=400) errors.push(`${r.status()} ${r.url()}`);});
+  await fixClock(page);
+  await page.addInitScript(()=>{
+    globalThis.__handStartsPaused=true;globalThis.__handHeld=true;
+    const s=sessionStorage.getItem("forgeFixture");
+    if(s){localStorage.setItem("towerdelve.v1",s);sessionStorage.removeItem("forgeFixture");}
+  });
+  const booted=async()=>{await page.locator("#boot-loading").waitFor({state:"hidden",timeout:120000});await page.locator("#hp").waitFor({state:"attached",timeout:60000});};
+  await page.goto(server.url,{waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await page.evaluate(async()=>{
+    const {defaults}=await import("/snapshot/save.js"),{Game}=await import("/snapshot/state.js");
+    const s=defaults();s.equipment.unlocked=true;s.equipment.seen=true;s.gold=10000;s.upgrades.elixirProvision=1;
+    Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);
+    Object.assign(s.settings,{transition:"instant",weatherSound:false});
+    Object.assign(s.equipment.materials,{whetstone:1234,hobnails:25,padding:5,rivets:0});
+    const g=new Game(s);g.newRun({outside:true,seed:7});
+    sessionStorage.setItem("forgeFixture",JSON.stringify(g.save));
+  });
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await page.addStyleTag({content:".research-toast{display:none!important}"});
+  await page.locator('[data-tab="gear"]').click();
+  // Every tab wears its icon; the Forge sits between Provisions and Equipment.
+  const tabs=await page.locator("[data-geartab]").evaluateAll(es=>es.map(e=>[e.dataset.geartab,!!e.querySelector(".sprite-icon, img, .ui-sprite")]));
+  assert.deepEqual(tabs.map(t=>t[0]).slice(0,3),["provisions","forge","equipment"]);
+  assert.ok(tabs.every(t=>t[1]),`every tab has an icon: ${JSON.stringify(tabs)}`);
+  await page.locator('[data-geartab="forge"]').click();
+  await expect(page.locator(".forge-row")).toHaveCount(4);
+  await expect(page.locator(".forge-slot")).toHaveCount(20);
+  await expect(page.locator(".forge-timer")).toHaveText("Idle - No active jobs");
+  await expect(page.locator('[data-forge-add="rivets"]')).toHaveClass(/dim/);
+  await expect(page.locator('[data-forge-add="whetstone"]')).not.toHaveClass(/dim/);
+  await page.locator('[data-forge-add="whetstone"]').click();
+  await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText("1/20");
+  await expect(page.locator('[data-forge-ore="whetstone"]')).toHaveText("1.22K");
+  await expect(page.locator(".forge-slot.working.ore-whetstone")).toHaveCount(1);
+  await expect(page.locator(".forge-timer")).toHaveText(/^(300\.0|299\.\d)s$/);
+  // Max takes what the ore pays for: Water's 25 ore make two orders.
+  await page.locator('[data-forge-max="hobnails"]').click();
+  await expect(page.locator('[data-forge-count="hobnails"]')).toHaveText("2/20");
+  await expect(page.locator('[data-forge-add="hobnails"]')).toHaveClass(/dim/);
+  // Held, +1 keeps queuing, three a second.
+  const add=page.locator('[data-forge-add="whetstone"]'), box=await add.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+  await page.waitForTimeout(1100);await page.mouse.up();
+  const held=Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]);
+  assert.ok(held>=4&&held<=6,`a held +1 queued ${held - 1} more`);
+  await page.waitForTimeout(500);
+  assert.equal(Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]),held,"letting go stops it");
+  await expect(page.locator(".forge-upgrades")).toContainText("Unlock Catacombs to reveal");
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no sideways scroll at ${width}`);
+    await page.locator("#gear").screenshot({path:`test-results/forge/forge-${width}.png`});
+  }
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1")).equipment.forge);
+  assert.equal(saved.queue.length,held+2,"every order is saved");
+  // 300 seconds on, the first order's bar is banked, sparkling, and the next starts.
+  await page.clock.setFixedTime(new Date(FIXED_TIME.getTime()+300_000));
+  await expect(page.locator('[data-forge-bar="whetstone"]')).toHaveText("1");
+  await expect(page.locator(".forge-sparkle")).toHaveCount(1);
+  await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText(`${held-1}/20`);
+  await expect(page.locator(".forge-timer")).toHaveText("300.0s");
+  // Reopened as if the order in the furnace began an hour ago: what smelted
+  // meanwhile shows on its own (no Offline Gold owed), by element.
+  await page.evaluate(()=>{
+    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.equipment.forge.queue[0].startedAt-=3_600_000;
+    sessionStorage.setItem("forgeFixture",JSON.stringify(s));
+  });
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await expect(page.locator("#modal .offline-gold h2")).toHaveText("While You Were Away");
+  await expect(page.locator("#modal .offline-bars .bar-icon").first()).toBeVisible();
+  await page.locator("#modal").screenshot({path:"test-results/forge/offline.png"});
+  await page.locator("#offline-claim").click();
+  await expect(page.locator("#modal")).not.toBeVisible();
+  assert.deepEqual(errors,[]);
+  console.log("Forge browser checks passed.");
+} finally {
+  await bounded(browser.close());
+  await bounded(server.close());
+}

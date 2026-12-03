@@ -113,6 +113,7 @@ It also checks normal balances and Classic, Medieval, Desktop and Terminal UI th
 
 After `vite build --mode snapshot` (also built by `npm run test:ui`), `node tests/equipment-recipes.mjs` serves that built game and checks the five-slot plus on narrow phones, four resource balances, actual crafting and equipping, locked acquisition pools, a preserved Cape's position/paired recipe, and decoded native shield sprites.
 Its screenshots are in `test-results/equipment-recipes/`; model coverage is in `tests/equipment-recipes.test.ts`.
+Likewise `node tests/forge.mjs` checks the Gear tabs' icons and the Forge tab at phone widths: its four rows, +1, a held +1, Max, dimmed buttons, the queue's slots and the timer; its screenshots are in `test-results/forge/`, and the model's coverage in `tests/forge.test.ts`.
 Shield pixel icons can be exported alone with `node --experimental-transform-types tools/prepare-game-sprites.mjs --equipment-only=shield,wardensShield,bulwarkShield,dawnShield`, leaving existing sprites untouched.
 The UI golden tour and upgrade-tree browser checks wait for the startup artwork/font loader to finish before checking the HUD, allowing two minutes for that preload on a busy machine.
 The UI golden tour allows 30 seconds for browser interactions so a busy renderer does not fail an otherwise visible control's layout check.

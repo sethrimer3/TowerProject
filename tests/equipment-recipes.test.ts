@@ -13,7 +13,7 @@ import { wornEffects } from "../src/equipment/effects.ts";
 import { snap } from "../src/exact.ts";
 
 const game = () => { const g = new Game(defaults()); g.save.equipment.unlocked = true; return g; };
-const stock = (g: Game, amount = 10000) => { for (const m of EQUIP_MATERIAL_IDS) g.save.equipment.materials[m] = amount; };
+const stock = (g: Game, amount = 10000) => { for (const m of EQUIP_MATERIAL_IDS) g.save.equipment.materials[m] = g.save.equipment.bars[m] = amount; };
 
 test("starting acquisition pools contain exactly the five plus-shaped categories", () => {
   const g = game(), e = g.save.equipment, rng = random(234);
@@ -60,15 +60,16 @@ test("crafting pays every input atomically, supports full and free inventories, 
 test("multi-resource leveling, Refine and Improve refuse missing inputs without partial payment", () => {
   const g = game(), e = g.save.equipment, purse = { gold: 1e7 };
   const plate = addItem(e, "steelCuirass", "uncommon")!;
-  stock(g); e.materials.padding = 0;
+  stock(g); e.bars.padding = 0;
   const before = structuredClone(e), gold = purse.gold;
-  assert.equal(levelUp(e, purse, plate.id, 1, false), "material");
+  assert.equal(levelUp(e, purse, plate.id, 1, false), "bars");
   assert.deepEqual(e, before); assert.equal(purse.gold, gold);
-  e.materials.padding = 10000;
+  e.bars.padding = 10000;
   const cost = levelCost(plate)!;
   assert.equal(levelUp(e, purse, plate.id, 1, false), 1);
-  for (const m of EQUIP_MATERIAL_IDS) assert.equal(e.materials[m], 10000 - cost.material);
-  assert.equal(plate.spent!.material, 4 * cost.material);
+  for (const m of EQUIP_MATERIAL_IDS) assert.equal(e.bars[m], 10000 - cost.bars, "leveling pays bars of every input");
+  for (const m of EQUIP_MATERIAL_IDS) assert.equal(e.materials[m], 10000, "and no ore");
+  assert.equal(plate.spent!.bars, 4 * cost.bars);
   firstRoll(e, plate.id, 0, () => .2); takeCandidate(e, plate.id, 0, 0);
   e.materials.whetstone = 0;
   const held = structuredClone(e), paid = purse.gold;

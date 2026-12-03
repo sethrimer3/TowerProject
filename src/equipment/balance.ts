@@ -94,6 +94,12 @@ export const TOP_LEVEL = RARITY_TIERS.ancestral.maxLevel + STARS.most * STARS.le
  * each of its category's recipe inputs. Pieces start at level 0. */
 export const upgradeGold = (level: number) => between(GOLD_POINTS, level);
 export const upgradeMaterial = (level: number) => (level <= 60 ? Math.ceil((level * (level + 10)) / 20) : between(MATERIAL_POINTS, level));
+/** The ore a bar stands for in leveling's price: the material curve is
+ * paid in bars at a tenth of its ore, rounded up. */
+export const ORE_PER_BAR = 10;
+/** The bars reaching a level costs, of each recipe input: the material
+ * curve's ore over `ORE_PER_BAR`, rounded up, at least one. */
+export const upgradeBars = (level: number) => Math.max(1, Math.ceil(upgradeMaterial(level) / ORE_PER_BAR));
 
 /** The levels at which a piece's substat slots open, one each: a piece
  * at level 0 has none, and the eighth opens at 241. */

@@ -53,7 +53,7 @@ Chestplates require all four resources.
 The future corner pieces each combine their two neighbours' resources: an Amulet between the Shield and the Helmet uses Earth Ore and Air Ore.
 A piece starts at level 0, and leveling raises only its **main effect**: Swords ATK, Shields DEF, Helmets Arcanum Damage and Boots Gold found, each a percent that starts at its rarity's base (+1% ATK at Common, +30% at Ancestral) and grows with every level.
 A Chestplate raises max HP the same way, and its efficiency also raises the other worn pieces' main effects by a smaller percent; each Star multiplies a piece's main effect by 1.04 more (×1.20 at five).
-Leveling, Refine and Improve require every input in the same recipe; leveling also costs Gold (2,000 for level 1, rising to quintillions near 300) and stops at the rarity's cap: Common 20, Uncommon 40, Rare 60, Epic 80, Legendary 120, Mythic 160, Ancestral 200, and 20 more for each Star, up to 300.
+Leveling, Refine and Improve require every input in the same recipe: Refine and Improve in ore, leveling in that ore's bars (a tenth of the ore, rounded up, at least one), smelted at the Forge; leveling also costs Gold (2,000 for level 1, rising to quintillions near 300) and stops at the rarity's cap: Common 20, Uncommon 40, Rare 60, Epic 80, Legendary 120, Mythic 160, Ancestral 200, and 20 more for each Star, up to 300.
 Supply Chests and mission rewards pay only the four base resources, and Equipment Chests and Gem pulls only produce unlocked categories.
 Old material balances convert into the corresponding base resources without losing units.
 A boss or Greater Boss has a 1.5% chance to drop upgrade materials and a 0.5% chance to drop a Standard piece; other kills drop neither (without an enemy card's tree).
@@ -87,3 +87,18 @@ Each Unique also has a **power** of its own, stronger at each rarity from Epic t
 - Jackpot Spurs: more Gold for each Free Upgrade that came up on the floor.
 - Hoarder Greaves: more ATK the more keys you hold.
 See [docs/EQUIPMENT.md](../EQUIPMENT.md).
+
+## The Forge
+
+The Gear page's tabs each wear an icon: the Elixir for Provisions, a furnace door for the **Forge**, a Sword for Equipment and Arcanite for Arcana.
+The Forge opens with Equipment, and its tab sits between Provisions and Equipment.
+It smelts each element's ore into its bar: Fire Bars, Water Bars, Air Bars and Earth Bars.
+Leveling a piece pays in bars.
+Each row shows an element's orders in the queue out of its slots, the ore and bars you hold, and the recipe: 10 ore make 1 bar.
+**+1** queues one order, and holding it queues three a second; **Max** queues as many as your ore and the free slots allow.
+An order takes its ore when you queue it.
+The buttons dim when an element's ore or the queue's slots run out.
+The queue holds 20 orders, each glowing in its element's colour, and the furnace smelts the first, which pulses, for 300 seconds under its progress bar.
+When it finishes, the bar is yours, the queue moves up and the next order starts.
+Smelting goes on while you play elsewhere and while the game is closed; the bars smelted while away show when you return, under any Offline Gold.
+Furnace upgrades will come with the Catacombs: more orders at once, faster smelting, better ratios and an Auto toggle that keeps an element's orders queued.

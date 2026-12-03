@@ -112,6 +112,8 @@ stampProfile(game.save, game.clock());
 // The time since the app was last open is time offline, before anything
 // saves (and marks the app open now): it may owe Offline Gold.
 const offlineGrant = game.arriveOffline();
+// The Forge smelted while the app was closed: shown with Offline Gold.
+const forgedAway = game.forge.settle();
 // The Catacombs bank time away now and report it when their screen opens.
 const catacombBanked = game.catacombs.arrive(game.clock());
 applyUiTheme(game.save);
@@ -698,6 +700,8 @@ bindInput(
 function archivesTick() {
   provingGrounds.tick();
   const researched = game.research.settle().length > 0, trained = game.training.settle() > 0;
+  // The Forge smelts on the clock too; its tab shows the bars as they come.
+  if (Object.keys(game.forge.settle()).length) save();
   // New missions come every 8 hours on the clock, and the Event's daily.
   const given = game.missions.refresh(), released = game.events.refresh();
   const done = researched || trained || given || released;
@@ -792,6 +796,7 @@ const loop = new FrameLoop({
   tab: () => tab,
   upgradesFrame: (time) => skillTree.drawParticles(time),
   researchFrame: (time) => research.frame(time),
+  gearFrame: () => gear.frame(),
   archivesTick,
   update,
   vitals: () => {
@@ -852,15 +857,16 @@ export function startGame() {
 
 function beginPlay() {
   loop.start();
-  if (offlineGrant) offerOfflineGold();
+  if (offlineGrant || Object.keys(forgedAway).length) offerOfflineGold();
   void refreshTournament();
   void refreshMail();
 }
-/** The Offline Gold owed as the app started: the run in progress waits
- * while the dialog shows, and Claim banks the Gold, drops it, and plays on. */
+/** The Offline Gold owed as the app started, and the bars the Forge
+ * smelted meanwhile: the run in progress waits while the dialog shows, and
+ * Claim banks the Gold, drops it, and plays on. */
 function offerOfflineGold() {
   const grant = game.save.offline.grant;
-  if (!grant) return;
+  if (!grant && !Object.keys(forgedAway).length) return;
   game.pauseForPage();
   showOfflineGold(modal, grant, () => {
     const gold = game.claimOfflineGold();
@@ -868,5 +874,5 @@ function offerOfflineGold() {
     save();
     update();
     dropGold(gold, game.save.settings.reduceMotion);
-  });
+  }, forgedAway);
 }

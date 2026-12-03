@@ -104,6 +104,7 @@ import { AdDesk } from "./game/ad-desk.ts";
 import { HandRules } from "./cards/hand-rules.ts";
 import { RunPurse, type EquipmentLoot } from "./game/run-purse.ts";
 import { EquipmentDesk } from "./game/equipment-desk.ts";
+import { ForgeDesk } from "./game/forge-desk.ts";
 import { TournamentDesk } from "./game/tournament-desk.ts";
 import { MailDesk } from "./game/mail-desk.ts";
 import { MissionDesk } from "./game/mission-desk.ts";
@@ -446,6 +447,9 @@ export class Game {
   /** The Equipment screen's commands: leveling, merging, dismantling,
    * equipping and Gem pulls. */
   readonly equipment = new EquipmentDesk(this);
+  /** The Forge's commands: queuing smelting orders, Auto, and settling
+   * the orders the clock has finished. */
+  readonly forge = new ForgeDesk(this);
   /** The Tournament's commands: the server's reports, Tickets, standings
    * and prizes. */
   readonly tournament = new TournamentDesk(this);
@@ -527,7 +531,7 @@ export class Game {
     this.save.gems = 999_999_999;
     this.save.tower.inspiration = 999_999_999;
     this.save.breakthrough = 999_999_999;
-    for (const id of EQUIP_MATERIAL_IDS) this.save.equipment.materials[id] = 999_999_999;
+    for (const id of EQUIP_MATERIAL_IDS) this.save.equipment.materials[id] = this.save.equipment.bars[id] = 999_999_999;
   }
   /** Access to Everything (`src/access.ts`): every tower, floor, theme and
    * locked page to see while it is on, granting nothing. The forest is

@@ -36,7 +36,7 @@ function settle(e: EquipmentSave, item: EquipItem, index: number) {
   return item.slots[index];
 }
 const stock = (e: EquipmentSave) => {
-  for (const m of Object.keys(e.materials) as (keyof EquipmentSave["materials"])[]) e.materials[m] = 1e9;
+  for (const m of Object.keys(e.materials) as (keyof EquipmentSave["materials"])[]) e.materials[m] = e.bars[m] = 1e9;
 };
 
 // --- Rarity, levels and slots ---

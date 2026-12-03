@@ -5012,6 +5012,31 @@
       "file": "ambient-hero-androgynous-right.png",
       "width": 96,
       "height": 24
+    },
+    "equip-bar-whetstone": {
+      "file": "equip-bar-whetstone.png",
+      "width": 24,
+      "height": 24
+    },
+    "equip-bar-hobnails": {
+      "file": "equip-bar-hobnails.png",
+      "width": 24,
+      "height": 24
+    },
+    "equip-bar-padding": {
+      "file": "equip-bar-padding.png",
+      "width": 24,
+      "height": 24
+    },
+    "equip-bar-rivets": {
+      "file": "equip-bar-rivets.png",
+      "width": 24,
+      "height": 24
+    },
+    "equip-forge": {
+      "file": "equip-forge.png",
+      "width": 24,
+      "height": 24
     }
   }
 }

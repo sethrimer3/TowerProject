@@ -2747,7 +2747,61 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 .silver { color: #c5d0df; }
 .gold { color: #f5cd62; }
 /* Crafting/equipment page */
-.gear-tabs { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+.gear-tabs { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+/* The Gear tabs: each its icon over its name, four to a row on a phone. */
+.gear-tabs button { grid-template-columns: auto; justify-items: center; row-gap: 2px; text-align: center; }
+.gear-tabs span { grid-row: auto; }
+.gear-tabs .sprite-icon, .gear-tabs .ui-sprite { width: 20px; height: 20px; image-rendering: pixelated; }
+/* The Forge (Gear page): a row per element, the queue and the furnace's progress. */
+.forge-screen { --fire: #d0483c; --water: #3c7ad8; --air: #e8c040; --earth: #5aa85a; padding-bottom: 12px; }
+.forge-screen > .hint { margin: 2px 0 0; }
+#gear .forge-head { text-align: left; }
+.forge-rows { display: grid; gap: 6px; }
+.forge-row { display: grid; grid-template-columns: 52px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #36414f; border-left: 3px solid var(--ore); background: #1a2431; border-radius: 5px; }
+.forge-row:has(.forge-auto) { grid-template-columns: 52px auto 1fr auto auto; }
+.ore-whetstone { --ore: var(--fire); }
+.ore-hobnails { --ore: var(--water); }
+.ore-padding { --ore: var(--air); }
+.ore-rivets { --ore: var(--earth); }
+.forge-name { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.forge-name b { font-size: 12px; color: #e6dcc6; font-weight: 600; }
+.forge-count { font-size: 10px; color: #9aaabd; font-variant-numeric: tabular-nums; }
+.forge-auto { min-height: 28px; padding: 4px 8px; font-size: 10px; background: #7a2626; border-color: #b04040; color: #fff; }
+.forge-auto[aria-pressed="true"] { background: #2a7a34; border-color: #48b058; }
+.forge-held { display: grid; gap: 3px; justify-items: start; font-size: 11px; font-variant-numeric: tabular-nums; }
+.forge-held > span { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.forge-held b { font-weight: 500; color: #e6dcc6; }
+.forge-recipe { display: flex; align-items: center; gap: 6px; }
+.forge-recipe > span { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #e6dcc6; line-height: 1.1; }
+.forge-arrow { width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid #fff; }
+.forge-buttons { display: grid; gap: 4px; }
+.forge-buttons button { min-width: 48px; min-height: 26px; padding: 3px 6px; font-size: 11px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.forge-buttons button.dim { opacity: .4; }
+.forge-works { display: grid; gap: 6px; margin-top: 12px; padding: 6px; border: 1px solid #4a5566; border-radius: 3px; }
+.forge-queue { display: flex; flex-wrap: wrap; gap: 3px; }
+.forge-slot { width: 12px; height: 12px; background: #2a2f37; border: 1px solid #1a1e24; }
+.forge-slot[class*="ore-"] { background: var(--ore); }
+.forge-slot.working { animation: forge-pulse 1.6s ease-in-out infinite; }
+@keyframes forge-pulse { 50% { filter: brightness(.45); } }
+.forge-progress { position: relative; height: 20px; background: #000; border: 1px solid #3a3f48; overflow: hidden; }
+.forge-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ore, transparent); }
+.forge-timer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; font-variant-numeric: tabular-nums; }
+.forge-progress.idle .forge-timer { color: #8a8f98; text-shadow: none; }
+.forge-upgrades .hint { margin: 0; }
+/* A bar's amount sparkles as an order of it completes. */
+.forge-sparkle { position: absolute; inset: -6px; pointer-events: none; }
+.forge-sparkle i { position: absolute; left: 50%; top: 50%; animation: forge-glint .5s ease-out forwards; }
+.forge-sparkle i:nth-child(1) { --dx: -14px; --dy: -8px; }
+.forge-sparkle i:nth-child(2) { --dx: 14px; --dy: -9px; animation-delay: .05s; }
+.forge-sparkle i:nth-child(3) { --dx: -12px; --dy: 8px; animation-delay: .1s; }
+.forge-sparkle i:nth-child(4) { --dx: 15px; --dy: 7px; animation-delay: .08s; }
+.forge-glint { width: 9px; height: 9px; image-rendering: pixelated; }
+@keyframes forge-glint {
+  from { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0; }
+}
+html.reduce-motion .forge-slot.working { animation: none; }
+.offline-bars .bar-icon { width: 18px; height: 18px; }
 .slot-filter { grid-template-columns: repeat(5, 1fr); margin: 12px 0; }
 .slot-filter button { padding: 8px 2px; font-size: 16px; }
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }

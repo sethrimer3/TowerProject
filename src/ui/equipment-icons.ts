@@ -251,6 +251,49 @@ const pixels = (rows: string[]) => {
   const size = 12 / rows.length;
   return rows.flatMap((row, y) => [...row].flatMap((ch, x) => (PALETTE[ch] ? [{ x: x * size, y: y * size, size, color: PALETTE[ch] }] : [])));
 };
+/** An ingot seen from the front, its top face lit: `top` the light face,
+ * `face` the front, `shade` its foot, with a glint on the top. */
+const ingot = (top: string, face: string, shade: string) => [
+  "............",
+  "............",
+  "...######...",
+  "..#wTTTTT#..",
+  "..#TTTTTT#..",
+  ".#FFFFFFFF#.",
+  ".#FFFFFFFF#.",
+  "#FFFFFFFFFF#",
+  "#SSSSSSSSSS#",
+  "############",
+  "............",
+  "............",
+].map((row) => row.replace(/T/g, top).replace(/F/g, face).replace(/S/g, shade));
+/** Each element's bar, in its ore's colour: Fire red, Water blue, Air
+ * yellow and Earth green. */
+const BAR_ROWS: Record<`bar-${EquipMaterialId}`, string[]> = {
+  "bar-whetstone": ingot("a", "r", "h"),
+  "bar-hobnails": ingot("c", "u", "z"),
+  "bar-padding": ingot("y", "g", "b"),
+  "bar-rivets": ingot("i", "e", "f"),
+};
+/** The Forge: a furnace's iron door, its vertical grate glowing white-hot
+ * at the centre and red to its edges. */
+const FORGE_ROWS: Record<"forge", string[]> = {
+  forge: [
+    "..########..",
+    ".#kkkkkkkk#.",
+    "#kkkkkkkkkk#",
+    "#kdrdaadrdk#",
+    "#kdadoodadk#",
+    "#kdodyydodk#",
+    "#kdodwwdodk#",
+    "#kdadyydadk#",
+    "#kdrdaadrdk#",
+    "#kkkkkkkkkk#",
+    "#kdkkkkkkdk#",
+    "############",
+  ],
+};
+
 /** A piece's icon as coloured pixels (the slag of an assemble, a boss's
  * drop rising off the board). */
 export const iconPixels = (def: string) => pixels(pieceRows(def));
@@ -262,9 +305,13 @@ export const categoryIcon = (id: CategoryId, className = "equip-icon") => kitIco
 /** A piece's own icon, by its definition id. */
 export const itemIcon = (def: string, className = "equip-icon") => kitIcon(pieceSpriteId(def), "", className);
 /** The rows of every icon, for tests. */
-export const ICON_ROWS = { ...CATEGORY_ROWS, ...ITEM_ROWS, ...MATERIAL_ROWS };
+export const ICON_ROWS = { ...CATEGORY_ROWS, ...ITEM_ROWS, ...MATERIAL_ROWS, ...BAR_ROWS, ...FORGE_ROWS };
 /** An upgrade material's icon. */
 export const materialIcon = (id: EquipMaterialId, className = "mat-icon") => kitIcon(`equip-${id}`, "", className);
+/** An element's bar, smelted from its ore at the Forge. */
+export const barIcon = (id: EquipMaterialId, className = "mat-icon bar-icon") => kitIcon(`equip-bar-${id}`, "", className);
+/** The Forge's furnace door, its grate aglow. */
+export const forgeIcon = (className = "forge-icon") => kitIcon("equip-forge", "", className);
 
 /** The action icons: a hammer (dismantle), three arrows into one (merge), an
  * arrow up (level up), a padlock (locked). */

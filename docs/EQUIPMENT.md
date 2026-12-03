@@ -24,8 +24,8 @@ What a loadout does is never written into the hero's stats: `loadout(save, mode)
 
 Five categories open with Equipment: Helmet, Shield, Chestplate, Sword and Boots, in a plus with Shield left and Sword right.
 The remaining categories have no automatic unlock schedule; already-owned pieces keep their categories usable.
-There are exactly four resource currencies (`save.equipment.materials`), not inventory pieces.
-Craft, level, Refine and Improve use every input in the category recipe; salvage returns only its first input.
+There are exactly four resource currencies (`save.equipment.materials`), not inventory pieces, and the four bars smelted from them at the Forge (`save.equipment.bars`, section 7).
+Craft, Refine and Improve use every input in the category recipe in ore, and leveling in bars; salvage returns only its first input, in ore.
 
 | Category | Recipe inputs | Starting position |
 |---|---|---|
@@ -218,17 +218,23 @@ Reaching level L costs Gold and that many of every input in its recipe (`upgrade
 
 (q is a quadrillion, 10¹⁵; Q a quintillion, 10¹⁸.)
 
-| Reaching level | Material of each input |
+Leveling pays that material in bars, a tenth of it rounded up and at least one (`upgradeBars`, `ORE_PER_BAR`): 1 bar for levels 1 to 10, 21 at 60, 60 at 80, 4,950 at 300.
+
+| Reaching level | Material of each input (bars are a tenth) |
 |---|---|
 | 1–60 | ⌈L × (L + 10) / 20⌉ (1, 10 at 10, 30 at 20, 100 at 40, 210 at 60) |
 | 101, 161, 201, 221 | 1,000, 5,000, 10,000, 15,000 |
 | 241, 261, 281, 300 | 20,000, 30,000, 40,000, 49,500 |
 
-A Chestplate pays its material four times over (four inputs) and a future corner piece twice.
+A Chestplate pays its bars four times over (four inputs) and a future corner piece twice.
 From level 0, reaching level 20 costs 585,000 Gold and 255 material; 60, 46.4m and 4,625; 120, 102b and 61,492; 200, 41.6q and 504,325; 300, about 1.9 × 10²² and 3.18m.
-The Item view levels by 1, by 10, or as far as the Gold and material allow (Max).
+The Item view levels by 1, by 10, or as far as the Gold and bars allow (Max).
 
-**Investment** is recorded on each piece (`spent`: the Gold and material leveling it cost) for a future equipment reset; there is no reset yet.
+**Bars** come from the **Forge** (`equipment/forge.ts`, the Gear page's Forge tab): an order pays `FORGE_BASE.ore` (10) of an element's ore as it is queued and makes `bars` (1) of its bar after `seconds` (300) on the wall clock.
+The queue holds `slots` (20) orders, the first `workers` (1) smelting at once; each completion starts the next order the moment it ended, so time with the app closed smelts exactly what time open would have.
+Future furnace upgrades raise those numbers (`forgeStats`), and one opens Auto-queue, which keeps queuing an element's orders while its ore and the slots last.
+
+**Investment** is recorded on each piece (`spent`: the Gold and bars leveling it cost) for a future equipment reset; there is no reset yet.
 Dismantling never returns it, and a merge's used-up pieces lose theirs (the merge dialog warns when one was leveled).
 
 ## 8. Merging

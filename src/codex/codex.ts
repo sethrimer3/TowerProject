@@ -6,6 +6,7 @@
  *
  * A future major game experience that doesn't break down into a category
  * of its own gets a topic in `GENERAL_TOPICS`. */
+import { BAR_NAMES, FORGE_ORES } from "../equipment/forge.ts";
 import type { Save } from "../save/shape.ts";
 import { seesAll } from "../access.ts";
 import { CARDS, CARD_IDS, deckCards, type CardId } from "../cards/cards.ts";
@@ -41,7 +42,7 @@ import type { EnemyStrength } from "../entities.ts";
 export type CodexDoor = "yellow" | "blue" | "red" | "wood" | "triune" | "heart";
 /** What an entry's icon is, for the page to draw: a kind and its id. */
 export type CodexIcon =
-  | { kind: "kit" | "ui" | "item" | "currency" | "mark" | "card" | "badge" | "skill" | "arcanum" | "equip" | "equipCategory" | "material" | "strength" | "trait" | "training" | "boon" | "research" | "trial" | "environment" | "familiar" | "undead"; id: string }
+  | { kind: "kit" | "ui" | "item" | "currency" | "mark" | "card" | "badge" | "skill" | "arcanum" | "equip" | "equipCategory" | "material" | "bar" | "strength" | "trait" | "training" | "boon" | "research" | "trial" | "environment" | "familiar" | "undead"; id: string }
   | { kind: "door"; id: CodexDoor }
   | null;
 /** Where a link leads: a page, and what to open on it. */
@@ -385,6 +386,8 @@ function currencies(src: CodexSource): CodexCategory {
     row(isChampion(s), "vip", "VIP Points", "Earned with every Shop purchase.", s.vip),
     ...EQUIP_MATERIAL_IDS.map((m) => shownIf(src, s.equipment.unlocked,
       { id: `material-${m}`, icon: { kind: "material", id: m }, name: EQUIP_MATERIALS[m].name, brief: EQUIP_MATERIALS[m].description, status: have(s.equipment.materials[m]) })),
+    ...FORGE_ORES.map((m) => shownIf(src, s.equipment.unlocked,
+      { id: `bar-${m}`, icon: { kind: "bar", id: m }, name: BAR_NAMES[m], brief: `Smelted from ${EQUIP_MATERIALS[m].name} at the Forge. Pays for leveling Equipment.`, status: have(s.equipment.bars[m]) })),
   ];
   return { id: "currencies", name: "Currencies", icon: { kind: "currency", id: "gold" }, open: true, links: [],
     summary: "What you earn, and what each currency is for.", sections: [{ id: "held", title: "Currencies", entries }] };

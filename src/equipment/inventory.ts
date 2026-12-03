@@ -9,8 +9,9 @@ import { snap } from "../exact.ts";
 import { CATEGORIES, CATEGORY_IDS, EQUIP_MATERIAL_IDS, itemDef, materialOf, hasMaterials, spendMaterials, STARTER_CATEGORIES, type CategoryId, type EquipMaterialId } from "./catalog.ts";
 import {
   EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, openSlots, PITY, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, STANDARD_TOP, STARS,
-  SUBSTAT_SLOT_LEVELS, substatCap, UNIQUE_SALVAGE, upgradeGold, upgradeMaterial, WELCOME_TICKETS, type EquipRarity,
+  SUBSTAT_SLOT_LEVELS, substatCap, UNIQUE_SALVAGE, upgradeBars, upgradeGold, WELCOME_TICKETS, type EquipRarity,
 } from "./balance.ts";
+import { decodeForge, defaultForge, type ForgeSave } from "./forge.ts";
 import { inPool, rollsAt, slotEffectDef } from "./slot-effects.ts";
 
 /** An effect a slot holds or is offered: its id (slot-effects.ts) and rarity. */
@@ -28,7 +29,7 @@ export type EffectSlot = {
   offer?: EffectChoice[];
 };
 /** One piece owned. `spent` is what leveling it has cost (Gold and its
- * materials in total), so a later reset can return exactly that; consumed copies'
+ * bars in total), so a later reset can return exactly that; consumed copies'
  * investment is lost with them. `stars` (1 to 5) only on an Ancestral
  * piece. `slots` holds an entry for each substat slot its level has
  * opened (`openSlots`). */
@@ -39,7 +40,7 @@ export type EquipItem = {
   stars?: number;
   level: number;
   locked?: true;
-  spent?: { gold: number; material: number };
+  spent?: { gold: number; bars: number };
   slots: EffectSlot[];
 };
 export type Loadout = Partial<Record<CategoryId, string>>;
@@ -61,6 +62,10 @@ export type EquipmentSave = {
    * and one piece may be worn in both. */
   equipped: Record<Mode, Loadout>;
   materials: Record<EquipMaterialId, number>;
+  /** Each element's bars, smelted from its ore at the Forge: what leveling pays. */
+  bars: Record<EquipMaterialId, number>;
+  /** The Forge's smelting queue and its Auto toggles (forge.ts). */
+  forge: ForgeSave;
   /** Gem pulls in a row without an Epic or better, by category, and pulls of all categories apart. */
   pity: Record<PullKey, number>;
   /** The number the next item's id takes. */
@@ -86,7 +91,7 @@ export type EquipmentSave = {
 const zeroes = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
 export const defaultEquipment = (): EquipmentSave => ({
   unlocked: false, seen: false, categories: CATEGORY_IDS.filter(c => STARTER_CATEGORIES.includes(c)), items: [], equipped: { tower: {}, delve: {} },
-  materials: zeroes(EQUIP_MATERIAL_IDS), pity: zeroes(PULL_KEYS), nextId: 1, streams: {}, drawOff: [], maxed: [], autoSalvage: false,
+  materials: zeroes(EQUIP_MATERIAL_IDS), bars: zeroes(EQUIP_MATERIAL_IDS), forge: defaultForge(), pity: zeroes(PULL_KEYS), nextId: 1, streams: {}, drawOff: [], maxed: [], autoSalvage: false,
   tickets: 0, welcome: { left: 0, epic: false },
 });
 
@@ -138,17 +143,18 @@ export const isEquipped = (e: EquipmentSave, id: string) => wornIn(e, id).length
 export const isProtected = (e: EquipmentSave, item: EquipItem) => !!item.locked || isEquipped(e, item.id);
 export const roomLeft = (e: EquipmentSave) => EQUIPMENT_CAPACITY - e.items.length;
 
-/** What raising `item` one level costs, or null at its cap. */
+/** What raising `item` one level costs, or null at its cap: Gold, and
+ * `bars` of each of its recipe's elements. */
 export function levelCost(item: EquipItem) {
   if (item.level >= maxLevel(item)) return null;
-  return { gold: upgradeGold(item.level + 1), material: upgradeMaterial(item.level + 1), materialId: materialOf(categoryOf(item)), category: categoryOf(item) };
+  return { gold: upgradeGold(item.level + 1), bars: upgradeBars(item.level + 1), category: categoryOf(item) };
 }
-/** What leveling a piece from 0 to `level` costs in all (Gold and each
- * recipe input), on today's curve. */
+/** What leveling a piece from 0 to `level` costs in all (Gold and the bars
+ * of each recipe input), on today's curve. */
 export function curveCost(level: number) {
-  let gold = 0, material = 0;
-  for (let l = 1; l <= level; l++) { gold += upgradeGold(l); material += upgradeMaterial(l); }
-  return { gold, material };
+  let gold = 0, bars = 0;
+  for (let l = 1; l <= level; l++) { gold += upgradeGold(l); bars += upgradeBars(l); }
+  return { gold, bars };
 }
 /** The material a dismantled `item` returns: its rarity's salvage (twice
  * for a Unique), never what leveling it cost. */
@@ -295,8 +301,8 @@ export function addFiveStar(e: EquipmentSave, def: string): EquipItem | null {
 }
 
 /** Why a level-up was refused. */
-export type LevelRefusal = "missing" | "maxed" | "gold" | "material";
-/** Raises `id` by up to `levels`, paying Gold from `purse` and its material
+export type LevelRefusal = "missing" | "maxed" | "gold" | "bars";
+/** Raises `id` by up to `levels`, paying Gold from `purse` and its bars
  * for each (unless `free`), stopping at its cap or what can be paid for.
  * Returns the levels gained, or why none were. */
 export function levelUp(e: EquipmentSave, purse: { gold: number }, id: string, levels: number, free: boolean): number | LevelRefusal {
@@ -307,12 +313,12 @@ export function levelUp(e: EquipmentSave, purse: { gold: number }, id: string, l
     const cost = levelCost(item);
     if (!cost) { refusal = "maxed"; break; }
     if (!free && purse.gold < cost.gold) { refusal = "gold"; break; }
-    if (!free && !hasMaterials(e.materials, cost.category, cost.material)) { refusal = "material"; break; }
+    if (!free && !hasMaterials(e.bars, cost.category, cost.bars)) { refusal = "bars"; break; }
     if (!free) {
       purse.gold = snap(purse.gold - cost.gold);
-      spendMaterials(e.materials, cost.category, cost.material);
-      const spent = item.spent ?? { gold: 0, material: 0 };
-      item.spent = { gold: spent.gold + cost.gold, material: spent.material + cost.material * CATEGORIES[cost.category].materials.length };
+      spendMaterials(e.bars, cost.category, cost.bars);
+      const spent = item.spent ?? { gold: 0, bars: 0 };
+      item.spent = { gold: spent.gold + cost.gold, bars: spent.bars + cost.bars * CATEGORIES[cost.category].materials.length };
     }
     item.level++;
     gained++;
@@ -409,9 +415,12 @@ function decodeSlots(raw: unknown, item: EquipItem): EffectSlot[] {
 }
 /** What leveling a piece has cost: Gold may run past whole-number
  * precision, so any finite amount from 0 is kept. */
-const decodeSpent = (s: any) =>
-  isRecord(s) && typeof s.gold === "number" && Number.isFinite(s.gold) && s.gold >= 0 && wholeIn(s.material, 0, Number.MAX_SAFE_INTEGER) && (s.gold || s.material)
-    ? { gold: s.gold, material: s.material } : undefined;
+function decodeSpent(s: any) {
+  if (!isRecord(s) || typeof s.gold !== "number" || !Number.isFinite(s.gold) || s.gold < 0) return undefined;
+  // TODO: remove the ore conversion when saves from before bars are retired.
+  const bars = wholeIn(s.bars, 0, Number.MAX_SAFE_INTEGER) ? s.bars : wholeIn(s.material, 0, Number.MAX_SAFE_INTEGER) ? Math.ceil(s.material / 10) : null;
+  return bars !== null && (s.gold || bars) ? { gold: s.gold, bars } : undefined;
+}
 
 /** The saved Equipment: known items only (each id once, up to the
  * capacity, Stars only on Ancestral pieces, levels within their cap),
@@ -452,6 +461,8 @@ export function decodeEquipment(raw: unknown): EquipmentSave {
     }
   }
   for (const m of EQUIP_MATERIAL_IDS) if (isRecord(raw.materials) && wholeIn(raw.materials[m], 0, Number.MAX_SAFE_INTEGER)) e.materials[m] = raw.materials[m];
+  for (const m of EQUIP_MATERIAL_IDS) if (isRecord(raw.bars) && wholeIn(raw.bars[m], 0, Number.MAX_SAFE_INTEGER)) e.bars[m] = raw.bars[m];
+  e.forge = decodeForge(raw.forge);
   // TODO: remove this conversion when nine-material saves are retired.
   // Split old balances without losing a unit; the next save contains only four.
   const legacy: Record<string, readonly EquipMaterialId[]> = {

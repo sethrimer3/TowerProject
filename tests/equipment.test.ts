@@ -14,7 +14,7 @@ import {
 } from "../src/equipment/catalog.ts";
 import {
   BOSS_DROPS, EQUIPMENT_CAPACITY, PITY, PULL_GEMS, PULL_RATES, pullGems, RARITY_TIERS, rarityRank, STARS, TOP_LEVEL,
-  upgradeGold, upgradeMaterial, type EquipRarity,
+  upgradeBars, upgradeGold, upgradeMaterial, type EquipRarity,
 } from "../src/equipment/balance.ts";
 import {
   addItem, autoMerges, decodeEquipment, defaultEquipment, defaultFodder, dismantle, equip, isProtected, levelUp, maxLevel, merge, mergeFodder, mergePlan,
@@ -108,6 +108,7 @@ test("Gold and material to reach each level follow the agreed schedules", () => 
   assert.deepEqual([1, 10, 20, 40, 60].map(upgradeMaterial), [1, 10, 30, 100, 210], "⌈L × (L + 10) / 20⌉ to level 60");
   assert.deepEqual([101, 161, 201, 221, 241, 261, 281, 300].map(upgradeMaterial), [1000, 5000, 10000, 15000, 20000, 30000, 40000, 49500]);
   assert.equal(upgradeMaterial(80), 595, "bending upward between 60 and 101");
+  assert.deepEqual([1, 10, 11, 20, 60, 80, 300].map(upgradeBars), [1, 1, 2, 3, 21, 60, 4950], "leveling pays a tenth of the ore in bars, rounded up, at least one");
   for (let l = 2; l <= TOP_LEVEL; l++) assert.ok(upgradeMaterial(l) >= upgradeMaterial(l - 1), `materials never fall at ${l}`);
   assert.equal(TOP_LEVEL, 300);
 });
@@ -132,6 +133,7 @@ test("equipment round-trips through a save: ids, rarity, level, loadouts, locks,
   e.unlocked = true;
   const a = addItem(e, "raptorBlade", "rare")!, b = addItem(e, "steelCuirass", "common")!;
   e.materials.whetstone = 999;
+  e.bars.whetstone = 99;
   s.gold = 1e6;
   levelUp(e, s, a.id, 5, false);
   setLocked(e, b.id, true);
@@ -424,21 +426,21 @@ test("the first five-Star copy of a Unique leaves it out of draws; toggles show 
 
 // --- Leveling, merging, dismantling ---
 
-test("leveling costs the curve's Gold and material, stops at the cap, and records the investment", () => {
+test("leveling costs the curve's Gold and bars, stops at the cap, and records the investment", () => {
   const e = open(), purse = { gold: 1e9 }, mat = materialOf("boots");
-  e.materials[mat] = 1e6;
+  e.bars[mat] = 1e6;
   const boots = addItem(e, "travelersBoots", "common")!;
   assert.equal(boots.level, 0, "a piece starts at level 0");
   assert.equal(levelUp(e, purse, boots.id, 1, false), 1);
-  assert.deepEqual([purse.gold, e.materials[mat]], [1e9 - upgradeGold(1), 1e6 - upgradeMaterial(1)]);
+  assert.deepEqual([purse.gold, e.bars[mat]], [1e9 - upgradeGold(1), 1e6 - upgradeBars(1)]);
   assert.equal(levelUp(e, purse, boots.id, 100, false), RARITY_TIERS.common.maxLevel - 1);
   assert.equal(boots.level, RARITY_TIERS.common.maxLevel);
   assert.equal(levelUp(e, purse, boots.id, 1, false), "maxed");
   assert.equal(boots.spent!.gold, 1e9 - purse.gold);
   const poor = { gold: 0 };
   assert.equal(levelUp(e, poor, addItem(e, "travelersBoots", "common")!.id, 1, false), "gold");
-  e.materials[mat] = 0;
-  assert.equal(levelUp(e, purse, addItem(e, "travelersBoots", "common")!.id, 1, false), "material");
+  e.bars[mat] = 0;
+  assert.equal(levelUp(e, purse, addItem(e, "travelersBoots", "common")!.id, 1, false), "bars");
 });
 
 test("merging takes exactly two other copies, raises the chosen target's rarity and keeps its level", () => {
@@ -601,7 +603,7 @@ test("worn stats are derived: equip, unequip, reload and mode switches never cou
   assert.equal(loadout(reloaded.save, "delve").attack, loadout(defaults()).attack, "the Delve's hero wears its own");
   // Leveling the worn piece shifts the run by just the difference.
   reloaded.save.gold = 1e6;
-  reloaded.save.equipment.materials.whetstone = 1e3;
+  reloaded.save.equipment.bars.whetstone = 1e3;
   reloaded.equipment.levelUp(sword.id, 5);
   assert.equal(reloaded.run.player.attack, loadout(reloaded.save, "tower").attack);
   assert.equal(reloaded.run.player.attack, snap(base * 1.02), "+2% at level 5");

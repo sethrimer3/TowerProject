@@ -10,7 +10,7 @@ import { arcaniteIcon, cellIcon, clockIcon, redoIcon, el, equipTicketIcon, escap
 import { kitIcon, pngIcon } from "../sprites/kit.ts";
 import { tokenHtml } from "./badge-token.ts";
 import { ARCANUM_ICONS } from "./arcana-panel.ts";
-import { categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
+import { barIcon, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
 import { strengthMarks, traitMarks } from "./enemy-odds-box.ts";
 import { boonIcon } from "./boon-icon.ts";
 import { cardPowersHtml } from "./card-power-view.ts";
@@ -86,6 +86,7 @@ function iconHtml(icon: CodexIcon): string {
     case "equip": return itemIcon(id);
     case "equipCategory": return categoryIcon(id as CategoryId);
     case "material": return materialIcon(id as EquipMaterialId);
+    case "bar": return barIcon(id as EquipMaterialId);
     case "strength": return strengthMarks(id as EnemyStrength);
     case "trait": return traitMarks(id as Trait);
     case "training": return id === "utility" ? uiSprite("gold") : itemSprite(id === "offense" ? "upgrade_attack" : "upgrade_defense");

@@ -99,8 +99,16 @@ Mirror Vault's store of the damage the hero has taken, multiplied, struck back a
 
 **Upgrade material**:
 One of four shared equipment resources, an ore for each element: Fire Ore, Earth Ore, Air Ore and Water Ore, held by Supply Chests and returned by dismantling.
-A piece's recipe uses one, two or all four for crafting, leveling and Refinement.
+A piece's recipe uses one, two or all four for crafting and Refinement, and leveling pays for the same inputs in their **Bars**.
 _Avoid_: crafting material, monster part
+
+**Bar**:
+An element's ore smelted at the **Forge**: Fire Bar, Water Bar, Air Bar and Earth Bar, the currency leveling a piece pays, a tenth of the ore its level would have cost (at least one).
+_Avoid_: ingot (the Catacombs' own currency)
+
+**Forge**:
+The Gear page's tab between Provisions and Equipment, open with Equipment, where ore is smelted into **Bars**: each **order** pays its ore as it is queued, waits in the furnace's queue and smelts on the wall clock, whether the app is open or not.
+_Avoid_: smelter, furnace (the furnace is the Forge's machine, named only by its upgrades)
 
 **Craft**:
 Making a Common Standard piece by spending every upgrade material in its recipe.

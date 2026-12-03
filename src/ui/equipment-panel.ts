@@ -22,7 +22,8 @@ import { askForGems } from "./dialogs.ts";
 import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
 import { currencyAmount, priceAmount } from "./hud.ts";
-import { ACTION_ICONS, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
+import { ACTION_ICONS, barIcon, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
+import { BAR_NAMES } from "../equipment/forge.ts";
 import { playSlagMerge } from "./slag-merge.ts";
 import { drawTogglesOpen, pullRates } from "../equipment/acquire.ts";
 import { relicAmount } from "../economy/relic-effects.ts";
@@ -289,7 +290,7 @@ export class EquipmentPanel {
     const inputs = this.inputsHtml([this.tile(target, "eq-untarget", " eq-kept"),
       ...Array.from({ length: need }, (_, k) => copies[k] ? this.tile(copies[k], "eq-unpick") : this.ghost(category))]);
     const lost = copies.filter((i) => i.spent);
-    const warning = lost.length ? `<p class="warning">⚠ ${lost.length === 1 ? "One piece has" : `${lost.length} pieces have`} been leveled. Everything put into ${lost.length === 1 ? "it" : "them"} (${currencyAmount(lost.reduce((n, i) => n + (i.spent?.gold ?? 0), 0))} Gold, ${lost.reduce((n, i) => n + (i.spent?.material ?? 0), 0)} material) is lost.</p>` : "";
+    const warning = lost.length ? `<p class="warning">⚠ ${lost.length === 1 ? "One piece has" : `${lost.length} pieces have`} been leveled. Everything put into ${lost.length === 1 ? "it" : "them"} (${currencyAmount(lost.reduce((n, i) => n + (i.spent?.gold ?? 0), 0))} Gold, ${lost.reduce((n, i) => n + (i.spent?.bars ?? 0), 0)} bars) is lost.</p>` : "";
     const ready = fodderFits(target, plan, copies);
     const blocked = this.e.items.filter((i) => i.id !== target.id && isProtected(this.e, i) && (plan.kind === "star"
       ? i.def === target.def && i.rarity === STARS.fodder
@@ -707,8 +708,8 @@ export class EquipmentPanel {
   private levelHtml(item: EquipItem) {
     const cost = levelCost(item), mat = categoryOf(item);
     if (cost) {
-      const off = this.affords(cost, mat) ? "" : " disabled";
-      return `<p class="level-cost">Next level: ${this.costText(cost, mat)}</p>
+      const price = { gold: cost.gold, material: cost.bars }, off = this.affords(price, mat, "bars") ? "" : " disabled";
+      return `<p class="level-cost">Next level: ${this.costText(price, mat, "bars")}</p>
         <div class="dialog-actions"><button id="eq-level"${off}>${ACTION_ICONS.upgrade} Level up</button><button id="eq-level10"${off}>+10</button><button id="eq-levelmax"${off}>Max</button></div>`;
     }
     return `<p class="hint">At ${rarityName(item)}'s highest level.${this.nextStepText(item)}</p>`;
@@ -725,7 +726,7 @@ export class EquipmentPanel {
 
   /** What has been spent on the piece, and why it can't be used up, if it can't. */
   private notesHtml(item: EquipItem) {
-    const invested = item.spent ? `<p class="hint">Invested: ${currencyAmount(item.spent.gold)} Gold and ${item.spent.material} materials.</p>` : "";
+    const invested = item.spent ? `<p class="hint">Invested: ${currencyAmount(item.spent.gold)} Gold and ${item.spent.bars} bars.</p>` : "";
     const protectedNote = isProtected(this.e, item) ? `<p class="hint">${item.locked ? "Locked" : "Worn"}: it can't be dismantled or used up in a merge until you ${item.locked ? "unlock it" : "take it off"}.</p>` : "";
     return invested + protectedNote;
   }
@@ -758,13 +759,15 @@ export class EquipmentPanel {
     modal.querySelectorAll<HTMLElement>("[data-eq-off]").forEach((b) => (b.onclick = () => { this.game.equipment.unequip(b.dataset.eqOff as Mode, categoryOf(item)); this.changed(); again(); }));
   }
 
-  /** A price in Gold and `mat`, as icons and amounts. */
-  private costText(c: { gold: number; material: number }, category: CategoryId) {
-    return `${uiSprite("gold", "ui-sprite gold-icon")} ${priceAmount(c.gold)} + ${materialsOf(category).map(m => `<span title="${EQUIP_MATERIALS[m].name}">${materialIcon(m)} ${c.material}</span>`).join(" + ")}`;
+  /** A price in Gold and `category`'s ores (or, for leveling, their
+   * bars), as icons and amounts. */
+  private costText(c: { gold: number; material: number }, category: CategoryId, paid: "ore" | "bars" = "ore") {
+    return `${uiSprite("gold", "ui-sprite gold-icon")} ${priceAmount(c.gold)} + ${materialsOf(category).map(m =>
+      paid === "bars" ? `<span title="${BAR_NAMES[m]}">${barIcon(m)} ${c.material}</span>` : `<span title="${EQUIP_MATERIALS[m].name}">${materialIcon(m)} ${c.material}</span>`).join(" + ")}`;
   }
-  /** Whether the Gold and `mat` held pay `c` (always, with free purchases on). */
-  private affords(c: { gold: number; material: number }, category: CategoryId) {
-    return this.game.free || (this.game.save.gold >= c.gold && hasMaterials(this.e.materials, category, c.material));
+  /** Whether the Gold and the ores (or bars) held pay `c` (always, with free purchases on). */
+  private affords(c: { gold: number; material: number }, category: CategoryId, paid: "ore" | "bars" = "ore") {
+    return this.game.free || (this.game.save.gold >= c.gold && hasMaterials(paid === "bars" ? this.e.bars : this.e.materials, category, c.material));
   }
 
   /** Where `item` stands on its way up: what merging next raises its cap to. */

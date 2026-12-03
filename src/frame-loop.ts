@@ -31,6 +31,8 @@ export type FrameLoopHost = {
   /** Moves the tab's countdowns on as each shows another second, and
    * redraws the Training tab's particles, while the Research page shows. */
   researchFrame(time: number): void;
+  /** Moves the Forge's queue and timers on while the Gear page shows it. */
+  gearFrame?(time: number): void;
   update(): void;
   /** Once a second: completes research the clock has reached and ticks the
    * Archives' countdowns. */
@@ -204,6 +206,7 @@ export class FrameLoop {
     if (!document.hidden) {
       if (tab === "upgrades") guard(() => host.upgradesFrame(time));
       if (tab === "research") guard(() => host.researchFrame(time));
+      if (tab === "gear" && host.gearFrame) guard(() => host.gearFrame!(time));
       if (isBoard(tab)) {
         guard(() => (ticked = this.boardFrame(time)));
         guard(() => host.purse(time));
