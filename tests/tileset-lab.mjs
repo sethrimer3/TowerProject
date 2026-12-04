@@ -24,7 +24,7 @@ try {
   await expect(page.getByRole('heading',{name:'Visual Settings',exact:true})).toBeVisible();
   const read=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('towerdelve.v1'));return {tower:s.tower,delve:s.delve,gold:s.gold,xp:s.xp,settings:s.settings};});
   const before=await read();assert.equal(before.settings.devMode,false,'screen accessible without gameplay cheats');
-  await page.locator('#tileset-lab-open').click();const room=page.locator('#tileset-room');
+  await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();const room=page.locator('#tileset-room');
   await expect(room).toHaveAttribute('data-example','EXP-A');await expect(page.locator('#tileset-counter')).toHaveText('29 / 31');
   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeHidden();
   const hashes=new Map();
@@ -49,9 +49,9 @@ try {
   assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/EXP-C: Bone Reliquary/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'phone layout has no horizontal overflow');
   assert.deepEqual(await read(),before,'previewing and copying never changes the current run, currencies or settings');
-  await page.keyboard.press('Escape');await expect(page.locator('#tileset-lab-open')).toBeVisible();
+  await page.keyboard.press('Escape');await expect(page.locator('#sprites-lab-open')).toBeVisible();
   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeVisible();
-  await page.locator('#tileset-lab-open').click();await page.locator('#tileset-lab-back').click();
+  await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();await page.locator('#sprites-lab-back').click();
   await page.locator('#settings-back').click();await expect(page.locator('#world')).toBeVisible();assert.deepEqual(await read(),before);
   assert.deepEqual(errors,[]);await page.close();console.log(`Tileset Lab: all slides, arrows, keyboard, clipboard, run isolation and return passed at ${width}px`);
  }

@@ -6,12 +6,11 @@ import { copyText } from "./run-notes-dialog.ts";
 let selected = 0;
 const cleanups = new WeakMap<HTMLElement, () => void>();
 
-/** An isolated review screen; both canvases always receive the same animation time. */
+/** The Developer Sprites Lab's Arcana Effects tab, in `root` (ui/sprites-lab.ts):
+ * an isolated review screen; both canvases always receive the same animation time. */
 export function renderArcanaLab(root: HTMLElement, reduceMotion: boolean, back: () => void) {
   cleanups.get(root)?.();
-  root.innerHTML = `<button class="back" id="arcana-lab-back">${controlIcon("back")} Visual Settings</button>
-    <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Arcana Effects Lab</h2></div>
-    <div class="arcana-lab"><div class="arcana-lab-heading" aria-live="polite" aria-atomic="true"><small id="arcana-example-id"></small><h3 id="arcana-example-name"></h3><p id="arcana-example-change"></p></div>
+  root.innerHTML = `<div class="arcana-lab"><div class="arcana-lab-heading" aria-live="polite" aria-atomic="true"><small id="arcana-example-id"></small><h3 id="arcana-example-name"></h3><p id="arcana-example-change"></p></div>
     <div class="arcana-comparison"><figure><figcaption><b>Before</b><span id="arcana-before-label">Current effect</span></figcaption><canvas id="arcana-before" width="528" height="528" role="img"></canvas></figure>
     <figure><figcaption><b>After</b><span id="arcana-after-label">Pixel-art proposal</span></figcaption><canvas id="arcana-after" width="528" height="528" role="img"></canvas></figure></div>
     <p id="arcana-loading" role="status" hidden>Loading artwork…</p>
@@ -69,7 +68,6 @@ export function renderArcanaLab(root: HTMLElement, reduceMotion: boolean, back: 
     const ready = draw(); if (playing || !ready) schedule();
   };
   const close = () => { dispose(); back(); };
-  find("arcana-lab-back").onclick = close;
   find("arcana-prev").onclick = () => show(selected - 1); find("arcana-next").onclick = () => show(selected + 1);
   play.onclick = () => { playing = !playing; last = 0; controls(); if (playing) schedule(); else { cancelAnimationFrame(frame); frame = 0; } };
   find("arcana-restart").onclick = () => { time = 0; last = 0; painted = -1; const ready = draw(); if (playing || !ready) schedule(); };

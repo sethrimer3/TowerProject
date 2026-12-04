@@ -7,7 +7,7 @@ import type { Point } from "../../entities.ts";
 import { tileRandom } from "../../random.ts";
 import type { ShownClock } from "../../shown.ts";
 import { drawKit, kitImage } from "../../sprites/kit.ts";
-import { drawStatusOutline } from "../../sprites/status-outline.ts";
+import { drawStatusOutline, statusIcon } from "../../sprites/status-outline.ts";
 import { forEachViewTile, tileCenter, toTileSpace, type FrameContext } from "../render-frame.ts";
 
 // Familiars on the board (docs/agents/familiars.md): presentation only, all
@@ -272,14 +272,15 @@ export function drawEnemyStates(f: FrameContext, battery = false) {
     c.save();
     toTileSpace(c, f, x, y);
     if (enemy.burned) {
-      const image = battery ? silhouette("familiar-burn") : kitImage("familiar-burn"), lift = flicker ? Math.floor(f.now / 160 + x + y) % 2 : 0;
-      if (!battery) drawStatusOutline(c, "familiar-burn", "burn", f.now, breathe, { x: 8, y: -lift, w: 8, h: 8 });
+      const burn = statusIcon("familiar-burn"), image = battery ? silhouette(burn) : kitImage(burn), lift = flicker ? Math.floor(f.now / 160 + x + y) % 2 : 0;
+      if (!battery) drawStatusOutline(c, burn, "burn", f.now, breathe, { x: 8, y: -lift, w: 8, h: 8 });
       c.imageSmoothingEnabled = false;
-      if (image) c.drawImage(image, 0, 0, 8, 8, 8, -lift, 8, 8);
+      if (image) c.drawImage(image, 8, -lift, 8, 8);
     }
     if (stunned) {
-      drawStatusOutline(c, "familiar-stun", "stun", f.now, breathe, { x: 6, y: 16, w: 11, h: 8 });
-      drawKit(c, "familiar-stun", 6, 16, 11, 8);
+      const stun = statusIcon("familiar-stun");
+      drawStatusOutline(c, stun, "stun", f.now, breathe, { x: 6, y: 16, w: 11, h: 8 });
+      drawKit(c, stun, 6, 16, 11, 8);
     }
     c.restore();
   });

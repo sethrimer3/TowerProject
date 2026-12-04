@@ -1,0 +1,123 @@
+import { renderTilesetLab } from "./tileset-lab.ts";
+import { renderArcanaLab } from "./arcana-lab.ts";
+import { controlIcon } from "./control-icon.ts";
+import { drawKit, kitImage } from "../sprites/kit.ts";
+import { HALF_PIXEL_STATUS_ICONS, STATUS_COLORS, STATUS_ICONS, STATUS_PULSE_MS, drawStatusOutline, statusIcon, useHalfPixelStatusIcons, type StatusKind } from "../sprites/status-outline.ts";
+
+/** The Developer Sprites Lab's tabs, in order. */
+export const SPRITES_LAB_TABS = [
+  { id: "tilesets", name: "Tilesets" },
+  { id: "arcana", name: "Arcana Effects" },
+  { id: "status", name: "Status Effects" },
+] as const;
+export type SpritesLabTab = (typeof SPRITES_LAB_TABS)[number]["id"];
+
+/** The status effects in the lab's order, each with its name and the size its
+ * icon is drawn on the board, in world pixels (24 a tile). */
+export const STATUS_LAB_ROWS: readonly { kind: StatusKind; name: string; w: number; h: number }[] = [
+  { kind: "burn", name: "Burning", w: 8, h: 8 },
+  { kind: "stun", name: "Stunned", w: 11, h: 8 },
+  { kind: "shock", name: "Shocked", w: 8, h: 8 },
+  { kind: "poison", name: "Venom", w: 7, h: 9 },
+  { kind: "snare", name: "Snared", w: 10, h: 8 },
+  { kind: "bleed", name: "Bleeding", w: 8, h: 8 },
+  { kind: "frost", name: "Frozen", w: 8, h: 8 },
+];
+
+/** How many screen pixels one world pixel takes in the Status Effects tab. */
+const STATUS_ZOOM = 8;
+/** The cell each icon sits in, in world pixels. */
+const STATUS_CELL = 16;
+
+let tab: SpritesLabTab = "tilesets";
+
+const hex = (rgb: readonly number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+
+/** Draw every status icon on its canvas at time `now`, each with its
+ * breathing outline; whether every icon's art has loaded. */
+export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) {
+  let ready = true;
+  for (const row of STATUS_LAB_ROWS) {
+    const canvas = root.querySelector<HTMLCanvasElement>(`canvas[data-status="${row.kind}"]`);
+    const c = canvas?.getContext("2d");
+    if (!canvas || !c) continue;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = "#3a3f4a";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    const base = STATUS_ICONS[row.kind];
+    if (!base) continue;
+    const id = statusIcon(base);
+    if (!kitImage(id)) { ready = false; continue; }
+    c.scale(STATUS_ZOOM, STATUS_ZOOM);
+    const x = Math.round((STATUS_CELL - row.w) / 2), y = Math.round((STATUS_CELL - row.h) / 2);
+    drawStatusOutline(c, id, row.kind, now, animate, { x, y, w: row.w, h: row.h });
+    drawKit(c, id, x, y, row.w, row.h);
+  }
+  return ready;
+}
+
+/** The Status Effects tab: every status effect's icon, large, breathing with
+ * its coloured outline on the board's one clock, and its colour. */
+function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: boolean, back: () => void) {
+  useHalfPixelStatusIcons(halfPixels);
+  const halfCount = Object.keys(HALF_PIXEL_STATUS_ICONS).length;
+  const set = halfPixels
+    ? `Showing the 0.5-pixel set${halfCount ? "" : " (none drawn yet, so the 1-pixel icons stand in)"}.`
+    : "Showing the 1-pixel set.";
+  const size = STATUS_CELL * STATUS_ZOOM;
+  root.innerHTML = `<div class="status-lab">
+    <p class="hint">Every status effect's icon wears a one-pixel outline in its colour. They all breathe together, from a light tint to almost black, once every ${STATUS_PULSE_MS / 1000} seconds.</p>
+    <p class="hint" id="status-lab-set">${set} Switch sets with the Dev setting “0.5-pixel status effect icons”.</p>
+    <div class="status-lab-grid">${STATUS_LAB_ROWS.map((row) => {
+      const color = hex(STATUS_COLORS[row.kind]), missing = !STATUS_ICONS[row.kind];
+      return `<figure class="status-lab-cell"><canvas data-status="${row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}${missing ? ": no icon yet" : ""}"></canvas>` +
+        `<figcaption><b>${row.name}</b><span><i class="status-lab-swatch" style="background:${color}"></i>${color}</span>${missing ? "<small>No icon yet</small>" : ""}</figcaption></figure>`;
+    }).join("")}</div></div>`;
+  const animate = !reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let frame = 0, painted = -1;
+  const tick = (now: number) => {
+    frame = 0;
+    if (!root.querySelector(".status-lab") || !root.getClientRects().length) return;
+    // Repaint only when the breath reaches a new shade, about 15 times a second.
+    const step = Math.floor(now / (1000 / 15));
+    let ready = true;
+    if (step !== painted) { ready = drawStatusLab(root, now, animate); painted = step; }
+    if (animate || !ready) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  root.onkeydown = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); cancelAnimationFrame(frame); back(); }
+  };
+}
+
+/** The Developer Sprites Lab (Visual Settings): the Tileset Lab, the Arcana
+ * Effects Lab and the status effects, each in a tab of its own. */
+export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void) {
+  root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Visual Settings</button>
+    <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Developer Sprites Lab</h2></div>
+    <div class="sprites-lab-tabs" role="tablist" aria-label="Sprites Lab sections">${SPRITES_LAB_TABS.map((t) =>
+      `<button role="tab" id="sprites-lab-tab-${t.id}" data-tab="${t.id}" aria-controls="sprites-lab-body">${t.name}</button>`).join("")}</div>
+    <div id="sprites-lab-body" role="tabpanel"></div>`;
+  const body = root.querySelector<HTMLElement>("#sprites-lab-body")!;
+  const show = (next: SpritesLabTab) => {
+    tab = next;
+    for (const b of root.querySelectorAll<HTMLButtonElement>(".sprites-lab-tabs [role=tab]")) {
+      const on = b.dataset.tab === next;
+      b.setAttribute("aria-selected", String(on));
+      b.classList.toggle("active", on);
+    }
+    body.onkeydown = null;
+    body.setAttribute("aria-labelledby", `sprites-lab-tab-${next}`);
+    if (next === "tilesets") renderTilesetLab(body, back);
+    else if (next === "arcana") renderArcanaLab(body, settings.reduceMotion, back);
+    else renderStatusLab(body, settings.reduceMotion, settings.statusHalfPixels, back);
+  };
+  for (const b of root.querySelectorAll<HTMLButtonElement>(".sprites-lab-tabs [role=tab]")) b.onclick = () => show(b.dataset.tab as SpritesLabTab);
+  root.querySelector<HTMLButtonElement>("#sprites-lab-back")!.onclick = () => {
+    // Emptying the tab lets its animation see it has closed.
+    body.innerHTML = "";
+    back();
+  };
+  show(tab);
+}

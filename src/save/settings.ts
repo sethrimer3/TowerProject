@@ -139,6 +139,10 @@ export const SETTINGS = {
    * times, draw calls and what the board draws, with buttons to export or
    * copy the full report. Changes nothing in the game. */
   debugStats: { kind: "toggle", default: false, page: { id: "debug-stats", label: "Debug mode (live stats overlay)" } },
+  /** Dev: status effect icons draw from their 0.5-pixel set (pixels half as
+   * wide) in place of the 1-pixel set (`sprites/status-outline.ts`); an icon
+   * not yet drawn in 0.5 pixels keeps its 1-pixel art. Changes nothing else. */
+  statusHalfPixels: { kind: "toggle", default: false, page: { id: "status-half-pixels", label: "0.5-pixel status effect icons" } },
   /** How many Training ranks one press buys (`progression/buy-quantity.ts`): chosen
    * on the Training tab or the run's training bar once Buy Quantity is
    * owned, not on the Settings page. */
@@ -262,6 +266,6 @@ export function decodeSettings(raw: any): Settings {
   const s = raw ?? {}, out = defaultSettings() as Record<SettingKey, unknown>;
   for (const k of KEYS) out[k] = settingValue(SETTINGS[k], s[k]) ?? out[k];
   // The dev section's settings are on only under Dev Mode.
-  if (out.devMode || out.freePurchases || out.accessAll || out.debugStats) out.devTools = true;
+  if (out.devMode || out.freePurchases || out.accessAll || out.debugStats || out.statusHalfPixels) out.devTools = true;
   return out as Settings;
 }

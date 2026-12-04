@@ -1,5 +1,4 @@
-import { renderTilesetLab } from "./tileset-lab.ts";
-import { renderArcanaLab } from "./arcana-lab.ts";
+import { renderSpritesLab } from "./sprites-lab.ts";
 import { uiAtlasEnabled } from "../sprites/ui-atlas.ts";
 import { controlIcon } from "./control-icon.ts";
 import { applyUiTheme } from "./medieval.ts";
@@ -48,7 +47,7 @@ const HINTS: Partial<Record<PageKey, string>> = {
   squareDoors: "Pixel art is the default. Other UI and Game themes use their own art.",
 };
 /** The dev section's settings, shown under Dev Mode while it is on. */
-const DEV = ["devMode", "freePurchases", "accessAll", "debugStats"] as const satisfies readonly SettingKey[];
+const DEV = ["devMode", "freePurchases", "accessAll", "debugStats", "statusHalfPixels"] as const satisfies readonly SettingKey[];
 /** The settings on the Toggles menu, in order: the values the board shows
  * in a run. */
 const TOGGLES = [
@@ -141,6 +140,7 @@ const AFTER: Partial<Record<PageKey, (ctx: AppContext, overlay: BoardOverlay, s:
       s.freePurchases = false;
       ctx.game.setAccessAll(false);
       s.debugStats = false;
+      s.statusHalfPixels = false;
       applyUiTheme(ctx.game.save);
     }
     ctx.save();
@@ -190,7 +190,7 @@ function control(key: PageKey, game: PageGame): string {
 
 /** The menu open over the Settings page, if any (a theme menu, or the
  * Toggles): kept while the page redraws, closed by its Back. */
-let menu: ThemeKind | "toggles" | "tilesets" | "arcanaEffects" | null = null;
+let menu: ThemeKind | "toggles" | "spritesLab" | null = null;
 /** Whether the Toggles menu's Arcana group is open, kept while the page redraws. */
 let arcanaTogglesOpen = false;
 /** Whether its Familiars group is, likewise. */
@@ -205,12 +205,8 @@ const themeButtons = (game: PageGame) =>
  * menus, display and control options, and erase. */
 export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   const { game } = ctx;
-  if (menu === "arcanaEffects") {
-    renderArcanaLab(el("settings"), game.save.settings.reduceMotion, () => {menu=null;ctx.renderPage();});
-    return;
-  }
-  if (menu === "tilesets") {
-    renderTilesetLab(el("settings"),()=>{menu=null;ctx.renderPage();});
+  if (menu === "spritesLab") {
+    renderSpritesLab(el("settings"), game.save.settings, () => {menu=null;ctx.renderPage();});
     return;
   }
   if (menu === "toggles") {
@@ -246,8 +242,7 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   el("settings").innerHTML =
     `<button class="back" id="settings-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Settings</h2></div><button class="wide" id="stats-open">Stats</button><button class="wide" id="devlog-open">DEVLOG</button>` +
     `<h3 class="settings-visual-title">Visual Settings</h3>` + themeButtons(game) +
-    `<button class="setting menu-open" id="tileset-lab-open">Tileset Lab<b>${controlIcon("forward")}</b></button>` +
-    `<button class="setting menu-open" id="arcana-lab-open">Arcana Effects Lab<b>${controlIcon("forward")}</b></button>` +
+    `<button class="setting menu-open" id="sprites-lab-open">Developer Sprites Lab<b>${controlIcon("forward")}</b></button>` +
     `<button class="setting menu-open" id="toggles-open">Toggles<b>${controlIcon("forward")}</b></button>` +
     grouped(PAGE, game) +
     `<h3 class="settings-visual-title">Sounds</h3>` + grouped(SOUNDS, game) +
@@ -347,8 +342,7 @@ function bindSettings(ctx: AppContext, overlay: BoardOverlay) {
   el("settings-back").onclick = () => ctx.navigate(game.mode);
   el("stats-open").onclick = () => showStats(ctx);
   el("devlog-open").onclick = () => showDevlog(ctx);
-  el("tileset-lab-open").onclick = () => {menu="tilesets";ctx.renderPage();};
-  el("arcana-lab-open").onclick = () => {menu="arcanaEffects";ctx.renderPage();};
+  el("sprites-lab-open").onclick = () => {menu="spritesLab";ctx.renderPage();};
   document.querySelectorAll<HTMLButtonElement>(".theme-open").forEach((b) => {
     b.onclick = () => {
       menu = b.dataset.kind as ThemeKind;

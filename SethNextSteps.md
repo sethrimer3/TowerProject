@@ -67,9 +67,10 @@ These are extras.
 ### Status effects
 
 - [x] Give every status effect's board icon a one-pixel orthogonal outline in its own colour (red bleed, bright orange fire, green poison, light blue ice, and so on), all breathing together slowly from a lighter tint to a near-black shade.
-- [ ] A Dev setting that switches the status effect icons between the 1-pixel and 0.5-pixel sets (Codex's art in Part 1; until it lands, both settings show today's icons).
-- [ ] Merge the Tileset Lab and the Arcana Effects Lab into one Developer Sprites Lab, each in its own tab.
-- [ ] Add a Status Effects tab to the Developer Sprites Lab showing every status effect icon animated with its breathing outline.
+- [x] A Dev setting that switches the status effect icons between the 1-pixel and 0.5-pixel sets (Codex's art in Part 1; until it lands, both settings show today's icons).
+  When the 0.5-pixel art lands, add each pair to `HALF_PIXEL_STATUS_ICONS` in `src/sprites/status-outline.ts` and the PNGs to the sprite inventory (`npm run sprites:manifest`).
+- [x] Merge the Tileset Lab and the Arcana Effects Lab into one Developer Sprites Lab, each in its own tab.
+- [x] Add a Status Effects tab to the Developer Sprites Lab showing every status effect icon animated with its breathing outline.
 - [ ] Bleeding and frozen statuses: **Ask Seth first.** Their outline colours exist, but no mechanic gives them yet; ask whether they should exist, and what gives them.
 
 ### Enemy attribute sprites
