@@ -6138,6 +6138,9 @@ html:has(#settings.active .arcana-lab) #training-bar { display: none !important;
 /* Every status effect's icon, large, breathing with its outline. */
 .status-lab { max-width: 650px; margin: 0 auto; }
 .status-lab .hint { line-height: 1.6; }
+.status-lab-sets { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; }
+.status-lab-sets button { min-height: 44px; min-width: 110px; }
+.status-lab-sets button.active { border-color: #e1bb78; color: #e1bb78; }
 .status-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .status-lab-cell { margin: 0; border: 2px solid #63717b; background: #0c1016; text-align: center; }
 .status-lab-cell canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }

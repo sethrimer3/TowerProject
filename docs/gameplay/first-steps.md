@@ -223,6 +223,7 @@ Half of Assassin, Ensnaring and Venomous enemies wear one of these on the board;
 ### See every status effect
 
 The Sprites Lab's **Status Effects** tab shows each status effect's icon up close, with the coloured outline it wears on the board, breathing slowly light to dark.
+Its 1-pixel and 0.5-pixel buttons switch between the two icon sets there; the 0.5-pixel icons wear a half-pixel outline.
 Their new lightning and hourglass-shield feedback is used in Classic; the remaining proposals stay experimental.
 With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gems twinkle, and Phoenix Spark shows a small phoenix animation.
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.

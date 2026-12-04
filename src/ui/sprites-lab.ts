@@ -4,7 +4,7 @@ import { renderEnemyLab } from "./enemy-lab.ts";
 import { controlIcon } from "./control-icon.ts";
 import { drawKit, kitImage } from "../sprites/kit.ts";
 import { SPRITE_ASSETS } from "../sprites/assets.ts";
-import { STATUS_COLORS, STATUS_ICONS, STATUS_PULSE_MS, drawStatusOutline, statusIcon, useHalfPixelStatusIcons, type StatusKind } from "../sprites/status-outline.ts";
+import { STATUS_COLORS, STATUS_ICONS, STATUS_PULSE_MS, drawStatusOutline, statusIconIn, useHalfPixelStatusIcons, type StatusKind } from "../sprites/status-outline.ts";
 
 /** The Developer Sprites Lab's tabs, in order. */
 export const SPRITES_LAB_TABS = [
@@ -33,12 +33,15 @@ const STATUS_ZOOM = 8;
 const STATUS_CELL = 16;
 
 let tab: SpritesLabTab = "tilesets";
+/** The Status Effects tab's own icon set (true for 0.5-pixel), first taken
+ * from the Dev setting, then kept until reload. */
+let labHalf: boolean | undefined;
 
 const hex = (rgb: readonly number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 
 /** Draw every status icon on its canvas at time `now`, each with its
  * breathing outline; whether every icon's art has loaded. */
-export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) {
+export function drawStatusLab(root: HTMLElement, now: number, animate: boolean, half = false) {
   let ready = true;
   for (const row of STATUS_LAB_ROWS) {
     const canvas = root.querySelector<HTMLCanvasElement>(`canvas[data-status="${row.variant ?? row.kind}"]`);
@@ -48,7 +51,7 @@ export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) 
     c.imageSmoothingEnabled = false;
     c.fillStyle = "#3a3f4a";
     c.fillRect(0, 0, canvas.width, canvas.height);
-    const id = statusIcon(row.variant ?? STATUS_ICONS[row.kind]);
+    const id = statusIconIn(row.variant ?? STATUS_ICONS[row.kind], half);
     if (!kitImage(id)) { ready = false; continue; }
     c.scale(STATUS_ZOOM, STATUS_ZOOM);
     const x = Math.round((STATUS_CELL - row.w) / 2), y = Math.round((STATUS_CELL - row.h) / 2);
@@ -61,11 +64,12 @@ export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) 
 /** The Status Effects tab: every status effect's icon, large, breathing with
  * its coloured outline on the board's one clock, and its colour. */
 function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: boolean, back: () => void) {
-  const set = halfPixels ? "Showing the 0.5-pixel set." : "Showing the 1-pixel set.";
+  labHalf ??= halfPixels;
   const size = STATUS_CELL * STATUS_ZOOM;
   root.innerHTML = `<div class="status-lab">
-    <p class="hint">Every status effect's icon wears a one-pixel outline in its colour. They all breathe together, from a light tint to almost black, once every ${STATUS_PULSE_MS / 1000} seconds.</p>
-    <p class="hint" id="status-lab-set">${set} Switch sets with the Dev setting “0.5-pixel status effect icons”.</p>
+    <p class="hint">Every status effect's icon wears an outline in its colour, one art pixel wide: half a pixel round the 0.5-pixel icons. They all breathe together, from a light tint to almost black, once every ${STATUS_PULSE_MS / 1000} seconds.</p>
+    <div class="status-lab-sets" role="group" aria-label="Icon set"><button id="status-lab-full">1-pixel</button><button id="status-lab-half">0.5-pixel</button></div>
+    <p class="hint">This switch is for the lab only. The board uses the Dev setting “0.5-pixel status effect icons”.</p>
     <div class="status-lab-grid">${STATUS_LAB_ROWS.map((row) => {
       const color = hex(STATUS_COLORS[row.kind]);
       return `<figure class="status-lab-cell"><canvas data-status="${row.variant ?? row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}"></canvas>` +
@@ -73,13 +77,23 @@ function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: b
     }).join("")}</div></div>`;
   const animate = !reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let frame = 0, painted = -1;
+  const full = root.querySelector<HTMLButtonElement>("#status-lab-full")!, half = root.querySelector<HTMLButtonElement>("#status-lab-half")!;
+  const showSet = () => {
+    for (const [b, on] of [[full, !labHalf], [half, !!labHalf]] as const) { b.setAttribute("aria-pressed", String(on)); b.classList.toggle("active", on); }
+  };
+  const pick = (on: boolean) => {
+    labHalf = on; showSet(); painted = -1;
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  full.onclick = () => pick(false); half.onclick = () => pick(true);
+  showSet();
   const tick = (now: number) => {
     frame = 0;
     if (!root.querySelector(".status-lab") || !root.getClientRects().length) return;
     // Repaint only when the breath reaches a new shade, about 15 times a second.
     const step = Math.floor(now / (1000 / 15));
     let ready = true;
-    if (step !== painted) { ready = drawStatusLab(root, now, animate); painted = step; }
+    if (step !== painted) { ready = drawStatusLab(root, now, animate, !!labHalf); painted = step; }
     if (animate || !ready) frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);

@@ -72,6 +72,7 @@ Each effect keeps its original renderer until its PNG is ready and when the effe
 It also takes a flat palette of its own: `sprites/status-outline.ts` rims every status effect's board icon (burn and stun in `drawEnemyStates`, shock in `paintShockStatus`, the hero's venom droplet and snare boot) in that status's colour (`STATUS_COLORS`).
 All of them breathe on one clock (`statusPulse`, `STATUS_PULSE_MS`) from a lighter tint to a near-black shade, in `STATUS_PULSE_STEPS` cached shades, holding at the tint under Reduce motion; Battery saver's board leaves them off.
 Which icon each status draws comes from `STATUS_ICONS` through `statusIcon`: with the Dev setting `statusHalfPixels` on (the renderer applies it each frame, `useHalfPixelStatusIcons`), an icon with a 0.5-pixel twin in `HALF_PIXEL_STATUS_ICONS` (a PNG with pixels half as wide, drawn at the same size) draws that instead.
+A 0.5-pixel icon's outline is half a pixel wide (`drawPixelOutline`'s `density` of 2: the rim is built on the icon's finer grid and drawn half a world pixel out), so it hugs the finer art; `isHalfPixelIcon` picks it.
 The Developer Sprites Lab's Status Effects tab shows both sets (ui.md).
 `tools/prepare-codex-sprites.py` draws the two icon densities without baked outlines and exports the three attribute marks and stamped Catacomb ingots.
 `tools/prepare-biome-art.py` authors the seven outdoor sets for Towers III to IX in the shared palette, with opaque 96 × 96 ground, 72 × 72 tall props, 24 × 24 scatter and 96 × 96 landmarks.
