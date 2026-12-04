@@ -1,5 +1,6 @@
 import type { ThemedBoard } from "./boards/themed-board.ts";
 import type { Enemy, EnemyStrength, Mode, Tile, Torch } from "../entities.ts";
+import type { BiomeId } from "../biomes.ts";
 import { potionShade } from "../entities.ts";
 import { drawForestTile, type Roads } from "../outside.ts";
 import { doorRule, drainsHp } from "../doors.ts";
@@ -34,6 +35,9 @@ export type BoardLook = {
   entranceX: number;
   /** The roads laid to the clearing's buildings (outside only). */
   roads?: Roads;
+  /** The biome the clearing stands in, when its art replaces the forest's
+   * (outside only; biomes.ts). */
+  biome?: BiomeId;
   styledSprites?: boolean;
   spriteAnimations?: boolean;
   heroSkin?: HeroSkin;
@@ -62,7 +66,7 @@ export type TileArt = { x: number; y: number; time: number; reduceMotion: boolea
  * on it (items, doors, enemies...). Returns false while ground art is still
  * loading, so cached layers know to repaint it. */
 export function paintTile(c: CanvasRenderingContext2D, world: TileWorld, t: Tile, x: number, y: number, time: number, layer: 0 | 1, look: BoardLook) {
-  if (look.outside) return layer !== 0 || drawForestTile(c, t, { x, y, seed: look.seed, center: look.entranceX, roads: look.roads });
+  if (look.outside) return layer !== 0 || drawForestTile(c, t, { x, y, seed: look.seed, center: look.entranceX, roads: look.roads, biome: look.biome });
   if (layer === 0) return paintGround(c, world, t, x, y, look);
   if (t.kind === "wall" || t.kind === "floor") return true;
   // An arched door is cut into the wall: the stone fills its tile round the arch.

@@ -17,3 +17,19 @@ test("the table alone places a biome: the desert Tower follows it", () => {
   assert.equal(outsideArt("jungle"), "forest");
   assert.equal(towerBiome(99), "forest");
 });
+
+test("a biome's clearing keeps the forest's layout and plants only its own art", async () => {
+  const { OutsideWorld } = await import("../src/outside.ts");
+  const { planForest } = await import("../src/render/decor/forest-foliage.ts");
+  const { BIOME_ART, biomeSprites } = await import("../src/sprites/biome-art.ts");
+  for (const [biome, art] of Object.entries(BIOME_ART)) {
+    const forest = new OutsideWorld(7, "tower", true), world = new OutsideWorld(7, "tower", true);
+    world.biome = biome as typeof world.biome;
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) assert.deepEqual(world.tile(x, y), forest.tile(x, y), "same walls and paths");
+    const plan = planForest(world), own = new Set(biomeSprites(art!));
+    assert.ok(plan.length > 0);
+    for (const p of plan) assert.ok(own.has(p.id), `${biome} plants ${p.id}`);
+    assert.deepEqual(planForest(world), plan, "placement is repeatable");
+    assert.ok(plan.some((p) => p.id === art!.landmark), `${biome}'s landmark stands somewhere`);
+  }
+});

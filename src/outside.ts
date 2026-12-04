@@ -8,6 +8,8 @@ import { MODES } from "./modes.ts";
 import { drawKit } from "./sprites/kit.ts";
 import { drawForestLandmark, drawForestSprite } from "./sprites/forest.ts";
 import { drawBlacksmithMotion } from "./sprites/blacksmith.ts";
+import type { BiomeId } from "./biomes.ts";
+import { biomeArt, drawBiomeGround } from "./sprites/biome-art.ts";
 
 export const OUTSIDE_SIZE = 20;
 /** The gold trial square sits on open grass beside the Tower path. */
@@ -28,7 +30,7 @@ export function weatherForRoll(roll: number): Weather {
 export const outsideWeather = (seed: number) => weatherForRoll(tileRandom(81, 37, seed));
 /** A tile of the forest clearing: its cell, the run seed, and the entrance
  * column the dirt path runs along. */
-export type ForestSpot = { x: number; y: number; seed: number; center: number; roads?: Roads };
+export type ForestSpot = { x: number; y: number; seed: number; center: number; roads?: Roads; biome?: BiomeId };
 
 /** The roads the clearing's crossroads has laid: to the buildings in it,
  * each built once what opens it is (Equipment's Blacksmith, the
@@ -86,6 +88,9 @@ export class OutsideWorld implements Board {
   width: number;
   floor = 0;
   entranceX: number;
+  /** The biome the clearing stands in (biomes.ts): its art replaces the
+   * forest's ground and trees, over the same layout. */
+  biome: BiomeId = "forest";
   /** `blacksmith`: Equipment is open, so its Blacksmith stands in the
    * clearing; `hall`: the Tournament is, so its Hall does; `prevRoad`,
    * `nextRoad`: a tier before or after this one is open, so the crossroads
@@ -151,6 +156,9 @@ export class OutsideWorld implements Board {
 
 /** The forest uses the same preloaded native pixel density in every Game theme. */
 export function drawForestTile(c: CanvasRenderingContext2D, t: Tile, s: ForestSpot) {
+  // A biome's ground everywhere off the path (the woods' floor too); the path stays dirt.
+  const art = biomeArt(s.biome);
+  if (art && !onPath(s) && drawBiomeGround(c, art, s.x, s.y)) return true;
   return drawForestSprite(c, onPath(s) ? "forest-path" : t.kind === "wall" ? "forest-litter" : "forest-grass", 0, 0);
 }
 

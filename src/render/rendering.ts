@@ -20,6 +20,7 @@ import { torchShadowCaster } from "./entity-lighting.ts";
 import { OutsideGrass } from "./decor/outside-grass.ts";
 import { ForestFoliage } from "./decor/forest-foliage.ts";
 import { forestSpritesReady } from "../sprites/forest.ts";
+import { biomeArt, biomeArtReady } from "../sprites/biome-art.ts";
 import { TileLayerCache } from "./tile-cache.ts";
 import { OutdoorWeather } from "./weather.ts";
 import { BoardSounds, type HeardHero } from "./board-sounds.ts";
@@ -397,7 +398,8 @@ export class Renderer {
     }
     this.drawEnemyShadows(f);
     this.drawEachContents(f, f.c);
-    const forest = f.look.styledSprites && this.game.world instanceof OutsideWorld && forestSpritesReady();
+    const world = this.game.world, art = world instanceof OutsideWorld ? biomeArt(world.biome) : undefined;
+    const forest = f.look.styledSprites && world instanceof OutsideWorld && (art ? biomeArtReady(art) : forestSpritesReady());
     if (forest) {
       if (this.decorOn) this.drawForestGrass(f, "back");
       this.forestFoliage.draw(f.c, f, this.game.world as OutsideWorld, this.decorOn);
@@ -826,7 +828,8 @@ export class Renderer {
   private desert = new DesertScene();
   private cloudShadows = new CloudShadows();
   private drawForestGrass(f: FrameContext, layer: "back" | "front") {
-    if (this.game.atLake || this.game.inDesert) return;
+    // A biome's own small plants stand in for the forest's grass.
+    if (this.game.atLake || this.game.inDesert || f.look.biome) return;
     this.grass.draw(f.c, f, this.game.world, this.game.run.seed, MODES[this.game.mode].entranceX, outsideWeather(this.game.run.seed), f.now, f.dt,
       this.playerX, this.playerY, f.look.reduceMotion, layer);
   }
@@ -1136,6 +1139,7 @@ export class Renderer {
     return {
       mode: g.mode, tier: g.run.tier ?? 1, height: g.run.height, seed: g.run.seed, outside: !!g.run.outside, entranceX: MODES[g.mode].entranceX,
       roads: g.run.outside ? roadsOf(g.world) : undefined,
+      biome: g.run.outside && g.world instanceof OutsideWorld && biomeArt(g.world.biome) ? g.world.biome : undefined,
       reduceMotion: g.save.settings.reduceMotion,
       styledSprites: !!g.run.outside || usesGameSprites(g.save),
       spriteAnimations: usesGameSprites(g.save) && g.save.settings.spriteAnimations,
