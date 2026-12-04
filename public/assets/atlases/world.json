@@ -1,6 +1,6 @@
 {
   "image": "assets/atlases/world.png",
-  "revision": "23be78af2b8b669c",
+  "revision": "67a4422ec48c0570",
   "width": 2048,
   "height": 8192,
   "padding": 2,
@@ -347,11 +347,35 @@
       "x": 1872,
       "y": 4106
     },
+    "assets/style/combat-assassin-body-shadeblade.png": {
+      "width": 24,
+      "height": 24,
+      "x": 1996,
+      "y": 4426
+    },
+    "assets/style/combat-assassin-body-veilblade.png": {
+      "width": 24,
+      "height": 24,
+      "x": 2,
+      "y": 4526
+    },
     "assets/style/combat-assassin-body.png": {
       "width": 24,
       "height": 24,
       "x": 1930,
       "y": 4426
+    },
+    "assets/style/combat-ensnaring-body-briar.png": {
+      "width": 24,
+      "height": 24,
+      "x": 30,
+      "y": 4526
+    },
+    "assets/style/combat-ensnaring-body-spider.png": {
+      "width": 24,
+      "height": 24,
+      "x": 58,
+      "y": 4526
     },
     "assets/style/combat-shield-144.png": {
       "width": 144,
@@ -370,6 +394,18 @@
       "height": 8,
       "x": 1982,
       "y": 4426
+    },
+    "assets/style/combat-venomous-body-cobra.png": {
+      "width": 24,
+      "height": 24,
+      "x": 86,
+      "y": 4526
+    },
+    "assets/style/combat-venomous-body-viper.png": {
+      "width": 24,
+      "height": 24,
+      "x": 114,
+      "y": 4526
     },
     "assets/style/crate-10.png": {
       "width": 10,

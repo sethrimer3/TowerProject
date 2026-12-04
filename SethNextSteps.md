@@ -41,11 +41,9 @@ The status effects shown on the board today: burning (`familiar-burn.png`), stun
 An enemy with one of these attributes does not have to change sprite.
 These are extras.
 
-- [ ] Venomous: a serpent sprite.
-  **Ask Seth first:** confirm a serpent, and whether it replaces the enemy's own sprite or is used only sometimes.
-- [ ] Ensnaring: a creature sprite.
-  **Ask Seth first:** which creature (nothing chosen yet).
-- [x] Assassin: a base Assassin enemy sprite, the way Flying enemies get their own variants.
+- [x] Venomous: hooded cobra and striped viper.
+- [x] Ensnaring: web spider and lashing briar.
+- [x] Assassin: Veilblade and Shadeblade variants alongside the base Assassin prototype.
   The Rogue stays its own enemy and keeps the old Assassin art (`enemy-assassin.png`), so this is new art.
 
 ### Catacomb ingot stamps
@@ -79,7 +77,7 @@ Each Tower's biome is set in `TOWER_BIOMES` (`src/biomes.ts`), mildest to most e
 ### Enemy attributes
 
 - [x] Show every attribute's icon in one row along the foot of the enemy's tile, alphabetical left to right, in the Classic art, the Game themes and Battery saver.
-- [ ] Wire in Codex's attribute sprites (serpent, Ensnaring creature, base Assassin) once they exist: an enemy with the attribute may wear its sprite, keeping its stats.
+- [ ] Wire in Codex's attribute sprites (two variants each for Venomous, Ensnaring and Assassin) once they exist: an enemy with the attribute may wear its sprite, keeping its stats.
   The icons in the row already show every attribute, so the sprite is only for fun.
   **Ask Seth first:** how often an attributed enemy wears the attribute's sprite, and which sprite an enemy with several attributes wears.
 
@@ -87,4 +85,4 @@ Each Tower's biome is set in `TOWER_BIOMES` (`src/biomes.ts`), mildest to most e
 
 - [x] Give each Tower a biome, mildest to most extreme, in one table (`TOWER_BIOMES` in `src/biomes.ts`): moving a biome to another Tower is changing its number there.
 - [ ] Build each biome's outside as Codex's art lands (Part 1), following the Sunken Sands (`DesertWorld`, `docs/agents/desert.md`): its layout, ground and props, and `outsideArt` in `src/biomes.ts` pointing at it.
-  **Ask Seth first:** whether a biome also changes its Tower's floors, and what each biome should include (Seth keeps the plan in the team's Google Sheet).
+  Biome themes apply outdoors only. The themes are set and the layouts are still open.

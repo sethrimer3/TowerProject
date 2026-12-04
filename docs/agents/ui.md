@@ -228,7 +228,7 @@ The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burn
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
 The Snared row also previews a jaw-trap variant in both sizes.
 
-Codex Art shows the attribute marks, stamped ingots, Forge icons and the new outdoor biome assets on the native pixel grid.
+Codex Art shows the attribute marks, optional enemy bodies, stamped ingots, Forge icons and outdoor biome assets on the native pixel grid. The Venomous, Ensnaring and Assassin variants appear in pairs beside the separate Assassin prototype.
 
 ## Tileset Lab
 

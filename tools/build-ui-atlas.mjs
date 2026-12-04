@@ -7,7 +7,7 @@ const style=JSON.parse(readFileSync('public/assets/style/manifest.json')).assets
 const entries=[];
 // The death interlude is UI artwork even though its animation sheet exceeds icon size.
 for(const [id,a] of Object.entries(style)){
- if(/^(forest-|biome-|combat-assassin-body$|combat-snare-trap|dungeon-|ambient-|lake-|desert-|caravan-|journey-|blacksmith-|hero-|square-door-|env-|sand-|crate-\d+$|barrel-\d+$|water-|moss-|vine-|flower-|glowing-|torch-animation|torch-hardware|terrain|tower-[123]-|tower-floor)/.test(id)||(id!=="death-infinity"&&(a.width>96||a.height>96)))continue;
+ if(/^(forest-|biome-|combat-assassin-body$|combat-(?:assassin|ensnaring|venomous)-body-|combat-snare-trap|dungeon-|ambient-|lake-|desert-|caravan-|journey-|blacksmith-|hero-|square-door-|env-|sand-|crate-\d+$|barrel-\d+$|water-|moss-|vine-|flower-|glowing-|torch-animation|torch-hardware|terrain|tower-[123]-|tower-floor)/.test(id)||(id!=="death-infinity"&&(a.width>96||a.height>96)))continue;
  entries.push({path:`assets/style/${a.file}`,width:a.width,height:a.height});
 }
 for(const folder of ['', 'legacy/'])for(const name of readdirSync(`public/assets/ui/frames/${folder}`).filter(n=>n.endsWith('.png'))){const path=`assets/ui/frames/${folder}${name}`,b=readFileSync(`public/${path}`);entries.push({path,width:b.readUInt32BE(16),height:b.readUInt32BE(20)});}

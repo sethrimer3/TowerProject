@@ -5224,6 +5224,36 @@
       "file": "combat-snare-trap-half.png",
       "width": 20,
       "height": 16
+    },
+    "combat-venomous-body-cobra": {
+      "file": "combat-venomous-body-cobra.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-venomous-body-viper": {
+      "file": "combat-venomous-body-viper.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-ensnaring-body-spider": {
+      "file": "combat-ensnaring-body-spider.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-ensnaring-body-briar": {
+      "file": "combat-ensnaring-body-briar.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-assassin-body-veilblade": {
+      "file": "combat-assassin-body-veilblade.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-assassin-body-shadeblade": {
+      "file": "combat-assassin-body-shadeblade.png",
+      "width": 24,
+      "height": 24
     }
   }
 }

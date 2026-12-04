@@ -75,7 +75,8 @@ Which icon each status draws comes from `STATUS_ICONS` through `statusIcon`: wit
 The Developer Sprites Lab's Status Effects tab shows both sets (ui.md).
 `tools/prepare-codex-sprites.py` draws the two icon densities without baked outlines and exports the three attribute marks and stamped Catacomb ingots.
 `tools/prepare-biome-art.py` exports ground panels, two props and a landmark for each of Towers III to IX, and a separate Assassin body.
-The Developer Sprites Lab previews these assets in Codex Art before their outdoor maps are built.
+The Developer Sprites Lab previews this artwork in Codex Art.
+`tools/prepare-attribute-enemies.py` exports two native 24 × 24 bodies each for Venomous, Ensnaring and Assassin enemies and assembles `assets/game-sprites/attribute-enemies.png`. Codex Art previews the six optional bodies before they are assigned to the enemy roster.
 `tests/status-outline.test.ts` covers the colours and the breath.
 Floors beside a wall draw a one-pixel near-black line along each side a wall stands on (`WALL_OUTLINE` in `sprites/dungeon.ts`), so walls wear the same orthogonal outline, and `Renderer.drawWallOutlines` draws it once a frame, after the hero (`LitBoard.wallOutlines`), so neither moss, flora nor any sprite covers it.
 The line is opaque, so that one pass over everything is all it needs; it comes from its own tile cache (`wallOutlineCache`), which shares the ground's key and so repaints only as the walls (or, under `archedDoorsInWalls`, the doors) change.

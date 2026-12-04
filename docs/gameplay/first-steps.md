@@ -182,7 +182,7 @@ It starts off, remembers your choice and reloads the game when changed; turn it 
 
 ### Developer Sprites Lab
 
-**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in three tabs: Tilesets, Arcana Effects and Status Effects.
+**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in four tabs. Choose Tilesets, Arcana Effects, Status Effects or Codex Art.
 None of them change your run, your themes or your save.
 
 ### Preview experimental tilesets
@@ -217,3 +217,7 @@ Their new lightning and hourglass-shield feedback is used in Classic; the remain
 With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gems twinkle, and Phoenix Spark shows a small phoenix animation.
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.
 Epic through Ancestral equipment has distinct rarity borders, and the two Respec skills have separate icons.
+
+### Preview new enemy sprites
+
+Open **Codex Art** to compare two native pixel-art variants each for Venomous, Ensnaring and Assassin enemies. The tab also shows the original Assassin prototype, attribute marks, equipment art and outdoor biome sprites.

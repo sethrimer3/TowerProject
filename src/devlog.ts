@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "The Codex Art lab shows two new appearances each for Venomous, Ensnaring and Assassin enemies." },
   { date: "2026-12-04", text: "Every enemy trait mark now sits in one row along the bottom of its tile, in alphabetical order." },
   { date: "2026-12-04", text: "Tileset and Arcana Effects Labs are now tabs of one Developer Sprites Lab, with a new Status Effects tab." },
   { date: "2026-12-03", text: "New enemy marks, two status icon sizes, stamped ingots and Forge bars, and art for seven outdoor biomes." },
