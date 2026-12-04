@@ -11,12 +11,12 @@ export const SNARE_BOOT_MS = 250;
  * (performance time) and how many snares it then carried. */
 export type ShownSnare = { at: number; count: number } | null;
 
-/** The Snare icon's size, and where its boot starts after the minus. */
+/** The Snare icon's size, and where its boot starts after the tether. */
 const ICON_W = 10, ICON_H = 8, BOOT_X = 3;
 
 /** A snare reaching the hero (enemies/ensnaring.ts), in its tile space: the
- * Snare icon (a minus sign and a boot) over its head, fading out over
- * `SNARE_BOOT_MS`. Once the hero carries two or more, the minus carries the
+ * Snare icon (a tethered boot) over its head, fading out over
+ * `SNARE_BOOT_MS`. Once the hero carries two or more, the tether gives way to the
  * count ("-2" and the boot). Only the latest is ever drawn, so a snare taken
  * while one fades starts it over. With `raised`, it sits above the venom
  * droplet drawn at the same moment. */
@@ -44,7 +44,7 @@ export function drawSnareBoot(f: FrameContext, snare: ShownSnare, raised = false
   c.fillStyle = "#e1bb78";
   c.strokeText(text, bootX - 1, y + 4);
   c.fillText(text, bootX - 1, y + 4);
-  // The icon's boot alone: the minus is clipped away, the count standing in for it.
+  // The icon's boot alone: the tether is clipped away, the count standing in for it.
   c.beginPath();
   c.rect(bootX, y - 1, bootW + 1, ICON_H + 2);
   c.clip();

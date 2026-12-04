@@ -12,7 +12,8 @@ const isNativeContainer = e => /^assets\/style\/(crate|barrel)-\d+\.png$/.test(e
 const isTorchHardware = e => e.path === "assets/style/torch-hardware.png";
 const isDesert = e => /^assets\/style\/(desert|caravan|journey)-/.test(e.path);
 const isHeroSkin = e => /^assets\/style\/(ambient-)?hero-(woman|androgynous|portrait)-/.test(e.path);
-entries.sort((a,b)=>Number(isHeroSkin(a))-Number(isHeroSkin(b))||Number(isDesert(a))-Number(isDesert(b))||Number(isTorchHardware(a))-Number(isTorchHardware(b))||Number(isNativeContainer(a))-Number(isNativeContainer(b))||Number(isSandProp(a))-Number(isSandProp(b))||Number(a.path.endsWith("/forest-mausoleum.png"))-Number(b.path.endsWith("/forest-mausoleum.png"))||b.height-a.height||b.width-a.width||a.path.localeCompare(b.path));
+const isCodexArt = e => /^assets\/style\/(biome-|combat-assassin-body\.png$|combat-snare-trap)/.test(e.path);
+entries.sort((a,b)=>Number(isCodexArt(a))-Number(isCodexArt(b))||Number(isHeroSkin(a))-Number(isHeroSkin(b))||Number(isDesert(a))-Number(isDesert(b))||Number(isTorchHardware(a))-Number(isTorchHardware(b))||Number(isNativeContainer(a))-Number(isNativeContainer(b))||Number(isSandProp(a))-Number(isSandProp(b))||Number(a.path.endsWith("/forest-mausoleum.png"))-Number(b.path.endsWith("/forest-mausoleum.png"))||b.height-a.height||b.width-a.width||a.path.localeCompare(b.path));
 const width=2048,padding=2;let x=padding,y=padding,rowHeight=0;
 for(const e of entries){if(e.width+padding*2>width)throw Error(`Sprite exceeds atlas width: ${e.path}`);if(x+e.width+padding>width){x=padding;y+=rowHeight+padding*2;rowHeight=0;}e.x=x;e.y=y;x+=e.width+padding*2;rowHeight=Math.max(rowHeight,e.height);}
 const height=2**Math.ceil(Math.log2(y+rowHeight+padding));

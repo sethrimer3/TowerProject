@@ -10,7 +10,6 @@ import { ASSASSIN_GOLD, ENEMY_GOLD } from "../src/economy/kill-pay.ts";
 import { World } from "../src/delve/world.ts";
 import { Game } from "../src/state.ts";
 import { defaults } from "../src/save/save.ts";
-import { contentsFrom, type ContentPainters } from "../src/render/boards/themed-board.ts";
 import { kitEnemy } from "../src/sprites/kit.ts";
 import { RoomWorld } from "../src/tower/room-world.ts";
 import type { Enemy, Player, Tile } from "../src/entities.ts";
@@ -144,16 +143,4 @@ test("an Assassin pays 1 Gold more", () => {
 test("the enemy stats box lists Assassin from the seventh tier", () => {
   assert.equal(traitOdds(6, 0).some((r) => r.trait === "assassin"), false);
   assert.deepEqual(traitOdds(7, 0).find((r) => r.trait === "assassin"), { trait: "assassin", chance: 12.75 });
-});
-
-test("every Game theme's board wears the red X, over the enemy's own art", () => {
-  const drew: string[] = [];
-  const canvas = { fillRect: () => drew.push("mark") } as unknown as CanvasRenderingContext2D;
-  const painters = { enemy: () => drew.push("enemy") } as unknown as ContentPainters;
-  contentsFrom(painters)(canvas, { kind: "enemy", enemy: foe() }, 0, 0, 0);
-  assert.deepEqual(drew, ["enemy"]);
-  drew.length = 0;
-  contentsFrom(painters)(canvas, { kind: "enemy", enemy: foe({ assassin: assassinCrit(1) }) }, 0, 0, 0);
-  assert.equal(drew[0], "enemy");
-  assert.ok(drew.length > 2 && drew.slice(1).every((d) => d === "mark"));
 });

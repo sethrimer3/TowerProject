@@ -50,7 +50,7 @@ test("nine categories share four base resources; each starting one has three Sta
   assert.equal(new Set(ITEMS.map((i) => i.name)).size, ITEMS.length, "names are unique");
 });
 
-test("each icon is a 12×12 grid, but the ores' glyphs, drawn on the PNG's own 24×24", () => {
+test("equipment and ore icons use a 12×12 native grid", () => {
   for (const [id, rows] of Object.entries(ICON_ROWS)) {
     const n = (EQUIP_MATERIAL_IDS as readonly string[]).includes(id) ? GLYPH_GRID : 12;
     assert.equal(rows.length, n, id);

@@ -22,18 +22,19 @@ Who does what: **Codex makes every sprite** (Part 1).
 
 ### Enemy attribute icons
 
-- [ ] Replace the stub tile marks for the new attributes with finished icons: Assassin (`combat-assassin.png`), Venomous (`combat-venom.png`) and Ensnaring (`combat-snare.png`), drawn on enemy tiles in `src/render/tile-painters.ts`.
+- [x] Replace the stub tile marks for the new attributes with finished icons: Assassin (`combat-assassin.png`), Venomous (`combat-venom.png`) and Ensnaring (`combat-snare.png`), drawn on enemy tiles in `src/render/tile-painters.ts`.
   The Assassin icon is a dagger dripping a drop of blood.
   Every attribute's icon sits in one row along the foot of the enemy's tile, alphabetical left to right (`ATTRIBUTE_ROW`), so keep each icon small (about 7 to 10 pixels wide, 8 or 9 tall) and readable beside the others.
-- [ ] Replace the "minus and foot" movement debuff stub (the Ensnaring icon, also shown over the hero when a snare lands, `src/render/effects/snare-boot.ts`) with a finished movement debuff icon.
+- [x] Replace the "minus and foot" movement debuff stub (the Ensnaring icon, also shown over the hero when a snare lands, `src/render/effects/snare-boot.ts`) with a finished movement debuff icon.
+  The tethered boot is used in play and the Status Effects tab also previews a jaw trap.
 
 ### Status effect icons in two sizes
 
 The status effects shown on the board today: burning (`familiar-burn.png`), stunned (`familiar-stun.png`), shocked (`status-shock.png`), venom (`combat-venom.png` over the hero) and snared (`combat-snare.png` over the hero).
 
-- [ ] A **1-pixel** version of every status effect icon: one art pixel is one of the board's pixels (a tile is 24 of them), the same size as every other sprite on the board.
-- [ ] A **0.5-pixel** version of every status effect icon: the same icon at the same size on the board, drawn with pixels half as wide (48 to a tile), for finer detail.
-- Name them so the two sets sit side by side (for example `status-burn.png` and `status-burn-half.png`), and tell Claude the names: Claude adds them to the sprite inventory and the Dev setting that switches between them.
+- [x] A **1-pixel** version of every status effect icon: one art pixel is one of the board's pixels (a tile is 24 of them), the same size as every other sprite on the board.
+- [x] A **0.5-pixel** version of every status effect icon: the same icon at the same size on the board, drawn with pixels half as wide (48 to a tile), for finer detail.
+- The finished pairs keep the existing ids and add a `-half` suffix for the finer PNGs, listed in `HALF_PIXEL_STATUS_ICONS` and selected by the existing Dev setting.
 
 ### Enemy sprites for the new attributes (optional, for fun)
 
@@ -44,25 +45,25 @@ These are extras.
   **Ask Seth first:** confirm a serpent, and whether it replaces the enemy's own sprite or is used only sometimes.
 - [ ] Ensnaring: a creature sprite.
   **Ask Seth first:** which creature (nothing chosen yet).
-- [ ] Assassin: a base Assassin enemy sprite, the way Flying enemies get their own variants.
+- [x] Assassin: a base Assassin enemy sprite, the way Flying enemies get their own variants.
   The Rogue stays its own enemy and keeps the old Assassin art (`enemy-assassin.png`), so this is new art.
 
 ### Catacomb ingot stamps
 
-- [ ] Stamp each Catacomb ingot icon (the single bars, `catacomb-ingot-*.png` and `catacomb-ingot-ui-*.png`) with an oval indent on its top showing its rank: Brass I, Iron II, Steel III and Nickel a star.
+- [x] Stamp each Catacomb ingot icon (the single bars, `catacomb-ingot-*.png` and `catacomb-ingot-ui-*.png`) with an oval indent on its top showing its rank: Brass I, Iron II, Steel III and Nickel a star.
 
 ### Equipment Forge art
 
-- [ ] Replace the stub Fire, Water, Air and Earth Bar sprites (`BAR_ROWS` in `src/ui/equipment-icons.ts`, `equip-bar-*.png`) with side-view bars, each stamped with its element's symbol and in that element's primary palette colours.
+- [x] Replace the stub Fire, Water, Air and Earth Bar sprites (`BAR_ROWS` in `src/ui/equipment-icons.ts`, `equip-bar-*.png`) with side-view bars, each stamped with its element's symbol and in that element's primary palette colours.
   They must look clearly different from the Catacomb ingots.
-- [ ] Polish the four ore symbols (`MATERIAL_ROWS`, `equip-whetstone/hobnails/padding/rivets.png`).
+- [x] Polish the four ore symbols (`MATERIAL_ROWS`, `equip-whetstone/hobnails/padding/rivets.png`).
   Keep them abstract glyphs, not lumps of metal; they work now and only need to look better.
 
 ### Biome art for Towers III to IX
 
 Each Tower's biome is set in `TOWER_BIOMES` (`src/biomes.ts`), mildest to most extreme: III Prairie, IV Savanna, V Bamboo Forest, VI Rocky Ruins, VII Mountains, VIII Swamp, IX Jungle.
 
-- [ ] Outside art for each of those biomes (ground, props, landmarks), in the style of Tower I's forest and Tower II's Sunken Sands (`docs/agents/desert.md`).
+- [x] Outside art for each of those biomes (ground, props, landmarks), in the style of Tower I's forest and Tower II's Sunken Sands (`docs/agents/desert.md`).
   Until a biome has its art, its Tower's outside draws the forest clearing.
 
 ## Part 2: Systems and mechanics (Claude)

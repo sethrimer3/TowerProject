@@ -206,9 +206,7 @@ const EFFECTS = {
   "familiar-sparkle": pixels(["....y....", "....y....", "...ywy...", "..ywwwy..", "yywwwwwyy", "..ywwwy..", "...ywy...", "....y....", "....y...."]),
   "familiar-sword": pixels(["......kkk", ".....kwsk", "....kwsk.", "...kwsk..", ".kkwsk...", ".kyyk....", "..kyyk...", ".kbkkk...", "kyk......", ".k......."]),
   "familiar-mote": pixels(["..p..", ".pPp.", "pPwPp", ".pPp.", "..p.."]),
-  "familiar-burn": pixels(["....k...", "...kRk..", "..kRok..", ".kRoyRk.", "kRoyyoRk", "kRywwyRk", ".kRyyRk.", "..kkkk.."]),
-  // Two dizzy stars, tilted apart.
-  "familiar-stun": pixels(["..k.....k..", ".kyk...kyk.", "kywyk.kywyk", ".kyk.k.kyk.", "..k.kyk.k..", "...kywyk...", "....kyk....", ".....k....."]),
+
 };
 
 /** Every PNG, by its id in the style manifest. */
@@ -282,6 +280,12 @@ const at = process.argv.indexOf("--sheet"), all = sprites();
 if (at >= 0) {
   const file = process.argv[at + 1];
   if (!file) throw new Error("--sheet needs a file to write");
+  for (const id of ["familiar-burn", "familiar-stun"]) {
+    const { width, height, pixels } = decodePng(readFileSync(join(out, `${id}.png`)));
+    const g = canvas(width, height);
+    g.px = g.px.map((_, i) => pixels[i * 4 + 3] ? pixels.subarray(i * 4, i * 4 + 3).toString("hex") : null);
+    all[id] = g;
+  }
   writeFileSync(file, png(sheet(all)));
   console.log(`Drew the contact sheet to ${file}.`);
 } else {

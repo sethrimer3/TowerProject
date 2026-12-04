@@ -15,6 +15,7 @@ export const DEVLOG_TEXT_MAX = 120;
 export const DEVLOG: readonly DevlogEntry[] = [
   { date: "2026-12-04", text: "Every enemy trait mark now sits in one row along the bottom of its tile, in alphabetical order." },
   { date: "2026-12-04", text: "Tileset and Arcana Effects Labs are now tabs of one Developer Sprites Lab, with a new Status Effects tab." },
+  { date: "2026-12-03", text: "New enemy marks, two status icon sizes, stamped ingots and Forge bars, and art for seven outdoor biomes." },
   { date: "2026-12-03", text: "Status effect icons now wear an outline in their own colour that slowly breathes light to dark, all together." },
   { date: "2026-12-03", text: "A short to-do list of next steps from the team meeting, for the developers." },
   { date: "2026-12-02", text: "The Forge now has levels: Brass Ingots add workers that smelt side by side. Smelting an order takes 600 seconds." },

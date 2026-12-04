@@ -14,7 +14,7 @@ test("new item/effect art has native dimensions, binary alpha and shared palette
   const palette = new Set(Array.from({ length: values.length / 3 }, (_, i) => values.slice(i * 3, i * 3 + 3).join(",")));
   for (const id of [...icons, ...strips, ...frames]) {
     const { width, height, pixels } = read(id);
-    assert.deepEqual([width, height], [strips.includes(id) ? 144 : 24, 24]);
+    assert.deepEqual([width, height], id === "status-shock" ? [8, 8] : [strips.includes(id) ? 144 : 24, 24]);
     let visible = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       assert.ok(pixels[i + 3] === 0 || pixels[i + 3] === 255, id);

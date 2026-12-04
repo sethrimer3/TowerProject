@@ -78,7 +78,7 @@ A Flying monster an arrow wounds turns **Aggroed**: it closes in on the hero alo
 From Tower VI and Delve VI on, some monsters are **Armored** (12.75% at first, growing as Flying does, and more each tower after; never a boss): named *Armored …*, with a steel shield on their tile, they have twice their DEF, and pay 1 Gold more.
 Any other attribute may come with it.
 A hero whose ATK can't get past that DEF can't fight one until it can, so it may bar the way up; Armor Break, Bombs and Piercing are the ways past it, and Piercing at its 50% cap cancels it exactly.
-From Tower VII and Delve VII on, some monsters are **Assassins** (12.75% at first, growing as Armored does; never a boss): named *Assassin …*, with a red X on their tile, they pay 1 Gold more.
+From Tower VII and Delve VII on, some monsters are **Assassins** (12.75% at first, growing as Armored does; never a boss): named *Assassin …*, with a blood-dripping dagger on their tile, they pay 1 Gold more.
 Each of an Assassin's strikes in a fight has a 10% chance to be a critical hit, multiplying its damage after your DEF by 2.
 Every 1,000 floors adds 10% to the chance and 1 to the multiplier: 20% and ×3 on floor 1,000, 30% and ×4 on floor 2,000.
 Your parry cuts a critical hit, and your shroud and Aether Shield then take what they can of it.
@@ -96,13 +96,13 @@ Your Aether Shield's Regen shrinks with your Regen, and stops at none.
 A green droplet over you shows each new poison, with how many you carry beside it.
 Tap your hero during a climb to see every boost, poison and snare on you, with the turns left.
 Tower VIII's floor 40 Goal opens Venomous Effect and Venomous Duration, which take 1% a level off each new poison's Regen and turns, up to 75% each.
-From Tower IX and Delve IX on, some monsters are **Ensnaring** (as many as Venomous monsters one tower below; never a boss): named *Ensnaring …*, with a minus sign and a brown boot on their tile, they pay 1 Gold more.
+From Tower IX and Delve IX on, some monsters are **Ensnaring** (as many as Venomous monsters one tower below; never a boss): named *Ensnaring …*, with a tethered boot on their tile, they pay 1 Gold more.
 Each of an Ensnaring monster's strikes, and each of its shots, may snare you, even one your DEF stops.
 Each hit has a 10% chance to snare you, and 1% more every 100 floors: 20% on floor 1,000.
 A snare takes 1 tile off your Dash for 200 turns.
 Snares add up, and can leave you no Dash at all.
 End Rush's own tiles toward the stairs stay, and fewer dashes start fewer Dash Combos.
-A minus sign and a boot over you show each new snare, with how many you carry in the minus (*-2*).
+A tethered boot over you shows each new snare. A count replaces the tether from two snares onward (*-2*).
 Every status effect's icon wears a thin outline in its own colour: orange for burning, violet for stunned, yellow for shocked, green for venom and tan for a snare.
 The outlines slowly brighten and darken together, like breathing, and hold still under Reduce motion.
 Tower IX's floor 40 Goal opens Snare Chance and Snare Duration, which take 1% a level off each hit's chance and each new snare's turns, up to 75% each.

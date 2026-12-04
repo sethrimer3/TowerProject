@@ -57,9 +57,15 @@ export const STATUS_ICONS: Record<StatusKind, string> = {
 };
 
 /** The 0.5-pixel set: each 1-pixel icon's id beside its finer twin, drawn at
- * the same size with pixels half as wide. Empty until that art is made
- * (SethNextSteps.md); an icon without a twin keeps its 1-pixel art. */
-export const HALF_PIXEL_STATUS_ICONS: Readonly<Record<string, string>> = {};
+ * the same size with pixels half as wide. */
+export const HALF_PIXEL_STATUS_ICONS: Readonly<Record<string, string>> = {
+  "familiar-burn": "familiar-burn-half",
+  "familiar-stun": "familiar-stun-half",
+  "status-shock": "status-shock-half",
+  "combat-venom": "combat-venom-half",
+  "combat-snare": "combat-snare-half",
+  "combat-snare-trap": "combat-snare-trap-half",
+};
 
 let halfPixels = false;
 /** Whether status icons draw from the 0.5-pixel set (the Dev setting

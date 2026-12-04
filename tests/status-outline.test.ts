@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import { decodePng } from "../tools/ui-atlas-png.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STATUS_COLORS, STATUS_PULSE_MS, statusOutlineColor, statusPulse } from "../src/sprites/status-outline.ts";
+import { STATUS_COLORS, STATUS_PULSE_MS, STATUS_ICONS, statusIcon, statusOutlineColor, statusPulse, useHalfPixelStatusIcons } from "../src/sprites/status-outline.ts";
 import { pixelOutline } from "../src/sprites/pixel-outline.ts";
 
 test("status outlines breathe together from a light tint to near black and back", () => {
@@ -32,4 +34,46 @@ test("a flat colour outline is one pixel, orthogonal, in that colour only", () =
     assert.ok(!((x === 0 || x === 3) && (y === 0 || y === 3)), "no diagonal corner pixels");
   }
   assert.equal(rim, 8);
+});
+
+test("all five live status icons have hand-drawn twin PNGs at the same board footprint", () => {
+  const sizes = [[8, 8], [11, 8], [8, 8], [7, 9], [10, 8]];
+  const statuses = ["burn", "stun", "shock", "poison", "snare"] as const;
+  try {
+    for (const [index, kind] of statuses.entries()) {
+      const id = STATUS_ICONS[kind]!;
+      useHalfPixelStatusIcons(false);
+      assert.equal(statusIcon(id), id);
+      useHalfPixelStatusIcons(true);
+      assert.equal(statusIcon(id), id + "-half");
+      const base = decodePng(readFileSync(`public/assets/style/${id}.png`));
+      const fine = decodePng(readFileSync(`public/assets/style/${statusIcon(id)}.png`));
+      assert.deepEqual([base.width, base.height], sizes[index]);
+      assert.deepEqual([fine.width, fine.height], [base.width * 2, base.height * 2]);
+      let redrawn = false;
+      for (let y = 0; y < fine.height; y++) for (let x = 0; x < fine.width; x++) {
+        const standard = (Math.floor(y / 2) * base.width + Math.floor(x / 2)) * 4;
+        const detailed = (y * fine.width + x) * 4;
+        if (base.pixels.readUInt32BE(standard) !== fine.pixels.readUInt32BE(detailed)) redrawn = true;
+      }
+      assert.ok(redrawn, `${id} has new detail on the fine grid`);
+    }
+  } finally {
+    useHalfPixelStatusIcons(false);
+  }
+});
+
+test("the lab trap has its own pair and keeps the live snare on the tethered boot", () => {
+  try {
+    for (const enabled of [false, true]) {
+      useHalfPixelStatusIcons(enabled);
+      const suffix = enabled ? "-half" : "", scale = enabled ? 2 : 1;
+      assert.equal(statusIcon(STATUS_ICONS.snare), `combat-snare${suffix}`);
+      assert.equal(statusIcon("combat-snare-trap"), `combat-snare-trap${suffix}`);
+      const { width, height } = decodePng(readFileSync(`public/assets/style/combat-snare-trap${suffix}.png`));
+      assert.deepEqual([width, height], [10 * scale, 8 * scale]);
+    }
+  } finally {
+    useHalfPixelStatusIcons(false);
+  }
 });

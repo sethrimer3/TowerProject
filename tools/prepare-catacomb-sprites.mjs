@@ -16,11 +16,8 @@ function exportCell(sheet,cols,rows,index,id,size=24,content=size-4){
 for(const [i,id] of ['wisp','ghost','skeleton','ghoul','vampire','lich','demon'].entries())exportCell('creatures',4,2,i,`catacomb-undead-${id}`);
 exportCell('creatures',4,2,7,'forest-mausoleum',72,68);
 for(const [i,id] of ['fragments','common','uncommon','rare','epic','legendary','mythic','ancestral'].entries())exportCell('currencies',4,4,i,`catacomb-spirit-${id}`);
-for(const [i,id] of ['brass','iron','steel','nickel'].entries()){
- exportCell('currencies',4,4,i+8,`catacomb-ingot-${id}`);
- exportCell('currencies',4,4,i+12,`catacomb-ingot-ui-${id}`);
-}
 for(const [i,id] of ['skills','spirit','forge','academy','catacombs'].entries())exportCell('icons',3,3,i,`catacomb-menu-${id}`);
 for(const [i,id] of ['mxp','loot','speed','mhp'].entries())exportCell('icons',3,3,i+5,`catacomb-buff-${id}`,12,10);
 writeFileSync(`${out}/manifest.json`,JSON.stringify(manifest,null,2)+'\n');
+execFileSync('python3', ['tools/prepare-codex-sprites.py', '--ingots-only'], { stdio: 'inherit' });
 console.log('Prepared 33 native Catacombs sprites.');

@@ -6,6 +6,7 @@ import { POSITION_HALOS_ENABLED } from "../render/lighting.ts";
 import { drawKit } from "../sprites/kit.ts";
 import { HeroIdleAnimation } from "../sprites/animations.ts";
 import { paintShockStatus } from "../sprites/spell-art.ts";
+import { useHalfPixelStatusIcons } from "../sprites/status-outline.ts";
 import type { Tile } from "../entities.ts";
 import { ARENA_CRATES, ARENA_POTIONS, ARENA_TORCHES, beamCount, beamDirections, rayCells, trialFloor, key, nextBeamAxis, propDestroyed, type TrialState } from "./trial.ts";
 
@@ -76,11 +77,12 @@ export class TrialRenderer {
   draw(s: TrialState, now: number, firedAt: number, reduceMotion: boolean,
     options: {styledSprites?:boolean;spriteAnimations?:boolean;heroSkin?:HeroSkin;destination?:{x:number;y:number}|null;transition?:TrialTransition;pathAhead?:readonly {dx:number;dy:number}[];hidden?:{ricochet:boolean;thunderbolt:boolean;lifespring:boolean;phantasm:boolean;necro:boolean;voidwell?:boolean};phantasmAlpha?:number;
       /** The Settings rows a run's numbers and bars obey. */
-      shown?:{hitNumbers:boolean;hpGains:boolean;enemyBars:boolean}} = {}) {
+      shown?:{hitNumbers:boolean;hpGains:boolean;enemyBars:boolean;statusHalfPixels?:boolean}} = {}) {
     this.camera.update(s,now,reduceMotion,options.transition,options.pathAhead);
     const styled=true,animated=!!options.spriteAnimations;
     // Animation is presentation only; saved turns own all positions.
     if(this.lastState!==s) { this.lastState=s; this.lastStep=s.steps; this.jumpedAt=-Infinity; this.lastCombatStep=s.bossVariant?.lastRound?.step??-1; this.combatAt=-Infinity; this.lastTeleport=s.elemental.teleport; this.teleportAt=-Infinity;this.heroAt=null;this.facing={dx:0,dy:-1}; this.lastStrikes=s.arcana?.strikes; this.strikesAt=-Infinity; }
+    useHalfPixelStatusIcons(options.shown?.statusHalfPixels ?? false);
     if(options.shown)this.fx.settings(options.shown);
     this.fx.observe(s,now,options.hidden);
     if(s.arcana?.strikes!==this.lastStrikes){this.lastStrikes=s.arcana?.strikes;this.strikesAt=now;}

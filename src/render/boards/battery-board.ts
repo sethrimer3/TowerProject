@@ -440,8 +440,9 @@ const MARKS = {
   shield: art("###", "###", ".#."),
   up: art(".#.", "###", ".#."),
   cross: art("#.#", ".#.", "#.#"),
+  dagger: art("##..", ".##.", "..##", "...#", "...+"),
   drop: art(".#.", "###", "###"),
-  boot: art("..#..", "#.#..", "..###"),
+  boot: art("..##.", ".###.", "##.##"),
 } as const;
 
 /** A key's bow and the lock it opens, by its colour: round, square or diamond. */
@@ -538,11 +539,11 @@ const painted = contentsFrom({
 
 /** An enemy's attribute marks, in white, alphabetical left to right along
  * the foot of its tile (Flying shows in the enemy's own bat art): Armored a
- * shield, Assassin a cross, Ensnaring a minus and a boot, Fast two chevrons,
+ * shield, Assassin a dagger, Ensnaring a tethered boot, Fast two chevrons,
  * Ranged an arrow, Venomous a droplet. */
 const BATTERY_ROW = [
   { key: "armored", art: MARKS.shield },
-  { key: "assassin", art: MARKS.cross },
+  { key: "assassin", art: MARKS.dagger },
   { key: "ensnaring", art: MARKS.boot },
   { key: "fast", art: MARKS.fast },
   { key: "ranged", art: MARKS.ranged },

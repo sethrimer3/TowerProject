@@ -2,24 +2,27 @@ import { renderTilesetLab } from "./tileset-lab.ts";
 import { renderArcanaLab } from "./arcana-lab.ts";
 import { controlIcon } from "./control-icon.ts";
 import { drawKit, kitImage } from "../sprites/kit.ts";
-import { HALF_PIXEL_STATUS_ICONS, STATUS_COLORS, STATUS_ICONS, STATUS_PULSE_MS, drawStatusOutline, statusIcon, useHalfPixelStatusIcons, type StatusKind } from "../sprites/status-outline.ts";
+import { SPRITE_ASSETS } from "../sprites/assets.ts";
+import { STATUS_COLORS, STATUS_ICONS, STATUS_PULSE_MS, drawStatusOutline, statusIcon, useHalfPixelStatusIcons, type StatusKind } from "../sprites/status-outline.ts";
 
 /** The Developer Sprites Lab's tabs, in order. */
 export const SPRITES_LAB_TABS = [
   { id: "tilesets", name: "Tilesets" },
   { id: "arcana", name: "Arcana Effects" },
   { id: "status", name: "Status Effects" },
+  { id: "codex", name: "Codex Art" },
 ] as const;
 export type SpritesLabTab = (typeof SPRITES_LAB_TABS)[number]["id"];
 
 /** The status effects in the lab's order, each with its name and the size its
  * icon is drawn on the board, in world pixels (24 a tile). */
-export const STATUS_LAB_ROWS: readonly { kind: StatusKind; name: string; w: number; h: number }[] = [
+export const STATUS_LAB_ROWS: readonly { kind: StatusKind; name: string; w: number; h: number; variant?: string }[] = [
   { kind: "burn", name: "Burning", w: 8, h: 8 },
   { kind: "stun", name: "Stunned", w: 11, h: 8 },
   { kind: "shock", name: "Shocked", w: 8, h: 8 },
   { kind: "poison", name: "Venom", w: 7, h: 9 },
   { kind: "snare", name: "Snared", w: 10, h: 8 },
+  { kind: "snare", name: "Snared (trap variant)", w: 10, h: 8, variant: "combat-snare-trap" },
 ];
 
 /** How many screen pixels one world pixel takes in the Status Effects tab. */
@@ -36,14 +39,14 @@ const hex = (rgb: readonly number[]) => `#${rgb.map((v) => v.toString(16).padSta
 export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) {
   let ready = true;
   for (const row of STATUS_LAB_ROWS) {
-    const canvas = root.querySelector<HTMLCanvasElement>(`canvas[data-status="${row.kind}"]`);
+    const canvas = root.querySelector<HTMLCanvasElement>(`canvas[data-status="${row.variant ?? row.kind}"]`);
     const c = canvas?.getContext("2d");
     if (!canvas || !c) continue;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.imageSmoothingEnabled = false;
     c.fillStyle = "#3a3f4a";
     c.fillRect(0, 0, canvas.width, canvas.height);
-    const id = statusIcon(STATUS_ICONS[row.kind]);
+    const id = statusIcon(row.variant ?? STATUS_ICONS[row.kind]);
     if (!kitImage(id)) { ready = false; continue; }
     c.scale(STATUS_ZOOM, STATUS_ZOOM);
     const x = Math.round((STATUS_CELL - row.w) / 2), y = Math.round((STATUS_CELL - row.h) / 2);
@@ -56,18 +59,14 @@ export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) 
 /** The Status Effects tab: every status effect's icon, large, breathing with
  * its coloured outline on the board's one clock, and its colour. */
 function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: boolean, back: () => void) {
-  useHalfPixelStatusIcons(halfPixels);
-  const halfCount = Object.keys(HALF_PIXEL_STATUS_ICONS).length;
-  const set = halfPixels
-    ? `Showing the 0.5-pixel set${halfCount ? "" : " (none drawn yet, so the 1-pixel icons stand in)"}.`
-    : "Showing the 1-pixel set.";
+  const set = halfPixels ? "Showing the 0.5-pixel set." : "Showing the 1-pixel set.";
   const size = STATUS_CELL * STATUS_ZOOM;
   root.innerHTML = `<div class="status-lab">
     <p class="hint">Every status effect's icon wears a one-pixel outline in its colour. They all breathe together, from a light tint to almost black, once every ${STATUS_PULSE_MS / 1000} seconds.</p>
     <p class="hint" id="status-lab-set">${set} Switch sets with the Dev setting “0.5-pixel status effect icons”.</p>
     <div class="status-lab-grid">${STATUS_LAB_ROWS.map((row) => {
       const color = hex(STATUS_COLORS[row.kind]);
-      return `<figure class="status-lab-cell"><canvas data-status="${row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}"></canvas>` +
+      return `<figure class="status-lab-cell"><canvas data-status="${row.variant ?? row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}"></canvas>` +
         `<figcaption><b>${row.name}</b><span><i class="status-lab-swatch" style="background:${color}"></i>${color}</span></figcaption></figure>`;
     }).join("")}</div></div>`;
   const animate = !reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,8 +86,32 @@ function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: b
   };
 }
 
+/** Native previews of the new art before it is placed into outdoor maps. */
+function renderCodexArt(root: HTMLElement, back: () => void) {
+  const art = SPRITE_ASSETS.map(path => path.split("/").at(-1)!.replace(/\.png$/, ""));
+  const groups = [
+    ["Enemy marks", ["combat-assassin", "combat-venom", "combat-snare", "combat-assassin-body"]],
+    ["Catacomb ingots", art.filter(id => id.startsWith("catacomb-ingot-"))],
+    ["Forge", ["whetstone", "hobnails", "padding", "rivets"].flatMap(id => [`equip-${id}`, `equip-bar-${id}`])],
+    ...["Prairie", "Savanna", "Bamboo Forest", "Rocky Ruins", "Mountains", "Swamp", "Jungle"].map(name =>
+      [name, art.filter(id => id.startsWith(`biome-${name.toLowerCase().replaceAll(" ", "-")}-`))] as const),
+  ] as const;
+  root.innerHTML = groups.map(([name, ids]) => `<section><h3>${name}</h3><div class="status-lab-grid">${ids.map(id =>
+    `<figure class="status-lab-cell"><canvas data-codex-art="${id}" width="128" height="128" role="img" aria-label="${id}"></canvas><figcaption>${id}</figcaption></figure>`).join("")}</div></section>`).join("");
+  for (const canvas of root.querySelectorAll<HTMLCanvasElement>("canvas[data-codex-art]")) {
+    const id = canvas.dataset.codexArt!, image = kitImage(id), c = canvas.getContext("2d");
+    if (!image || !c) continue;
+    const zoom = Math.min(8, Math.floor(canvas.width / Math.max(image.width, image.height)));
+    const w = image.width * zoom, h = image.height * zoom;
+    drawKit(c, id, Math.floor((canvas.width - w) / 2), Math.floor((canvas.height - h) / 2), w, h);
+  }
+  root.onkeydown = e => {
+    if (e.key === "Escape") { e.preventDefault(); back(); }
+  };
+}
+
 /** The Developer Sprites Lab (Visual Settings): the Tileset Lab, the Arcana
- * Effects Lab and the status effects, each in a tab of its own. */
+ * Effects Lab, the status effects and the Codex artwork. */
 export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void) {
   root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Visual Settings</button>
     <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Developer Sprites Lab</h2></div>
@@ -98,6 +121,7 @@ export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: bo
   const body = root.querySelector<HTMLElement>("#sprites-lab-body")!;
   const show = (next: SpritesLabTab) => {
     tab = next;
+    useHalfPixelStatusIcons(settings.statusHalfPixels);
     for (const b of root.querySelectorAll<HTMLButtonElement>(".sprites-lab-tabs [role=tab]")) {
       const on = b.dataset.tab === next;
       b.setAttribute("aria-selected", String(on));
@@ -107,7 +131,8 @@ export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: bo
     body.setAttribute("aria-labelledby", `sprites-lab-tab-${next}`);
     if (next === "tilesets") renderTilesetLab(body, back);
     else if (next === "arcana") renderArcanaLab(body, settings.reduceMotion, back);
-    else renderStatusLab(body, settings.reduceMotion, settings.statusHalfPixels, back);
+    else if (next === "status") renderStatusLab(body, settings.reduceMotion, settings.statusHalfPixels, back);
+    else renderCodexArt(body, back);
   };
   for (const b of root.querySelectorAll<HTMLButtonElement>(".sprites-lab-tabs [role=tab]")) b.onclick = () => show(b.dataset.tab as SpritesLabTab);
   root.querySelector<HTMLButtonElement>("#sprites-lab-back")!.onclick = () => {

@@ -4185,8 +4185,8 @@
     },
     "status-shock": {
       "file": "status-shock.png",
-      "width": 24,
-      "height": 24,
+      "width": 8,
+      "height": 8,
       "tile": true
     },
     "status-dilation-guard": {
@@ -5037,6 +5037,193 @@
       "file": "equip-forge.png",
       "width": 24,
       "height": 24
+    },
+    "familiar-burn-half": {
+      "file": "familiar-burn-half.png",
+      "width": 16,
+      "height": 16
+    },
+    "familiar-stun-half": {
+      "file": "familiar-stun-half.png",
+      "width": 22,
+      "height": 16
+    },
+    "status-shock-half": {
+      "file": "status-shock-half.png",
+      "width": 16,
+      "height": 16
+    },
+    "combat-venom-half": {
+      "file": "combat-venom-half.png",
+      "width": 14,
+      "height": 18
+    },
+    "combat-snare-half": {
+      "file": "combat-snare-half.png",
+      "width": 20,
+      "height": 16
+    },
+    "biome-prairie-ground": {
+      "file": "biome-prairie-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-prairie-grass": {
+      "file": "biome-prairie-grass.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-prairie-bluestem": {
+      "file": "biome-prairie-bluestem.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-prairie-standing-stone": {
+      "file": "biome-prairie-standing-stone.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-savanna-ground": {
+      "file": "biome-savanna-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-savanna-acacia": {
+      "file": "biome-savanna-acacia.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-savanna-dry-grass": {
+      "file": "biome-savanna-dry-grass.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-savanna-red-rock-arch": {
+      "file": "biome-savanna-red-rock-arch.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-bamboo-forest-ground": {
+      "file": "biome-bamboo-forest-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-bamboo-forest-bamboo": {
+      "file": "biome-bamboo-forest-bamboo.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-bamboo-forest-bamboo-shoots": {
+      "file": "biome-bamboo-forest-bamboo-shoots.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-bamboo-forest-bamboo-gate": {
+      "file": "biome-bamboo-forest-bamboo-gate.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-rocky-ruins-ground": {
+      "file": "biome-rocky-ruins-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-rocky-ruins-broken-pillar": {
+      "file": "biome-rocky-ruins-broken-pillar.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-rocky-ruins-rubble": {
+      "file": "biome-rocky-ruins-rubble.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-rocky-ruins-ruined-arch": {
+      "file": "biome-rocky-ruins-ruined-arch.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-mountains-ground": {
+      "file": "biome-mountains-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-mountains-fir": {
+      "file": "biome-mountains-fir.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-mountains-snow-rock": {
+      "file": "biome-mountains-snow-rock.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-mountains-mountain-crag": {
+      "file": "biome-mountains-mountain-crag.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-swamp-ground": {
+      "file": "biome-swamp-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-swamp-cypress": {
+      "file": "biome-swamp-cypress.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-swamp-lily-pads": {
+      "file": "biome-swamp-lily-pads.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-swamp-bog-islet": {
+      "file": "biome-swamp-bog-islet.png",
+      "width": 96,
+      "height": 96
+    },
+    "biome-jungle-ground": {
+      "file": "biome-jungle-ground.png",
+      "width": 96,
+      "height": 96,
+      "tile": true
+    },
+    "biome-jungle-palm": {
+      "file": "biome-jungle-palm.png",
+      "width": 72,
+      "height": 72
+    },
+    "biome-jungle-broad-leaves": {
+      "file": "biome-jungle-broad-leaves.png",
+      "width": 24,
+      "height": 24
+    },
+    "biome-jungle-jungle-shrine": {
+      "file": "biome-jungle-jungle-shrine.png",
+      "width": 96,
+      "height": 96
+    },
+    "combat-assassin-body": {
+      "file": "combat-assassin-body.png",
+      "width": 24,
+      "height": 24
+    },
+    "combat-snare-trap": {
+      "file": "combat-snare-trap.png",
+      "width": 10,
+      "height": 8
+    },
+    "combat-snare-trap-half": {
+      "file": "combat-snare-trap-half.png",
+      "width": 20,
+      "height": 16
     }
   }
 }

@@ -220,12 +220,15 @@ The packer, preserved-source contract and tests are documented in [Experimental 
 ## Developer Sprites Lab
 
 The Visual Settings section always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
-`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and three tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects and Status Effects, remembering the last tab shown until reload.
+`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and four tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Status Effects and Codex Art, remembering the last tab shown until reload.
 Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
 Escape in any tab returns to Visual Settings.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
+The Snared row also previews a jaw-trap variant in both sizes.
+
+Codex Art shows the attribute marks, stamped ingots, Forge icons and the new outdoor biome assets on the native pixel grid.
 
 ## Tileset Lab
 

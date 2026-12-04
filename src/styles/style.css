@@ -6407,3 +6407,7 @@ html body .hero-picker-options button {
 #caravan-journey { position: fixed; inset: 0; z-index: 10000; background: #05060c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; opacity: 0; cursor: pointer; }
 #caravan-journey canvas { flex: none; width: min(100vw, calc((100dvh - 120px) * 16 / 9)); height: auto; aspect-ratio: 256 / 144; image-rendering: pixelated; display: block; }
 #caravan-journey .journey-caption { margin: 0 16px; color: #f0d79a; font-size: 1.1rem; text-align: center; text-shadow: 0 2px 0 #000; }
+
+#sprites-lab-tab-codex { min-width: 0; }
+canvas[data-codex-art] { image-rendering: pixelated; }
+canvas[data-codex-art] + figcaption { overflow-wrap: anywhere; }

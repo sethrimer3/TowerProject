@@ -21,8 +21,6 @@ const PALETTE: Record<string, string> = {
   v: "#9a5ae0", q: "#5a3290", h: "#5e1414", f: "#2e6a2e", i: "#a6dc6e",
   u: "#3a68c8", z: "#2a3a6a", x: "#efe2c0",
 };
-/** Also used by the offline PNG exporter; gameplay never changes it. */
-export const ICON_PALETTE = PALETTE;
 
 /** Mirrors each six-letter half-row into twelve. */
 const mirrored = (rows: string[]) => rows.map((r) => r + [...r].reverse().join(""));
@@ -172,25 +170,34 @@ const DRAWN: Record<string, string[]> = {
   ],
 };
 
-/** The ores' glyphs are drawn on the PNG's own 24×24 grid, which a clean
- * circle needs, where every other icon doubles a 12×12 one. */
-export const GLYPH_GRID = 24;
-/** An ore's flat glyph: a ring of `color` round a solid shape of it, `inside`
- * taking a pixel's offset from the centre; a shape reaching `GLYPH_REACH`
- * touches the ring. */
-const GLYPH_REACH = 10.6;
-const glyph = (color: string, inside: (x: number, y: number) => boolean) =>
-  Array.from({ length: GLYPH_GRID }, (_, y) => Array.from({ length: GLYPH_GRID }, (_, x) => {
-    const dx = x + 0.5 - GLYPH_GRID / 2, dy = y + 0.5 - GLYPH_GRID / 2, d = Math.sqrt(dx * dx + dy * dy);
-    return (d > 10.3 && d <= 11.7) || inside(dx, dy) ? color : ".";
-  }).join(""));
-/** Each element's ore: Fire a diamond, Earth a disc, Air a triangle pointing
- * up and Water a square, each inside its ring. */
+/** Forge minerals use the shared palette in both the PNGs and board popups. */
+const MATERIAL_PALETTE: Record<string, string> = {
+  "#": "#29251f", k: "#293543", w: "#eee0b7",
+  h: "#693239", r: "#a6544e", a: "#d68a86",
+  z: "#315363", u: "#54879a", c: "#88c5db",
+  b: "#80603d", g: "#b28a52", y: "#e1bb78",
+  f: "#3c5837", e: "#668348", i: "#a7bd75",
+};
+
+export const GLYPH_GRID = 12;
+/** A cut ring surrounding the element's raised glyph. */
+const glyph = (color: string, light: string, shade: string, symbol: string[]) => {
+  const ring = [
+    "............", "....LLLL....", "..LLL..LLL..", ".LL......DD.",
+    ".L........D.", ".L........D.", ".L........D.", ".L........D.",
+    ".DD......DD.", "..DDD..DDD..", "....DDDD....", "............",
+  ].map(row => row.replaceAll("L", light).replaceAll("D", shade).split(""));
+  for (const [y, row] of symbol.entries()) for (const [x, ch] of [...row].entries()) {
+    if (ch !== ".") ring[y + 3]![x + 3] = ch === "+" ? light : color;
+  }
+  return ring.map(row => row.join(""));
+};
+
 const MATERIAL_ROWS: Record<EquipMaterialId, string[]> = {
-  whetstone: glyph("r", (x, y) => Math.abs(x) + Math.abs(y) <= GLYPH_REACH),
-  rivets: glyph("e", (x, y) => Math.sqrt(x * x + y * y) <= 7.4),
-  padding: glyph("g", (x, y) => y <= GLYPH_REACH / 2 && Math.abs(x) <= (y + GLYPH_REACH) / Math.sqrt(3)),
-  hobnails: glyph("u", (x, y) => Math.max(Math.abs(x), Math.abs(y)) <= GLYPH_REACH / Math.SQRT2),
+  whetstone: glyph("r", "a", "h", ["......", "..++..", ".+++r.", ".+rrr.", "..rr..", "......"]),
+  hobnails: glyph("u", "c", "z", ["......", ".+++u.", ".+uuu.", ".+uuu.", ".uuuu.", "......"]),
+  padding: glyph("g", "y", "b", ["......", "..++..", "..++..", ".++gg.", ".+ggg.", "......"]),
+  rivets: glyph("e", "i", "f", ["......", "..++..", ".++ee.", ".+eee.", "..ee..", "......"]),
 };
 
 /** `rows` with each letter of `map` swapped for its colour letter. */
@@ -246,35 +253,34 @@ export const pieceRows = (def: string) => ITEM_ROWS[def] ?? CATEGORY_ROWS[itemDe
  * Standard pieces that intentionally share their category's silhouette. */
 export const pieceSpriteId = (def: string) => `equip-${ITEM_ROWS[def] ? def : itemDef(def)?.category ?? "weapon"}`;
 /** Icon rows as coloured pixels measured on the 12×12 grid, for drawing on
- * a canvas: an ore glyph's finer pixels are each half a cell (`size`). */
-const pixels = (rows: string[]) => {
+ * a canvas at one board pixel per cell. */
+const pixels = (rows: string[], palette = PALETTE) => {
   const size = 12 / rows.length;
-  return rows.flatMap((row, y) => [...row].flatMap((ch, x) => (PALETTE[ch] ? [{ x: x * size, y: y * size, size, color: PALETTE[ch] }] : [])));
+  return rows.flatMap((row, y) => [...row].flatMap((ch, x) => (palette[ch] ? [{ x: x * size, y: y * size, size, color: palette[ch] }] : [])));
 };
-/** An ingot seen from the front, its top face lit: `top` the light face,
- * `face` the front, `shade` its foot, with a glint on the top. */
-const ingot = (top: string, face: string, shade: string) => [
-  "............",
-  "............",
-  "...######...",
-  "..#wTTTTT#..",
-  "..#TTTTTT#..",
-  ".#FFFFFFFF#.",
-  ".#FFFFFFFF#.",
-  "#FFFFFFFFFF#",
-  "#SSSSSSSSSS#",
-  "############",
-  "............",
-  "............",
-].map((row) => row.replace(/T/g, top).replace(/F/g, face).replace(/S/g, shade));
-/** Each element's bar, in its ore's colour: Fire red, Water blue, Air
- * yellow and Earth green. */
+/** A horizontal bar with a narrow top bevel and a stamp in its side. */
+const ingot = (top: string, face: string, shade: string, stamp: string[]) => {
+  const rows = [
+    "............", "............", "............", "..########..",
+    ".#TTTTTTTT#.", "##FFFFFFFF##", "#TFFFFFFFFS#", "#FFFFFFFFSS#",
+    "##SSSSSSSS##", "..########..", "............", "............",
+  ].map(row => row.replaceAll("T", top).replaceAll("F", face).replaceAll("S", shade).split(""));
+  for (const [y, row] of stamp.entries()) for (const [x, ch] of [...row].entries()) {
+    if (ch !== ".") rows[y + 5]![x + 4] = ch === "+" ? "w" : shade;
+  }
+  return rows.map(row => row.join(""));
+};
+
 const BAR_ROWS: Record<`bar-${EquipMaterialId}`, string[]> = {
-  "bar-whetstone": ingot("a", "r", "h"),
-  "bar-hobnails": ingot("c", "u", "z"),
-  "bar-padding": ingot("y", "g", "b"),
-  "bar-rivets": ingot("i", "e", "f"),
+  "bar-whetstone": ingot("a", "r", "h", [".+..", "+s+.", ".s.."]),
+  "bar-hobnails": ingot("c", "u", "z", ["+++.", "+s+.", "sss."]),
+  "bar-padding": ingot("y", "g", "b", [".+..", ".++.", "ssss"]),
+  "bar-rivets": ingot("i", "e", "f", [".++.", "+ss+", ".ss."]),
 };
+
+export const equipmentIconPalette = (id: string) =>
+  Object.hasOwn(MATERIAL_ROWS, id) || Object.hasOwn(BAR_ROWS, id) ? MATERIAL_PALETTE : PALETTE;
+
 /** The Forge: a furnace's iron door, its vertical grate glowing white-hot
  * at the centre and red to its edges. */
 const FORGE_ROWS: Record<"forge", string[]> = {
@@ -299,7 +305,7 @@ const FORGE_ROWS: Record<"forge", string[]> = {
 export const iconPixels = (def: string) => pixels(pieceRows(def));
 /** An upgrade material's icon as coloured pixels (a kill's materials rising
  * off the board). */
-export const materialPixels = (id: EquipMaterialId) => pixels(MATERIAL_ROWS[id]);
+export const materialPixels = (id: EquipMaterialId) => pixels(MATERIAL_ROWS[id], MATERIAL_PALETTE);
 /** A category's icon (the shape of its piece), for Buy Equipment's categories and empty places. */
 export const categoryIcon = (id: CategoryId, className = "equip-icon") => kitIcon(`equip-${id}`, "", className);
 /** A piece's own icon, by its definition id. */

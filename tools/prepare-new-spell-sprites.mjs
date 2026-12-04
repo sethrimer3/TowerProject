@@ -20,6 +20,7 @@ const cell = (col, row) => {
 const register = (id, width = 24) => { manifest.assets[id] = { file: `${id}.png`, width, height: 24, tile: true }; };
 try {
   for (const [col, id] of ["gem-golden", "gem-stellar", "respec-training", "respec-arcana", "status-shock", "status-dilation-guard"].entries()) {
+    if (id === "status-shock") continue; // prepare-codex-sprites.py owns the board icon.
     run([...cell(col, 0), "-channel", "A", "-threshold", "80%", "+channel", "-trim", "+repage", "-filter", "point", "-resize", "20x20", "-background", "none", "-gravity", "center", "-extent", "24x24", ...normalize, `PNG32:${out}/${id}.png`]); register(id);
   }
   for (const [index, id] of ["ambient-phoenix-spark", "ambient-stellar-twinkles", "ambient-ricochet-shock", "ambient-dilation-guard"].entries()) {

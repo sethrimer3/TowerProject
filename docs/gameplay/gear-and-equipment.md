@@ -95,6 +95,7 @@ See [docs/EQUIPMENT.md](../EQUIPMENT.md).
 The Gear page's tabs each wear an icon: the Elixir for Provisions, a furnace door for the **Forge**, a Sword for Equipment and Arcanite for Arcana.
 The Forge opens with Equipment, and its tab sits between Provisions and Equipment.
 It smelts each element's ore into its bar: Fire Bars, Water Bars, Air Bars and Earth Bars.
+The Forge bars carry their element's symbol. Catacomb ingots instead carry a rank stamp.
 Leveling a piece pays in bars.
 Each row shows an element's orders in the queue out of its slots, the ore and bars you hold, and the recipe: 10 ore make 1 bar.
 **+1** queues one order, and holding it queues three a second; **Max** queues as many as your ore and the free slots allow.

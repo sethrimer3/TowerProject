@@ -1,6 +1,6 @@
 // Measured gutters; production art is palette-normalized on its native grid.
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ARROW_DIRECTIONS, SHIELD_SIZES } from "../src/sprites/combat.ts";
@@ -36,9 +36,10 @@ await exportPiece("combat-ranged", "200x230+360+630", 9, 8, "9x8!");
 await exportPiece("combat-fast", "230x220+650+630", 12, 8, "12x8!");
 // Plotted on its native grid in its own source, in the palette's colours.
 await exportPiece("combat-armor", "9x8+0+0", 9, 8, "9x8!", [], join(root, "assets/game-sprites/combat-armor.png"));
-await exportPiece("combat-assassin", "9x9+0+0", 9, 9, "9x9!", [], join(root, "assets/game-sprites/combat-assassin.png"));
-await exportPiece("combat-venom", "7x9+0+0", 7, 9, "7x9!", [], join(root, "assets/game-sprites/combat-venom.png"));
-await exportPiece("combat-snare", "10x8+0+0", 10, 8, "10x8!", [], join(root, "assets/game-sprites/combat-snare.png"));
+for (const id of ["combat-assassin", "combat-venom", "combat-snare"]) {
+  // Copy the authored native grid without trimming or scaling the small marks.
+  copyFileSync(join(root, `assets/game-sprites/${id}.png`), join(out, `${id}.png`));
+}
 await exportPiece("combat-rank-up", "210x180+970+650", 7, 6, "7x5!");
 await exportPiece("combat-rank-down", "220x180+40+980", 7, 6, "7x5!");
 await exportPiece("combat-chest-supply", "200x220+330+950", 10, 10, "10x10");

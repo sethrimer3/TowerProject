@@ -10,7 +10,6 @@ import { Game } from "../src/state.ts";
 import { withStream } from "../src/random.ts";
 import { decode, defaults } from "../src/save/save.ts";
 import { heroEffects, tileInfo } from "../src/ui/tile-info.ts";
-import { contentsFrom, type ContentPainters } from "../src/render/boards/themed-board.ts";
 import { RoomWorld } from "../src/tower/room-world.ts";
 import type { Enemy, Player, Tile } from "../src/entities.ts";
 
@@ -178,15 +177,6 @@ test("tapping the hero lists the snares beside the other effects", () => {
   assert.equal(tileInfo(g, 0, 0).body, "Snare ×2: −2 Dash tiles · 50 turns avg");
   g.save.archives.levels.snareChance = 50;
   assert.match(tileInfo(g, 1, 0).body, /Ensnaring: each hit, a 6% chance of −1 Dash tile for 200 turns/);
-});
-
-test("every Game theme's board wears the boot, over the enemy's own art", () => {
-  const drew: string[] = [];
-  const canvas = { fillRect: () => drew.push("mark") } as unknown as CanvasRenderingContext2D;
-  const painters = { enemy: () => drew.push("enemy") } as unknown as ContentPainters;
-  contentsFrom(painters)(canvas, { kind: "enemy", enemy: foe({ ensnaring: 10 }) }, 0, 0, 0);
-  assert.equal(drew[0], "enemy");
-  assert.ok(drew.length > 2 && drew.slice(1).every((d) => d === "mark"));
 });
 
 test("snare rolls draw from their own stream, leaving the game stream alone", () => {

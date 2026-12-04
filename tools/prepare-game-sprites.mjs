@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import { ICON_SPRITES, CONTROL_SPRITES, DETAIL_SPRITES } from "../src/sprites/kit.ts";
-import { ICON_ROWS, ICON_PALETTE } from "../src/ui/equipment-icons.ts";
+import { ICON_ROWS, equipmentIconPalette } from "../src/ui/equipment-icons.ts";
 import { CARD_SPRITE_LAYERS } from "../src/sprites/cards.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "public/assets/style");
@@ -80,10 +80,11 @@ const chunk = (type, data) => {
 };
 if (!cardsOnly || equipmentOnly) for (const [id, rows] of Object.entries(ICON_ROWS)) {
   if (equipmentOnly && !equipmentOnly.includes(id)) continue;
-  // Most icons double a 12×12 grid; the ores' glyphs are drawn at 24×24.
+  // Double the native grid to fill the 24×24 UI socket.
   const raw = Buffer.alloc((24*4+1)*24), k = 24 / rows.length;
+  const colors = equipmentIconPalette(id);
   rows.forEach((row,y)=>[...row].forEach((key,x)=>{
-    const color=ICON_PALETTE[key]; if(!color)return;
+    const color=colors[key]; if(!color)return;
     const rgba=Buffer.from([...color.slice(1).matchAll(/../g)].map(m=>parseInt(m[0],16)).concat(255));
     for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++) rgba.copy(raw,(y*k+dy)*(24*4+1)+1+(x*k+dx)*4);
   }));

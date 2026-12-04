@@ -33,10 +33,10 @@ export type ThemedBoard = {
  * of the tile: each mark's painter, its width in pixels and where its art
  * starts left of its anchor (the snare's minus). */
 const THEMED_ROW = [
-  { key: "armored", paint: armorMark, w: 5, lead: 0 },
-  { key: "assassin", paint: assassinMark, w: 5, lead: 0 },
-  { key: "ensnaring", paint: snareMark, w: 8, lead: 3 },
-  { key: "venomous", paint: venomMark, w: 5, lead: 0 },
+  { key: "armored", paint: armorMark, w: 5, h: 6 },
+  { key: "assassin", paint: assassinMark, w: 9, h: 9 },
+  { key: "ensnaring", paint: snareMark, w: 10, h: 8 },
+  { key: "venomous", paint: venomMark, w: 7, h: 9 },
 ] as const;
 
 /** Enemy `e`'s shared attribute marks in their row, from the tile's left
@@ -50,7 +50,7 @@ export function themedAttributeRow(c: CanvasRenderingContext2D, e: Tile["enemy"]
   for (const mark of marks) { starts.push(at); at += mark.w + 2; }
   const last = marks[marks.length - 1]!, end = starts[starts.length - 1]!;
   const squeeze = end + last.w > 23 && end > 1 ? (23 - last.w - 1) / (end - 1) : 1;
-  marks.forEach((mark, i) => mark.paint(c, Math.round(1 + (starts[i]! - 1) * squeeze) + mark.lead, 18));
+  marks.forEach((mark, i) => mark.paint(c, Math.round(1 + (starts[i]! - 1) * squeeze), 24 - mark.h));
 }
 
 /** The kinds of tile contents a board paints: every tile kind but open

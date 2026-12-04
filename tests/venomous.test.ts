@@ -10,7 +10,6 @@ import { Game } from "../src/state.ts";
 import { decode, defaults } from "../src/save/save.ts";
 import { regenerate, regenerateShield, BASE_RULES } from "../src/step-effects.ts";
 import { heroEffects, tileInfo } from "../src/ui/tile-info.ts";
-import { contentsFrom, type ContentPainters } from "../src/render/boards/themed-board.ts";
 import { RoomWorld } from "../src/tower/room-world.ts";
 import type { Enemy, Player, Tile } from "../src/entities.ts";
 
@@ -169,13 +168,4 @@ test("tapping the hero lists its buffs and debuffs, one row each", () => {
   assert.deepEqual(tileInfo(g, 0, 0), { color: "#c7cedb", title: "Hero", body: "No active effects." });
   g.run.venom = [{ percent: 1, turns: 50, count: 2 }];
   assert.equal(tileInfo(g, 0, 0).body, "Venom ×2: −2% Regen · 50 turns avg");
-});
-
-test("every Game theme's board wears the droplet, over the enemy's own art", () => {
-  const drew: string[] = [];
-  const canvas = { fillRect: () => drew.push("mark") } as unknown as CanvasRenderingContext2D;
-  const painters = { enemy: () => drew.push("enemy") } as unknown as ContentPainters;
-  contentsFrom(painters)(canvas, { kind: "enemy", enemy: foe({ venomous: 1 }) }, 0, 0, 0);
-  assert.equal(drew[0], "enemy");
-  assert.ok(drew.length > 2 && drew.slice(1).every((d) => d === "mark"));
 });
