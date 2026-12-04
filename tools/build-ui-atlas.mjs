@@ -1,6 +1,6 @@
-import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,mkdirSync,existsSync,rmSync} from 'node:fs';
 import {decodePng,encodePng} from './ui-atlas-png.mjs';
-import postcss from 'postcss';
+import {allSprites,spriteFile,cssVariable} from './sprite-sources.mjs';
 import {createHash} from 'node:crypto';
 const output='public/assets/atlases';mkdirSync(output,{recursive:true});
 const style=JSON.parse(readFileSync('public/assets/style/manifest.json')).assets;
@@ -10,7 +10,7 @@ for(const [id,a] of Object.entries(style)){
  if(/^(forest-|biome-|combat-assassin-body$|combat-(?:assassin|ensnaring|venomous)-body-|combat-snare-trap|dungeon-|ambient-|lake-|desert-|caravan-|journey-|blacksmith-|hero-|square-door-|env-|sand-|crate-\d+$|barrel-\d+$|water-|moss-|vine-|flower-|glowing-|torch-animation|torch-hardware|terrain|tower-[123]-|tower-floor)/.test(id)||(id!=="death-infinity"&&(a.width>96||a.height>96)))continue;
  entries.push({path:`assets/style/${a.file}`,width:a.width,height:a.height});
 }
-for(const folder of ['', 'legacy/'])for(const name of readdirSync(`public/assets/ui/frames/${folder}`).filter(n=>n.endsWith('.png'))){const path=`assets/ui/frames/${folder}${name}`,b=readFileSync(`public/${path}`);entries.push({path,width:b.readUInt32BE(16),height:b.readUInt32BE(20)});}
+for(const path of allSprites(['assets/ui/frames']).filter(p=>/^assets\/ui\/frames\/(legacy\/)?[^/]+\.png$/.test(p))){const b=readFileSync(spriteFile(path));entries.push({path,width:b.readUInt32BE(16),height:b.readUInt32BE(20)});}
 // Append the large interlude after ordinary sprites, preserving their existing texel positions.
 // Append the new Catacombs subjects without moving existing atlas texels.
 entries.sort((a,b)=>Number(a.path.includes("/catacomb-"))-Number(b.path.includes("/catacomb-"))||Number(a.path==="assets/style/death-infinity.png")-Number(b.path==="assets/style/death-infinity.png")||b.height-a.height||b.width-a.width||a.path.localeCompare(b.path));
@@ -33,7 +33,7 @@ for(const e of catacombEntries){
 }
 const height=2**Math.ceil(Math.log2(Math.max(...entries.map(e=>e.y+e.height))+padding));
 const pixels=Buffer.alloc(width*height*4);
-for(const e of entries){const input=decodePng(readFileSync(`public/${e.path}`));
+for(const e of entries){const input=decodePng(readFileSync(spriteFile(e.path)));
  if(input.width!==e.width||input.height!==e.height)throw Error(`Manifest dimensions differ: ${e.path}`);
  for(let row=0;row<e.height;row++)input.pixels.copy(pixels,((e.y+row)*width+e.x)*4,row*e.width*4,(row+1)*e.width*4);
 }
@@ -41,22 +41,16 @@ const png=encodePng(width,height,pixels);
 writeFileSync(output+'/ui.png',png);
 const revision=createHash('sha256').update(png).digest('hex').slice(0,16);
 const regions=Object.fromEntries([...entries].sort((a,b)=>a.path.localeCompare(b.path)).map(({path,...r})=>[path,r]));
-const vars={};const overrides=postcss.root();
-const prefix=s=>s.replace(/^html(?=[\s.#:[>]|$)/,'html.experimental-atlas').replace(/^:root/,'html.experimental-atlas');
-for(const name of readdirSync('src/styles').filter(n=>n.endsWith('.css'))){const root=postcss.parse(readFileSync(`src/styles/${name}`,'utf8'));
- root.walkRules(rule=>{
-  const declarations=[];
-  for(const d of rule.nodes??[]){if(d.type!=='decl')continue;let changed=false;
-   const value=d.value.replace(/url\(["']?([^"')]+)["']?\)/g,(whole,url)=>{const path=url.replace(/^(\.\.\/)+public\//,'');if(!regions[path])return whole;changed=true;vars[path]??=`--atlas-${Object.keys(vars).length}`;return `var(${vars[path]}, none)`});
-   if(changed)declarations.push(d.clone({value}));
-  }
-  if(!declarations.length)return;
-  const r=postcss.rule({selector:rule.selectors.map(s=>/^html(?=[\s.#:[>]|$)|^:root/.test(s.trim())?prefix(s.trim()):`html.experimental-atlas ${s.trim()}`).join(',\n')});r.append(declarations);
-  let wrapped=r,parent=rule.parent;while(parent&&parent.type!=='root'){if(parent.type==='atrule'){const a=parent.clone({nodes:[]});a.append(wrapped);wrapped=a;}parent=parent.parent;}overrides.append(wrapped);
- });
-}
-const manifest={image:'assets/atlases/ui.png',revision,width,height,padding,regions,cssVariables:vars};
+// Stylesheets name a packed sprite by its CSS variable (cssVariable), set at
+// startup to a surface cut from the atlas (src/sprites/ui-atlas.ts).
+const byVariable=Object.fromEntries(allSprites().map(path=>[cssVariable(path),path]));
+if(Object.keys(byVariable).length!==allSprites().length)throw Error('Two sprites share a CSS variable');
+const vars={};
+for(const name of readdirSync('src/styles').filter(n=>n.endsWith('.css')).sort())for(const [,variable] of readFileSync(`src/styles/${name}`,'utf8').matchAll(/var\((--sprite-[a-z0-9-]+)/gi)){
+ const path=byVariable[variable];if(!path)throw Error(`src/styles/${name}: no sprite for ${variable}`);vars[path]=variable;}
+const sortedVars=Object.fromEntries(Object.entries(vars).sort(([a],[b])=>a.localeCompare(b)));
+const manifest={image:'assets/atlases/ui.png',revision,width,height,padding,regions,cssVariables:sortedVars};
 writeFileSync(output+'/ui.json',JSON.stringify(manifest,null,2)+'\n');
 writeFileSync('src/sprites/ui-atlas-data.ts','// Generated by tools/build-ui-atlas.mjs.\nexport const UI_ATLAS = '+JSON.stringify(manifest,null,2)+' as const;\n');
-writeFileSync('src/sprites/ui-atlas.css','/* Generated atlas-only CSS image sources; original files stay intact. */\n'+overrides.toString()+'\n');
+if(existsSync('src/sprites/ui-atlas.css'))rmSync('src/sprites/ui-atlas.css');
 console.log(`Packed ${entries.length} UI images into ${width} × ${height}; ${Object.keys(vars).length} CSS image slices.`);

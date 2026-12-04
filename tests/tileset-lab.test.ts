@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {decodePng} from "../tools/ui-atlas-png.mjs";
 import {TILESET_EXAMPLES,exampleIndex,LAB_SEED,LAB_ROOM,LAB_SIZE,LAB_HERO,LAB_TORCHES,labTile} from "../src/tileset-lab.ts";
 import {DUNGEON_TONES, dungeonMaterial, towerTileset} from "../src/sprites/dungeon.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("the showcase covers every live Classic tileset and palette", () => {
   const live = TILESET_EXAMPLES.filter(e => !e.experimental);
@@ -30,7 +31,7 @@ test("the showcase keeps unique IDs and three preview-only experiments",()=>{
   const values=readFileSync(new URL("../assets/ui-sprites/palette.ppm",import.meta.url),"utf8").replace(/#[^\n]*/g,"").trim().split(/\s+/).slice(4).map(Number);
   const palette=new Set(Array.from({length:values.length/3},(_,i)=>values.slice(i*3,i*3+3).join(",")));
   for(const part of ["floor","walls"] as const) {
-    const files=experiments.map(e=>readFileSync(new URL(`../public/assets/style/${e.material![part]}.png`,import.meta.url)));
+    const files=experiments.map(e=>readFileSync(spriteUrl(`assets/style/${e.material![part]}.png`)));
     assert.equal(new Set(files.map(f=>f.toString("base64"))).size,3);
     for(const file of files) {
       const {width,height,pixels}=decodePng(file);

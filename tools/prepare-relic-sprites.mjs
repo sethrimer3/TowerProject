@@ -8,7 +8,7 @@ const sources='assets/game-sprites/relic-sources';
 const authored=JSON.parse(readFileSync(`${sources}/catalog.json`));
 // The Shop's relics are drawn by tools/prepare-shop-sprites.mjs, run after this.
 if(authored.length!==Object.keys(RELICS).filter(id=>!RELICS[id].shop).length)throw Error('Relic catalog changed; author the missing sprites before exporting.');
-const dir='public/assets/style', review='public/assets/relics';
+const dir='public/assets/style', review='assets/legacy-sprites/relics';
 mkdirSync(review,{recursive:true});
 const manifest=JSON.parse(readFileSync(`${dir}/manifest.json`));
 const width=512,height=256,padding=2,pitch=28,pixels=Buffer.alloc(width*height*4),regions={};

@@ -25,41 +25,34 @@ try{
   Object.assign(s.upgrades,{combatStance:1,buildout:1});Object.assign(s.settings,{reduceMotion:true,weatherSound:false,transition:'instant',experimentalAtlas:false});
   const g=new Game(s);g.newRun({outside:true,seed:7});sessionStorage.setItem('__atlasFixture',JSON.stringify(g.save));
  });
- await page.reload();await page.locator('#hp').waitFor();
- const originalIcon=await page.locator('.purse .gem-icon').first().screenshot();
- const frameHashes=()=>page.evaluate(async()=>{
-  const {kitImage}=await import('/src/sprites/kit.ts');
-   const {SPRITE_ASSETS}=await import('/src/sprites/assets.ts');
-  const paths=SPRITE_ASSETS.filter(p=>/blacksmith-|ambient-|dungeon-|hero-/.test(p));
-  return Promise.all(paths.map(async path=>{
-   const img=kitImage(path.slice('assets/style/'.length,-4));if(!img)throw Error(path);
-   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
-   const hash=await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data);
-   return [path,Array.from(new Uint8Array(hash)).join(',')];
-  }));
- });
- const originals=await frameHashes();
-
- assert.ok(requests.some(p=>packed.has(p)),'individual UI images load when off');
-
- await openMenu(page);await page.locator('#auto-settings').click();
- assert.equal(await page.locator('#experimental-atlas').isChecked(),false);
- requests.length=0;
- await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.locator('#experimental-atlas').click()]);
- await page.locator('#hp').waitFor({timeout:30000});
- assert.equal(requests.filter(p=>p===manifest.image).length,1,'one UI atlas request');
+ await page.reload();await page.locator('#hp').waitFor({timeout:30000});
+ assert.equal(requests.filter(p=>p===manifest.image).length,1,'an old save that turned the atlas off still gets one UI atlas request');
  assert.equal(requests.filter(p=>p===world.image).length,1,'one world atlas request');
- assert.deepEqual(requests.filter(p=>packed.has(p)),[],'no original packed UI requests at startup');
- assert.deepEqual(await frameHashes(),originals,'native terrain and animation-sheet pixels match in the browser');
- assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('experimental-atlas')));
+ assert.deepEqual(requests.filter(p=>packed.has(p)),[],'no original packed requests at startup');
+ // The packed sprites against their archived originals, both decoded by the browser.
+ const mismatched=await page.evaluate(async()=>{
+  const {kitImage}=await import('/src/sprites/kit.ts');
+  const {SPRITE_ASSETS}=await import('/src/sprites/assets.ts');
+  const pixels=async img=>{const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data))).join(',');};
+  const paths=SPRITE_ASSETS.filter(p=>/blacksmith-|ambient-|dungeon-|hero-|gem/.test(p));
+  const out=[];
+  for(const path of paths){
+   const img=kitImage(path.slice('assets/style/'.length,-4));if(!img)throw Error(path);
+   const original=new Image();original.src=`/assets/legacy-sprites/${path.slice('assets/'.length)}`;await original.decode();
+   if(await pixels(img)!==await pixels(original))out.push(path);
+  }
+  return out;
+ });
+ assert.deepEqual(mismatched,[],'native terrain, animation-sheet and icon pixels match the archived originals in the browser');
+ requests.length=0;
  assert.ok(await page.locator('.atlas-region').count()>10);
- assert.deepEqual(await page.locator('.purse .gem-icon').first().screenshot(),originalIcon,'atlas icon matches original rendered pixels');
  const themes=await page.evaluate(async()=> (await import('/src/save/settings.ts')).SETTINGS.uiTheme.choices.map(([id])=>id));
  for(const uiTheme of themes){
   await page.evaluate(async uiTheme=>{
    const {defaults}=await import('/src/save/save.ts'),{applyUiTheme}=await import('/src/ui/medieval.ts'),{THEME_IDS}=await import('/src/theme-collection.ts');
-   const s=defaults();s.settings.uiTheme=uiTheme;s.settings.experimentalAtlas=true;s.themes=[...THEME_IDS];applyUiTheme(s);
+   const s=defaults();s.settings.uiTheme=uiTheme;s.themes=[...THEME_IDS];applyUiTheme(s);
   },uiTheme);
   await page.evaluate(()=>new Promise(requestAnimationFrame));
  }
@@ -72,41 +65,20 @@ try{
  await page.screenshot({path:'test-results/ui-atlas/tree-1280.png'});
  await page.locator('[data-tab="board"]').click();
  await openMenu(page);await page.locator('#auto-settings').click();
- assert.equal(await page.locator('#experimental-atlas').isChecked(),true);
+ assert.equal(await page.locator('#experimental-atlas').count(),0,'the Atlas setting is gone');
  await page.locator('#ui-themes').click();
  const preview=page.locator('.theme-preview').first();
  const box=await preview.boundingBox();assert.ok(box&&Math.abs(box.width/box.height-4/3)<0.01,'atlas preview keeps its aspect ratio');
  await page.locator('#themes-back').click();
  assert.deepEqual(requests.filter(p=>packed.has(p)),[],'navigation also stays atlas-only');
- requests.length=0;
- await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.locator('#experimental-atlas').click()]);
- await page.locator('#hp').waitFor({timeout:30000});
- assert.ok(requests.some(p=>packed.has(p)),'disabling restores individual UI path');
- assert.ok(!requests.includes(manifest.image));assert.ok(!requests.includes(world.image));assert.deepEqual(errors,[]);
+ assert.deepEqual(errors,[]);
  const recovery=await browser.newPage(),recoveryRequests=[];
- const raw=await page.evaluate(()=>localStorage.getItem('towerdelve.v1'));
- await recovery.addInitScript(raw=>{
-  if(!localStorage.getItem('towerdelve.v1')){const s=JSON.parse(raw);s.settings.experimentalAtlas=true;localStorage.setItem('towerdelve.v1',JSON.stringify(s));sessionStorage.setItem('towerdelve.bootRetries','2');}
- },raw);
+ await recovery.addInitScript(()=>sessionStorage.setItem('towerdelve.bootRetries','2'));
  recovery.on('request',r=>recoveryRequests.push(new URL(r.url()).pathname.replace(/^\/(?:public\/)?/,'')));
  await recovery.route('**/assets/atlases/world.png*',r=>r.abort());
  await recovery.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
- await recovery.locator('#boot-disable-atlas').waitFor({state:'visible'});
- assert.deepEqual(recoveryRequests.filter(p=>packed.has(p)),[],'failed atlas does not silently load originals');
- recoveryRequests.length=0;
- await Promise.all([recovery.waitForNavigation({waitUntil:'domcontentloaded'}),recovery.locator('#boot-disable-atlas').click()]);
- await recovery.locator('#hp').waitFor({timeout:30000});
- assert.ok(recoveryRequests.some(p=>packed.has(p)),'explicit recovery restores original sprites');
- assert.equal(await recovery.evaluate(()=>JSON.parse(localStorage.getItem('towerdelve.v1')).settings.experimentalAtlas),false);
+ await recovery.locator('#boot-retry').waitFor({state:'visible'});
+ assert.deepEqual(recoveryRequests.filter(p=>packed.has(p)||p.includes('legacy-sprites')),[],'a failed atlas never loads originals');
  await recovery.close();
- const freshRecovery=await browser.newPage();
- await freshRecovery.addInitScript(()=>sessionStorage.setItem('towerdelve.bootRetries','2'));
- await freshRecovery.route('**/assets/atlases/world.png*',r=>r.abort());
- await freshRecovery.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
- await freshRecovery.locator('#boot-disable-atlas').waitFor({state:'visible'});
- await Promise.all([freshRecovery.waitForNavigation({waitUntil:'domcontentloaded'}),freshRecovery.locator('#boot-disable-atlas').click()]);
- await freshRecovery.locator('#hp').waitFor({timeout:30000});
- assert.equal(await freshRecovery.evaluate(()=>JSON.parse(localStorage.getItem('towerdelve.v1')).settings.experimentalAtlas),false,'fresh profile can recover from default-on atlas failure');
- await freshRecovery.close();
- console.log(`Atlas toggle passed: ${packed.size} original images replaced by two atlases; navigation and restoring originals passed.`);
+ console.log(`Atlases passed: ${packed.size} original images replaced by two atlases, including after navigation and an old save that had them off.`);
 }finally{await browser.close();await server.close()}

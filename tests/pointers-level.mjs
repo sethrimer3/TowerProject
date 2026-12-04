@@ -8,7 +8,7 @@ mkdirSync('test-results/pointers-level',{recursive:true});
 try{
  for(const [width,atlas] of [[390,true],[1100,false]]){
   const page=await browser.newPage({viewport:{width,height:850}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(atlas=>{globalThis.__handHeld=true;globalThis.__handStartsPaused=true;localStorage.setItem('towerdelve.v1',JSON.stringify({settings:{experimentalAtlas:atlas}}));},atlas);
+  await page.addInitScript(atlas=>{globalThis.__handHeld=true;globalThis.__handStartsPaused=true;globalThis.__spriteFiles=!atlas;},atlas);
   await page.goto(server.resolvedUrls.local[0]);await page.locator('#boot-loading').waitFor({state:'hidden',timeout:120000});
   const result=await page.evaluate(async()=>{
    const {POINTER_SVG}=await import('/src/ui/dom.ts');

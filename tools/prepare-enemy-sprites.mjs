@@ -1,12 +1,13 @@
 // node --experimental-transform-types tools/prepare-enemy-sprites.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spriteFile } from './sprite-sources.mjs';
 import { spawnSync } from 'node:child_process';
 import { decodePng, encodePng } from './ui-atlas-png.mjs';
 import { ENEMY_ROSTER, ROSTER_PROFILES, ROSTER_STRENGTHS, ROSTER_TRAITS } from '../src/enemies/roster.ts';
 
 const sourceNames = { attackHeavy:'attack-heavy', balanced:'balanced', defenseHeavy:'defense-heavy' };
 const dir = 'public/assets/style';
-const previewDir = 'public/assets/enemy-roster';
+const previewDir = 'assets/legacy-sprites/enemy-roster';
 mkdirSync(previewDir, {recursive:true});
 const manifest = JSON.parse(readFileSync(`${dir}/manifest.json`));
 const width = 512, height = 256, padding = 2, pitch = 28;
@@ -67,7 +68,7 @@ writeFileSync(`${dir}/manifest.json`,JSON.stringify(manifest,null,2)+'\n');
 writeFileSync(`${previewDir}/atlas.png`,encodePng(width,height,atlas));
 writeFileSync(`${previewDir}/atlas.json`,JSON.stringify({image:'atlas.png',width,height,padding,camera:"elevated-front-facing-down",regions},null,2)+'\n');
 const camera = 'Elevated front view matching hero-down; every enemy faces screen-down with no sideways yaw.';
-const hero=readFileSync('public/assets/style/hero-down.png').toString('base64');
+const hero=readFileSync(spriteFile('assets/style/hero-down.png')).toString('base64');
 const data=readFileSync(`${previewDir}/atlas.png`).toString('base64');
 const cards=Object.values(regions).map(e=>`<article data-profile="${e.profile}"><div class="sprite" style="background-position:-${e.x*4}px -${e.y*4}px"></div><b>${e.name}</b><small>${e.strength} · ${e.trait} · ${e.profile}</small></article>`).join('');
 writeFileSync(`${previewDir}/preview.html`,`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tower Delve bestiary</title><style>body{background:#10151c;color:#eee0b7;font:14px system-ui;margin:24px}h1{font-size:28px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}article{background:#1b2430;border:1px solid #495d69;padding:16px;display:grid;justify-items:center;gap:8px;text-align:center}small{color:#8b9a9d}.reference{display:flex;align-items:center;gap:16px;margin:16px 0}.reference img{width:96px;height:96px;image-rendering:pixelated}.sprite{width:96px;height:96px;image-rendering:pixelated;background-image:url(data:image/png;base64,${data});background-size:2048px 1024px}</style><h1>Tower Delve · New Bestiary</h1><p>126 creatures · six strengths · seven appearances · three stat profiles</p><p>Attack-heavy: fangs and blades. Balanced: dungeon dwellers. Defense-heavy: shells and stone. Shown at 4× native size.</p><div class="reference"><img src="data:image/png;base64,${hero}" alt="Player facing downward"><p>${camera}</p></div><main>${cards}</main>`);

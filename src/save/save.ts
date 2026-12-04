@@ -611,8 +611,9 @@ export function decode(raw: string | null): Save {
 export function load(): Save {
   return loadProfile().save;
 }
-/** Recovery can turn off the atlas before a new profile has chosen a hero. */
-export const FIRST_PROFILE_WITHOUT_ATLAS = JSON.stringify({ settings: { experimentalAtlas: false }, heroChoicePending: true });
+/** What the retired atlas switch's recovery stored for a profile that had not
+ * chosen a hero yet: still a new profile. TODO: drop in a future save version. */
+const FIRST_PROFILE_WITHOUT_ATLAS = JSON.stringify({ settings: { experimentalAtlas: false }, heroChoicePending: true });
 /** An absent save needs a hero choice. A legacy save keeps the original hero. */
 export function loadProfile(): { save: Save; isNew: boolean } {
   try {

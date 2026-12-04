@@ -6,10 +6,11 @@ import { decodePng } from "../tools/ui-atlas-png.mjs";
 const towers = Array.from({length:TIERS-1},(_,i)=>i+2);
 import { drawDungeonGround, towerFloorFrame, towerTierAtlasId, towerTileset, dungeonWallVariant, DUNGEON_CORNERS, TOWER_INNER_CORNER_FRAME } from "../src/sprites/dungeon.ts";
 import { paintTile, type BoardLook } from "../src/render/tile-painters.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("Towers II–IX each ship a distinct native floor panel and connected wall atlas", () => {
   for (const part of ["floor", "walls"] as const) {
-    const files = towers.map(tier => readFileSync(new URL(`../public/assets/style/${towerTierAtlasId(tier, part)}.png`, import.meta.url)));
+    const files = towers.map(tier => readFileSync(spriteUrl(`assets/style/${towerTierAtlasId(tier, part)}.png`)));
     for (const bytes of files) assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [96, part === "floor" ? 96 : 720]);
     assert.equal(new Set(files.map(b=>b.toString("base64"))).size,towers.length,"each tower has its own artwork");
   }
@@ -55,10 +56,9 @@ test("fixed Tower materials ignore ten-floor biome changes and cover floor under
 test("new tower sprites use only the shared palette and preserve outer corners and pack all six inner-corner variants", () => {
   const values=readFileSync(new URL("../assets/ui-sprites/palette.ppm",import.meta.url),"utf8").replace(/#[^\n]*/g,"").trim().split(/\s+/).slice(4).map(Number);
   const palette=new Set(Array.from({length:values.length/3},(_,i)=>values.slice(i*3,i*3+3).join(",")));
-  const base=decodePng(readFileSync(new URL("../public/assets/style/dungeon-tower-2-walls.png",import.meta.url)));
+  const base=decodePng(readFileSync(spriteUrl("assets/style/dungeon-tower-2-walls.png")));
   for(const tier of towers)for(const part of ["floor","walls"] as const) {
-    const path=`../public/assets/style/${towerTierAtlasId(tier,part)}.png`;
-    const {width,height,pixels}=decodePng(readFileSync(new URL(path,import.meta.url)));
+    const {width,height,pixels}=decodePng(readFileSync(spriteUrl(`assets/style/${towerTierAtlasId(tier,part)}.png`)));
     for(let i=0;i<pixels.length;i+=4) {
       assert.ok(pixels[i+3]===0||pixels[i+3]===255,`${tier}: binary alpha`);
       if(pixels[i+3])assert.ok(palette.has([...pixels.subarray(i,i+3)].join(",")),`${tier}: palette`);

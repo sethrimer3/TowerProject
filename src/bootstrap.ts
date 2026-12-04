@@ -1,9 +1,7 @@
 import "./styles/style.css";
 import "./styles/ui-sprites.css";
 import "./styles/loading.css";
-import "./sprites/ui-atlas.css";
 import { finishInterfaceLoading, preloadSprites } from "./sprites/preload.ts";
-import { uiAtlasEnabled } from "./sprites/ui-atlas.ts";
 import { LoadingScreen } from "./ui/loading-screen.ts";
 
 // Only Reduce motion is read before the save module loads.
@@ -61,22 +59,6 @@ async function boot() {
     else message.textContent = busy;
   };
   retry.onclick = reloadIfAnswering;
-  const disableAtlas = document.querySelector<HTMLButtonElement>("#boot-disable-atlas")!;
-  disableAtlas.onclick = async () => {
-    try {
-      let save;
-      try { save = JSON.parse(localStorage.getItem("towerdelve.v1") ?? "null"); } catch { /* Recover an unreadable profile through defaults. */ }
-      if (!save || typeof save !== "object" || Array.isArray(save)) {
-        const { FIRST_PROFILE_WITHOUT_ATLAS } = await import("./save/save.ts");
-        localStorage.setItem("towerdelve.v1", FIRST_PROFILE_WITHOUT_ATLAS);
-      } else {
-        if (!save.settings || typeof save.settings !== "object") save.settings = {};
-        save.settings.experimentalAtlas = false;
-        localStorage.setItem("towerdelve.v1", JSON.stringify(save));
-      }
-      await reloadIfAnswering();
-    } catch { message.textContent = "Unable to change settings. Allow storage and retry."; }
-  };
   try {
     // Keep the first paint of the loading text on the same face as its final one.
     const faces = await document.fonts.load('15px "Tower Pixel"');
@@ -113,7 +95,6 @@ async function boot() {
     message.textContent = busy;
     root.querySelector<HTMLElement>(".loading-room")!.hidden = true;
     retry.hidden = false;
-    disableAtlas.hidden = !uiAtlasEnabled();
     root.setAttribute("role", "alert");
     root.setAttribute("aria-label", "Unable to load the game. Retry.");
   }

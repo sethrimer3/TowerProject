@@ -13,6 +13,7 @@ import type { BoardView } from "../src/render/render-frame.ts";
 import { decorSourceFor, tileDecor, type TileDecor } from "../src/render/decor/decor.ts";
 import { TREES, type SkillNode } from "../src/progression/skill-trees.ts";
 import type { KeyColor, Tile } from "../src/entities.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 // Characterization hashes of three small art modules: the area-one sprite
 // lookups and draws (with images loaded, loading and broken), the skill-tree
@@ -79,7 +80,7 @@ class FakeImage {
   private size(offset: number) {
     const file = this.src.split("/").at(-1) ?? "";
     return /^sand-.*\.png$/.test(file)
-      ? readFileSync(new URL(`../public/assets/style/${file}`, import.meta.url)).readUInt32BE(offset)
+      ? readFileSync(spriteUrl(`assets/style/${file}`)).readUInt32BE(offset)
       : 24;
   }
   get naturalWidth() { return imageState === "loaded" ? this.size(16) : 0; }

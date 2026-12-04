@@ -2,7 +2,7 @@ import { controlIcon } from "./control-icon.ts";
 import { shortStat } from "./hud.ts";
 import { cellIcon, itemSprite, mxpIcon, spiritIcon, uiSprite } from "./dom.ts";
 import { strengthMarks } from "./enemy-odds-box.ts";
-import { undeadIconUrl } from "../render/catacomb-board.ts";
+import { undeadIcon } from "../render/catacomb-board.ts";
 import { fixedHall, hallStrength, loreBonus, spawnOdds, STRENGTHS, UNDEAD, undeadRewards, undeadStats, type CatacombStrength, type UndeadId } from "../catacombs/catalog.ts";
 import { tierNumeral } from "../tiers.ts";
 
@@ -22,7 +22,7 @@ const HEAD = `<thead><tr><th scope="col">Undead</th><th scope="col">Chance</th>`
  * board shows it, its chance, stats here, and what it pays. */
 function row(id: UndeadId, strength: CatacombStrength, chance: string, hall: number, number: number) {
   const s = undeadStats(id, strength, hall, number), r = undeadRewards(id, strength), name = `${STRENGTH_NAMES[strength]} ${UNDEAD[id].name}`.trim();
-  return `<tr><th scope="row"><span class="odds-name">${strengthMarks(strength)}<img class="odds-undead" src="${undeadIconUrl(id)}" alt="">${name}</span></th>` +
+  return `<tr><th scope="row"><span class="odds-name">${strengthMarks(strength)}${undeadIcon(id, "odds-undead")}${name}</span></th>` +
     `<td>${chance}</td><td>${shortStat(s.mhp)}</td><td>${shortStat(s.matk)}</td><td>${shortStat(s.mdef)}</td>` +
     `<td>${r.mxp.toLocaleString("en-US")}</td><td title="${r.spirit} ${RARITY_NAMES[r.rarity]} Spirit">${spiritIcon(r.rarity)}${r.spirit}</td></tr>`;
 }

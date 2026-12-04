@@ -12,35 +12,35 @@
    quiet so it can stretch behind live labels without distorting artwork.
    Keep kit-specific frame metrics here; shared layout belongs to style.css. */
 html.ui-sprites:where(.legacy-borders) {
-  --ui-button: url("../../public/assets/ui/frames/legacy/button.png");
-  --ui-hover: url("../../public/assets/ui/frames/legacy/button-hover.png");
-  --ui-pressed: url("../../public/assets/ui/frames/legacy/button-pressed.png");
-  --ui-selected: url("../../public/assets/ui/frames/legacy/button-selected.png");
-  --ui-disabled: url("../../public/assets/ui/frames/legacy/button-disabled.png");
-  --ui-danger: url("../../public/assets/ui/frames/legacy/button-danger.png");
-  --ui-panel: url("../../public/assets/ui/frames/legacy/panel.png");
-  --ui-dialog: url("../../public/assets/ui/frames/legacy/dialog.png");
-  --ui-field: url("../../public/assets/ui/frames/legacy/field.png");
-  --ui-slider-thumb: url("../../public/assets/style/ui-slider-thumb.png");
-  --ui-slider-thumb-active: url("../../public/assets/style/ui-slider-thumb-active.png");
-  --ui-slider-track: url("../../public/assets/style/ui-slider-track.png");
+  --ui-button: var(--sprite-ui-frames-legacy-button, none);
+  --ui-hover: var(--sprite-ui-frames-legacy-button-hover, none);
+  --ui-pressed: var(--sprite-ui-frames-legacy-button-pressed, none);
+  --ui-selected: var(--sprite-ui-frames-legacy-button-selected, none);
+  --ui-disabled: var(--sprite-ui-frames-legacy-button-disabled, none);
+  --ui-danger: var(--sprite-ui-frames-legacy-button-danger, none);
+  --ui-panel: var(--sprite-ui-frames-legacy-panel, none);
+  --ui-dialog: var(--sprite-ui-frames-legacy-dialog, none);
+  --ui-field: var(--sprite-ui-frames-legacy-field, none);
+  --ui-slider-thumb: var(--sprite-style-ui-slider-thumb, none);
+  --ui-slider-thumb-active: var(--sprite-style-ui-slider-thumb-active, none);
+  --ui-slider-track: var(--sprite-style-ui-slider-track, none);
   --ui-face: var(--ui-button);
   --gold: #e1bb78;
   --muted: #8b9a9d;
 }
 html.ui-sprites:where(:not(.legacy-borders)) {
-  --ui-button: url("../../public/assets/ui/frames/button.png");
-  --ui-hover: url("../../public/assets/ui/frames/button-hover.png");
-  --ui-pressed: url("../../public/assets/ui/frames/button-pressed.png");
-  --ui-selected: url("../../public/assets/ui/frames/button-selected.png");
-  --ui-disabled: url("../../public/assets/ui/frames/button-disabled.png");
-  --ui-danger: url("../../public/assets/ui/frames/button-danger.png");
-  --ui-panel: url("../../public/assets/ui/frames/panel.png");
-  --ui-dialog: url("../../public/assets/ui/frames/dialog.png");
-  --ui-field: url("../../public/assets/ui/frames/field.png");
-  --ui-slider-thumb: url("../../public/assets/style/ui-slider-thumb.png");
-  --ui-slider-thumb-active: url("../../public/assets/style/ui-slider-thumb-active.png");
-  --ui-slider-track: url("../../public/assets/style/ui-slider-track.png");
+  --ui-button: var(--sprite-ui-frames-button, none);
+  --ui-hover: var(--sprite-ui-frames-button-hover, none);
+  --ui-pressed: var(--sprite-ui-frames-button-pressed, none);
+  --ui-selected: var(--sprite-ui-frames-button-selected, none);
+  --ui-disabled: var(--sprite-ui-frames-button-disabled, none);
+  --ui-danger: var(--sprite-ui-frames-button-danger, none);
+  --ui-panel: var(--sprite-ui-frames-panel, none);
+  --ui-dialog: var(--sprite-ui-frames-dialog, none);
+  --ui-field: var(--sprite-ui-frames-field, none);
+  --ui-slider-thumb: var(--sprite-style-ui-slider-thumb, none);
+  --ui-slider-thumb-active: var(--sprite-style-ui-slider-thumb-active, none);
+  --ui-slider-track: var(--sprite-style-ui-slider-track, none);
   --ui-face: var(--ui-button);
   --gold: #e1bb78;
   --muted: #8b9a9d;
@@ -55,12 +55,12 @@ html.ui-sprites :not(:where(svg, svg *, .badge-glyph, .badge-glyph *)):not(#_) {
 
 
 html.ui-sprites:where(.legacy-borders) body:not(#_) {
-  background: #10151c url("../../public/assets/ui/frames/legacy/surface.png") repeat;
+  background: #10151c var(--sprite-ui-frames-legacy-surface, none) repeat;
   background-size: 96px 48px;
 }
 
 html.ui-sprites:where(:not(.legacy-borders)) body:not(#_) {
-  background: #10151c url("../../public/assets/ui/frames/surface.png") repeat;
+  background: #10151c var(--sprite-ui-frames-surface, none) repeat;
   background-size: 96px 48px;
 }
 html.ui-sprites .shell:not(#_) {
@@ -386,14 +386,14 @@ html.ui-sprites .keys { flex-wrap: wrap; }
 }
 html.ui-sprites:where(.legacy-borders) :is(.deck-slot, .node-icon):not(#_) {
   border: 2px solid transparent;
-  border-image: url("../../public/assets/ui/frames/legacy/slot.png") 6 fill / 12px / 0 stretch;
+  border-image: var(--sprite-ui-frames-legacy-slot, none) 6 fill / 12px / 0 stretch;
   border-radius: 0;
   background: transparent;
   image-rendering: pixelated;
 }
 html.ui-sprites:where(:not(.legacy-borders)) :is(.deck-slot, .node-icon):not(#_) {
   border: 3px solid transparent;
-  border-image: url("../../public/assets/ui/frames/slot.png") 3 fill / 3px / 0 stretch;
+  border-image: var(--sprite-ui-frames-slot, none) 3 fill / 3px / 0 stretch;
   border-radius: 0;
   background: transparent;
   image-rendering: pixelated;
@@ -421,7 +421,7 @@ html.ui-sprites:where(.legacy-borders) input[type="checkbox"]:not(#_) {
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: url("../../public/assets/ui/frames/legacy/field.png") center / 24px 24px no-repeat;
+  background: var(--sprite-ui-frames-legacy-field, none) center / 24px 24px no-repeat;
   box-shadow: none;
   image-rendering: pixelated;
   cursor: pointer;
@@ -434,16 +434,16 @@ html.ui-sprites:where(:not(.legacy-borders)) input[type="checkbox"]:not(#_) {
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: url("../../public/assets/ui/frames/field.png") center / 24px 24px no-repeat;
+  background: var(--sprite-ui-frames-field, none) center / 24px 24px no-repeat;
   box-shadow: none;
   image-rendering: pixelated;
   cursor: pointer;
 }
 html.ui-sprites:where(.legacy-borders) input[type="checkbox"]:checked:not(#_) {
-  background-image: url("../../public/assets/ui/frames/legacy/button-selected.png");
+  background-image: var(--sprite-ui-frames-legacy-button-selected, none);
 }
 html.ui-sprites:where(:not(.legacy-borders)) input[type="checkbox"]:checked:not(#_) {
-  background-image: url("../../public/assets/ui/frames/button-selected.png");
+  background-image: var(--sprite-ui-frames-button-selected, none);
 }
 html.ui-sprites input[type="checkbox"]:checked::after {
   content: "";
@@ -461,7 +461,7 @@ html.ui-sprites:where(.legacy-borders) :is(.xp-track, .health-track, .weekly-bar
   .research-bar, .refine-bar):not(#_) {
   background: #10151c;
   border-color: transparent;
-  border-image: url("../../public/assets/ui/frames/legacy/track.png") 6 fill / 4px / 0 stretch;
+  border-image: var(--sprite-ui-frames-legacy-track, none) 6 fill / 4px / 0 stretch;
   border-radius: 0;
   box-shadow: none;
   image-rendering: pixelated;
@@ -471,42 +471,42 @@ html.ui-sprites:where(:not(.legacy-borders)) :is(.xp-track, .health-track, .week
   .research-bar, .refine-bar):not(#_) {
   background: #10151c;
   border-color: transparent;
-  border-image: url("../../public/assets/ui/frames/track.png") 3 fill / 3px / 0 stretch;
+  border-image: var(--sprite-ui-frames-track, none) 3 fill / 3px / 0 stretch;
   border-radius: 0;
   box-shadow: none;
   image-rendering: pixelated;
 }
 html.ui-sprites:where(.legacy-borders) :is(.xp-track i, .weekly-bar i, .mission-bar i,
   .research-bar i, .refine-bar span, .event-bar i):not(#_) {
-  background: url("../../public/assets/ui/frames/legacy/fill-green.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-legacy-fill-green, none) left top / 32px 100% repeat-x;
   border-radius: 0;
   box-shadow: none;
   image-rendering: pixelated;
 }
 html.ui-sprites:where(:not(.legacy-borders)) :is(.xp-track i, .weekly-bar i, .mission-bar i,
   .research-bar i, .refine-bar span, .event-bar i):not(#_) {
-  background: url("../../public/assets/ui/frames/fill-green.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-fill-green, none) left top / 32px 100% repeat-x;
   border-radius: 0;
   box-shadow: none;
   image-rendering: pixelated;
 }
 html.ui-sprites:where(.legacy-borders) .xp-track i:not(#_) {
-  background-image: url("../../public/assets/ui/frames/legacy/fill-blue.png");
+  background-image: var(--sprite-ui-frames-legacy-fill-blue, none);
 }
 html.ui-sprites:where(:not(.legacy-borders)) .xp-track i:not(#_) {
-  background-image: url("../../public/assets/ui/frames/fill-blue.png");
+  background-image: var(--sprite-ui-frames-fill-blue, none);
 }
 html.ui-sprites:where(.legacy-borders) #health:not(#_) {
-  background: url("../../public/assets/ui/frames/legacy/fill-red.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-legacy-fill-red, none) left top / 32px 100% repeat-x;
 }
 html.ui-sprites:where(:not(.legacy-borders)) #health:not(#_) {
-  background: url("../../public/assets/ui/frames/fill-red.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-fill-red, none) left top / 32px 100% repeat-x;
 }
 html.ui-sprites:where(.legacy-borders) #health-gain:not(#_) {
-  background: url("../../public/assets/ui/frames/legacy/fill-blue.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-legacy-fill-blue, none) left top / 32px 100% repeat-x;
 }
 html.ui-sprites:where(:not(.legacy-borders)) #health-gain:not(#_) {
-  background: url("../../public/assets/ui/frames/fill-blue.png") left top / 32px 100% repeat-x;
+  background: var(--sprite-ui-frames-fill-blue, none) left top / 32px 100% repeat-x;
 }
 /* The pending-damage segment retains its distinct purple semantics. */
 html.ui-sprites #health-loss:not(#_) { background: #80608e; }
@@ -515,7 +515,7 @@ html.ui-sprites #health-loss:not(#_) { background: #80608e; }
 html.ui-sprites:where(.legacy-borders) .page-title:not(#_) {
   background: transparent;
   border: 2px solid transparent;
-  border-image: url("../../public/assets/ui/frames/legacy/banner.png") 6 fill / 12px / 0 stretch;
+  border-image: var(--sprite-ui-frames-legacy-banner, none) 6 fill / 12px / 0 stretch;
   image-rendering: pixelated;
   padding-block: 14px;
   color: #10151c;
@@ -525,7 +525,7 @@ html.ui-sprites:where(.legacy-borders) .page-title:not(#_) {
 html.ui-sprites:where(:not(.legacy-borders)) .page-title:not(#_) {
   background: transparent;
   border: 3px solid transparent;
-  border-image: url("../../public/assets/ui/frames/banner.png") 3 fill / 3px / 0 stretch;
+  border-image: var(--sprite-ui-frames-banner, none) 3 fill / 3px / 0 stretch;
   image-rendering: pixelated;
   padding-block: 14px;
   color: #10151c;
@@ -571,7 +571,7 @@ html.ui-sprites :is(#deck .ug-node.root, .ct-card) .sprite-card-label:not(#_) { 
 .badge-condition { display: none; }
 .badge-mark > .badge-glyph, .hand-badge-level > .badge-glyph { font-size: inherit; }
 html.ui-sprites :is(.badge-token, .badge-mark, .hand-badge-level) {
-  --badge-frame: url("../../public/assets/style/badge-frame-common.png");
+  --badge-frame: var(--sprite-style-badge-frame-common, none);
   border-image: var(--badge-frame) 6 fill / 6px / 0 stretch;
   border-radius: 0;
   background: none;
@@ -579,10 +579,10 @@ html.ui-sprites :is(.badge-token, .badge-mark, .hand-badge-level) {
   image-rendering: pixelated;
 }
 html.ui-sprites :is(.badge-token, .badge-mark, .hand-badge-level).rarity-rare {
-  --badge-frame: url("../../public/assets/style/badge-frame-rare.png");
+  --badge-frame: var(--sprite-style-badge-frame-rare, none);
 }
 html.ui-sprites :is(.badge-token, .badge-mark, .hand-badge-level).rarity-epic {
-  --badge-frame: url("../../public/assets/style/badge-frame-epic.png");
+  --badge-frame: var(--sprite-style-badge-frame-epic, none);
 }
 html.ui-sprites .badge-token > .badge-glyph { width: 24px; height: 24px; text-shadow: none; }
 html.ui-sprites .badge-token.big { border-image-width: 12px; }
@@ -623,7 +623,7 @@ html.ui-sprites .silver-sprite.sprite-ready { filter: none; }
 html.ui-sprites :is(.goal-mark, .goal-badge, .relic-lock).sprite-ready { filter: none; }
 html.ui-sprites .goal-marks > .inactive .goal-mark.sprite-ready { opacity: 0.45; }
 html.ui-sprites.medieval dialog::before {
-  background: url("../../public/assets/style/ui-seal.png") center / contain no-repeat;
+  background: var(--sprite-style-ui-seal, none) center / contain no-repeat;
   width: 48px;
   height: 48px;
   transform: translateX(-50%);
@@ -631,7 +631,7 @@ html.ui-sprites.medieval dialog::before {
   image-rendering: pixelated;
 }
 html.ui-sprites .forest-sign:not(#_) {
-  border-image: url("../../public/assets/style/ui-sign.png") 6 fill / 12px / 0 stretch;
+  border-image: var(--sprite-style-ui-sign, none) 6 fill / 12px / 0 stretch;
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -642,7 +642,7 @@ html.ui-sprites #deck-hand .deck-link-toggle::before {
   width: 16px;
   height: 16px;
   border: 0;
-  background: url("../../public/assets/style/ui-link.png") center / contain no-repeat;
+  background: var(--sprite-style-ui-link, none) center / contain no-repeat;
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
   box-shadow: none;
@@ -677,7 +677,7 @@ html.ui-sprites .skill-node.locked .node-icon:not(#_) { border-image-source: var
 html.ui-sprites .skill-node.chosen .node-icon:not(#_) { outline: 2px solid #e1bb78; outline-offset: 2px; }
 html.ui-sprites :is(.training-group, .page-title h2, .tree-heading h3)::before,
 html.ui-sprites :is(.training-group, .page-title h2, .tree-heading h3)::after {
-  background: url("../../public/assets/style/ui-link.png") right center / auto 12px no-repeat;
+  background: var(--sprite-style-ui-link, none) right center / auto 12px no-repeat;
   image-rendering: pixelated;
 }
 /* Notes and stat tables also sit on slate when the PNG dialog is active. */
@@ -747,7 +747,7 @@ html.ui-sprites .stats .shrine-diamond:not(#_) {
   top: -5px;
   left: -4px;
   border: 0;
-  background: url("../../public/assets/style/shrine-count.png") center / contain no-repeat;
+  background: var(--sprite-style-shrine-count, none) center / contain no-repeat;
   transform: none;
   box-shadow: none;
   image-rendering: pixelated;
@@ -755,17 +755,17 @@ html.ui-sprites .stats .shrine-diamond:not(#_) {
 }
 html.ui-sprites .stats .shrine-diamond.lit:not(#_) { opacity: 1; }
 html.ui-sprites .stats .shrine-diamond b:not(#_) { transform: none; color: #eee0b7; }
-html.ui-sprites #shrine-fill:not(#_) { background: url("../../public/assets/style/shrine-fill.png") left top / 32px 100% repeat-x; box-shadow: none; }
-html.ui-sprites:where(.legacy-borders) #shield-fill:not(#_) { background: url("../../public/assets/ui/frames/legacy/fill-blue.png") left top / 32px 100% repeat-x; }
-html.ui-sprites:where(:not(.legacy-borders)) #shield-fill:not(#_) { background: url("../../public/assets/ui/frames/fill-blue.png") left top / 32px 100% repeat-x; }
-html.ui-sprites:where(.legacy-borders) #overheal-fill:not(#_) { background: url("../../public/assets/ui/frames/legacy/fill-blue.png") left top / 32px 100% repeat-x; }
-html.ui-sprites:where(:not(.legacy-borders)) #overheal-fill:not(#_) { background: url("../../public/assets/ui/frames/fill-blue.png") left top / 32px 100% repeat-x; }
+html.ui-sprites #shrine-fill:not(#_) { background: var(--sprite-style-shrine-fill, none) left top / 32px 100% repeat-x; box-shadow: none; }
+html.ui-sprites:where(.legacy-borders) #shield-fill:not(#_) { background: var(--sprite-ui-frames-legacy-fill-blue, none) left top / 32px 100% repeat-x; }
+html.ui-sprites:where(:not(.legacy-borders)) #shield-fill:not(#_) { background: var(--sprite-ui-frames-fill-blue, none) left top / 32px 100% repeat-x; }
+html.ui-sprites:where(.legacy-borders) #overheal-fill:not(#_) { background: var(--sprite-ui-frames-legacy-fill-blue, none) left top / 32px 100% repeat-x; }
+html.ui-sprites:where(:not(.legacy-borders)) #overheal-fill:not(#_) { background: var(--sprite-ui-frames-fill-blue, none) left top / 32px 100% repeat-x; }
 
 /* Equipment keeps its live rarity letters and levels over reusable frames. */
 .sprite-icon.eq-tile-worn, .sprite-icon.eq-tile-unique { position: absolute; }
 .eq-salvage-icon { display: none; }
 html.ui-sprites :is(.eq-tile, .equip-icon-frame):not(#_) {
-  --equipment-frame: url("../../public/assets/style/ui-equip-frame-common.png");
+  --equipment-frame: var(--sprite-style-ui-equip-frame-common, none);
   border: 1px solid transparent;
   border-image: var(--equipment-frame) 6 fill / 6px / 0 stretch;
   border-radius: 0;
@@ -773,13 +773,13 @@ html.ui-sprites :is(.eq-tile, .equip-icon-frame):not(#_) {
   box-shadow: none;
   image-rendering: pixelated;
 }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-uncommon:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-uncommon.png"); }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-rare:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-rare.png"); }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-epic:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-epic.png"); }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-legendary:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-legendary.png"); }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-mythic:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-mythic.png"); }
-html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-ancestral:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-ancestral.png"); }
-html.ui-sprites .eq-tile.eq-ghost:not(#_) { --equipment-frame: url("../../public/assets/style/ui-equip-frame-empty.png"); background: #10151c; }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-uncommon:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-uncommon, none); }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-rare:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-rare, none); }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-epic:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-epic, none); }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-legendary:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-legendary, none); }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-mythic:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-mythic, none); }
+html.ui-sprites :is(.eq-tile, .equip-icon-frame).rar-ancestral:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-ancestral, none); }
+html.ui-sprites .eq-tile.eq-ghost:not(#_) { --equipment-frame: var(--sprite-style-ui-equip-frame-empty, none); background: #10151c; }
 html.ui-sprites .eq-tile.selected:not(#_) { outline: none; }
 html.ui-sprites .eq-tile.selected:focus-visible:not(#_) { outline: 2px solid #e1bb78; outline-offset: 3px; }
 html.ui-sprites .eq-tile.selected::after {
@@ -787,7 +787,7 @@ html.ui-sprites .eq-tile.selected::after {
   position: absolute;
   inset: -3px;
   border: 1px solid transparent;
-  border-image: url("../../public/assets/style/ui-equip-frame-selection.png") 6 / 6px / 0 stretch;
+  border-image: var(--sprite-style-ui-equip-frame-selection, none) 6 / 6px / 0 stretch;
   pointer-events: none;
 }
 html.ui-sprites :is(.eq-tile-mark, .eq-tile-level, .eq-tile-worn, .eq-tile-unique):not(#_) { text-shadow: none; }
@@ -802,7 +802,7 @@ html.ui-sprites:where(.legacy-borders) .eq-check:not(#_) {
   height: 24px;
   border: 0;
   border-radius: 0;
-  background: url("../../public/assets/ui/frames/legacy/field.png") center / 24px 24px no-repeat;
+  background: var(--sprite-ui-frames-legacy-field, none) center / 24px 24px no-repeat;
   image-rendering: pixelated;
   flex-shrink: 0;
 }
@@ -811,7 +811,7 @@ html.ui-sprites:where(:not(.legacy-borders)) .eq-check:not(#_) {
   height: 24px;
   border: 0;
   border-radius: 0;
-  background: url("../../public/assets/ui/frames/field.png") center / 24px 24px no-repeat;
+  background: var(--sprite-ui-frames-field, none) center / 24px 24px no-repeat;
   image-rendering: pixelated;
   flex-shrink: 0;
 }
@@ -882,8 +882,8 @@ html.ui-sprites:where(:not(.legacy-borders)) :is(.gold-bonus-box, .enemy-odds-bo
 html.ui-sprites :is(.gold-bonus-box, .enemy-odds-box) :is(h2, th):not(#_) { color: #e1bb78; }
 html.ui-sprites :is(.gold-bonus-box, .enemy-odds-box) :is(td, li, p):not(#_) { color: #b8c2bb; }
 html.ui-sprites .gold-bonus-box li.inactive:not(#_) { color: #8b9a9d; }
-html.ui-sprites :is(#health-gain, #overheal-gain):not(#_) { background: url("../../public/assets/style/ui-fill-gain.png") left top / 32px 100% repeat-x; }
-html.ui-sprites :is(#health-loss, #overheal-loss):not(#_) { background: url("../../public/assets/style/shrine-fill.png") left top / 32px 100% repeat-x; image-rendering: pixelated; }
+html.ui-sprites :is(#health-gain, #overheal-gain):not(#_) { background: var(--sprite-style-ui-fill-gain, none) left top / 32px 100% repeat-x; }
+html.ui-sprites :is(#health-loss, #overheal-loss):not(#_) { background: var(--sprite-style-shrine-fill, none) left top / 32px 100% repeat-x; image-rendering: pixelated; }
 
 /* The native input retains its value, keyboard behavior and accessible label. */
 html.ui-sprites input[type="range"]:not(#_) {

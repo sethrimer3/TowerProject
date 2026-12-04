@@ -3,7 +3,7 @@
 `sprites/relics.ts` maps all 129 actual catalog relics to their own native PNGs, using exact names so preview copies resolve without importing gameplay modules into the artwork layer.
 `relicIcon` accepts either a named relic or a generic rarity; collection cells, event tracks/store offers, tower Goals and enlarged popups pass the actual relic, while navigation and unknown future entries retain the generic pendant.
 Actual legendary artwork keeps its material colors rather than receiving the generic pendant's recoloring filter.
-`node --experimental-transform-types tools/prepare-relic-sprites.mjs` exports individual palette-matched 24 × 24 PNGs, validates the retained cell order against current relic IDs/names, updates the style manifest and generates the review atlas, named regions and standalone gallery in `public/assets/relics/`.
+`node --experimental-transform-types tools/prepare-relic-sprites.mjs` exports individual palette-matched 24 × 24 PNGs, validates the retained cell order against current relic IDs/names, updates the style manifest and generates the review atlas, named regions and standalone gallery in `assets/legacy-sprites/relics/`.
 Retained sources and their authored catalog are in `assets/game-sprites/relic-sources/`; `npm run sprites:atlas` packs the exports into the runtime atlas.
 The Shop's three relics (`shop.*`) the VIP Points crown (`vip.png`, `VIP_SPRITE`) and the Ruby (`ruby.png`, `RUBY_SPRITE`, `rubyIcon`; a gain's `{ ruby: true }` art, `paintRuby` without the kit) are drawn pixel by pixel in the shared palette by `tools/prepare-shop-sprites.mjs`, which adds the relics to the review atlas and regenerates `sprites/relics.ts`; run it after `prepare-relic-sprites.mjs`, which leaves them out.
 `tests/relic-sprites.test.ts` checks full catalog coverage, fallbacks, unique pixels, palette, alpha, padding and lossless regions; `node tests/relic-sprites.mjs` checks collection and popup art for each rarity in both image-loading modes without changing ownership.
@@ -13,7 +13,7 @@ Every default creature faces screen-down in the same elevated front perspective 
 `enemies/legacy-roster.ts` retains the former Tower and Delve identities for save/generation compatibility and the Legacy Enemies setting.
 `rosterEntry` selects a presentation from the enemy's actual profile, strength and traits, with precedence Aggroed, Flying, Shielded, Armored, Ranged, Fast, ordinary; additional trait mechanics and marks remain active.
 Trials retain their dedicated actors and sprites.
-`tools/prepare-enemy-sprites.mjs` exports the three retained source sheets to 126 individual palette-matched, binary-alpha 24 × 24 PNGs, with increasing footprints by strength, then packs a review atlas and labeled preview in `public/assets/enemy-roster/`.
+`tools/prepare-enemy-sprites.mjs` exports the three retained source sheets to 126 individual palette-matched, binary-alpha 24 × 24 PNGs, with increasing footprints by strength, then packs a review atlas and labeled preview in `assets/legacy-sprites/enemy-roster/`.
 `npm run sprites:atlas` also packs the individual enemy PNGs into the runtime UI atlas and registers them for preloading.
 Board content, smite, popups, sprite lighting and silhouette caches receive the saved roster preference; labels use that same preference without changing saved enemy identities or combat statistics.
 The cached enemy canvas is blitted with image smoothing disabled, preserving hard sprite pixels at fractional board scales and restoring the caller's canvas state afterwards.
@@ -21,7 +21,7 @@ The cached enemy canvas is blitted with image smoothing disabled, preserving har
 `node tests/enemy-roster.mjs` starts its own Vite server and checks persisted toggles, both image-loading modes and live board/cache switching, then saves bestiary and Settings screenshots under `test-results/enemy-roster/`.
 It also compares cached enemy draws with a nearest-neighbor pixel reference at 1×, 1.25× and 1.5× scales, for both rosters and inherited smoothing states.
 
-The additions art library lives in `public/assets/additions/`: 100 unassigned relic designs, Trial Points, twelve skill icons, five event pennants and ten Standard equipment icons.
+The additions art library lives in `assets/legacy-sprites/additions/`: 100 unassigned relic designs, Trial Points, twelve skill icons, five event pennants and ten Standard equipment icons.
 `node tools/prepare-additions-sprites.mjs` exports the retained sources in `assets/game-sprites/additions-sources/` to individual transparent 24-pixel PNGs, then packs their exact pixels into a padded 512 × 256 atlas with named regions in `atlas.json`.
 This library is not connected to gameplay; relic numbers identify artwork only and assign no names, rarities or bonuses.
 
@@ -541,11 +541,11 @@ The original building PNG, 3 × 3 footprint, collision map and Equipment interac
 `node tools/prepare-blacksmith-sprites.mjs` extracts the generated effect source, preserves the original sign pixels and registers native layers in the shared palette.
 `node tests/blacksmith-animation.mjs` checks fire changes, slow sign motion, faint smoke, the actual forest renderer and both motion preferences.
 
-Experimental UI atlas mode lets `kitImage` return a memoized native canvas crop as well as an HTML image.
+For a packed sprite `kitImage` returns a memoized native canvas crop of its atlas; a loose sprite not packed yet is an HTML image.
 Both sources carry the same native dimensions and can be passed to Canvas drawing; dungeon helper types accept this shared source without changing material selection or terrain geometry.
 `drawKit` uses the decoded atlas and source rectangle directly for packed sprites.
 
-The same experimental checkbox loads `world-atlas-data.ts` for every sprite outside the UI atlas, including full terrain and animation sheets.
+`world-atlas-data.ts` covers every packed sprite outside the UI atlas, including full terrain and animation sheets (docs/art/ui-atlas.md).
 Native canvas crops retain sheet dimensions, so existing frame coordinates stay unchanged.
 
 The fisherman’s trial voyage uses `ui/trial-voyage.ts`, a transient full-screen canvas with a centered wooden hull, procedural cloth strips, and rightward moving ocean streaks.

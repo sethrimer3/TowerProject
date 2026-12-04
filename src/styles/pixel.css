@@ -43,27 +43,27 @@ html.pixel {
   --p-blue: #6fb6ff;
   --p-title: Silkscreen, Tiny5, monospace;
   /* a panel: indigo, lit along its top and left. */
-  --p-panel: url("../../public/assets/style/theme-pixel-panel.png");
+  --p-panel: var(--sprite-style-theme-pixel-panel, none);
   /* a dialog: the panel framed in gold. */
-  --p-dialog: url("../../public/assets/style/theme-pixel-selected.png");
+  --p-dialog: var(--sprite-style-theme-pixel-selected, none);
   /* a button: blue, raised. */
-  --p-button: url("../../public/assets/style/theme-pixel-normal.png");
+  --p-button: var(--sprite-style-theme-pixel-normal, none);
   /* a button pressed in: its bevel turned over. */
-  --p-press: url("../../public/assets/style/theme-pixel-pressed.png");
+  --p-press: var(--sprite-style-theme-pixel-pressed, none);
   /* what is chosen: gold, raised. */
-  --p-gold: url("../../public/assets/style/theme-pixel-selected.png");
+  --p-gold: var(--sprite-style-theme-pixel-selected, none);
   /* a button that can't be pressed: dull. */
-  --p-off: url("../../public/assets/style/theme-pixel-disabled.png");
+  --p-off: var(--sprite-style-theme-pixel-disabled, none);
   /* what is dangerous: red, raised. */
-  --p-danger: url("../../public/assets/style/theme-pixel-danger.png");
+  --p-danger: var(--sprite-style-theme-pixel-danger, none);
   /* a field or well: dark, pressed in. */
-  --p-field: url("../../public/assets/style/theme-pixel-field.png");
+  --p-field: var(--sprite-style-theme-pixel-field, none);
   /* a note: parchment. */
-  --p-tip: url("../../public/assets/ui/frames/banner.png");
+  --p-tip: var(--sprite-ui-frames-banner, none);
   /* a page title's banner: wine. */
-  --p-banner: url("../../public/assets/style/theme-pixel-selected.png");
+  --p-banner: var(--sprite-style-theme-pixel-selected, none);
   /* The night behind it all: a few pixel stars, one gold twinkle. */
-  --p-stars: url("../../public/assets/style/theme-orbit-stars.png");
+  --p-stars: var(--sprite-style-theme-orbit-stars, none);
   --gold: var(--p-gold);
   --muted: var(--p-dim);
   --line: var(--p-ink);

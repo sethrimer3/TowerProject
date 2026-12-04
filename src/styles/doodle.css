@@ -31,25 +31,25 @@ html.doodle {
   --d-green: #008000;
   --d-yellow: #ffff00;
   /* a panel: white paper in a freehand black box. */
-  --d-panel: url("../../public/assets/style/theme-doodle-panel.png");
+  --d-panel: var(--sprite-style-theme-doodle-panel, none);
   /* a dialog: the same box, its line thicker. */
-  --d-dialog: url("../../public/assets/style/theme-doodle-selected.png");
+  --d-dialog: var(--sprite-style-theme-doodle-selected, none);
   /* a button: poured pale cyan, its fill landing a little off the line. */
-  --d-button: url("../../public/assets/style/theme-doodle-normal.png");
+  --d-button: var(--sprite-style-theme-doodle-normal, none);
   /* a button pressed: deeper cyan, the fill on the line. */
-  --d-press: url("../../public/assets/style/theme-doodle-pressed.png");
+  --d-press: var(--sprite-style-theme-doodle-pressed, none);
   /* what is chosen: poured pale green. */
-  --d-chosen: url("../../public/assets/style/theme-doodle-selected.png");
+  --d-chosen: var(--sprite-style-theme-doodle-selected, none);
   /* a button that can't be pressed: grey in a grey line. */
-  --d-off: url("../../public/assets/style/theme-doodle-disabled.png");
+  --d-off: var(--sprite-style-theme-doodle-disabled, none);
   /* what is dangerous: poured pink-red. */
-  --d-danger: url("../../public/assets/style/theme-doodle-danger.png");
+  --d-danger: var(--sprite-style-theme-doodle-danger, none);
   /* a field or well: a thinner line, the fill on it. */
-  --d-field: url("../../public/assets/style/theme-doodle-field.png");
+  --d-field: var(--sprite-style-theme-doodle-field, none);
   /* a note: pale yellow, as a sticky note. */
-  --d-tip: url("../../public/assets/style/theme-doodle-panel.png");
+  --d-tip: var(--sprite-style-theme-doodle-panel, none);
   /* a page title's banner: bright yellow. */
-  --d-banner: url("../../public/assets/style/theme-doodle-selected.png");
+  --d-banner: var(--sprite-style-theme-doodle-selected, none);
   /* The paper, with a light grey speck of the spray can now and then. */
   --d-specks: none;
   --gold: #b07800;

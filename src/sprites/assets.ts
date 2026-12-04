@@ -1086,3 +1086,5 @@ export const SPRITE_ASSETS = [
   "assets/ui/frames/surface.png",
   "assets/ui/frames/track.png"
 ] as const;
+/** Startup images still shipped as their own files in public/, not yet archived. */
+export const LOOSE_SPRITES: readonly string[] = [];

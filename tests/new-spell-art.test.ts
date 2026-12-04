@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { decodePng } from "../tools/ui-atlas-png.mjs";
 import { spellFrame } from "../src/sprites/spell-art.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 const icons = ["gem-golden", "gem-stellar", "respec-training", "respec-arcana", "status-shock", "status-dilation-guard", "phoenix-spark"];
 const strips = ["ambient-phoenix-spark", "ambient-stellar-twinkles", "ambient-ricochet-shock", "ambient-dilation-guard"];
 const frames = ["epic", "legendary", "mythic", "ancestral"].map(r => `ui-equip-frame-${r}`);
-const read = (id: string) => decodePng(readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url)));
+const read = (id: string) => decodePng(readFileSync(spriteUrl(`assets/style/${id}.png`)));
 
 test("new item/effect art has native dimensions, binary alpha and shared palette colours", () => {
   const values = readFileSync(new URL("../assets/ui-sprites/palette.ppm", import.meta.url), "utf8").replace(/#[^\n]*/g, "").trim().split(/\s+/).slice(4).map(Number);

@@ -7,6 +7,7 @@ import { enemyTitle, getTowerGateEnemy, TOWER_ZONE_ENEMIES, DELVE_ENEMY_NAMES } 
 import { kitEnemy } from "../src/sprites/kit.ts";
 import { defaults, decode } from "../src/save/save.ts";
 import { decodePng } from "../tools/ui-atlas-png.mjs";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("every strength, trait and profile resolves to its own name and sprite without changing combat", () => {
   assert.equal(ENEMY_ROSTER.length, 126);
@@ -54,14 +55,14 @@ test("Legacy Enemies defaults off and survives save round trips", () => {
 });
 
 test("all 126 individual sprites use the shared palette and exactly match their padded atlas", () => {
-  const root = new URL("../public/assets/", import.meta.url);
+  const root = new URL("../assets/legacy-sprites/", import.meta.url);
   const m = JSON.parse(readFileSync(new URL("enemy-roster/atlas.json",root),"utf8"));
   const atlas = decodePng(readFileSync(new URL("enemy-roster/atlas.png",root)));
   const words = readFileSync(new URL("../assets/ui-sprites/palette.ppm",import.meta.url),"utf8").replace(/#[^\n]*/g,"").trim().split(/\s+/).slice(4).map(Number);
   const palette = new Set(Array.from({length:words.length/3},(_,i)=>words.slice(i*3,i*3+3).join(",")));
   const occupied = new Set<string>();
   for(const e of ENEMY_ROSTER) {
-    const r = m.regions[e.id], p = decodePng(readFileSync(new URL(`style/${e.id}.png`,root)));
+    const r = m.regions[e.id], p = decodePng(readFileSync(spriteUrl(`assets/style/${e.id}.png`)));
     assert.equal(p.width,24); assert.equal(p.height,24);
     let visible = 0;
     for(let y=0;y<24;y++)for(let x=0;x<24;x++) {

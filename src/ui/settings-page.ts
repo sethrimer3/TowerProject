@@ -1,5 +1,4 @@
 import { renderSpritesLab } from "./sprites-lab.ts";
-import { uiAtlasEnabled } from "../sprites/ui-atlas.ts";
 import { controlIcon } from "./control-icon.ts";
 import { applyUiTheme } from "./medieval.ts";
 import { renderThemeMenu, themeMenuTitle, wornName } from "./theme-menu.ts";
@@ -25,7 +24,7 @@ import { firstLevelOf } from "../cards/rarity.ts";
  * SETTINGS. */
 const PAGE = [
   "heroSkin",
-  "experimentalAtlas", "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "venomDebuffs", "snareDebuffs", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
+  "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "venomDebuffs", "snareDebuffs", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
   "infoDisplay", "cinematic", "cinematicIdle", "cinematicGems",
 ] as const satisfies readonly SettingKey[];
 /** The Sounds section's settings, in order: Master Sound, then (indented
@@ -43,7 +42,6 @@ const UNDER: Partial<Record<SettingKey, readonly SettingKey[]>> = {
 };
 /** The hints drawn under a setting's control. */
 const HINTS: Partial<Record<PageKey, string>> = {
-  experimentalAtlas: "Loads artwork from sprite atlases. Changing this reloads the game.",
   squareDoors: "Pixel art is the default. Other UI and Game themes use their own art.",
 };
 /** The dev section's settings, shown under Dev Mode while it is on. */
@@ -106,7 +104,6 @@ const shownOf = (keys: readonly PageKey[], save: Save) =>
 /** What a change does once written, beyond saving. */
 const AFTER: Partial<Record<PageKey, (ctx: AppContext, overlay: BoardOverlay, s: Settings) => void>> = {
   heroSkin: (ctx) => ctx.update(),
-  experimentalAtlas: (ctx) => { ctx.save(); location.reload(); },
   legacyBorders: (ctx) => { applyUiTheme(ctx.game.save); ctx.save(); ctx.update(); },
   reduceMotion: (ctx) => applyUiTheme(ctx.game.save),
   autoLandscape: (ctx) => { applyUiTheme(ctx.game.save); ctx.save(); ctx.update(); },
@@ -330,7 +327,6 @@ function bindProfileButtons(ctx: AppContext) {
         game.replaceSave(read.save);
         applyUiTheme(game.save);
         ctx.save();
-        if (uiAtlasEnabled() !== game.save.settings.experimentalAtlas) { location.reload(); return; }
         ctx.navigate("tower");
       },
     );
@@ -371,7 +367,6 @@ function bindSettings(ctx: AppContext, overlay: BoardOverlay) {
         game.eraseAll();
         applyUiTheme(game.save);
         ctx.save();
-        if (uiAtlasEnabled() !== game.save.settings.experimentalAtlas) { location.reload(); return; }
         ctx.navigate("tower");
       },
     );

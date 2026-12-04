@@ -3,17 +3,15 @@
 // Delve's ten stone floors, the forest's grass and the lake's water.
 // Run after changing any of those PNGs: node tools/prepare-frame-tints.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodePng } from "./ui-atlas-png.mjs";
+import { spriteFile } from "./sprite-sources.mjs";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const style = join(root, "public/assets/style");
 
 /** The mean colour of a PNG's opaque texels, inside the top `rows` rows
  * when given (an atlas whose floors fill its first row). */
 export function averageColor(file, rows) {
-  const { width, height, pixels } = decodePng(readFileSync(join(style, file)));
+  const { width, height, pixels } = decodePng(readFileSync(spriteFile(`assets/style/${file}`)));
   let r = 0, g = 0, b = 0, n = 0;
   for (let i = 0; i < width * Math.min(height, rows ?? height); i++) {
     if (pixels[i * 4 + 3] < 200) continue;
@@ -50,6 +48,6 @@ export const FRAME_TINTS = {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(join(root, "src/render/frame-tints.ts"), frameTintsModule());
+  writeFileSync(fileURLToPath(new URL("../src/render/frame-tints.ts", import.meta.url)), frameTintsModule());
   console.log("wrote src/render/frame-tints.ts");
 }

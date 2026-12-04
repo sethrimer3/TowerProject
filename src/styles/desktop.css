@@ -204,7 +204,7 @@ html.desktop .event-banner::after {
   right: 4px;
   width: 50px;
   height: 14px;
-  background: url("../../public/assets/style/ui-chevron-down.png") 2px 2px / 12px 10px no-repeat, url("../../public/assets/style/ui-copy.png") 19px 2px / 12px 10px no-repeat, url("../../public/assets/style/close.png") 36px 2px / 12px 10px no-repeat #c0c0c0;
+  background: var(--sprite-style-ui-chevron-down, none) 2px 2px / 12px 10px no-repeat, var(--sprite-style-ui-copy, none) 19px 2px / 12px 10px no-repeat, var(--sprite-style-close, none) 36px 2px / 12px 10px no-repeat #c0c0c0;
   image-rendering: pixelated;
 }
 html.desktop .event-banner:not(#_) {

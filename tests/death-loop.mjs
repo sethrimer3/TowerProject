@@ -11,10 +11,10 @@ try {
     const page=await browser.newPage({viewport:{width,height:850}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.clock.install({time:new Date('2026-11-19T18:00:00Z')});
-    await page.addInitScript(()=>{
-      globalThis.__handHeld=true;globalThis.__handStartsPaused=true;
+    await page.addInitScript(atlas=>{
+      globalThis.__handHeld=true;globalThis.__handStartsPaused=true;globalThis.__spriteFiles=!atlas;
       const s=sessionStorage.getItem('__deathFixture');if(s){localStorage.setItem('towerdelve.v1',s);sessionStorage.removeItem('__deathFixture');}
-    });
+    },atlas);
     const ready=async()=>{await page.locator('#boot-loading').waitFor({state:'hidden',timeout:120000});await page.locator('#hp').waitFor();};
     await page.goto(server.resolvedUrls.local[0]);await ready();
     const seed=async(kind='fallen',reduced=false)=>{
@@ -22,7 +22,7 @@ try {
       await page.evaluate(async({kind,reduced,atlas,theme})=>{
         const {defaults}=await import('/src/save/save.ts'),{Game}=await import('/src/state.ts');
         const s=defaults();Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);s.themes.push('neonUi','medievalUi');
-        Object.assign(s.settings,{experimentalAtlas:atlas,uiTheme:theme,reduceMotion:reduced,spriteAnimations:false,transition:'instant',weatherSound:false});
+        Object.assign(s.settings,{uiTheme:theme,reduceMotion:reduced,spriteAnimations:false,transition:'instant',weatherSound:false});
         const g=new Game(s);g.newRun({seed:7,outside:kind.startsWith('trial')});
         if(kind.startsWith('trial')){
           const {startTrial}=await import('/src/proving-grounds/trial.ts');

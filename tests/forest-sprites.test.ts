@@ -4,11 +4,12 @@ import test from "node:test";
 import { ForestFoliage, planForest } from "../src/render/decor/forest-foliage.ts";
 import { OutsideWorld, ENTRANCE_Y, drawEntrance, onPath, roadsOf } from "../src/outside.ts";
 import { FOREST_CANOPIES, FOREST_GROUND, FOREST_LANDMARKS, FOREST_SPRITES, drawForestLandmark } from "../src/sprites/forest.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("forest art has native multi-tile crowns and huge cropped entrance bases", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   for (const [id, [width, height]] of Object.entries({ ...FOREST_SPRITES, ...FOREST_LANDMARKS })) {
-    const bytes = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [width, height], id);
     assert.equal(!!manifest.assets[id].tile, (FOREST_GROUND as readonly string[]).includes(id));
   }

@@ -13,7 +13,7 @@ try {
     page.on("pageerror", e => errors.push(e.message)); await fixClock(page);
     await page.goto(server.resolvedUrls.local[0]); await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
     if (width === 1100) {
-      await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("towerdelve.v1")); s.settings.experimentalAtlas = false; localStorage.setItem("towerdelve.v1", JSON.stringify(s)); });
+      await page.addInitScript(() => { globalThis.__spriteFiles = true; });
       await page.reload(); await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
     }
     const result = await page.evaluate(async () => {
@@ -52,7 +52,7 @@ try {
     for (const frozen of [result.frozenTwinkles, result.guard, result.shock]) assert.equal(new Set(frozen).size, 1);
     assert.equal(new Set(result.rarityFrames).size, 4, "all high-rarity slots select distinct authored borders");
     assert.ok(result.rarityFrames.every(Boolean));
-    assert.ok(result.iconsCorrect.every(Boolean), "real UI icons select the new native subjects in either atlas mode");
+    assert.ok(result.iconsCorrect.every(Boolean), "real UI icons select the new native subjects whether packed or loaded from their own files");
     await page.locator("#new-art-sheet").screenshot({ path: `test-results/new-spell-art/sheet-${width}.png` });
     await page.locator("#new-art-sheet").evaluate(e => e.remove());
     const live = await page.evaluate(async () => {

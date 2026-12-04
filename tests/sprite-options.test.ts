@@ -5,6 +5,7 @@ import { defaults, decode } from "../src/save/save.ts";
 import { SQUARE_DOORS, squareDoorSprite } from "../src/sprites/options.ts";
 import { paintContents, paintTorch } from "../src/render/tile-painters.ts";
 import type { Tile, Torch } from "../src/entities.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("sprite sub-options are opt-in and preserve independent preferences through save reload", () => {
   for (const key of ["spriteAnimations", "squareDoors"] as const) {
@@ -17,7 +18,7 @@ test("sprite sub-options are opt-in and preserve independent preferences through
 
 test("all six tile-sized door PNGs and the four-frame native torch strip ship", () => {
   for (const id of [...SQUARE_DOORS.map(kind => `square-door-${kind}`), "torch-animation"]) {
-    const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [id === "torch-animation" ? 96 : 24, 24]);
   }
   const door = (rule: Tile["door"]) => squareDoorSprite({ kind: "door", door: rule });

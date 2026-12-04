@@ -5,6 +5,7 @@ import { deathLoopFrame, DEATH_LOOP } from '../src/ui/death-loop.ts';
 import { infinityPixels, infinityPixelAt, infinityPixelLight } from '../src/ui/infinity-pixels.ts';
 import { Renderer } from '../src/render/rendering.ts';
 import { decodePng } from '../tools/ui-atlas-png.mjs';
+import { spriteUrl } from "./sprite-file.ts";
 
 test('death loop draws once, holds the complete symbol, then reveals the world', () => {
   assert.equal(deathLoopFrame(0).phase, 'fade-in');
@@ -40,7 +41,7 @@ test('reduced motion uses a brief still infinity sign', () => {
 });
 
 test('the native drawing sheet starts empty and ends in a pale complete infinity', () => {
-  const { width, height, pixels } = decodePng(readFileSync(new URL('../public/assets/style/death-infinity.png', import.meta.url)));
+  const { width, height, pixels } = decodePng(readFileSync(spriteUrl('assets/style/death-infinity.png')));
   assert.deepEqual([width, height], [768, 240]);
   const counts = [];
   for (let frame = 0; frame < 48; frame++) {
