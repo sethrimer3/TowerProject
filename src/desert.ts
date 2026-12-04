@@ -1,9 +1,11 @@
 import type { Mode } from "./entities.ts";
 import { ENTRANCE_Y, OutsideWorld, weatherForRoll, type Weather } from "./outside.ts";
 import { tileRandom } from "./random.ts";
+import { biomeTier } from "./biomes.ts";
 
-/** Which Tower's outside is the Sunken Sands instead of a forest clearing. */
-export const DESERT_TIER = 2;
+/** Which Tower's outside is the Sunken Sands instead of a forest clearing
+ * (its place in `TOWER_BIOMES`, biomes.ts). */
+export const DESERT_TIER = biomeTier("desert") ?? 0;
 
 /** A standing thing in the desert: its sprite, the wall tiles it takes
  * (`x`, `y` its bottom-left tile, `w` × `h` tiles), and how tall it stands

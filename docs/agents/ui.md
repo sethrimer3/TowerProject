@@ -224,7 +224,7 @@ The Visual Settings section always offers the Developer Sprites Lab (`#sprites-l
 Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
 Escape in any tab returns to Visual Settings.
 
-The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom, snared, and bleeding and frozen marked "No icon yet") eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
+The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
 
 ## Tileset Lab

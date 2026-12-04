@@ -1,5 +1,6 @@
 import { giftAmount, giftFactor } from "./economy/gift-effects.ts";
 import { DesertWorld, DESERT_TIER } from "./desert.ts";
+import { outsideArt, towerBiome } from "./biomes.ts";
 import { LakeWorld, FISHERMAN_DIALOGUE, onDock } from "./lakeside.ts";
 import { CHAMPION_XP, championValue, extraStellarFloor, isChampion } from "./shop/champion.ts";
 import { entrance, floorFor } from "./delve/labyrinth.ts";
@@ -247,7 +248,7 @@ export class Game {
   caravanJourney = false;
   /** The lake belongs to Tower I, without selecting a numbered tier. */
   /** Whether the hero is out in the Sunken Sands, Tower II's desert. */
-  get inDesert() { return this.mode === "tower" && !!this.run.outside && !this.atLake && this.slice.tier === DESERT_TIER; }
+  get inDesert() { return this.mode === "tower" && !!this.run.outside && !this.atLake && outsideArt(towerBiome(this.slice.tier)) === "desert"; }
   get atLake() { return this.mode === "tower" && !!this.run.outside && this.run.forestArea === "lake"; }
   /** The Delve's cave entrance, entered from its forest: a tournament run
    * asked for (`enter`, which waits on the server, so `main.ts` begins it),
@@ -817,7 +818,7 @@ export class Game {
   private forestWorld(seed: number) {
     const { tier } = this.slice, all = seesAll(this.save);
     if (this.atLake) return new LakeWorld(seed);
-    const World = this.mode === "tower" && tier === DESERT_TIER ? DesertWorld : OutsideWorld;
+    const World = this.mode === "tower" && outsideArt(towerBiome(tier)) === "desert" ? DesertWorld : OutsideWorld;
     return new World(seed, this.mode, this.save.equipment.unlocked || all, goalUnlocked(this.save, "tournament") || all, this.mode === "tower" || tier > 1, tier < tiersReachable(this.save, this.mode), catacombsOpen(this.save));
   }
   /** Map edits saved under an older layout can't be applied to the new one:

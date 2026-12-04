@@ -20,8 +20,6 @@ export const STATUS_LAB_ROWS: readonly { kind: StatusKind; name: string; w: numb
   { kind: "shock", name: "Shocked", w: 8, h: 8 },
   { kind: "poison", name: "Venom", w: 7, h: 9 },
   { kind: "snare", name: "Snared", w: 10, h: 8 },
-  { kind: "bleed", name: "Bleeding", w: 8, h: 8 },
-  { kind: "frost", name: "Frozen", w: 8, h: 8 },
 ];
 
 /** How many screen pixels one world pixel takes in the Status Effects tab. */
@@ -45,9 +43,7 @@ export function drawStatusLab(root: HTMLElement, now: number, animate: boolean) 
     c.imageSmoothingEnabled = false;
     c.fillStyle = "#3a3f4a";
     c.fillRect(0, 0, canvas.width, canvas.height);
-    const base = STATUS_ICONS[row.kind];
-    if (!base) continue;
-    const id = statusIcon(base);
+    const id = statusIcon(STATUS_ICONS[row.kind]);
     if (!kitImage(id)) { ready = false; continue; }
     c.scale(STATUS_ZOOM, STATUS_ZOOM);
     const x = Math.round((STATUS_CELL - row.w) / 2), y = Math.round((STATUS_CELL - row.h) / 2);
@@ -70,9 +66,9 @@ function renderStatusLab(root: HTMLElement, reduceMotion: boolean, halfPixels: b
     <p class="hint">Every status effect's icon wears a one-pixel outline in its colour. They all breathe together, from a light tint to almost black, once every ${STATUS_PULSE_MS / 1000} seconds.</p>
     <p class="hint" id="status-lab-set">${set} Switch sets with the Dev setting “0.5-pixel status effect icons”.</p>
     <div class="status-lab-grid">${STATUS_LAB_ROWS.map((row) => {
-      const color = hex(STATUS_COLORS[row.kind]), missing = !STATUS_ICONS[row.kind];
-      return `<figure class="status-lab-cell"><canvas data-status="${row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}${missing ? ": no icon yet" : ""}"></canvas>` +
-        `<figcaption><b>${row.name}</b><span><i class="status-lab-swatch" style="background:${color}"></i>${color}</span>${missing ? "<small>No icon yet</small>" : ""}</figcaption></figure>`;
+      const color = hex(STATUS_COLORS[row.kind]);
+      return `<figure class="status-lab-cell"><canvas data-status="${row.kind}" width="${size}" height="${size}" role="img" aria-label="${row.name}"></canvas>` +
+        `<figcaption><b>${row.name}</b><span><i class="status-lab-swatch" style="background:${color}"></i>${color}</span></figcaption></figure>`;
     }).join("")}</div></div>`;
   const animate = !reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let frame = 0, painted = -1;

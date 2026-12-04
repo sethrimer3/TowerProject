@@ -3,6 +3,7 @@ import { point, type Tile } from "../../entities.ts";
 import type { Board } from "../../board.ts";
 import type { RoomWorld } from "../../tower/room-world.ts";
 import type { World } from "../../delve/world.ts";
+import { towerBiome } from "../../biomes.ts";
 import { random, tileRandom } from "../../random.ts";
 
 /** Procedural dungeon dressing — moss, vines, glowing flowers, plants,
@@ -140,8 +141,8 @@ function towerTerrain(world: RoomWorld, seed: number): Terrain {
   const r = (salt: number) => tileRandom(room, salt, seed ^ 0x3ec0);
   const l = 0.08 + 0.84 * Math.pow(r(1), 1.15), d = r(2) < 0.4 ? 0.3 + r(3) * 0.7 : 0, c = 0.25 + r(4) * 0.75;
   const outside = (x: number, y: number) => x < 0 || y < 0 || x >= width || y >= height;
-  // Tower II's sandstone halls are dry: sand drifts in where moss and pools would be.
-  const sand = world.tier === 2;
+  // The Sunken Sands' Tower's sandstone halls are dry: sand drifts in where moss and pools would be.
+  const sand = towerBiome(world.tier) === "desert";
   return {
     key: `t:${seed}:${room}${sand ? ":sand" : ""}`,
     kind: (x, y) => (outside(x, y) ? "wall" : cells.get(point(x, y))?.kind ?? "wall"),
