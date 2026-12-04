@@ -23,16 +23,16 @@ Who does what: **Codex makes every sprite** (Part 1).
 ### Enemy attribute icons
 
 - [ ] Replace the stub tile marks for the new attributes with finished icons: Assassin (`combat-assassin.png`), Venomous (`combat-venom.png`) and Ensnaring (`combat-snare.png`), drawn on enemy tiles in `src/render/tile-painters.ts`.
+  The Assassin icon is a dagger dripping a drop of blood.
+  Every attribute's icon sits in one row along the foot of the enemy's tile, alphabetical left to right (`ATTRIBUTE_ROW`), so keep each icon small (about 7 to 10 pixels wide, 8 or 9 tall) and readable beside the others.
 - [ ] Replace the "minus and foot" movement debuff stub (the Ensnaring icon, also shown over the hero when a snare lands, `src/render/effects/snare-boot.ts`) with a finished movement debuff icon.
 
 ### Status effect icons in two sizes
 
 The status effects shown on the board today: burning (`familiar-burn.png`), stunned (`familiar-stun.png`), shocked (`status-shock.png`), venom (`combat-venom.png` over the hero) and snared (`combat-snare.png` over the hero).
-Bleeding and frozen have outline colours ready but no icon yet.
 
 - [ ] A **1-pixel** version of every status effect icon: one art pixel is one of the board's pixels (a tile is 24 of them), the same size as every other sprite on the board.
 - [ ] A **0.5-pixel** version of every status effect icon: the same icon at the same size on the board, drawn with pixels half as wide (48 to a tile), for finer detail.
-- [ ] Icons for bleeding and frozen in both sizes, if Seth wants those statuses (see Part 2).
 - Name them so the two sets sit side by side (for example `status-burn.png` and `status-burn-half.png`), and tell Claude the names: Claude adds them to the sprite inventory and the Dev setting that switches between them.
 
 ### Enemy sprites for the new attributes (optional, for fun)
@@ -44,8 +44,8 @@ These are extras.
   **Ask Seth first:** confirm a serpent, and whether it replaces the enemy's own sprite or is used only sometimes.
 - [ ] Ensnaring: a creature sprite.
   **Ask Seth first:** which creature (nothing chosen yet).
-- [ ] Assassin: a base Assassin enemy sprite, made from the old Assassin art (`enemy-assassin.png`, which the Rogue wears now), the way Flying enemies get their own variants.
-  **Ask Seth first:** whether the Rogue keeps this art or gets new art (see Part 2).
+- [ ] Assassin: a base Assassin enemy sprite, the way Flying enemies get their own variants.
+  The Rogue stays its own enemy and keeps the old Assassin art (`enemy-assassin.png`), so this is new art.
 
 ### Catacomb ingot stamps
 
@@ -60,29 +60,30 @@ These are extras.
 
 ### Biome art for Towers III to IX
 
-- [ ] Tiles, props and outside art for each tower's biome, once Seth has picked them (Part 2).
+Each Tower's biome is set in `TOWER_BIOMES` (`src/biomes.ts`), mildest to most extreme: III Prairie, IV Savanna, V Bamboo Forest, VI Rocky Ruins, VII Mountains, VIII Swamp, IX Jungle.
+
+- [ ] Outside art for each of those biomes (ground, props, landmarks), in the style of Tower I's forest and Tower II's Sunken Sands (`docs/agents/desert.md`).
+  Until a biome has its art, its Tower's outside draws the forest clearing.
 
 ## Part 2: Systems and mechanics (Claude)
 
 ### Status effects
 
-- [x] Give every status effect's board icon a one-pixel orthogonal outline in its own colour (red bleed, bright orange fire, green poison, light blue ice, and so on), all breathing together slowly from a lighter tint to a near-black shade.
+- [x] Give every status effect's board icon a one-pixel orthogonal outline in its own colour (bright orange fire, green poison, and so on), all breathing together slowly from a lighter tint to a near-black shade.
 - [x] A Dev setting that switches the status effect icons between the 1-pixel and 0.5-pixel sets (Codex's art in Part 1; until it lands, both settings show today's icons).
   When the 0.5-pixel art lands, add each pair to `HALF_PIXEL_STATUS_ICONS` in `src/sprites/status-outline.ts` and the PNGs to the sprite inventory (`npm run sprites:manifest`).
 - [x] Merge the Tileset Lab and the Arcana Effects Lab into one Developer Sprites Lab, each in its own tab.
 - [x] Add a Status Effects tab to the Developer Sprites Lab showing every status effect icon animated with its breathing outline.
-- [ ] Bleeding and frozen statuses: **Ask Seth first.** Their outline colours exist, but no mechanic gives them yet; ask whether they should exist, and what gives them.
 
-### Enemy attribute sprites
+### Enemy attributes
 
+- [x] Show every attribute's icon in one row along the foot of the enemy's tile, alphabetical left to right, in the Classic art, the Game themes and Battery saver.
 - [ ] Wire in Codex's attribute sprites (serpent, Ensnaring creature, base Assassin) once they exist: an enemy with the attribute may wear its sprite, keeping its stats.
-  **Ask Seth first:** how often an attributed enemy wears the attribute's sprite, and which attribute wins when an enemy has several.
-- [ ] The old Assassin enemy, now the Rogue (`src/enemies/legacy-roster.ts`, `kitEnemy` in `src/sprites/kit.ts`).
-  **Ask Seth first:** remove the Rogue entirely, or keep it with new art.
+  The icons in the row already show every attribute, so the sprite is only for fun.
+  **Ask Seth first:** how often an attributed enemy wears the attribute's sprite, and which sprite an enemy with several attributes wears.
 
 ### Biomes for Towers III to IX
 
-- [ ] Give Towers III to IX their own biome look, chosen from: Rocky Ruins, Prairie, Mountainous, Savanna, Bamboo Forest, Jungle, Swamp.
-  **Ask Seth first:** which biome goes with which tower, whether that covers both the outside area and the floors, and what each should include.
-  Seth keeps the plan in the team's Google Sheet; ask for the details there before starting.
-  Tower I's forest and Tower II's Sunken Sands (`docs/agents/desert.md`) are the pattern to follow.
+- [x] Give each Tower a biome, mildest to most extreme, in one table (`TOWER_BIOMES` in `src/biomes.ts`): moving a biome to another Tower is changing its number there.
+- [ ] Build each biome's outside as Codex's art lands (Part 1), following the Sunken Sands (`DesertWorld`, `docs/agents/desert.md`): its layout, ground and props, and `outsideArt` in `src/biomes.ts` pointing at it.
+  **Ask Seth first:** whether a biome also changes its Tower's floors, and what each biome should include (Seth keeps the plan in the team's Google Sheet).

@@ -254,7 +254,35 @@ function bakeShadow(e: Enemy, legacy: boolean) {
   return out;
 }
 
-/** An enemy with its glow, outline, chevrons and a Fast enemy's mark, on a canvas ENEMY_MARGIN
+/** The enemy attributes whose marks an enemy wears, in the row along the
+ * foot of its tile: alphabetical, left to right, each with its mark's size
+ * in world pixels. */
+export const ATTRIBUTE_ROW = [
+  { key: "armored", w: 9, h: 8 },
+  { key: "assassin", w: 9, h: 9 },
+  { key: "ensnaring", w: 10, h: 8 },
+  { key: "fast", w: 12, h: 8 },
+  { key: "flying", w: 9, h: 8 },
+  { key: "ranged", w: 9, h: 8 },
+  { key: "venomous", w: 7, h: 9 },
+] as const satisfies readonly { key: keyof typeof COMBAT_MARKS & keyof Enemy; w: number; h: number }[];
+
+/** Where each of an enemy's attribute marks sits in its row, in tile space:
+ * left to right from the tile's left edge, a pixel apart, bottoms on the
+ * tile's foot. A row too long for the tile overlaps its marks evenly, each
+ * drawn over the one before, so every mark keeps its full size. */
+export function attributeRow(e: Pick<Enemy, (typeof ATTRIBUTE_ROW)[number]["key"]>) {
+  const marks = ATTRIBUTE_ROW.filter((a) => !!e[a.key]);
+  if (!marks.length) return [];
+  const starts: number[] = [];
+  let at = 0;
+  for (const mark of marks) { starts.push(at); at += mark.w + 1; }
+  const last = marks[marks.length - 1]!, end = starts[starts.length - 1]!;
+  const squeeze = end + last.w > 24 && end > 0 ? (24 - last.w) / end : 1;
+  return marks.map((mark, i) => ({ id: COMBAT_MARKS[mark.key], x: Math.round(starts[i]! * squeeze), y: 24 - mark.h, w: mark.w, h: mark.h }));
+}
+
+/** An enemy with its glow, outline, chevrons and its attributes' marks, on a canvas ENEMY_MARGIN
  * wider than the tile on every side. The rings go on from the outside in,
  * each cutting out what lies inside it first, so every band keeps exactly
  * its own opacity; the sprite goes on last. */
@@ -263,14 +291,7 @@ function bakeEnemy(e: Enemy, legacy: boolean) {
   const rank = RANK_CHEVRONS[e.strength];
   const rankId = rank.down ? COMBAT_MARKS.rankDown : COMBAT_MARKS.rankUp;
   for (let i = 0; i < rank.count; i++) drawKit(oc, rankId, m, m + i * 4, 7, 6);
-  if (e.flying) drawKit(oc, COMBAT_MARKS.flying, m + 15, m, 9, 8);
-  if (e.ranged) drawKit(oc, COMBAT_MARKS.ranged, m + 15, m, 9, 8);
-  if (e.fast) drawKit(oc, COMBAT_MARKS.fast, m + 12, m + (e.ranged ? 8 : 0), 12, 8);
-  if (e.armored) drawKit(oc, COMBAT_MARKS.armored, m + 15, m + 16, 9, 8);
-  if (e.assassin) drawKit(oc, COMBAT_MARKS.assassin, m, m + 15, 9, 9);
-  if (e.venomous) drawKit(oc, COMBAT_MARKS.venomous, m + 8, m + 15, 7, 9);
-  // A minus and a boot at the right, between the top marks and the Armored shield (at the left when Fast and Ranged fill the right).
-  if (e.ensnaring) drawKit(oc, COMBAT_MARKS.ensnaring, e.fast && e.ranged ? m : m + 14, m + 8, 10, 8);
+  for (const mark of attributeRow(e)) drawKit(oc, mark.id, m + mark.x, m + mark.y, mark.w, mark.h);
   return out;
 }
 

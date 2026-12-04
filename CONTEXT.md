@@ -1134,6 +1134,10 @@ _Avoid_: trophy (the Tournament's), artifact, badge
 **Lakeside**:
 The quiet lake west of Tower I's forest clearing, reached by its west path or left arrow and left by the east path or right arrow.
 
+**Biome**:
+The land a Tower stands in, which sets the look of its outside: the forest for Tower I, the Sunken Sands for Tower II, then milder to more extreme for Towers III to IX.
+_Avoid_: zone, region (the Delve's)
+
 **Sunken Sands**:
 Tower II's outside: open sand round its sandstone tower, with ruins and dunes where a forest has trees, in place of a forest clearing.
 _Avoid_: desert clearing, sand forest

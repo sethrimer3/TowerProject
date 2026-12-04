@@ -1,16 +1,13 @@
 import { drawPixelOutline, type OutlineSpot } from "./pixel-outline.ts";
 
 /** The status effects whose board icons wear a coloured outline. */
-export type StatusKind = "bleed" | "burn" | "poison" | "frost" | "shock" | "stun" | "snare";
+export type StatusKind = "burn" | "poison" | "shock" | "stun" | "snare";
 
 /** Each status effect's colour, as RGB: its outline breathes from a lighter
- * tint of it down to a near-black shade of it. Bleed and frost have no icon
- * on the board yet; their colours wait for one. */
+ * tint of it down to a near-black shade of it. */
 export const STATUS_COLORS: Record<StatusKind, readonly [number, number, number]> = {
-  bleed: [226, 38, 48],
   burn: [255, 136, 24],
   poison: [86, 214, 72],
-  frost: [128, 210, 255],
   shock: [255, 226, 64],
   stun: [196, 140, 255],
   snare: [214, 160, 92],
@@ -50,13 +47,10 @@ export function drawStatusOutline(c: CanvasRenderingContext2D, id: string, kind:
   return drawPixelOutline(c, id, [color, color, color], spot);
 }
 
-/** Each status effect's board icon (the sprite id of its 1-pixel set), or
- * none while it has no icon yet. */
-export const STATUS_ICONS: Record<StatusKind, string | undefined> = {
-  bleed: undefined,
+/** Each status effect's board icon (the sprite id of its 1-pixel set). */
+export const STATUS_ICONS: Record<StatusKind, string> = {
   burn: "familiar-burn",
   poison: "combat-venom",
-  frost: undefined,
   shock: "status-shock",
   stun: "familiar-stun",
   snare: "combat-snare",

@@ -7,6 +7,8 @@ Attack-heavy enemies emphasize fangs, claws and weapons; balanced enemies are du
 Higher strengths grow larger and more ornate.
 Creatures face down the screen in the same view from above and in front as the downward-facing hero.
 An enemy with several traits keeps all of them; its body follows Aggroed, Flying, Shielded, Armored, Ranged, then Fast, and the board still shows its other trait effects and marks.
+Every trait's mark sits in one row along the bottom of the enemy's tile, in alphabetical order from the left: Armored, Assassin, Ensnaring, Fast, Flying, Ranged, Venomous.
+A monster with many traits overlaps its marks a little so they all fit.
 Aggroed is the pursuit state a Flying enemy enters after being wounded, rather than an extra spawn roll.
 Settings → Legacy Enemies restores the previous names and Classic sprites.
 Switching rosters changes neither fights nor rewards and works on an existing run.
@@ -55,8 +57,8 @@ From 10,000 its numbers are shortened, as the purse's are: 12.3K, 4.56M.
 After its HP, in brackets and light red, comes what each of the hero's strikes takes off it, *(-12/hit)* (Piercing and Giantslayer counted, crits not).
 After its ATK, in brackets, comes what each of its strikes does to the hero, in light red (after DEF and Parry %), and with Lifesteal what each of the hero's strikes heals, in light blue: *(-4/hit +1.4/hit)*.
 Last comes the Gold killing it would bank, in yellow (every Gold bonus counted, and the Mug bonus when the hero's first strike fells it; none once it has paid).
-From Tower II and Delve II on, some monsters are **Fast** (12% at first, 1.5% more every 200 floors up and more in each tower after): named *Fast …* with a fast-forward mark at the top right of their tile, they strike before the hero, so even one the hero fells in a strike lands a blow, they hit at least 1.75 times as hard as the last tower's floor 100 monster (700 ATK in Tower II; less in Towers III, IV and V: 1,000, 2,000 and 4,000 ATK; the Delve's caves alike), and they pay 1 Gold more.
-From Tower III and Delve III on, some monsters are **Ranged** (a point and a half fewer than Fast: 11.25% at first, growing as Fast does): named *Ranged …* with an arrow at the top right of their tile (the Fast mark moving below it on a monster that is both), they shoot the hero from a distance, walls and doors no obstacle, without beginning a fight.
+From Tower II and Delve II on, some monsters are **Fast** (12% at first, 1.5% more every 200 floors up and more in each tower after): named *Fast …* with a fast-forward mark on their tile, they strike before the hero, so even one the hero fells in a strike lands a blow, they hit at least 1.75 times as hard as the last tower's floor 100 monster (700 ATK in Tower II; less in Towers III, IV and V: 1,000, 2,000 and 4,000 ATK; the Delve's caves alike), and they pay 1 Gold more.
+From Tower III and Delve III on, some monsters are **Ranged** (a point and a half fewer than Fast: 11.25% at first, growing as Fast does): named *Ranged …* with an arrow on their tile, they shoot the hero from a distance, walls and doors no obstacle, without beginning a fight.
 A Ranged monster shoots the moment its shot is ready and the hero is within its reach, five sixths of the hero's own Attack Range (2.5 m to the hero's 3; a tile is one meter), measured straight across, so a knight's move away is in reach, then waits 10 turns from that moment before it can shoot again (a 500th of a turn less each floor, a whole turn less every 500 floors).
 Every shot fires a share of the way through a turn, as the hero walks its step: a shot ready halfway through a turn fires halfway, and one waiting for the hero fires the moment the hero steps into reach, partway across a tile perhaps.
 A monster both Fast and Ranged readies its shot twice as fast: 5 turns at first, half the wait on every floor.
@@ -68,7 +70,7 @@ Shots resolve in the order they fire through the turn: a monster an arrow fells 
 A dash is one turn, taken all at once: its shots fire from where it stops.
 A dash that goes on into its fight ends its turn once that fight is over.
 A Ranged monster pays 1 Gold more, and one both Fast and Ranged 2 more.
-From Tower V and Delve V on, some monsters are **Flying** (as many as are Ranged: 12.75% at first, growing as Fast does; never a boss or a Shielded monster): named *Flying …*, with a wing at the top right of their tile, they hover a little above it.
+From Tower V and Delve V on, some monsters are **Flying** (as many as are Ranged: 12.75% at first, growing as Fast does; never a boss or a Shielded monster): named *Flying …*, with a wing on their tile, they hover a little above it.
 A Flying monster shoots the hero as a Ranged one does, from the same reach and as often, but it is never Fast or Ranged as well, and no fight can reach it: the hero walks under it as over open floor, and no card but **Flying Enemy** heads for it.
 While the hero stands under one, it shows half see-through.
 Only the Archer's arrows can hurt it, and it pays what a Ranged monster does.

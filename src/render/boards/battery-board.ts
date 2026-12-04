@@ -483,9 +483,7 @@ const painted = contentsFrom({
     const strength = e?.strength ?? "normal";
     drawArt(c, ENEMY_ART[strength] ?? BATTERY_ART.normal);
     rankChevrons(c, strength, BATTERY_INK, BATTERY_BLACK);
-    if (e?.ranged) marked(c, MARKS.ranged, 9, 0);
-    if (e?.fast) marked(c, MARKS.fast, 8, 9);
-    if (e?.aggro) marked(c, MARKS.aggro, 0, 8);
+    if (e?.aggro) marked(c, MARKS.aggro, 11, 0);
     if (e && (e.stunned || e.stun)) marked(c, MARKS.stunned, 4.5, 9);
   },
   key(c, t) {
@@ -538,18 +536,36 @@ const painted = contentsFrom({
   },
 });
 
-/** Each tile's contents (an Armored enemy wearing a small shield, an
- * Assassin a cross at its left, a Venomous enemy a droplet at its top and
- * an Ensnaring one a minus and a boot at its top right (top left under a Ranged arrow), white rather than the themes'
- * steel, red, green and brown). */
+/** An enemy's attribute marks, in white, alphabetical left to right along
+ * the foot of its tile (Flying shows in the enemy's own bat art): Armored a
+ * shield, Assassin a cross, Ensnaring a minus and a boot, Fast two chevrons,
+ * Ranged an arrow, Venomous a droplet. */
+const BATTERY_ROW = [
+  { key: "armored", art: MARKS.shield },
+  { key: "assassin", art: MARKS.cross },
+  { key: "ensnaring", art: MARKS.boot },
+  { key: "fast", art: MARKS.fast },
+  { key: "ranged", art: MARKS.ranged },
+  { key: "venomous", art: MARKS.drop },
+] as const;
+
+/** Each tile's contents, an enemy's attribute marks in their row (a cell
+ * apart, room for each mark's black backing; a row too long for the tile
+ * overlaps its marks evenly, each over the one before). */
 function contents(c: CanvasRenderingContext2D, t: Tile) {
   const e = t.enemy;
-  if (!e?.armored && !e?.assassin && !e?.venomous && !e?.ensnaring) return painted(c, t);
+  if (!e) return painted(c, t);
+  // The shared marks come off first: the themes' coloured ones would show.
   painted(c, { ...t, enemy: { ...e, armored: undefined, assassin: undefined, venomous: undefined, ensnaring: undefined } });
-  if (e.armored) marked(c, MARKS.shield, 9, 5);
-  if (e.assassin) marked(c, MARKS.cross, 0, 5);
-  if (e.venomous) marked(c, MARKS.drop, 4.5, 0);
-  if (e.ensnaring) marked(c, MARKS.boot, e.ranged ? 0 : 7, 0);
+  const marks = BATTERY_ROW.filter((m) => !!e[m.key]);
+  if (!marks.length) return;
+  const starts: number[] = [];
+  let at = 0.5;
+  for (const mark of marks) { starts.push(at); at += mark.art.rows[0].length + 1; }
+  const last = marks[marks.length - 1]!.art, end = starts[starts.length - 1]!;
+  const room = BATTERY_GRID - 0.5 - last.rows[0].length;
+  const squeeze = end > room && end > 0.5 ? (room - 0.5) / (end - 0.5) : 1;
+  marks.forEach((mark, i) => marked(c, mark.art, Math.round((0.5 + (starts[i]! - 0.5) * squeeze) * 2) / 2, BATTERY_GRID - 0.5 - mark.art.rows.length));
 }
 
 const isOpen = (t: Tile | undefined) => !!t && t.kind !== "wall";

@@ -213,7 +213,6 @@ Ricochet Shock and Time Dilation Damage Reduction also have comparison slides, b
 ### See every status effect
 
 The Sprites Lab's **Status Effects** tab shows each status effect's icon up close, with the coloured outline it wears on the board, breathing slowly light to dark.
-Bleeding and Frozen have their colours but no icons yet.
 Their new lightning and hourglass-shield feedback is used in Classic; the remaining proposals stay experimental.
 With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gems twinkle, and Phoenix Spark shows a small phoenix animation.
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.

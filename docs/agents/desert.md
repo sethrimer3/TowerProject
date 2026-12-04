@@ -6,7 +6,7 @@ It is an `OutsideWorld` like any clearing (the path, the crossroads and its road
 ## The world
 
 `src/desert.ts` holds `DesertWorld`, which overrides only `wooded`: every tile from `ENTRANCE_Y` up, and the tiles under the fixed pieces (`DESERT_PIECES`), are walls; the rest is walkable sand.
-`DESERT_TIER` (2) picks it: `Game.forestWorld` builds a `DesertWorld` for the Tower's forest of that tier, and `Game.inDesert` says the hero stands there.
+The Tower whose biome is the desert in `TOWER_BIOMES` (`src/biomes.ts`; Tower II today, `DESERT_TIER`) picks it: `Game.forestWorld` builds a `DesertWorld` for the Tower's forest of that tier, and `Game.inDesert` says the hero stands there.
 The pieces are placed by tile for entrance column 8, clear of `forestProtected` (the path, the arch and the buildings' yards), except the gate, which stands astride the path with its middle tile open.
 Crossing from Tower I or back sets a message about the long way between them.
 `desertWeather` rolls the desert's weather from the same seed roll as a forest's, with no rain: sunny 55%, evening 30%, cloudy 15%; `weatherOutside(seed, desert)` is what the renderer, HUD and ambience ask.

@@ -28,6 +28,31 @@ export type ThemedBoard = {
   golden?: GoldenLook;
 };
 
+/** The shared attribute marks the Game themes draw (each theme draws Fast,
+ * Ranged and Flying its own way), alphabetical, left to right along the foot
+ * of the tile: each mark's painter, its width in pixels and where its art
+ * starts left of its anchor (the snare's minus). */
+const THEMED_ROW = [
+  { key: "armored", paint: armorMark, w: 5, lead: 0 },
+  { key: "assassin", paint: assassinMark, w: 5, lead: 0 },
+  { key: "ensnaring", paint: snareMark, w: 8, lead: 3 },
+  { key: "venomous", paint: venomMark, w: 5, lead: 0 },
+] as const;
+
+/** Enemy `e`'s shared attribute marks in their row, from the tile's left
+ * edge, two pixels apart (room for each mark's black backing); a row too long
+ * for the tile overlaps its marks evenly, each over the one before. */
+export function themedAttributeRow(c: CanvasRenderingContext2D, e: Tile["enemy"] & object) {
+  const marks = THEMED_ROW.filter((m) => !!e[m.key]);
+  if (!marks.length) return;
+  const starts: number[] = [];
+  let at = 1;
+  for (const mark of marks) { starts.push(at); at += mark.w + 2; }
+  const last = marks[marks.length - 1]!, end = starts[starts.length - 1]!;
+  const squeeze = end + last.w > 23 && end > 1 ? (23 - last.w - 1) / (end - 1) : 1;
+  marks.forEach((mark, i) => mark.paint(c, Math.round(1 + (starts[i]! - 1) * squeeze) + mark.lead, 18));
+}
+
 /** The kinds of tile contents a board paints: every tile kind but open
  * ground and rock, which its ground draws. */
 export type ContentKind = Exclude<Tile["kind"], "wall" | "floor">;
@@ -39,9 +64,6 @@ export type ContentPainters = Readonly<Record<ContentKind, (c: CanvasRenderingCo
 export function contentsFrom(painters: ContentPainters): ThemedBoard["contents"] {
   return (c, t) => {
     if (t.kind !== "wall" && t.kind !== "floor") painters[t.kind](c, t);
-    if (t.enemy?.armored) armorMark(c);
-    if (t.enemy?.assassin) assassinMark(c);
-    if (t.enemy?.venomous) venomMark(c);
-    if (t.enemy?.ensnaring) snareMark(c);
+    if (t.enemy) themedAttributeRow(c, t.enemy);
   };
 }
