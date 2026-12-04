@@ -5284,6 +5284,7 @@ html.reduce-motion .rise-pop { animation-name: rise-pop-still; }
 .league-trophy { width: 44px; height: 44px; flex-shrink: 0; }
 .league-trophy.small { width: 18px; height: 18px; }
 .tournament-phase { margin: 0 0 12px; font-size: 12px; color: #c9d2de; }
+.tournament-schedule { margin: 0 0 8px; font-size: 12px; color: #c9d2de; }
 .tournament-phase b { color: #f3e6c4; font-variant-numeric: tabular-nums; }
 .tournament-phase b.live { color: #8ff0a4; }
 .tournament-tickets { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 16px; border: 1px solid #5a4a22; border-radius: 6px; background: #1a160d; }
@@ -5483,14 +5484,14 @@ html.reduce-motion button.mission-bar.event-claim { animation: none; }
 .store-section { margin: 0 0 14px; }
 .store-section h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 1px; color: #ffe9a8; }
 .store-row { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; }
-.store-offer { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 6px; border: 1px solid #d9a63266; border-radius: 8px; background: linear-gradient(180deg, #221a0c, #14100a); text-align: center; }
+.store-offer { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 6px; border: 1px solid #d9a63266; border-radius: 0; background: linear-gradient(180deg, #221a0c, #14100a); text-align: center; }
 .store-offer > small { font-size: 10px; color: #c9bfa6; overflow-wrap: anywhere; }
 .store-offer > b { font-size: 12px; font-weight: 500; color: #fff3cf; }
 .store-reward { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
-.store-reward :is(.gem-icon, .arcanite-icon, .mat-icon) { width: 22px; height: 22px; }
+.store-reward :is(.gem-icon, .arcanite-icon, .mat-icon, .skill-point-icon) { width: 22px; height: 22px; }
 .store-offer :is(small, .store-owned) .gold-icon { width: 12px; height: 12px; vertical-align: -2px; }
 .store-buy { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 4px 10px; border: 1px solid #d9a632; border-radius: 6px; background: #3a2a10; color: #fff; }
-.store-buy .medal-icon { width: 14px; height: 14px; }
+.store-buy :is(.medal-icon, .gem-icon) { width: 14px; height: 14px; }
 .store-owned { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; font-size: 12px; color: #9fe39a; }
 .store-owned .check-icon { width: 14px; height: 14px; }
 .store-theme .theme-preview { max-width: 140px; }

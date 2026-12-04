@@ -68,7 +68,7 @@ export function goldMultipliers({ save, mode, tier, now, shrine, golden, stellar
   const club = championValue(save, "gold");
   const champion: GoldMultiplier[] = isChampion(save) ? [{ id: "champion", name: "Champion's Club", factor: club ? (100 + club) / 100 : null }] : [];
   const owned = save.themes.length + save.music.length;
-  const collection: GoldMultiplier = { id: "collection", name: "Event Collection", factor: owned ? collectionGoldFactor(save) : null };
+  const collection: GoldMultiplier = { id: "collection", name: "Carnival Collection", factor: owned ? collectionGoldFactor(save) : null };
   const relics: GoldMultiplier = { id: "relics", name: "Relics", factor: relicAmount(save, "gold") ? relicFactor(save, "gold") : null };
   // Gifts' Gold is a factor of its own beside the relics'.
   const gift = giftAmount(save, "gold");

@@ -110,7 +110,7 @@ test("the Event Collection: each UI theme, Game theme and bonus track owned adds
   save.themes = ["neonUi", "neonGame"];
   const both = (1000 + THEME_GOLD_PER_MILLE.ui + THEME_GOLD_PER_MILLE.game) / 1000;
   assert.equal(collectionGoldFactor(save), both);
-  assert.deepEqual(collection(save), { id: "collection", name: "Event Collection", factor: both });
+  assert.deepEqual(collection(save), { id: "collection", name: "Carnival Collection", factor: both });
   save.music = ["track"];
   assert.equal(collectionGoldFactor(save), (1000 + THEME_GOLD_PER_MILLE.ui + THEME_GOLD_PER_MILLE.game + TRACK_GOLD_PER_MILLE) / 1000, "a track's share adds in");
   save.music = [];

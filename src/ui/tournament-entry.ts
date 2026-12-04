@@ -10,7 +10,7 @@ import { adIcon, el, gemIcon, ticketIcon } from "./dom.ts";
 export const REFUSALS: Record<BeginRefusal, string> = {
   busy: "End the run you're in to enter.",
   noTicket: "You need a Ticket to enter.",
-  offline: "Can't reach the Tournament right now. Try again soon.",
+  offline: "Can't reach the Delve right now. Try again soon.",
   closed: "Entry has closed.",
 };
 
@@ -61,8 +61,8 @@ export class TournamentEntry {
         : "";
     const hint = next === "ad"
       ? adsOff(game.save) ? "Free with Ad-Disable." : "Watch an ad for one more Ticket."
-      : next === "gems" ? `Each Ticket bought this tournament costs ${gemIcon()}${GEM_TICKET_STEP} more.` : REFUSALS.offline;
-    modal.innerHTML = `<small>TOURNAMENT</small><h2>Out of Tickets</h2><p>Entering the cave costs a Ticket ${ticketIcon()}.</p><p class="hint">${hint}</p>` +
+      : next === "gems" ? `Each Ticket bought this Delve costs ${gemIcon()}${GEM_TICKET_STEP} more.` : REFUSALS.offline;
+    modal.innerHTML = `<small>DELVE</small><h2>Out of Tickets</h2><p>Entering the cave costs a Ticket ${ticketIcon()}.</p><p class="hint">${hint}</p>` +
       `<div class="dialog-actions">${action}<button id="ticket-cancel">Cancel</button></div>`;
     modal.showModal();
     el("ticket-cancel").onclick = () => modal.close();
@@ -85,7 +85,7 @@ export class TournamentEntry {
    * over the Tower's, until a click anywhere. */
   showClosed() {
     const { modal } = this.ctx;
-    modal.innerHTML = `<small>TOURNAMENT</small><h2>Tournament entry has closed</h2><p class="hint">Tap anywhere to continue.</p>`;
+    modal.innerHTML = `<small>DELVE</small><h2>Delve entry has closed</h2><p class="hint">Tap anywhere to continue.</p>`;
     modal.showModal();
     const dismiss = () => modal.close();
     modal.addEventListener("click", dismiss, { once: true });

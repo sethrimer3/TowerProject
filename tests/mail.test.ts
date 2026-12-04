@@ -236,7 +236,7 @@ test("a Tournament prize left unclaimed comes as Mail as its claim window closes
   const prize = prizeFor("copper", placeOf(scores, best), scores.length);
   const [m] = g.mail.recent;
   assert.equal(m!.id, `tournament:${ID}`);
-  assert.equal(m!.subject, "Your Tournament prize");
+  assert.equal(m!.subject, "Your Delve prize");
   assert.match(m!.body, /^Wednesday 7 October · \d+(st|nd|rd|th) of 1,000 in the Copper League\./);
   assert.deepEqual(m!.items, [{ kind: "currency", currency: "arcanite", amount: prize.arcanite }, { kind: "currency", currency: "gems", amount: prize.gems }]);
   assert.equal(g.tournament.phase, "upcoming", "the Tournament page shows only the next opening");

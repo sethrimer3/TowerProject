@@ -149,9 +149,9 @@ export const OFFERS: readonly ShopOffer[] = [
   })),
   // Once each event, sold on the Events page.
   {
-    id: "eventBoost", name: "Event Booster", category: "passes", item: { kind: "eventBoost", amounts: { gems: EVENT_BOOST_GEMS }, gifts: EVENT_BOOST_GIFTS }, quantity: 1,
+    id: "eventBoost", name: "Carnival Booster", category: "passes", item: { kind: "eventBoost", amounts: { gems: EVENT_BOOST_GEMS }, gifts: EVENT_BOOST_GIFTS }, quantity: 1,
     price: money("event_booster", 9.99), rarity: "epic", purchaseLimit: null,
-    effects: ["Double this event's Medals", "Opens its premium relics", `+${EVENT_BOOST_GIFTS} Gifts`, `×${EVENT_BOOST_TRAINING} training speed until the event ends`], effectLines: true, tags: ["event"],
+    effects: ["Double this Carnival's Medals", "Opens its premium relics", `+${EVENT_BOOST_GIFTS} Gifts`, `×${EVENT_BOOST_TRAINING} training speed until the Carnival ends`], effectLines: true, tags: ["event"],
   },
 ];
 

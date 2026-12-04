@@ -7,7 +7,7 @@ Every UI theme sounds the same.
 
 The Settings page's **Sounds** section turns each kind of sound on or off on its own; all are on by default.
 **Master Sound**, at its top, turns every sound off at once; the five indented beneath it show only while it is on, and keep their choices for when it is back on.
-- **Notifications**: what finished while you looked away: a Training rank, a daily mission, an Event mission's tier.
+- **Notifications**: what finished while you looked away: a Training rank, a daily mission, a Carnival mission's tier.
 - **UI**: presses, tabs, and the pages' own sounds: the Shop, cards levelling up and ascending, badges drawn, hatching, prizes and gifts claimed, skill-tree ranks, Training's coins, a new tower.
 - **In-run events**: everything the run itself sounds: pickups, doors, Gems, fights, arcana and familiars, the stairs, footsteps, Shrine boons, Warps, the infinity loop and the run's summary.
 - **Ambience**: the forest's wind and evening, the Blacksmith, the dock's water and the Divine Relic's hum.
@@ -31,11 +31,11 @@ Below the group, the Gem bank's **Notification chime when the Gem bank is full**
 - The hero levelling up, a card levelling up and badges drawn each sound.
 - Walking into the Tower and into the Delve's cave each sound, and a Warp has its own.
 - The hand sounds when it finds nothing it can do, the infinity loop as a run begins again, and the story as the game begins.
-- Opening the Equipment screen, claiming a Tournament prize and the Gem bank filling (with its chime setting on) each sound.
+- Opening the Equipment screen, claiming a Delve prize and the Gem bank filling (with its chime setting on) each sound.
 - Buying or claiming a Shop offer, and spending Gems anywhere, sounds a purchase, unless what was bought has its own sound (badges drawn).
 - Choosing a Shrine boon sounds once, however many are picked one after another, Auto Pick's too.
-- A familiar hatching, a card ascending, a daily mission completed and an Event mission's tier completed each sound.
-- Claiming a weekly prize or an Event relic sounds a gift opening.
+- A familiar hatching, a card ascending, a daily mission completed and a Carnival mission's tier completed each sound.
+- Claiming a weekly prize or a Carnival relic sounds a gift opening.
 - Opening a new tower sounds it rising, and a run's summary turns its page.
 
 ## Ambience

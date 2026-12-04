@@ -6,15 +6,16 @@ import { offer } from "../shop/offers.ts";
 import { stubServer, type ShopServer } from "../shop/server.ts";
 import { shortCountdown } from "../tournament/schedule.ts";
 import type { AppContext } from "./app.ts";
-import { arcaniteIcon, checkIcon, el, eventIcon, gemIcon, goldIcon, medalIcon, relicIcon } from "./dom.ts";
+import { arcaniteIcon, checkIcon, el, eventIcon, gemIcon, goldIcon, medalIcon, relicIcon, uiSprite } from "./dom.ts";
+import { askForGems } from "./dialogs.ts";
 import { flyToPurse } from "./flourish.ts";
 import { currencyAmount } from "./hud.ts";
 import { heldAmount } from "./currencies-dialog.ts";
 import { offerShown, revealReward } from "./reward-reveal.ts";
-import { CURRENCY_ROWS, THEME_MEDALS, storeRelics, type CurrencyOffer, type StoreItem } from "../events/store.ts";
+import { CURRENCY_ROWS, EPIPHANY_OFFERS, THEME_MEDALS, storeCurrency, storeRelics, type CurrencyOffer, type EpiphanyOffer, type StoreItem } from "../events/store.ts";
 import { BONUS_TRACKS } from "../events/music.ts";
-import { EQUIP_MATERIALS } from "../equipment/catalog.ts";
-import { materialIcon } from "./equipment-icons.ts";
+import { BAR_NAMES } from "../equipment/forge.ts";
+import { barIcon } from "./equipment-icons.ts";
 import { THEMES, TRACK_GOLD_PER_MILLE, ownsTheme, perMilleText, type ThemeId } from "../theme-collection.ts";
 import { themeGoldHtml, themeMenuTitle, themePreview } from "./theme-menu.ts";
 import { bonusText } from "../economy/relic-effects.ts";
@@ -25,7 +26,7 @@ import { eventBoostPerks } from "./event-boost-offer.ts";
 import { EVENT_BOOST_TRAINING } from "../shop/entitlements.ts";
 import { play } from "../sound.ts";
 
-/** The Events screen's tabs: the event's missions and relics, its Store, and Familiars. */
+/** The Carnival screen's tabs: the Carnival's missions and relics, its Store, and Familiars. */
 const TAB_NAMES = { missions: "Missions", store: "Store", familiars: "Familiars" } as const;
 type EventsTab = keyof typeof TAB_NAMES;
 const TABS = Object.keys(TAB_NAMES) as EventsTab[];
@@ -119,13 +120,13 @@ export class EventsPage {
     el("events").innerHTML =
       `<button class="missions-close" id="events-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
       `<header class="event-banner"><span class="event-banner-art" aria-hidden="true">${eventIcon("event-icon event-banner-icon")}</span>` +
-      `<div class="page-title"><small>EVENT</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
-      `<div class="tree-tabs page-tabs event-tabs" role="group" aria-label="Event tabs">${TABS.map((t) => `<button data-event-tab="${t}" aria-pressed="${this.tab === t}">${TAB_NAMES[t]}</button>`).join("")}</div>` +
+      `<div class="page-title"><small>CARNIVAL</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
+      `<div class="tree-tabs page-tabs event-tabs" role="group" aria-label="Carnival tabs">${TABS.map((t) => `<button data-event-tab="${t}" aria-pressed="${this.tab === t}">${TAB_NAMES[t]}</button>`).join("")}</div>` +
       (this.tab === "store" ? this.storeHtml() : this.tab === "familiars" ? this.familiars.html() :
         this.track(info.milestones) +
         this.boost() +
         `<p class="missions-next" id="event-next">${this.nextText()}</p>` +
-        (order.length ? `<ul class="mission-list event-missions">${order.map((m) => this.missionHtml(m)).join("")}</ul>` : `<p class="hint">The event's missions come soon.</p>`));
+        (order.length ? `<ul class="mission-list event-missions">${order.map((m) => this.missionHtml(m)).join("")}</ul>` : `<p class="hint">The Carnival's missions come soon.</p>`));
     this.bind();
     if (before) this.slide(before);
     this.scheduleMove();
@@ -161,13 +162,13 @@ export class EventsPage {
       const reached = milestoneReached(e, m), locked = m.premium && !events.boosted;
       const def = m.relic ? RELICS[m.relic] : undefined;
       const name = def?.name ?? `${m.premium ? "Premium " : ""}${RARITY_NAMES[m.rarity]} Relic`;
-      const label = `${name} at ${m.medals.toLocaleString("en-US")} Medals${reached ? " (won)" : locked ? " (Event Booster)" : ""}`;
+      const label = `${name} at ${m.medals.toLocaleString("en-US")} Medals${reached ? " (won)" : locked ? " (Carnival Booster)" : ""}`;
       // A relic of the theme's set shows its name and bonus when pressed.
       const [tag, attrs] = def ? ["button", ` data-relic="${m.relic}" data-milestone="${milestones.indexOf(m)}"`] : ["span", ` role="img" title="${label}"`];
       return `<${tag} class="event-relic ${m.rarity}${reached ? " reached" : ""}${locked ? " locked" : ""}" style="--at:${(100 * m.medals) / top}%" aria-label="${label}"${attrs}>` +
         `<span class="event-relic-art">${relicIcon(def ?? m.rarity)}${reached ? checkIcon() : locked ? LOCK : ""}</span><small>${m.medals.toLocaleString("en-US")}</small></${tag}>`;
     };
-    const row = (premium: boolean) => `<b class="event-row-name${premium ? " premium" : ""}">${premium ? "Event Boost Relics" : "Free Relics"}</b>` +
+    const row = (premium: boolean) => `<b class="event-row-name${premium ? " premium" : ""}">${premium ? "Carnival Boost Relics" : "Free Relics"}</b>` +
       `<div class="event-relics ${premium ? "premium" : "standard"}">${milestones.filter((m) => m.premium === premium).map(relic).join("")}</div>`;
     const count = `<span class="event-bar-count"><b>${medals.toLocaleString("en-US")}</b>${medalIcon()}${events.boosted ? " ×2" : ""}</span>`;
     return `<section class="weekly event-track" aria-label="Relics"><div class="weekly-head"><b>Relics</b></div>` +
@@ -180,8 +181,8 @@ export class EventsPage {
   private boostNote(m: RelicMilestone) {
     const events = this.ctx.game.events, left = m.medals - events.medals;
     const status = events.boosted
-      ? `<p class="relic-boost-note unlocked">Event boost relic unlocked</p>`
-      : `<p class="relic-boost-note locked">Get event boost to unlock.</p>`;
+      ? `<p class="relic-boost-note unlocked">Carnival boost relic unlocked</p>`
+      : `<p class="relic-boost-note locked">Get the Carnival Booster to unlock.</p>`;
     const reached = milestoneReached(this.ctx.game.save.events, m);
     return status + (reached || left <= 0 ? "" : `<p class="relic-medals-left">${medalIcon()} <b>${left.toLocaleString("en-US")}</b> more Medals to claim it.</p>`);
   }
@@ -191,9 +192,9 @@ export class EventsPage {
     const events = this.ctx.game.events, o = offer("eventBoost")!;
     const price = o.price.kind === "money" ? o.price.label : "";
     if (events.boosted)
-      return `<section class="event-boost active"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster active</b><p>Every Medal this event pays counts double, its premium relics are open, and training goes ×${EVENT_BOOST_TRAINING} as fast until it ends.</p></div>${checkIcon()}</section>`;
-    return `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Event Booster</b>${eventBoostPerks()}<p class="event-boost-message" id="event-boost-message" aria-live="polite"></p></div>` +
-      `<button id="event-boost-buy" class="event-boost-buy" aria-label="Buy the Event Booster for ${price}">${price}</button></section>`;
+      return `<section class="event-boost active"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Carnival Booster active</b><p>Every Medal this Carnival pays counts double, its premium relics are open, and training goes ×${EVENT_BOOST_TRAINING} as fast until it ends.</p></div>${checkIcon()}</section>`;
+    return `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>Carnival Booster</b>${eventBoostPerks()}<p class="event-boost-message" id="event-boost-message" aria-live="polite"></p></div>` +
+      `<button id="event-boost-buy" class="event-boost-buy" aria-label="Buy the Carnival Booster for ${price}">${price}</button></section>`;
   }
 
   /** A mission: what its next tier to claim asks, the tiers claimed and
@@ -231,7 +232,9 @@ export class EventsPage {
       ? `<div class="store-row" style="--cols:2">${BONUS_TRACKS.map((t) => `<div class="store-offer store-track"><b>${t.name}</b><small>${perMilleText(TRACK_GOLD_PER_MILLE)}${goldIcon()}</small>${this.buyButton({ kind: "track", id: t.id }, t.name)}</div>`).join("")}</div>`
       : `<p class="hint">Come back in the future for new songs!</p>`;
     return `<p class="event-store-message" id="event-store-message" aria-live="polite"></p>` +
-      `<section class="store-section"><h3>Currencies</h3>${currencies}<p class="hint">Each bought raises its price, until the next event.</p></section>` +
+      `<section class="store-section"><h3>Currencies</h3>${currencies}<p class="hint">Each bought raises its price, until the next Carnival.</p></section>` +
+      `<section class="store-section"><h3>Epiphany</h3><div class="store-row" style="--cols:${EPIPHANY_OFFERS.length}">${EPIPHANY_OFFERS.map((o) => this.epiphanyHtml(o)).join("")}</div>` +
+      `<p class="hint">Inspiration costs ${gemIcon()} <b>${EPIPHANY_OFFERS[0]!.step}</b> more with each bought. Breakthrough sells once a Carnival.</p></section>` +
       `<section class="store-section"><h3>Themes</h3><div class="store-row" style="--cols:2">${themes}</div></section>` +
       relicsHtml +
       `<section class="store-section"><h3>Music</h3><p class="hint">Bonus tracks stay in your music permanently, and each adds ${perMilleText(TRACK_GOLD_PER_MILLE)}${goldIcon()}.</p>${tracks}</section>`;
@@ -239,9 +242,18 @@ export class EventsPage {
 
   /** A Currencies offer: what it gives and its price now. */
   private currencyHtml(o: CurrencyOffer) {
-    const icon = o.reward.kind === "material" ? materialIcon(o.reward.material) : o.reward.currency === "gems" ? gemIcon() : arcaniteIcon();
-    const name = o.reward.kind === "material" ? EQUIP_MATERIALS[o.reward.material].name : o.reward.currency === "gems" ? "Gems" : "Arcanite";
+    const icon = o.reward.kind === "bar" ? barIcon(o.reward.material) : o.reward.currency === "gems" ? gemIcon() : arcaniteIcon();
+    const name = o.reward.kind === "bar" ? `${BAR_NAMES[o.reward.material]}s` : o.reward.currency === "gems" ? "Gems" : "Arcanite";
     return `<div class="store-offer"><span class="store-reward">${icon}<b>${o.amount.toLocaleString("en-US")}</b></span><small>${name}</small>${this.buyButton({ kind: "currency", id: o.id }, `${o.amount} ${name}`)}</div>`;
+  }
+
+  /** An Epiphany offer: one skill point and its price now, or Sold out once
+   * the Carnival's limit is bought. */
+  private epiphanyHtml(o: EpiphanyOffer) {
+    const name = o.id === "inspiration" ? "Inspiration" : "Breakthrough";
+    const item: StoreItem = { kind: "epiphany", id: o.id };
+    const buy = this.ctx.game.events.price(item) === null ? `<span class="store-owned">${checkIcon()} Sold out</span>` : this.buyButton(item, `1 ${name} point`);
+    return `<div class="store-offer"><span class="store-reward">${uiSprite(o.id, "ui-sprite skill-point-icon")}<b>1</b></span><small>${name}</small>${buy}</div>`;
   }
 
   /** A featured theme: its preview, name, kind and Gold, and its price, or Owned. */
@@ -251,21 +263,26 @@ export class EventsPage {
     return `<div class="store-offer store-theme">${themePreview(t.kind, t.look, t.name)}<b>${t.name}</b><small>${kind} · ${themeGoldHtml(id)}</small>${status}</div>`;
   }
 
-  /** A Store item's Buy button, its price in Medals (only the price turns
-   * red while the Medals held fall short), or Owned once it can't be bought. */
+  /** A Store item's Buy button, its price in Medals or Gems (only the
+   * price turns red while the currency held falls short), or Owned once it
+   * can't be bought. */
   private buyButton(item: StoreItem, what: string, shown?: number) {
     const price = this.ctx.game.events.price(item) ?? shown;
     if (price === undefined) return `<span class="store-owned">${checkIcon()} Owned</span>`;
-    const save = this.ctx.game.save, short = !save.settings.freePurchases && save.medals < price;
-    return `<button type="button" class="store-buy${short ? " short" : ""}" data-store="${itemKey(item)}" aria-label="Buy ${what} for ${price} Medals">${medalIcon()} <b>${price.toLocaleString("en-US")}</b></button>`;
+    const save = this.ctx.game.save, gems = storeCurrency(item) === "gems";
+    const short = !save.settings.freePurchases && (gems ? save.gems : save.medals) < price;
+    return `<button type="button" class="store-buy${short ? " short" : ""}" data-store="${itemKey(item)}" aria-label="Buy ${what} for ${price} ${gems ? "Gems" : "Medals"}">${gems ? gemIcon() : medalIcon()} <b>${price.toLocaleString("en-US")}</b></button>`;
   }
 
-  /** Buys a Store item; short of Medals, says where they come from. */
+  /** Buys a Store item; short of Gems, offers the Shop, and short of
+   * Medals, says where they come from. */
   private buyStore(key: string) {
-    const game = this.ctx.game;
-    if (!game.events.buy(itemOf(key))) {
+    const game = this.ctx.game, item = itemOf(key);
+    if (!game.events.buy(item)) {
+      const price = game.events.price(item);
+      if (storeCurrency(item) === "gems" && price !== null) return askForGems(this.ctx, price);
       const message = document.getElementById("event-store-message");
-      if (message) message.textContent = "Not enough Medals. The event's missions pay more.";
+      if (message) message.textContent = "Not enough Medals. The Carnival's missions pay more.";
       return;
     }
     this.ctx.save();
@@ -280,7 +297,7 @@ export class EventsPage {
       this.tab = b.dataset.eventTab as EventsTab;
       this.render();
     }));
-    // An Event Boost relic's pop-up says whether the booster opens it.
+    // A Carnival Boost relic's pop-up says whether the booster opens it.
     const milestones = ctx.game.events.info.milestones;
     el("events").querySelectorAll<HTMLButtonElement>("[data-relic]").forEach((b) => {
       const m = milestones[Number(b.dataset.milestone)]!;
@@ -336,7 +353,7 @@ export class EventsPage {
     }, MOVE_AFTER_MS);
   }
 
-  /** Buys the Event Booster through the store; Dev mode (or free purchases)
+  /** Buys the Carnival Booster through the store; Dev mode (or free purchases)
    * skips it. A refusal is said in `messageId`; `bought` runs once it is bought. */
   private async buyBoost(messageId = "event-boost-message", bought?: () => void) {
     if (this.busy) return;

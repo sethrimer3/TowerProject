@@ -8,13 +8,15 @@ import { BONUS_TRACKS, TRACK_MEDALS } from "./music.ts";
 import { STORE_RELICS } from "../economy/relic-catalog.ts";
 import { relicId } from "../economy/relics.ts";
 
-// The Event Store (docs/EVENTS.md): what an event sells for Medals. Its
-// Currencies (Gems, Arcanite and each Equipment supply), each dearer by a
-// step with every one bought that event; one UI and one Game theme, which
-// the event features; the bonus tracks, sold in every event; and any
-// relics the event's theme sells (`STORE_RELICS`, none yet).
+// The Carnival Store (docs/EVENTS.md): what a Carnival sells. Its
+// Currencies (Gems, Arcanite and each element's Bars, ready smelted), each
+// dearer by a step with every one bought that Carnival; its Epiphany
+// (Inspiration for Gems, dearer with each, and one Breakthrough point for
+// Medals); one UI and one Game theme, which the Carnival features; the
+// bonus tracks, sold in every Carnival; and any relics its theme sells
+// (`STORE_RELICS`, none yet).
 
-export type CurrencyOffer = { id: string; reward: { kind: "currency"; currency: "gems" | "arcanite" } | { kind: "material"; material: EquipMaterialId }; amount: number; medals: number; step: number };
+export type CurrencyOffer = { id: string; reward: { kind: "currency"; currency: "gems" | "arcanite" } | { kind: "bar"; material: EquipMaterialId }; amount: number; medals: number; step: number };
 
 /** The Currencies section's offers, row by row. */
 export const CURRENCY_ROWS: readonly (readonly CurrencyOffer[])[] = [
@@ -22,9 +24,24 @@ export const CURRENCY_ROWS: readonly (readonly CurrencyOffer[])[] = [
     { id: "gems", reward: { kind: "currency", currency: "gems" }, amount: 150, medals: 40, step: 25 },
     { id: "arcanite", reward: { kind: "currency", currency: "arcanite" }, amount: 15, medals: 40, step: 25 },
   ],
-  EQUIP_MATERIAL_IDS.map((material) => ({ id: `supply:${material}`, reward: { kind: "material", material }, amount: 250, medals: 30, step: 5 })),
+  // 25 Bars: the 250 Ore they smelt from, without the wait at the Forge.
+  EQUIP_MATERIAL_IDS.map((material) => ({ id: `bar:${material}`, reward: { kind: "bar", material }, amount: 25, medals: 30, step: 5 })),
 ];
 const CURRENCY_OFFERS = CURRENCY_ROWS.flat();
+
+/** The skill points the Epiphany section sells, one a purchase. */
+export type EpiphanyId = "inspiration" | "breakthrough";
+/** An Epiphany offer: the currency it is paid in, its first price, the step
+ * each one bought that Carnival adds, and how many a Carnival sells (null
+ * for no limit). */
+export type EpiphanyOffer = { id: EpiphanyId; currency: "gems" | "medals"; price: number; step: number; limit: number | null };
+export const EPIPHANY_OFFERS: readonly EpiphanyOffer[] = [
+  { id: "inspiration", currency: "gems", price: 25, step: 25, limit: null },
+  { id: "breakthrough", currency: "medals", price: 100, step: 0, limit: 1 },
+];
+const epiphanyKey = (id: EpiphanyId) => `epiphany:${id}`;
+/** How many of Epiphany offer `id` were bought this Carnival. */
+export const epiphanyBought = (save: Pick<Save, "events">, id: EpiphanyId) => save.events.bought[epiphanyKey(id)] ?? 0;
 
 /** What each kind of theme costs. */
 export const THEME_MEDALS: Readonly<Record<ThemeKind, number>> = { ui: 250, game: 450 };
@@ -78,7 +95,11 @@ export const featuredThemes = (id: number) => ({ ui: featuredTheme("ui", id), ga
 
 // --- Buying ---
 
-export type StoreItem = { kind: "currency"; id: string } | { kind: "theme"; id: ThemeId } | { kind: "track"; id: string } | { kind: "relic"; id: string };
+export type StoreItem = { kind: "currency"; id: string } | { kind: "epiphany"; id: EpiphanyId } | { kind: "theme"; id: ThemeId } | { kind: "track"; id: string } | { kind: "relic"; id: string };
+
+/** The currency `item` is paid in: Gems for Inspiration, else Medals. */
+export const storeCurrency = (item: StoreItem): "gems" | "medals" =>
+  item.kind === "epiphany" ? EPIPHANY_OFFERS.find((o) => o.id === item.id)?.currency ?? "medals" : "medals";
 
 /** The relics event `id`'s Store sells: its theme's, from its cycle's
  * year or before, by relic id with their Medals. */
@@ -87,12 +108,16 @@ export function storeRelics(id: number) {
   return (STORE_RELICS[theme] ?? []).map((s, i) => ({ id: relicId(theme, s.year, `store${i + 1}`), year: s.year, relic: s.relic, medals: s.medals })).filter((s) => s.year <= year);
 }
 
-/** What `item` costs now in Medals, or null when it can't be bought at
- * all: a theme the running event doesn't feature or already owned, a
- * track owned or unknown. */
+/** What `item` costs now, in its `storeCurrency`, or null when it can't be
+ * bought at all: a theme the running Carnival doesn't feature or already
+ * owned, an Epiphany offer at its limit, a track owned or unknown. */
 export function storePrice(save: Save, item: StoreItem): number | null {
   if (save.events.id === null) return null;
   if (item.kind === "currency") return CURRENCY_OFFERS.some((o) => o.id === item.id) ? offerMedals(save, item.id) : null;
+  if (item.kind === "epiphany") {
+    const o = EPIPHANY_OFFERS.find((x) => x.id === item.id), n = epiphanyBought(save, item.id);
+    return o && (o.limit === null || n < o.limit) ? o.price + o.step * n : null;
+  }
   if (item.kind === "theme") {
     const f = featuredThemes(save.events.id);
     return THEME_IDS.includes(item.id) && (f.ui === item.id || f.game === item.id) && !ownsTheme(save, item.id) ? THEME_MEDALS[THEMES[item.id].kind] : null;
@@ -104,17 +129,22 @@ export function storePrice(save: Save, item: StoreItem): number | null {
   return BONUS_TRACKS.some((t) => t.id === item.id) && !save.music.includes(item.id) ? TRACK_MEDALS : null;
 }
 
-/** Buys `item` for Medals (free purchases pay none): false when it can't
- * be bought, or the Medals held fall short. */
+/** Buys `item` for its price (free purchases pay none): false when it
+ * can't be bought, or the Gems or Medals held fall short. */
 export function buyStoreItem(save: Save, item: StoreItem) {
-  const price = storePrice(save, item);
-  if (price === null || (!save.settings.freePurchases && save.medals < price)) return false;
-  if (!save.settings.freePurchases) save.medals -= price;
+  const price = storePrice(save, item), pay = CURRENCIES[storeCurrency(item)];
+  if (price === null || (!save.settings.freePurchases && pay.balance(save) < price)) return false;
+  if (!save.settings.freePurchases) pay.spend(save, price);
   if (item.kind === "currency") {
     const o = CURRENCY_OFFERS.find((x) => x.id === item.id)!;
     save.events.bought[o.id] = (save.events.bought[o.id] ?? 0) + 1;
     if (o.reward.kind === "currency") CURRENCIES[o.reward.currency].credit(save, o.amount);
-    else save.equipment.materials[o.reward.material] += o.amount;
+    else save.equipment.bars[o.reward.material] += o.amount;
+  } else if (item.kind === "epiphany") {
+    const key = epiphanyKey(item.id);
+    save.events.bought[key] = (save.events.bought[key] ?? 0) + 1;
+    if (item.id === "inspiration") save.tower.inspiration += 1;
+    else save.breakthrough += 1;
   } else if (item.kind === "theme") grantTheme(save, item.id);
   else if (item.kind === "relic") save.relics = [...save.relics, item.id];
   else save.music = BONUS_TRACKS.map((t) => t.id).filter((t) => save.music.includes(t) || t === item.id);

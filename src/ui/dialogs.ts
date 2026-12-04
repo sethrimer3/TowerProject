@@ -211,8 +211,8 @@ export class RunEndDialog {
       const line = document.getElementById("summary-tournament-place");
       if (line) line.textContent = s ? `Place: ${placeText(s.place, s.entrants)}` : counts ? "Offline. Your score will be sent later." : "";
     });
-    return `<div class="summary-tournament"><small>TOURNAMENT · ${LEAGUE_INFO[t.league].name.toUpperCase()} LEAGUE</small>` +
-      `<p>Score: <b>${score}</b></p>${counts ? "" : `<p class="hint">The tournament has ended. Depth reached after that doesn't count.</p>`}` +
+    return `<div class="summary-tournament"><small>DELVE · ${LEAGUE_INFO[t.league].name.toUpperCase()} LEAGUE</small>` +
+      `<p>Score: <b>${score}</b></p>${counts ? "" : `<p class="hint">The Delve has ended. Depth reached after that doesn't count.</p>`}` +
       `<p id="summary-tournament-place">${client ? "Checking your place…" : ""}</p></div>`;
   }
 

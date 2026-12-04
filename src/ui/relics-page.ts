@@ -106,7 +106,7 @@ export class RelicsPage {
       : "";
     showHelp(this.ctx, "KEEPSAKES", "Relics",
       `<p>Every relic's bonus is permanent, and they all stack.</p>` +
-      `<p>Win relics by making progress in the towers' Goals and in limited-time Events.</p>` + table +
+      `<p>Win relics by making progress in the towers' Goals and in limited-time Carnivals.</p>` + table +
       `<p>Gifts come in every weekly mission prize. Each gift's bonus adds to the others of its stat, and that total multiplies the relics' own, so neither dilutes the other.</p>` + giftTable);
   }
 }

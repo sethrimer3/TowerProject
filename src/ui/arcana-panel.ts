@@ -74,7 +74,7 @@ export class ArcanaPanel {
     const select = cost === null ? "" : `<button id="arcana-select" class="arcana-select${desk.affords(cost) ? "" : " short"}" aria-label="Select Arcanum, ${cost} Arcanite">Select Arcanum ${price(cost)}</button>`;
     // Until the first arcanum's price is held, how Arcanite is earned.
     const earning = this.ctx.game.save.arcanite < ARCANUM_PRICES[0]
-      ? `<p class="arcana-intro">Complete weekly missions and enter the Tournament to earn arcanite ${arcaniteIcon()}. Use it here to unlock powerful magic spells called Arcana.</p>`
+      ? `<p class="arcana-intro">Complete weekly missions and enter the Delve to earn arcanite ${arcaniteIcon()}. Use it here to unlock powerful magic spells called Arcana.</p>`
       : "";
     return `<div class="arcana-head"><h3>Arcana</h3>${helpButton("About Arcana", "arcana-help")}</div>${earning}${select}${this.respecHtml()}${desk.owned.map((id) => this.rowHtml(id)).join("")}`;
   }
@@ -86,7 +86,7 @@ export class ArcanaPanel {
     const { ctx, desk } = this, game = ctx.game;
     if (!desk.respecUnlocked || !desk.owned.length) return "";
     const inside = !game.run.outside, used = desk.respecUsed, short = !game.free && game.save.gems < ARCANUM_RESPEC_GEMS;
-    const title = inside ? "Respec in the forest" : used ? "One respec each event: this event's is spent" : "Return all the Arcanite invested in one arcanum";
+    const title = inside ? "Respec in the forest" : used ? "One respec each Carnival: this Carnival's is spent" : "Return all the Arcanite invested in one arcanum";
     const cost = game.free ? "free" : `${gemIcon()} <b>${ARCANUM_RESPEC_GEMS}</b>`;
     return `<button id="arcana-respec" class="arcana-select${short ? " short" : ""}" ${inside || used ? "disabled" : ""} title="${title}" aria-label="${game.free ? "Respec an arcanum, free" : `Respec an arcanum for ${ARCANUM_RESPEC_GEMS} Gems`}">Respec Arcanum · ${cost}</button>`;
   }
@@ -102,7 +102,7 @@ export class ArcanaPanel {
 
   bind() {
     const { ctx, desk } = this, gear = el("gear");
-    el("arcana-help").onclick = () => showHelp(ctx, "GEAR", "Arcana", `<p>Arcana are spells you buy with Arcanite and keep permanently. Each has three attributes to upgrade.</p><p>For each new arcanum you pick from up to three, drawn at random, all equally likely, from the ones you don't own yet. The choice stays until you buy one or reroll it. Each arcanum you own makes the next one cost more.</p><p>Every arcanum you own is active in every run. During a run, the Arcana tab turns each one on or off, up to 40 times a run.</p><p class="hint">Arcanite comes from weekly missions, tournaments, Goals, Event stores and the Shop.</p>`);
+    el("arcana-help").onclick = () => showHelp(ctx, "GEAR", "Arcana", `<p>Arcana are spells you buy with Arcanite and keep permanently. Each has three attributes to upgrade.</p><p>For each new arcanum you pick from up to three, drawn at random, all equally likely, from the ones you don't own yet. The choice stays until you buy one or reroll it. Each arcanum you own makes the next one cost more.</p><p>Every arcanum you own is active in every run. During a run, the Arcana tab turns each one on or off, up to 40 times a run.</p><p class="hint">Arcanite comes from weekly missions, the Delve, Goals, Carnival stores and the Shop.</p>`);
     const select = document.getElementById("arcana-select");
     if (select) select.onclick = () => (desk.affords(desk.price!) ? this.showChoice() : askForArcanite(ctx));
     const respec = document.getElementById("arcana-respec");
@@ -153,7 +153,7 @@ export class ArcanaPanel {
    * it returns, closed with none invested. */
   private showRespec() {
     const { ctx, desk } = this, modal = ctx.modal;
-    modal.innerHTML = `<small>ARCANA</small><h2>Respec an Arcanum</h2><p>Its attributes go back to their first levels and all the Arcanite invested in it returns. One respec each event.</p><div class="arcana-options">${desk.owned.map((id) => {
+    modal.innerHTML = `<small>ARCANA</small><h2>Respec an Arcanum</h2><p>Its attributes go back to their first levels and all the Arcanite invested in it returns. One respec each Carnival.</p><div class="arcana-options">${desk.owned.map((id) => {
       const back = desk.invested(id);
       return `<button class="arcana-option" data-arcana-respec="${id}" ${back ? "" : "disabled"}>${ARCANUM_ICONS[id]}<span><b>${arcanum(id).name}</b><small>${back ? `Returns ${price(back)}` : "Nothing invested"}</small></span></button>`;
     }).join("")}</div>`;
@@ -167,7 +167,7 @@ export class ArcanaPanel {
     const { ctx, desk } = this, free = ctx.game.free, back = desk.invested(id);
     confirmAction(ctx, {
       title: `Respec ${arcanum(id).name}?`,
-      body: `Its attributes go back to their first levels, and ${arcaniteIcon()} <b>${priceAmount(back)}</b> Arcanite returns. This is the event's one respec.`,
+      body: `Its attributes go back to their first levels, and ${arcaniteIcon()} <b>${priceAmount(back)}</b> Arcanite returns. This is the Carnival's one respec.`,
       label: `Respec · ${free ? "free" : `${gemIcon()} <b>${ARCANUM_RESPEC_GEMS}</b>`}`,
       cancel: "Cancel",
       aria: free ? "Respec, free" : `Respec for ${ARCANUM_RESPEC_GEMS} Gems`,

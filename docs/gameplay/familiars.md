@@ -1,19 +1,19 @@
 # Familiars
 
-Familiars are young beasts that hatch from eggs and grow as you spend Event Medals on them.
+Familiars are young beasts that hatch from eggs and grow as you spend Carnival Medals on them.
 Each one hatched flies, hops or runs over the board in every climb, Tower and Delve alike, and acts by itself.
 They take no notice of walls.
 They don't come along to the Proving Grounds.
 
 ## Hatching and growing
 
-The Events screen's **Familiars** tab, after the Store, has a row for each familiar.
+The Carnival screen's **Familiars** tab, after the Store, has a row for each familiar.
 Press a row's name for what it does, and each stat now and after its next upgrade.
 
 - **Hatch** costs 150, 300, 600, 900 and 1,200 Medals, by how many you already have, whichever egg you choose.
 - A hatched familiar shows its four stats. Press one and confirm to raise it a level: the first level costs 100 Medals, and each after it 40 more than the one before.
 - A stat at its last level wears a gold box and reads *Max*.
-- A stat you can't afford has a grey outline, and an egg you can't afford a red price. Pressing either offers the event's Event Booster, until you have it.
+- A stat you can't afford has a grey outline, and an egg you can't afford a red price. Pressing either offers the Carnival Booster, until you have it.
 - The switch beside a hatched familiar's name turns it on and off at any time, in a climb or out. Off, it leaves the board, its effect ends and its cooldown waits where it was.
 
 A familiar hatched during a climb joins it at once.

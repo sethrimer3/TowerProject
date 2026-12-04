@@ -2463,7 +2463,7 @@ export class Game {
       this.delveRun.tournament = run;
       this.events.record("tournaments", 1, String(info.id));
       this.enterFromOutside();
-      this.message = `Tournament · ${LEAGUE_INFO[info.league].name} League`;
+      this.message = `Delve · ${LEAGUE_INFO[info.league].name} League`;
     };
     // Begun from the cave's steps, the hero walks in first.
     const p = this.run.player;

@@ -307,7 +307,7 @@ export function renderEventsButtons(game: Game) {
   if (button.hidden) return;
   text("events-state", shortCountdown(events.info.endsAt - events.now));
   button.classList.toggle("notify", events.waiting);
-  const label = `Events: ${events.info.name}${events.waiting ? "; something new" : ""}`;
+  const label = `Carnival: ${events.info.name}${events.waiting ? "; something new" : ""}`;
   button.title = label;
   button.setAttribute("aria-label", label);
 }
@@ -410,8 +410,8 @@ function renderAutoButton(game: Game) {
   if (enter.classList.contains("tournament-entry") !== cave) {
     enter.classList.toggle("tournament-entry", cave);
     enter.querySelector("small")!.innerHTML = cave ? `ENTER · ${ticketIcon()}<b>1</b>` : "ENTER";
-    enter.setAttribute("aria-label", cave ? "Enter the tournament: costs 1 Ticket" : "Enter");
-    enter.title = cave ? "Enter the tournament · 1 Ticket" : "Enter";
+    enter.setAttribute("aria-label", cave ? "Enter the Delve: costs 1 Ticket" : "Enter");
+    enter.title = cave ? "Enter the Delve · 1 Ticket" : "Enter";
   }
   el("stats").classList.toggle("outside", !inside);
   // Before Auto-Climb the hero waits for a card to be tapped: the button

@@ -76,7 +76,7 @@ const NOTES: Record<Exclude<BoardLesson, "story">, { greeting?: string; title: s
   trainingPoints: { title: "Training points to spend.", text: "After levelling up, you can spend points to increase your stats. Tap the Research tab to train." },
   trainers: { title: "Trainers unlocked.", text: "Tap the Research tab to hire your first trainer." },
   hire: { title: "Hire your first trainer.", text: `Tap the Research tab to hire a trainer for ${TRAINER_GEMS[0]} Gems.` },
-  delve: { title: "A tournament is open: follow the path down to the Delve and enter its cave." },
+  delve: { title: "The Delve is open: follow the path down and enter its cave." },
   goals: { title: "Tower Goals are ready to claim.", text: "Every ten floors climbed pays a Goal reward. Tap Goals to claim yours." },
   provisions: PROVISIONS_NOTE,
   arcana: { title: "Spend Arcanite to obtain and upgrade Arcana - mighty spells that unlock new powers." },

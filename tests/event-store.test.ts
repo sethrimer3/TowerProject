@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { defaults } from "../src/save/save.ts";
 import { eventAt, eventStartsAt, stubEvent } from "../src/events/catalog.ts";
 import { BLUE_MOON, EVENT_CYCLE, EVENT_THEME_NAMES, eventTheme, newYearEvent, originEvent } from "../src/events/themes.ts";
-import { CURRENCY_ROWS, THEME_MEDALS, buyStoreItem, featuredTheme, featuredThemes, offerMedals, storePrice } from "../src/events/store.ts";
+import { CURRENCY_ROWS, EPIPHANY_OFFERS, THEME_MEDALS, buyStoreItem, epiphanyBought, featuredTheme, featuredThemes, offerMedals, storePrice } from "../src/events/store.ts";
 import { THEMES, THEME_IDS, themesOf, type ThemeId, type ThemeKind } from "../src/theme-collection.ts";
 import { RELICS } from "../src/economy/relics.ts";
 import { RELIC_SETS } from "../src/economy/relic-catalog.ts";
@@ -75,13 +75,13 @@ test("the Store's currencies grow dearer with each bought and start over with th
   const save = defaults();
   save.events.id = newYearEvent(2027);
   const offers = CURRENCY_ROWS.flat();
-  assert.equal(CURRENCY_ROWS[1]!.length, EQUIP_MATERIAL_IDS.length, "one box a supply");
+  assert.equal(CURRENCY_ROWS[1]!.length, EQUIP_MATERIAL_IDS.length, "one box an element's Bars");
   for (const o of offers) {
     save.medals = 10_000;
-    const first = offerMedals(save, o.id), gems = save.gems, arcanite = save.arcanite, materials = { ...save.equipment.materials };
+    const first = offerMedals(save, o.id), gems = save.gems, arcanite = save.arcanite, bars = { ...save.equipment.bars };
     assert.ok(buyStoreItem(save, { kind: "currency", id: o.id }));
     assert.equal(save.medals, 10_000 - first);
-    if (o.reward.kind === "material") assert.equal(save.equipment.materials[o.reward.material], materials[o.reward.material] + o.amount);
+    if (o.reward.kind === "bar") assert.equal(save.equipment.bars[o.reward.material], bars[o.reward.material] + o.amount);
     else if (o.reward.currency === "gems") assert.equal(save.gems, gems + o.amount);
     else assert.equal(save.arcanite, arcanite + o.amount);
     assert.equal(offerMedals(save, o.id), first + o.step, "the next is dearer");
@@ -90,6 +90,35 @@ test("the Store's currencies grow dearer with each bought and start over with th
   assert.equal(buyStoreItem(save, { kind: "currency", id: offers[0]!.id }), false, "short of Medals");
   save.events.bought = {};
   assert.equal(offerMedals(save, offers[0]!.id), offers[0]!.medals, "a new event starts the prices over");
+});
+
+test("the Epiphany sells Inspiration for Gems, dearer by a step each, and one Breakthrough point for Medals a Carnival", () => {
+  const save = defaults();
+  save.events.id = newYearEvent(2027);
+  const inspiration = EPIPHANY_OFFERS.find((o) => o.id === "inspiration")!, breakthrough = EPIPHANY_OFFERS.find((o) => o.id === "breakthrough")!;
+  assert.equal(inspiration.currency, "gems");
+  assert.equal(breakthrough.currency, "medals");
+  save.gems = 10_000;
+  for (let n = 0; n < 3; n++) {
+    const price = storePrice(save, { kind: "epiphany", id: "inspiration" })!, gems = save.gems, held = save.tower.inspiration;
+    assert.equal(price, inspiration.price + inspiration.step * n);
+    assert.ok(buyStoreItem(save, { kind: "epiphany", id: "inspiration" }));
+    assert.equal(save.gems, gems - price, "paid in Gems");
+    assert.equal(save.tower.inspiration, held + 1);
+  }
+  save.gems = 0;
+  assert.equal(buyStoreItem(save, { kind: "epiphany", id: "inspiration" }), false, "short of Gems");
+  save.medals = 10_000;
+  const points = save.breakthrough;
+  assert.ok(buyStoreItem(save, { kind: "epiphany", id: "breakthrough" }));
+  assert.equal(save.medals, 10_000 - breakthrough.price);
+  assert.equal(save.breakthrough, points + 1);
+  assert.equal(storePrice(save, { kind: "epiphany", id: "breakthrough" }), null, "one a Carnival");
+  assert.equal(buyStoreItem(save, { kind: "epiphany", id: "breakthrough" }), false);
+  save.events.bought = {};
+  assert.equal(epiphanyBought(save, "inspiration"), 0);
+  assert.equal(storePrice(save, { kind: "epiphany", id: "inspiration" }), inspiration.price, "a new Carnival starts the price over");
+  assert.equal(storePrice(save, { kind: "epiphany", id: "breakthrough" }), breakthrough.price, "and sells Breakthrough again");
 });
 
 test("the Store sells the event's featured themes once each, and no other", () => {

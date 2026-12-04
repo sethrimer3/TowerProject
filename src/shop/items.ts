@@ -56,7 +56,7 @@ export function grant(save: Save, item: ShopItem, quantity: number) {
 export function itemName(item: ShopItem): string {
   const amount = (c: CurrencyId, n: number) => `${n.toLocaleString("en-US")} ${CURRENCIES[c].name}`;
   if (item.kind === "currency") return amount(item.currency, item.amount);
-  if (item.kind === "eventBoost") return "Event Booster";
+  if (item.kind === "eventBoost") return "Carnival Booster";
   if (item.kind === "bundle") return bundleAmounts(item.amounts).map(([c, n]) => amount(c, n)).join(" + ");
   return [ENTITLEMENTS[item.id].name, ...bundleAmounts(item.amounts).map(([c, n]) => amount(c, n))].join(" + ");
 }

@@ -71,8 +71,8 @@ The player-facing rules, in full, one topic a page:
 | [Crafting and equipment](docs/CRAFTING_AND_EQUIPMENT.md) | Retired: the crafting design Equipment replaced |
 | [Shop](docs/SHOP.md) | The Shop's offers |
 | [Missions](docs/MISSIONS.md) | Daily and weekly missions |
-| [Events](docs/EVENTS.md) | Fortnightly events, Medals and relics |
-| [Tournament](docs/TOURNAMENT.md) | The Tournament's plan |
+| [Carnival](docs/EVENTS.md) | The fortnightly Carnival (code: events), Medals and relics |
+| [Delve competition](docs/TOURNAMENT.md) | The Delve's twice-weekly competition (code: tournament) |
 | [Mail](docs/MAIL.md) | Mail's plan |
 | [Catacombs](docs/CATACOMBS.md) | The Catacombs' plan: an idle undead side mode |
 | [UI sprites](docs/art/ui-sprites.md), [Sprite atlases](docs/art/ui-atlas.md), [Sprite batches](docs/art/remaining-sprite-batches.md) | The sprite kit, its atlas and the art still to make |

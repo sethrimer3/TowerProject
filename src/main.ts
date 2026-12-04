@@ -771,7 +771,7 @@ async function refreshTournament() {
   const granted = await tournament.refresh();
   if (granted)
     revealReward(
-      { icon: ticketIcon("ticket-icon reward-ticket"), amount: "+1", kicker: "A NEW TOURNAMENT HAS BEGUN!", name: "Ticket", text: "Enter it through the Delve's cave: the trophy button leads there.", permanent: true },
+      { icon: ticketIcon("ticket-icon reward-ticket"), amount: "+1", kicker: "A NEW DELVE HAS BEGUN!", name: "Ticket", text: "Enter it through its cave: the trophy button leads there.", permanent: true },
       game.save.settings.reduceMotion,
     );
   update();

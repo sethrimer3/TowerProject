@@ -158,7 +158,7 @@ export const UPGRADES = [
   {
     id: "arcanaRespec",
     name: "Arcana Respec",
-    description: "Add Respec to the Arcana tab: return all the Arcanite invested in one arcanum for Gems, once each event",
+    description: "Add Respec to the Arcana tab: return all the Arcanite invested in one arcanum for Gems, once each Carnival",
     base: 3,
     max: 1,
     currency: "breakthrough",

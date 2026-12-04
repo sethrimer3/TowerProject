@@ -14,7 +14,7 @@ The board's frame takes on the colour of the tower's floor, fading to the next a
 Only the Classic interface tints its frame, and the other interface themes keep their own.
 The floors are laid out as in Tower I, but blue, red and Heart Doors (and blue and red keys) come earlier in each tower.
 Once a second one is open, arrows on either side of the board in the Tower's forest choose which the next run enters; its numeral glows over the doorway, and the board's subtitle names it with its Gold & XP bonus.
-The Delve's forest has no arrows: it always shows the cave its tournament run will play, its league's (*Delve 3+* in Silver).
+The Delve's forest has no arrows: it always shows the cave its Delve run will play, its league's (*Delve 3+* in Silver).
 Each keeps its own records: its highest floor, the Inspiration its new floors pay (again from its first floor) and its areas mastered and cleared, and the Goals screen shows each tower's checkpoints apart.
 
 ## Areas

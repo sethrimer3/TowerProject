@@ -17,9 +17,9 @@ const ACTIONS_MENU = `<div id="run-menu" class="run-menu"><div class="run-menu-f
   `<button id="auto-settings" class="mini-action" aria-label="Settings" title="Settings"><span class="mini-icon">${uiSprite("settings")}</span><small>SETTINGS</small></button>` +
   `<button id="codex-button" class="mini-action codex-button" aria-label="Codex" title="Codex: the game's reference"><span class="mini-icon">${pngIcon("ui-codex", "codex-icon")}</span><small>CODEX</small></button>` +
   `<button id="run-research" class="mini-action" aria-label="Upgrades" title="Upgrades: Training and the Archives"><span class="mini-icon"></span><small>UPGRADES</small></button>` +
-  `<button id="tournament-button" class="mini-action tournament-button" aria-label="Tournament" title="Tournament" hidden><span class="mini-icon">${trophyIcon()}</span><small id="tournament-state"></small></button>` +
+  `<button id="tournament-button" class="mini-action tournament-button" aria-label="Delve" title="Delve" hidden><span class="mini-icon">${trophyIcon()}</span><small id="tournament-state"></small></button>` +
   `<button id="missions-button" class="mini-action missions-button" aria-label="Missions" title="Missions"><span class="mini-icon">${missionIcon()}</span><small id="missions-count">0/8</small></button>` +
-  `<button id="events-button" class="mini-action events-button" aria-label="Events" title="Events" hidden><span class="mini-icon">${eventIcon()}</span><small id="events-state"></small></button>` +
+  `<button id="events-button" class="mini-action events-button" aria-label="Carnival" title="Carnival" hidden><span class="mini-icon">${eventIcon()}</span><small id="events-state"></small></button>` +
   `<button id="relics-button" class="mini-action relics-button" aria-label="Relics" title="Relics" hidden><span class="mini-icon">${relicIcon("epic")}</span><small>RELICS</small></button>` +
   `<button id="shrines-button" class="mini-action shrines-button" aria-label="Shrine Boons" title="Shrine Boons" hidden><span class="mini-icon">${shrineIcon()}</span><small>BOONS</small></button>` +
   `<button id="mail-button" class="mini-action mail-button" aria-label="Mail" title="Mail" hidden><span class="mini-icon">${mailIcon()}</span><small>MAIL</small></button>` +

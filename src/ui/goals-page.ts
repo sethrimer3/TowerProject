@@ -93,12 +93,12 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
     `<p class="hint">A shot fired during Rapid Fire can't start another. When it ends, the next shot carries on from where it was, at the usual pace.</p>`,
   attackSpeed: `<p>Attack Speed joins Offense training. Each rank adds 0.05 shots every 10 turns, from 1 up to 6.</p>` +
     `<p class="hint">Leftover fractions of a turn carry over, so 3 shots in 10 turns fire 4, 3 and 3 turns apart.</p>`,
-  tournament: `<p>The Tournament opens twice a week, on Wednesday and Saturday (GMT). It is one Delve run with tougher enemies, on the same seeds for everyone in your league, scored by how deep you get and ranked worldwide.</p>` +
-    `<p>Its Hall stands in the forest, right of the path. Tap it to see when the next one opens. While a tournament is open, the trophy at the right leads down to the Delve's cave, and going in costs a Ticket.</p>` +
-    `<p class="hint">Each new tournament gives you a Ticket. Place high to win Gems and Arcanite, and climb the leagues from Copper through Silver, Gold and Platinum to Champion.</p>`,
-  events: `<p>A new Event starts every two weeks. Its missions come out over the first eight days, and each has three tiers that pay Medals.</p>` +
-    `<p>Medals from an event count toward its relics, keepsakes that each give a permanent bonus. The Event Booster doubles them and opens two premium relics.</p>` +
-    `<p class="hint">Tap the pennant at the right to see the current event. Relics you own are on the Relics screen, in the menu.</p>`,
+  tournament: `<p>The Delve opens twice a week, on Wednesday and Saturday (GMT). Each is one run with tougher enemies, on the same seeds for everyone in your league, scored by how deep you get and ranked worldwide.</p>` +
+    `<p>Its Hall stands in the forest, right of the path. Tap it to see when the next one opens. While the Delve is open, the trophy at the right leads down to its cave, and going in costs a Ticket.</p>` +
+    `<p class="hint">Each new Delve gives you a Ticket. Place high to win Gems and Arcanite, and climb the leagues from Copper through Silver, Gold and Platinum to Champion.</p>`,
+  events: `<p>A new Carnival starts every two weeks. Its missions come out over the first eight days, and each has three tiers that pay Medals.</p>` +
+    `<p>Medals from a Carnival count toward its relics, keepsakes that each give a permanent bonus. The Carnival Booster doubles them and opens two premium relics.</p>` +
+    `<p class="hint">Tap the pennant at the right to see the current Carnival. Relics you own are on the Relics screen, in the menu.</p>`,
   damagePrediction: `<p>When you inspect an enemy in a climb, its panel now tells you how much HP the fight would cost and whether you'd survive.</p>` +
     `<p>It reads Survivable, Harmless if it costs no HP, LETHAL, or Instakill if your first strike wins.</p>`,
   combatForecast: `<p>When you inspect an enemy in a climb, its panel now also says how many hits it takes to defeat it, or Instakill if one does.</p>`,
@@ -129,7 +129,7 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
     `<p>Common Drop Chance gives each boss you defeat a chance to drop a Common piece of equipment, 0.1% per level up to 1%. Daily Mission Materials adds one upgrade material per level, up to 50, to each daily mission's reward.</p>` +
     `<p class="hint">The Common piece is rolled separately from the boss's usual drops.</p>`,
   familiarResearch: `<p>Familiar Research opens five projects in the Archives' Familiars section, one for each familiar's Cooldown. Each level makes its effect come 1 turn sooner, up to 25 turns.</p>` +
-    `<p class="hint">Familiars hatch from eggs bought with Medals, on the Events screen's Familiars tab.</p>`,
+    `<p class="hint">Familiars hatch from eggs bought with Medals, on the Carnival screen's Familiars tab.</p>`,
   catacombs: `<p>Reveal Catacombs appears in the Inspiration tree. Buy it to raise a Mausoleum in the Tower's forest.</p>` +
     `<p>Tap the Mausoleum to enter the Catacombs, where your hero fights undead as a Magician, a turn a second, even while you play elsewhere.</p>` +
     `<p class="hint">Each tower's forest leads to its own Catacomb.</p>`,
@@ -164,7 +164,7 @@ const rewardIcon = (r: GoalReward) =>
   : r.kind === "breakthrough" ? BREAKTHROUGH_ICON : CURRENCY_ICONS[r.currency]();
 /** An unlock's name with "Unlock" before it, once: Unlock Shrines is already named so. */
 const unlockText = (u: GoalUnlock) =>
-  UNLOCK_NAMES[u].startsWith("Unlock ") ? UNLOCK_NAMES[u] : `Unlock ${u === "tournament" ? "the " : ""}${UNLOCK_NAMES[u]}`;
+  UNLOCK_NAMES[u].startsWith("Unlock ") ? UNLOCK_NAMES[u] : `Unlock ${u === "tournament" || u === "events" ? "the " : ""}${UNLOCK_NAMES[u]}`;
 const rewardText = (r: GoalReward) =>
   r.kind === "unlock" ? unlockText(r.unlock)
   : r.kind === "tower" ? `Unlock Tower ${tierNumeral(r.tower)}`
@@ -392,7 +392,7 @@ export class GoalsPage {
     // Equipment, newly claimed, offers its Blacksmith at once, and the Tournament and Events their pages.
     const visit = (what === "equipment" || what === "tournament" || what === "events") && !again;
     const where = what === "equipment" ? { label: "Visit the Blacksmith", page: "gear" }
-      : what === "events" ? { label: "Open Events", page: "events" } : { label: "Open the Tournament", page: "tournament" };
+      : what === "events" ? { label: "Open the Carnival", page: "events" } : { label: "Open the Delve", page: "tournament" };
     modal.innerHTML = `<small>GOALS</small><h2>${UNLOCK_NAMES[what]}${again ? "" : " unlocked"}</h2>` + UNLOCK_TUTORIALS[what] +
       `<div class="dialog-actions"><button id="unlock-ok">${visit ? "Later" : "Got it"}</button>${visit ? `<button id="unlock-visit">${where.label}</button>` : ""}</div>`;
     modal.showModal();

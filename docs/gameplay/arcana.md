@@ -1,11 +1,11 @@
 # Arcana
 
-**Arcana** are mighty spells bought with **Arcanite** (from tournaments, Goals, weekly mission rewards and the Shop's limited packs) and kept for good.
+**Arcana** are mighty spells bought with **Arcanite** (from the Delve, Goals, weekly mission rewards and the Shop's limited packs) and kept for good.
 Once you have hired your first trainer, or had any Arcanite, the Gear tab shows an **Arcana** tab, with a dot on both, and the next time you stand in the forest with no other note showing, one says *Spend Arcanite to obtain and upgrade Arcana - mighty spells that unlock new powers.*
 
 Each arcanum has a distinct pixel-art icon shared across interface themes.
 
-While you hold fewer than 5 Arcanite, the tab says *Complete weekly missions and enter the Tournament to earn arcanite. Use it here to unlock powerful magic spells called Arcana.*, the Arcanite icon after the word.
+While you hold fewer than 5 Arcanite, the tab says *Complete weekly missions and enter the Delve to earn arcanite. Use it here to unlock powerful magic spells called Arcana.*, the Arcanite icon after the word.
 
 ## Buying and upgrading
 
@@ -23,7 +23,7 @@ Pressing a row anywhere else shows what the arcanum does, each attribute now and
 
 Once the Breakthrough skill **Arcana Respec** (3 Breakthrough, right of Training Respec) is owned, **Respec Arcanum** stands under Select Arcanum.
 For 300 Gems it returns all the Arcanite invested in one arcanum you choose, its attributes going back to their first levels; the arcanum stays yours and its price is not returned.
-It works once each event (the fortnightly event's schedule, whether or not Events are open yet) and only between runs; short of Gems, it says how many more are needed and offers the Shop.
+It works once each Carnival (the fortnightly Carnival's schedule, whether or not the Carnival is open yet) and only between runs; short of Gems, it says how many more are needed and offers the Shop.
 
 ## In a run
 

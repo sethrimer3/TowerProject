@@ -83,10 +83,11 @@ export class TournamentPage {
     const game = this.ctx.game, league = game.save.tournament.league;
     this.shown = this.state();
     el("tournament").innerHTML =
-      `<button class="back" id="tournament-back">${controlIcon("back")} Back</button><div class="page-title"><small>WEDNESDAYS AND SATURDAYS · GMT</small><h2>Tournament</h2></div>` +
+      `<button class="back" id="tournament-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Delve</h2></div>` +
+      `<p class="tournament-schedule">The Delve opens every Wednesday and Saturday (GMT).</p>` +
       `<div class="tournament-league">${leagueTrophy(league)}<div><b>${LEAGUE_INFO[league].name} League</b><small>${caveLabel(league)} · enemies ×${tournamentStatFactor(league)}</small></div></div>` +
       `<p class="tournament-phase" id="tournament-phase">${this.phaseText()}</p>` +
-      `<div class="tournament-tickets" title="Tickets: each enters the tournament once">${ticketIcon()}<b>${game.save.tournament.tickets}</b><small>${game.save.tournament.tickets === 1 ? "TICKET" : "TICKETS"}</small></div>` +
+      `<div class="tournament-tickets" title="Tickets: each enters the Delve once">${ticketIcon()}<b>${game.save.tournament.tickets}</b><small>${game.save.tournament.tickets === 1 ? "TICKET" : "TICKETS"}</small></div>` +
       this.action() +
       `<p class="tournament-message" id="tournament-message" aria-live="polite">${this.message}</p>` +
       this.standing() +
@@ -177,7 +178,7 @@ export class TournamentPage {
     if (prize) play("tournamentRewards");
     if (prize)
       revealReward(
-        { icon: gemIcon(), amount: `+${prize.gems.toLocaleString("en-US")}`, kicker: "TOURNAMENT PRIZE", name: "Gems", text: `+${prize.arcanite.toLocaleString("en-US")} Arcanite`, permanent: false },
+        { icon: gemIcon(), amount: `+${prize.gems.toLocaleString("en-US")}`, kicker: "DELVE PRIZE", name: "Gems", text: `+${prize.arcanite.toLocaleString("en-US")} Arcanite`, permanent: false },
         this.ctx.game.save.settings.reduceMotion,
       );
     this.render();
@@ -197,7 +198,7 @@ export class TournamentPage {
           return `<tr class="${zone}"><td>${i + 1}</td><td>${levelShare(i)}</td><td>${prizeHtml(p)}</td></tr>`;
         })
         .join("")}</tbody></table></details>`;
-    modal.innerHTML = `<small>TOURNAMENT</small><h2>All prizes</h2><p class="hint"><span class="zone promote">Green</span>: promoted a league. <span class="zone demote">Red</span>: demoted (Platinum and Champion only).</p><div class="prize-leagues">${order.map(league).join("")}</div><div class="dialog-actions"><button id="prizes-ok">Close</button></div>`;
+    modal.innerHTML = `<small>DELVE</small><h2>All prizes</h2><p class="hint"><span class="zone promote">Green</span>: promoted a league. <span class="zone demote">Red</span>: demoted (Platinum and Champion only).</p><div class="prize-leagues">${order.map(league).join("")}</div><div class="dialog-actions"><button id="prizes-ok">Close</button></div>`;
     modal.showModal();
     el("prizes-ok").onclick = () => modal.close();
   }

@@ -45,7 +45,7 @@ export function currencyRows(game: Game): CurrencyRow[] {
       [catacombsOpen(save), `spirit-${r}`, spiritIcon(r), `${titled(r)} Spirit`, save.catacombs.spirit[r]]),
     ...INGOTS.map((i): [boolean, string, string, string, number] =>
       [catacombsOpen(save), `ingot-${i}`, ingotIcon(i), `${titled(i)} Ingots`, save.catacombs.ingots[i]]),
-    [game.tournament.unlocked, "tickets", ticketIcon(), "Tournament Tickets", save.tournament.tickets],
+    [game.tournament.unlocked, "tickets", ticketIcon(), "Delve Tickets", save.tournament.tickets],
     [save.equipment.unlocked, "equip-tickets", equipTicketIcon(), "Equipment Tickets", save.equipment.tickets],
     [save.champion.ticketsClaimed > 0, "one-piece", onePieceIcon(), "One Piece Tickets", save.champion.tickets],
     ...EQUIP_MATERIAL_IDS.map((m): [boolean, string, string, string, number] =>

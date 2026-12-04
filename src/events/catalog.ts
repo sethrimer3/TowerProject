@@ -36,7 +36,7 @@ const plural = (target: number, one: string, many: string) => `${n(target)} ${ta
 export const EVENT_MISSIONS: Record<EventMissionType, EventMissionDef> = {
   login: { text: (t) => `Log in on ${plural(t, "day", "days")}`, targets: [7, 10, 13], offered: always },
   freeGems: { text: (t) => `Claim the Shop's free Gems ${plural(t, "time", "times")}`, targets: [7, 10, 13], offered: always },
-  tournaments: { text: (t) => `Take part in ${plural(t, "tournament", "tournaments")}`, targets: [1, 2, 3], offered: always },
+  tournaments: { text: (t) => `Take part in ${plural(t, "Delve", "Delves")}`, targets: [1, 2, 3], offered: always },
   // Completes outright once every badge is owned and maxed (the desk sees to it).
   badges: { text: (t) => `Buy ${plural(t, "badge", "badges")}`, targets: [20, 40, 80], offered: always },
   basic: { text: (t) => `Defeat ${n(t)} base enemies`, targets: [5_000, 20_000, 90_000], offered: always },

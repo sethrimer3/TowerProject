@@ -135,19 +135,19 @@ export class FamiliarsPanel {
   }
 
   private locked() {
-    this.notice("Events aren't open yet", "Claim Tower I's floor 70 Goal to open Events and earn Medals.");
+    this.notice("The Carnival isn't open yet", "Claim Tower I's floor 70 Goal to open the Carnival and earn Medals.");
   }
 
   /** Short of Medals: the running event's Booster until it is bought, then where Medals come from. */
   private short(price: number) {
     const { events, save } = this.ctx.game;
-    if (events.boosted) return this.notice("Not enough Medals", "Not enough Medals. The event's missions pay more.");
+    if (events.boosted) return this.notice("Not enough Medals", "Not enough Medals. The Carnival's missions pay more.");
     const o = offer("eventBoost")!, cost = o.price.kind === "money" ? o.price.label : "", modal = this.ctx.modal;
     modal.innerHTML = `<div class="familiar-short"><h2>Not enough Medals</h2><p>${medalIcon()} <b>${medals(Math.ceil(price - save.medals))}</b> more needed.</p>` +
-      `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>${events.info.name} Event Booster</b>` +
+      `<section class="event-boost"><span class="event-boost-art">${medalIcon()}<b>×2</b></span><div><b>${events.info.name} Carnival Booster</b>` +
       eventBoostPerks() +
       `<p class="event-boost-message" id="familiar-boost-message" aria-live="polite"></p></div></section>` +
-      `<div class="dialog-actions"><button id="familiar-short-cancel">Cancel</button><button id="familiar-boost-buy" class="event-boost-buy" aria-label="Buy the Event Booster for ${cost}">Buy · ${cost}</button></div></div>`;
+      `<div class="dialog-actions"><button id="familiar-short-cancel">Cancel</button><button id="familiar-boost-buy" class="event-boost-buy" aria-label="Buy the Carnival Booster for ${cost}">Buy · ${cost}</button></div></div>`;
     modal.showModal();
     el("familiar-short-cancel").onclick = () => modal.close();
     el("familiar-boost-buy").onclick = () => this.buyBoost("familiar-boost-message", () => modal.close());

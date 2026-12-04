@@ -3,6 +3,7 @@
 Status: **built, on a stand-in server** (`src/events/`, `src/economy/relics.ts`, `relic-catalog.ts`, `relic-effects.ts`, `game/event-desk.ts`, `ui/events-page.ts`, `ui/relics-page.ts`, `tests/events.test.ts`, `tests/event-store.test.ts`).
 Events are fortnightly sets of challenges whose missions pay **Medals**; the Medals an event pays count toward its **relics**, unique keepsakes that each give a permanent bonus.
 Events open by claiming Tower I's floor 70 Goal (the `events` `GoalUnlock`); nothing counts before then.
+Players see an event as the **Carnival**: every screen, Goal, message and help text names it so (the Carnival Booster, the Carnival Store, the Carnival Collection); *event* stays the code's word.
 
 ## The schedule
 
@@ -146,8 +147,10 @@ The events boosted are kept by Erase All (`save.events.boosted`), since they wer
 The Events screen has three tabs: **Missions** (the relic track, the booster and the missions), **Store**, which sells for Medals (`events/store.ts`), and **Familiars**, where Medals hatch and grow them ([Familiars](gameplay/familiars.md)).
 The Store sells:
 
-- **Currencies**: 150 Gems and 15 Arcanite on one row, 40 Medals each; then one box an Equipment supply, 250 for 30 Medals.
-  Each bought raises its price (25 Medals for Gems and Arcanite, 5 for a supply), until the next event starts every price over (`save.events.bought`).
+- **Currencies**: 150 Gems and 15 Arcanite on one row, 40 Medals each; then one box an element's Bars, 25 for 30 Medals (the 250 Ore they smelt from at the Forge's 10:1, without the wait).
+  Each bought raises its price (25 Medals for Gems and Arcanite, 5 for Bars), until the next event starts every price over (`save.events.bought`).
+- **Epiphany**, under the Currencies: 1 Inspiration for Gems, 25 for the first and 25 more for each bought that event, and 1 Breakthrough point for 100 Medals, once an event (`EPIPHANY_OFFERS`, counted in `save.events.bought` as `epiphany:<id>`, so a new event starts both over).
+  A Gem price short of Gems turns red and, pressed, says how many more Gems it needs and offers the Shop; Breakthrough reads *Sold out* once bought.
 - **Themes**: one UI theme (250 Medals) and one Game theme (450 Medals), each bought once for good, adding +1% and +2% to all Gold banked (the *Event Collection*).
   An event named as a theme features that theme, and no other event does; the others take turns, each kind on its own, one an event.
   A theme added later joins the turns from its `since` day on, leaving what earlier events featured as it was.
@@ -155,6 +158,7 @@ The Store sells:
   None yet: the section reads *Come back in the future for new songs!*
 - Classic, each kind's free look, is every hero's from the start and pays nothing.
 - A price short of Medals turns red; pressing it says the missions pay more.
+- Each offer stands in a thin square-cornered box, framed like the other panels under the PNG kit.
 
 ## Screens
 

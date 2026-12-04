@@ -45,4 +45,4 @@ While no card can act, a red warning sign stands first in the row of buttons; pr
 **Battery saver white**, just under the Battery saver setting while it is on, dims every white on the screen, from full down to 5%, where white is barely lighter than the black.
 A tap anywhere brings the white up to full quickly; it stays full while the taps keep coming, and a few seconds after the last one fades back to the brightness chosen.
 
-The **Battery Saver** UI theme and Game theme, sold in the Event Store like the other themes, wear battery saver's black and white look (its board, its card icons and its white-on-black page) at the normal size and frame rate, with the usual top bar.
+The **Battery Saver** UI theme and Game theme, sold in the Carnival Store like the other themes, wear battery saver's black and white look (its board, its card icons and its white-on-black page) at the normal size and frame rate, with the usual top bar.

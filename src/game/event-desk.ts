@@ -146,7 +146,7 @@ export class EventDesk {
     grantRelics(save);
     const name = stubEvent(e.id!).name, endsAt = eventEndsAt(e.id!);
     postStubMail(save, {
-      subject: "Your event Medals",
+      subject: "Your Carnival Medals",
       body: `${name} has ended.
 
 Your Medals weren't claimed in time, so here they are.`,

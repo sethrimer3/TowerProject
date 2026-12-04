@@ -1022,6 +1022,7 @@ _Avoid_: daily reset, local day
 
 **Tournament**:
 A global competition, opened by Tower I's floor 60 Goal: entry is open all of each Wednesday and Saturday (GMT), and each entry is one Delve run whose depth is ranked against every other player in the same league.
+Players see it as *the Delve*: every screen, message and help text names it so; *Tournament* stays the code's word.
 _Avoid_: event, contest, season
 
 **League**:
@@ -1078,6 +1079,7 @@ _Avoid_: weekly mission (nothing is asked beyond the daily missions), chest
 
 **Event**:
 A fortnight of missions, from a Monday 00:00 GMT to the next but one, the next beginning as it ends, opened by Tower I's floor 70 Goal. Its missions are released over its first eight days (seven, then two a day) and stay until it ends.
+Players see it as the *Carnival*: every screen, Goal, message and help text names it so; *Event* stays the code's word.
 _Avoid_: season, campaign, challenge (alone)
 
 **Event mission**:
@@ -1085,7 +1087,7 @@ One of an event's missions, such as *Defeat 5,000 base enemies*, in three tiers 
 _Avoid_: daily mission (the 8-hourly ones), quest
 
 **Event Booster**:
-A purchase for one event that doubles every Medal it pays, those already paid too, and opens its two premium relics.
+Shown to players as the *Carnival Booster*. A purchase for one event that doubles every Medal it pays, those already paid too, and opens its two premium relics.
 _Avoid_: event pass, Premium Pass (the Goals' passes)
 
 **Event theme**:
@@ -1093,7 +1095,11 @@ What an event is about, and its name, by the calendar: each year opens with New 
 _Avoid_: season
 
 **Event Store**:
-An event's second tab, selling for Medals: Gems, Arcanite and Equipment supplies (each dearer with every one bought, until the next event), the UI theme and Game theme the event features, and the bonus tracks.
+Shown to players as the *Carnival Store*. An event's second tab, selling for Medals: Gems, Arcanite and each element's Bars (each dearer with every one bought, until the next event), its Epiphany, the UI theme and Game theme the event features, and the bonus tracks.
+_Avoid_: shop (the Shop sells for Gems and money)
+
+**Epiphany**:
+The Event Store's skill point offers: 1 Inspiration for Gems (25, then 25 more with each bought that event) and 1 Breakthrough point for 100 Medals, once an event.
 _Avoid_: shop (the Shop sells for Gems and money)
 
 **Featured theme**:

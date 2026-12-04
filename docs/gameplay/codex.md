@@ -12,12 +12,12 @@ An entry with more to tell expands under a + (a − once open); one with a singl
 A category that opens later than a new profile's first ones wears a red dot on its tab until you open it.
 While anything in the Codex wears a dot, so do the menu's Codex button and the hamburger that holds it.
 
-- **General**: the game's big ideas (the Tower, its floors, cards and ascension, keys and doors, Goals, new towers, the Delve, the Proving Grounds, Missions, Events, Relics, the Shop), Free Daily Gems, with a button to that offer in the Shop, and How to progress, a list of tips for when you're stuck.
+- **General**: the game's big ideas (the Tower, its floors, cards and ascension, keys and doors, Goals, new towers, the Delve, the Proving Grounds, Missions, the Carnival, Relics, the Shop), Free Daily Gems, with a button to that offer in the Shop, and How to progress, a list of tips for when you're stuck.
 - **Hints**: tips revealed as the game opens up, each collapsed to its name, with a red dot until you first expand it; the tab wears a dot whenever a new hint joins.
   **Checkpoint Clears** joins once Tower II is open, and **Checkpoint Mastery** once Unlock Warp is claimed.
 - **Story**: the tale so far, a chapter a collapsible section, opened once the first climb has ended: its **Intro** tells of the towers and dungeons, the young adventurer delving to raise their family out of debt, and the Chrono Anchor.
   Its **Training** chapter, the adventurer hiring a trainer with the family's help, joins it once the Trainers skill is owned, and its **Archives** chapter, the adventurer's first look at the Royal Archives, once the Archives skill is; the adventurer's thoughts are in italics.
-  Its **Tournament** chapter, the Royal Tourney's descent into the caves, joins once the Tournament is unlocked.
+  Its **Delve** chapter, the Royal Delve's descent into the caves, joins once the Delve is unlocked.
   Its **Tower II** chapter, the scroll found on floor 100 and the caravan to the Deep Sands, joins once you first enter Tower II.
   Its **Blacksmith** chapter, the blacksmith in the Tower's shadow, joins once Equipment is unlocked.
   Its **Catacombs** chapter, the mausoleum and the spells of spiritual warding, comes last and joins once the Catacombs open.
@@ -32,7 +32,7 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
 - **Training**: how Training works (free training points from levels and weekly missions, training with Gold, training several ranks at once, rushing with Gems, auto-continue, stopping), then each Training row open to you, by group, each with its rank and what that adds (*Rank 3 (+33)*).
 - **Arcana**: each arcanum you've been offered, owned or been lent by a Shrine boon; an owned one shows its attributes' levels and values.
 - **Equipment**: the Unique pieces you've found, by category.
-- **Familiars**: the five familiars, shown once Events are open, each hatched one with its levels.
+- **Familiars**: the five familiars, shown once the Carnival is open, each hatched one with its levels.
 - **Enemies**: how fights work (who strikes first, how damage is counted, rising ATK), the stats that win fights, which stats help most against which enemies, then enemies by power and by attribute (each once a tower you've opened can have it), by build, and the Proving Grounds bosses.
 - **Combat**: the powers that turn fights your way, each once you own its skill.
 - **Shrines**, **Environments** and **Archives**: the boons, floor environments and research projects (the Archives with how they work: Gold, Rush, auto-continue, switching, archivists and Speed Ups), each project with its rank and what that adds.

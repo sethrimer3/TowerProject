@@ -137,15 +137,15 @@ A note then praises you for hiring a trainer for your hero: the more they train,
 Tapping it ends the lesson (the training points' note waits until then).
 Hiring that trainer also reveals [Arcana](arcana.md) on the Gear tab.
 When a Tower Goal is ready to claim, the Tower's forest says Tower Goals are ready to claim, every ten floors climbed paying a Goal reward, a hand pointing at the **Goals** button, until you open the Goals page.
-While a tournament is open, the forest's next note says to follow the path down to the Delve and enter its cave, the hand pointing at the sign at the foot of the forest path, until the Delve is opened.
+While the Delve is open, the forest's next note says to follow the path down and enter its cave, the hand pointing at the sign at the foot of the forest path, until the Delve is opened.
 
 ## The tab bar and the forest sign
 
 The tab bar along the bottom is one strip of icons, the open page's lit: the board (its icon the Tower's or the Delve's, whichever is active), Upgrades, Deck, Gear, Research and Shop.
 Tower and Delve share the one board button: a large sign stands at the foot of each forest's path, the other place's icon over a down arrow, and tapping it or walking the hero down onto the path's last tile goes to the other forest.
-The Delve is open only while a tournament is open for entry, once the Tournament is unlocked: only then does the Tower's forest show its sign, and the Delve's cave is the way into the tournament (`docs/TOURNAMENT.md`).
+The Delve is open only while its competition is open for entry, twice a week once it is unlocked: only then does the Tower's forest show its sign, and the Delve's cave is the way in (`docs/TOURNAMENT.md`).
 The Delve's forest always shows its sign back to the Tower's.
-If tournament entry closes while the Delve's forest shows, the game goes back to the Tower's forest at once and says *Tournament entry has closed*, until a click.
+If Delve entry closes while the Delve's forest shows, the game goes back to the Tower's forest at once and says *Delve entry has closed*, until a click.
 A forest run's hero starts partway up the path.
 The dirt path has patches of packed earth, gravel, pebbles, cracks, scuffs and fallen leaves, with grass along its edges; these details do not change where the hero can walk.
 Reloading mid-Delve-run opens the Delve where it was.

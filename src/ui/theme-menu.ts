@@ -46,7 +46,7 @@ export function renderThemeMenu(root: HTMLElement, game: PageGame, kind: ThemeKi
     `<button class="back" id="themes-back">${controlIcon("back")} Settings</button><div class="page-title"><h2>${HEADINGS[kind].title}</h2></div>` +
     `<p class="hint theme-gold">Each UI theme you own permanently adds ${perMilleText(THEME_GOLD_PER_MILLE.ui)}${goldIcon()}, and each Game theme ${perMilleText(THEME_GOLD_PER_MILLE.game)}${goldIcon()}. Owned: <b>${owned}</b> · ${goldIcon()}<b>${factorText(collectionGoldFactor(game.save))}</b></p>` +
     `<div class="theme-grid">${choices.join("")}</div>` +
-    `<p class="hint theme-more">More themes can be bought in the Store of limited-time Events, each featuring a UI theme and a Game theme.</p>`;
+    `<p class="hint theme-more">More themes can be bought in the Carnival Store, each Carnival featuring a UI theme and a Game theme.</p>`;
   el("themes-back").onclick = back;
   root.querySelectorAll<HTMLButtonElement>(".theme-wear").forEach((b) => {
     b.onclick = () => {

@@ -57,7 +57,7 @@ function postMissedPrizes(save: Save, now: number) {
     const league = results.leagueFor(id), st = results.standing(id, e.best), prize = prizeFor(league, st.place, st.entrants);
     stub.push({
       id: mailId, sentAt, read: false, claimed: false, hidden: false,
-      subject: "Your Tournament prize",
+      subject: "Your Delve prize",
       body: `${tournamentDate(id)} · ${st.place.toLocaleString("en-US")}${ordinal(st.place)} of ${st.entrants.toLocaleString("en-US")} in the ${LEAGUE_INFO[league].name} League.\n\nYour prize wasn't claimed in time, so here it is.`,
       items: [{ kind: "currency", currency: "arcanite", amount: prize.arcanite }, { kind: "currency", currency: "gems", amount: prize.gems }],
     });

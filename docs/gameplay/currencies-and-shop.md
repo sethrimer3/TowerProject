@@ -9,12 +9,12 @@ The same artifact appears in its reward display and enlarged preview.
 ## Gems
 
 **Gems** are the premium currency, kept between runs like Gold.
-The stats show the height in their right-hand column (in the forest, the tower or delve the entrance leads to, such as Tower 2), and beside it, once a run has earned any, the Inspiration a Tower run has earned, its icon and number flashing each time it rises; under them the Inspiration a new best would pay (the Delve's depth pays none: it only scores a tournament), and below that the currencies held, one a line: Gems, in the forest Arcanite, Gold and, inside a run, its Silver (amounts over 9,999 shortened, such as 123K; the exact amount on hover).
+The stats show the height in their right-hand column (in the forest, the tower or delve the entrance leads to, such as Tower 2), and beside it, once a run has earned any, the Inspiration a Tower run has earned, its icon and number flashing each time it rises; under them the Inspiration a new best would pay (the Delve's depth pays none: it only scores in the Delve's competition), and below that the currencies held, one a line: Gems, in the forest Arcanite, Gold and, inside a run, its Silver (amounts over 9,999 shortened, such as 123K; the exact amount on hover).
 Inside a run a tap on the currencies switches Gold and Silver to the rates the run finds them at, such as *12/min*, over the last minute of play: time the hand waits (paused, or with no card able to act) or a page or dialog covers the board doesn't count, so a pause leaves the rates as they were.
 **Arcanite** buys and upgrades [Arcana](arcana.md).
-The pages that spend currencies (Upgrades, Research, Deck, Gear, Missions and Events) show a single row at their top: Gold, Gems and Arcanite, each its icon and amount (amounts over 9,999 shortened), and a down chevron.
-The chevron opens a list of every currency held, a row each with its icon, name and amount (shortened the same way), which scrolls or swipes, and closes with the X at its top right: Gold, Gems, Rubies, Arcanite, Medals, VIP Points, Silver, Training Points, Inspiration and Breakthrough, then at the bottom Lore, Tournament Tickets and the Equipment upgrade materials, each listed once what earns it is open.
-The Upgrades page's Inspiration and Breakthrough tree headings also show the points held, and the Events page's banner the Medals held, beside the time the event has left.
+The pages that spend currencies (Upgrades, Research, Deck, Gear, Missions and the Carnival) show a single row at their top: Gold, Gems and Arcanite, each its icon and amount (amounts over 9,999 shortened), and a down chevron.
+The chevron opens a list of every currency held, a row each with its icon, name and amount (shortened the same way), which scrolls or swipes, and closes with the X at its top right: Gold, Gems, Rubies, Arcanite, Medals, VIP Points, Silver, Training Points, Inspiration and Breakthrough, then at the bottom Lore, Delve Tickets and the Equipment upgrade materials, each listed once what earns it is open.
+The Upgrades page's Inspiration and Breakthrough tree headings also show the points held, and the Carnival page's banner the Medals held, beside the time the Carnival has left.
 Gold prices on buy buttons read in full up to 99,999 and shortened from 100,000 (123K, 4.56M); Silver prices on a run's training cards, and trainers' Gold prices on the Training page, are shortened from 10,000 (12.3K).
 Shortened amounts, wherever they appear, use K (thousand), M (million), B (billion), T (trillion), q (quadrillion), Q (quintillion), s (sextillion), S (septillion), O (octillion), N (nonillion) and D (decillion), always rounded down; past 999D they read as a power of ten.
 
@@ -40,12 +40,12 @@ While it banks, a blue fill rises across the button, from empty as it appears to
 Settings then offers **Notification chime when the Gem bank is full**, on by default: a ding as the bank fills.
 Inside a run a **×1.5 Gold** ad button stands beside it: each claim (again, no ad plays yet) stores 20 minutes of play in which all Gold found is multiplied by 1.5 (counting down only while a run plays, as the [boosts](boosts.md) do), claimable again and again up to two hours stored (the button closes while it holds more than an hour and fifty minutes); while it lasts the button glows, and the time left shows in the [boost table](boosts.md) over the board's top-left corner (in the forest too); the button itself reads *+20m*.
 Permanent Ad-Disable's ×1.5 Gold takes the same slot: while the boost runs, the boost counts instead, so the two never stack.
-Inside a run the height column shows every Gold multiplier multiplied together, and pressing it lists them in the *All Gold Bonuses* box: the tower's, the ads' slot, the [Level-up Boost](runs.md) while it lasts, a [Golden Scarab](boosts.md)'s Gold boost while it runs, each Gold bundle, the Event Collection, the Relics (every Gold Bonus relic owned, their percents added), the equipment's Gold found, the Shrine boons and, once Golden Floors is owned, the Golden Floor line (the hero's floor's [Golden Floor Multiplier](environments.md#golden-floor), Inactive off one); every Gold the run banks is what it found times that total.
+Inside a run the height column shows every Gold multiplier multiplied together, and pressing it lists them in the *All Gold Bonuses* box: the tower's, the ads' slot, the [Level-up Boost](runs.md) while it lasts, a [Golden Scarab](boosts.md)'s Gold boost while it runs, each Gold bundle, the Carnival Collection, the Relics (every Gold Bonus relic owned, their percents added), the equipment's Gold found, the Shrine boons and, once Golden Floors is owned, the Golden Floor line (the hero's floor's [Golden Floor Multiplier](environments.md#golden-floor), Inactive off one); every Gold the run banks is what it found times that total.
 When the boost ran during a run, its end dialog adds a line for it, such as *50 Gold × 1.5 boost = 75 Gold*.
 
 ### Ads Watch
 
-Until Permanent Ad-Disable is owned, pressing any ad button (the Gems', the Gold ad's, Training's boost or the tournament's ad Ticket) first opens the **Ads Watch** dialog.
+Until Permanent Ad-Disable is owned, pressing any ad button (the Gems', the Gold ad's, Training's boost or the Delve's ad Ticket) first opens the **Ads Watch** dialog.
 At its top a bar of prizes scrolls sideways, an ad's play mark at its left end, and every ad watched moves it on; a prize waits every 5 ads:
 
 | Ads | Prize |
@@ -69,8 +69,8 @@ The bar never resets until it is full, so prizes left on it wait as long as need
 
 ## Themes
 
-Themes are bought only in the Store of limited-time [Events](../EVENTS.md#the-store), each event featuring one UI theme (250 Medals) and one Game theme (450 Medals); Classic is every hero's from the start.
-Each theme owned adds to all Gold banked for good, worn or not: a UI theme +1%, a Game theme +2%, in the *Event Collection* line with the bonus tracks' +0.8% each.
+Themes are bought only in the [Carnival](../EVENTS.md#the-store) Store, each Carnival featuring one UI theme (250 Medals) and one Game theme (450 Medals); Classic is every hero's from the start.
+Each theme owned adds to all Gold banked for good, worn or not: a UI theme +1%, a Game theme +2%, in the *Carnival Collection* line with the bonus tracks' +0.8% each.
 Settings' UI Themes and Game Themes menus show Classic and the themes owned, to wear.
 With Access to Everything on, both menus list every theme to wear, owning none: a theme worn that way comes off when it is turned off.
 
@@ -114,7 +114,7 @@ See [docs/SHOP.md](../SHOP.md).
 
 ## Gifts
 
-Every weekly mission prize holds a **gift**, given last, and the Champion's Bundle gives 10 and each Event Booster 5 (several received at once show together, in a grid, ×2 beside a gift received twice).
+Every weekly mission prize holds a **gift**, given last, and the Champion's Bundle gives 10 and each Carnival Booster 5 (several received at once show together, in a grid, ×2 beside a gift received twice).
 Gifts aren't unique: each copy adds its bonus for good, and they count before what they raise is open.
 The gifts of a stat add up, and that total multiplies the relics' bonus rather than adding into it, so the relics keep their worth: +10% from relics and +10% from gifts make ×1.21.
 A chance (Critical Chance, Golden Floor and Golden Gem chance, the drop chances) takes the gifts' percent as points.

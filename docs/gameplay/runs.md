@@ -45,7 +45,7 @@ Each level the hero reaches during a run starts a **Level-up Boost**: all Gold t
 Its time counts down only while that run plays, never while the game is closed, the run is paused or you are in the other mode's run.
 While it lasts, the [boost table](boosts.md) over the board's top-left corner shows it (an up arrow and the time left counting down, *9:59*), the Gold bonus under the floor counts it, and the *All Gold Bonuses* box lists it as *Level-up Boost*.
 A Golden Scarab's Gold boost multiplies it rather than adding to it.
-Below the floor number during a run, under a line, stand the ATK, DEF and HP of a normal enemy at the run's deepest floor or depth, as strong as the real ones there: the tower's or cave's factor, a tournament's raise and the Shrine boons that change enemies all count.
+Below the floor number during a run, under a line, stand the ATK, DEF and HP of a normal enemy at the run's deepest floor or depth, as strong as the real ones there: the tower's or cave's factor, the Delve competition's raise and the Shrine boons that change enemies all count.
 Large stats are shortened to three figures (1.21K, 12.3K, 123K).
 Pressing them opens a box of every enemy the floor the hero stands on can roll, while the run plays on behind it; its X, or a press anywhere outside it, closes it, and it follows the hero onto each new floor.
 Its first table lists each strength the floor can roll, weakest first, each name after the rank chevrons its enemies wear on the board, with its **Chance** (its share of the floor's enemies), and a balanced one's HP, ATK, DEF and the Gold its kill pays now (every Gold bonus and the hand's enemy cards counted), each column headed by its stat's icon.
@@ -69,7 +69,7 @@ Its tallies are rounded down, and shortened from a million (1.23M).
 
 ## Rewards and purchases
 
-Rewards are credited as you climb (Inspiration for each Tower floor completed beyond your highest, paid as you climb its stairs, and 1 for each area cleared; past floor 100 a point takes 10 floors, past floor 1,000 100 floors, and past floor 10,000 they stop; the Delve's depth pays none, and only scores a tournament), so ending a run simply starts a fresh one.
+Rewards are credited as you climb (Inspiration for each Tower floor completed beyond your highest, paid as you climb its stairs, and 1 for each area cleared; past floor 100 a point takes 10 floors, past floor 1,000 100 floors, and past floor 10,000 they stop; the Delve's depth pays none, and only scores in the Delve's competition), so ending a run simply starts a fresh one.
 A run still in the forest takes everything bought there at once (skills, training, gear, provisions and research); skills bought while another run is inside apply to that run from its next ascent; Wayfinder, Revive, and Phoenix Spark charges unlock immediately.
 In the forest, Automove still avoids lethal fights; it and the hand pause off the board, in dialogs, and when hidden.
 No offline progress is calculated.
