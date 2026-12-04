@@ -184,7 +184,7 @@ It starts off, remembers your choice and reloads the game when changed; turn it 
 
 ### Developer Sprites Lab
 
-**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in four tabs. Choose Tilesets, Arcana Effects, Status Effects or Codex Art.
+**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in five tabs. Choose Tilesets, Arcana Effects, Enemies, Status Effects or Codex Art.
 None of them change your run, your themes or your save.
 
 ### Preview experimental tilesets
@@ -211,6 +211,14 @@ Each keeps the current field or reused impact in Before and shows proposed statu
 Research previews use the same pause, replay, scrub and copy controls and never enable research or alter combat.
 
 Ricochet Shock and Time Dilation Damage Reduction also have comparison slides, bringing the lab to seventeen examples.
+
+### See every enemy
+
+The Sprites Lab's **Enemies** tab shows every enemy as the board draws it, with the name the game gives it.
+Each enemy appears plain, then with each attribute: Armored, Assassin, Ensnaring, Fast, Flying, Ranged, Venomous, Shielded and Aggroed.
+Pick the Roster or the Legacy Enemies, and filter by profile (attack-heavy, balanced or defense-heavy) and rank (Weak to Greater Boss).
+Below the grid are the bodies drawn for the newer attributes: Veilblade, Shadeblade, Web Spider, Briar, Cobra and Viper.
+Half of Assassin, Ensnaring and Venomous enemies wear one of these on the board; the grid shows the look the other half keep.
 
 ### See every status effect
 

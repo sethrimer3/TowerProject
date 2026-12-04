@@ -6411,3 +6411,17 @@ html body .hero-picker-options button {
 #sprites-lab-tab-codex { min-width: 0; }
 canvas[data-codex-art] { image-rendering: pixelated; }
 canvas[data-codex-art] + figcaption { overflow-wrap: anywhere; }
+/* The Sprites Lab's Enemies tab (ui/enemy-lab.ts): a wrapping strip of cells per enemy row. */
+.enemy-lab { max-width: 1100px; margin: 0 auto; }
+.enemy-lab .hint { line-height: 1.6; }
+.enemy-lab-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; }
+.enemy-lab-filters label { display: inline-flex; align-items: center; gap: 6px; color: #eee0b7; }
+.enemy-lab-filters select { min-height: 36px; }
+.enemy-lab-row h3 { margin: 14px 0 6px; font-size: .95rem; }
+.enemy-lab-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.enemy-lab-cell { flex: none; width: 110px; margin: 0; border: 2px solid #63717b; background: #0c1016; text-align: center; }
+.enemy-lab-cell canvas { display: block; width: 90px; height: 90px; margin: 8px auto 0; image-rendering: pixelated; }
+.enemy-lab-cell figcaption { display: grid; gap: 2px; padding: 6px; color: #eee0b7; font-size: .75rem; }
+.enemy-lab-cell figcaption span { color: #b8c2bb; overflow-wrap: anywhere; }
+html:has(#settings.active .enemy-lab) .shell > nav,
+html:has(#settings.active .enemy-lab) #training-bar { display: none !important; }

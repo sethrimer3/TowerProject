@@ -220,9 +220,15 @@ The packer, preserved-source contract and tests are documented in [Experimental 
 ## Developer Sprites Lab
 
 The Visual Settings section always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
-`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and four tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Status Effects and Codex Art, remembering the last tab shown until reload.
+`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and five tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Enemies, Status Effects and Codex Art, remembering the last tab shown until reload.
 Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
 Escape in any tab returns to Visual Settings.
+
+The Enemies tab (`ui/enemy-lab.ts`, its catalog in `src/enemy-lab.ts`) draws every enemy with the board's own `paintEnemy`, three times larger: a row per profile and rank for the roster (`enemyLabRows`), or per legacy name and rank, each plain and with every attribute (`ENEMY_LAB_ATTRIBUTES`), captioned by `enemyTitle`.
+Its Enemies, Profile and Rank pickers (`#enemy-lab-view`, `#enemy-lab-profile`, `#enemy-lab-rank`) are remembered until reload; the legacy view starts at Normal rank, since all its ranks make hundreds of cells.
+Below the grid, `ATTRIBUTE_BODY_LAB` shows Codex's Assassin, Ensnaring and Venomous bodies with their rank's rings and their attribute's mark; the grid itself shows the roster body, which the other half of those enemies wear on the board.
+It draws a few dozen cells a frame, so a long grid never stalls the page, and builds plain `Enemy` values without touching a Game.
+`tests/enemy-lab.test.ts` checks the roster grid covers every roster sprite and the bodies are bundled.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
