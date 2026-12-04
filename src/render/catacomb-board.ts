@@ -18,7 +18,7 @@ import { popupAmount } from "../whole.ts";
 import type { Gain } from "../shown.ts";
 import type { Paid } from "../catacombs/combat.ts";
 import type { SpiritRarity } from "../catacombs/catalog.ts";
-import { drawKit, kitUrl } from "../sprites/kit.ts";
+import { drawKit, kitPicture } from "../sprites/kit.ts";
 import { drawPixelOutline } from "../sprites/pixel-outline.ts";
 import { BAR_DRAIN_MS, BAR_FADE_MS, BAR_RISE, paintHpBar } from "./hp-bar.ts";
 import { HALL_SIZE, hallCell, hallIngots, type HallCell } from "../catacombs/hall.ts";
@@ -66,8 +66,8 @@ function paintCrosshair(c: CanvasRenderingContext2D, gold: boolean, now: number,
 /** How long a crosshair takes to turn once. */
 const CROSSHAIR_TURN_MS = 6000;
 
-/** Native portrait URL for callers outside the shared icon renderer. */
-export const undeadIconUrl = (id: UndeadId) => kitUrl(undeadSprite(id));
+/** An undead's portrait as markup, cut from the atlas, for callers outside the shared icon renderer. */
+export const undeadIcon = (id: UndeadId, className: string) => kitPicture(undeadSprite(id), className);
 
 /** A hall tile in the popups' terms: their world y grows upward, the hall's rows count down. */
 const up = (p: { x: number; y: number }) => ({ x: p.x, y: N - 1 - p.y });

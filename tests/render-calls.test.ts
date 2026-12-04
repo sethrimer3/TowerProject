@@ -1,4 +1,5 @@
 import "./portable-math.ts";
+import { spriteUrl } from "./sprite-file.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, type Hash } from "node:crypto";
@@ -138,7 +139,8 @@ function pngSize(url: string): [number, number] {
   let size = sizes.get(url);
   if (!size) {
     size = [0, 0];
-    const file = new URL(`../public${url.replace(/^\.?\//, "/")}`, import.meta.url);
+    const path = url.replace(/^\.?\//, "");
+    const file = /^assets\/(style|ui\/frames|themes)\//.test(path) ? spriteUrl(path) : new URL(`../public/${path}`, import.meta.url);
     if (existsSync(file)) {
       const header = Buffer.alloc(24), fd = openSync(file, "r");
       readSync(fd, header, 0, 24, 0);

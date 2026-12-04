@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { defaults } from "../src/save/save.ts";
 import { applyUiTheme } from "../src/ui/medieval.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("UI sprites follow the selected theme and are restored by reset", () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
@@ -45,10 +46,9 @@ test("UI sprites follow the selected theme and are restored by reset", () => {
 });
 
 test("the deployed UI kit contains real PNGs at the declared native sizes", () => {
-  const root = new URL("../public/assets/ui/frames/", import.meta.url);
-  const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/ui/frames/manifest.json"), "utf8"));
   for (const asset of Object.values(manifest.assets) as { file: string; width: number; height: number }[]) {
-    const png = readFileSync(new URL(asset.file, root));
+    const png = readFileSync(spriteUrl(`assets/ui/frames/${asset.file}`));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", asset.file);
     assert.equal(png.readUInt32BE(16), asset.width, asset.file);
     assert.equal(png.readUInt32BE(20), asset.height, asset.file);
@@ -56,11 +56,10 @@ test("the deployed UI kit contains real PNGs at the declared native sizes", () =
 });
 
 test("the legacy border inventory keeps the original native sizes and six-pixel slices", () => {
-  const root = new URL("../public/assets/ui/frames/legacy/", import.meta.url);
-  const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/ui/frames/legacy/manifest.json"), "utf8"));
   assert.equal(Object.keys(manifest.assets).length, 16);
   for (const asset of Object.values(manifest.assets) as { file: string; width: number; height: number; slice: number }[]) {
-    const png = readFileSync(new URL(asset.file, root));
+    const png = readFileSync(spriteUrl(`assets/ui/frames/legacy/${asset.file}`));
     assert.equal(png.readUInt32BE(16), asset.width, asset.file);
     assert.equal(png.readUInt32BE(20), asset.height, asset.file);
     if (asset.slice) assert.equal(asset.slice, 6, asset.file);

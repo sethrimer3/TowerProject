@@ -31,7 +31,7 @@ The run decoder drops malformed notes (`validNotes`) and `decodeFinds` reads the
 `tests/run-notes.test.ts` covers them.
 Player settings are the exception: each is one row in `SETTINGS` (`src/save/settings.ts`: its default, the values a save may hold, and its control on the Settings page), from which the `Settings` type, the defaults and the decoder all come, so every setting is always present and readers never re-default it.
 `heroSkin` defaults to Original on existing saves and is included in profile exports.
-`loadProfile` distinguishes a new profile from an old save, including a new profile whose loading recovery disabled the atlas.
+`loadProfile` distinguishes a new profile from an old save, including a new profile that the retired atlas recovery button stored before a hero was chosen.
 On first launch the app waits to save or start the game loop until the player chooses a hero, so reloading before the choice brings it back.
 `legacyEnemies` defaults false and restores the former ordinary Tower/Delve enemy names and Classic sprites when enabled; it changes presentation only, so existing maps, combat, progression and drops need no migration.
 `legacyHighlight` defaults false and shows the tapped tile's old glowing box in place of its traced outline; adding it moved the save-decode corpus.
@@ -95,7 +95,7 @@ The forest has no persistent tile edits, so expanding its bounds needs no dungeo
 The optional marker is accepted only outside Tower I and removed from Delve runs, unknown values and dungeon runs; old saves without it retain the ordinary clearing.
 The dock greeting request is transient and does not replay on reload, including a save on the dock.
 
-The optional `experimentalAtlas` setting defaults to false on old saves; changing it through Visual settings saves before reloading, and importing or resetting a profile reloads when it changes the active image path.
+The retired `experimentalAtlas` setting is no longer a row, so `decodeSettings` drops it from old saves; the atlases are always on.
 
 Monolith `savedBoss.maxHp` optionally anchors the HP scale across attempts, including part HP, preserving knockouts when hero ATK changes.
 Older records without it use the next attempt’s scale, then write it on settlement.

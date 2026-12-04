@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HALF_PIXEL_STATUS_ICONS, STATUS_COLORS, STATUS_PULSE_MS, STATUS_ICONS, isHalfPixelIcon, statusIcon, statusIconIn, statusOutlineColor, statusPulse, useHalfPixelStatusIcons } from "../src/sprites/status-outline.ts";
 import { pixelOutline } from "../src/sprites/pixel-outline.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("status outlines breathe together from a light tint to near black and back", () => {
   assert.equal(statusPulse(0, true), 0);
@@ -46,8 +47,8 @@ test("all five live status icons have hand-drawn twin PNGs at the same board foo
       assert.equal(statusIcon(id), id);
       useHalfPixelStatusIcons(true);
       assert.equal(statusIcon(id), id + "-half");
-      const base = decodePng(readFileSync(`public/assets/style/${id}.png`));
-      const fine = decodePng(readFileSync(`public/assets/style/${statusIcon(id)}.png`));
+      const base = decodePng(readFileSync(spriteUrl(`assets/style/${id}.png`)));
+      const fine = decodePng(readFileSync(spriteUrl(`assets/style/${statusIcon(id)}.png`)));
       assert.deepEqual([base.width, base.height], sizes[index]);
       assert.deepEqual([fine.width, fine.height], [base.width * 2, base.height * 2]);
       let redrawn = false;
@@ -70,7 +71,7 @@ test("the lab trap has its own pair and keeps the live snare on the tethered boo
       const suffix = enabled ? "-half" : "", scale = enabled ? 2 : 1;
       assert.equal(statusIcon(STATUS_ICONS.snare), `combat-snare${suffix}`);
       assert.equal(statusIcon("combat-snare-trap"), `combat-snare-trap${suffix}`);
-      const { width, height } = decodePng(readFileSync(`public/assets/style/combat-snare-trap${suffix}.png`));
+      const { width, height } = decodePng(readFileSync(spriteUrl(`assets/style/combat-snare-trap${suffix}.png`)));
       assert.deepEqual([width, height], [10 * scale, 8 * scale]);
     }
   } finally {

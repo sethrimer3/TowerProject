@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { decodePng, encodePng } from './ui-atlas-png.mjs';
 
-const out = 'public/assets/additions';
+const out = 'assets/legacy-sprites/additions';
 mkdirSync(`${out}/individual`, { recursive: true });
 const support = [
   'currency-trial-points', 'skill-armor-break', 'skill-aether-shield', 'skill-hero-shield',

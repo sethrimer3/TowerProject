@@ -12,7 +12,7 @@ await server.listen();
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || '/usr/bin/chromium' });
 const digest = pixels => createHash('sha256').update(Buffer.from(pixels)).digest('hex');
 const expected = legacy => {
-  const { pixels } = decodePng(readFileSync(`public/assets/ui/frames/${legacy ? 'legacy/' : ''}panel.png`));
+  const { pixels } = decodePng(readFileSync(`assets/legacy-sprites/ui/frames/${legacy ? 'legacy/' : ''}panel.png`));
   // Canvas readback clears hidden RGB below fully transparent source pixels.
   for (let i = 0; i < pixels.length; i += 4) if (!pixels[i + 3]) pixels.fill(0, i, i + 3);
   return digest(pixels);
@@ -23,11 +23,11 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await fixClock(page);
-    await page.addInitScript(() => {
-      globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
+    await page.addInitScript(atlas => {
+      globalThis.__handHeld = true; globalThis.__handStartsPaused = true; globalThis.__spriteFiles = !atlas;
       const fixture = sessionStorage.getItem('__borderFixture');
       if (fixture) { localStorage.setItem('towerdelve.v1', fixture); sessionStorage.removeItem('__borderFixture'); }
-    });
+    }, atlas);
     const ready = async () => { await page.locator('#hp').waitFor({ timeout: 120000 }); await page.evaluate(() => document.fonts.ready); };
     const settings = async () => { await openMenu(page); await page.locator('#auto-settings').click(); };
     const seed = async (extra = {}) => {
@@ -35,7 +35,7 @@ try {
         const { defaults } = await import('/src/save/save.ts'), { Game } = await import('/src/state.ts');
         const s = defaults(); Object.keys(s.tutorials).forEach(k => s.tutorials[k] = true);
         s.themes.push('medievalUi', 'neonUi');
-        Object.assign(s.settings, { experimentalAtlas: atlas, reduceMotion: true, transition: 'instant', weatherSound: false, uiTheme: 'classic' }, extra);
+        Object.assign(s.settings, { reduceMotion: true, transition: 'instant', weatherSound: false, uiTheme: 'classic' }, extra);
         const g = new Game(s); g.newRun({ seed: 7, outside: false }); g.advanceTowerRoom();
         sessionStorage.setItem('__borderFixture', JSON.stringify(g.save));
       }, { atlas, extra });
@@ -87,8 +87,7 @@ try {
     assert.equal(await page.locator('html').evaluate(e => e.classList.contains('legacy-borders')), false);
     await toggle.check();
     await page.locator('#erase').click();
-    if (!atlas) await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('#confirm').click()]);
-    else await page.locator('#confirm').click();
+    await page.locator('#confirm').click();
     await ready(); await checkFrame(false);
     await settings(); assert.equal(await toggle.isChecked(), false, 'erase restores the default border choice');
     assert.deepEqual(errors, []);

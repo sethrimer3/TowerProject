@@ -12,8 +12,8 @@ Requires Node 22.18+ (CI uses 24). Tests and tools run `.ts` files directly via 
 
 ```sh
 npm run dev            # Vite on 127.0.0.1:5173 (PORT env overrides)
-npm run build          # regenerate both sprite atlases, tsc --noEmit && vite build -> dist/
-npm run sprites:atlas  # losslessly pack all sprites into two atlases; keep all original PNGs
+npm run build          # refresh the sprite inventory, tsc --noEmit && vite build -> dist/ (never repacks the atlases)
+npm run sprites:atlas  # losslessly pack all sprites into two atlases, then move packed originals to assets/legacy-sprites/ (kept, never deployed)
 npm test               # all tests/*.test.ts via node:test (local sample; CI=1 for CI's full size)
 node --experimental-transform-types --import ./tests/pin-random.ts --test tests/cards.test.ts                           # one file
 node --experimental-transform-types --import ./tests/pin-random.ts --test --test-name-pattern="gold formula" tests/*.test.ts  # one test
@@ -41,6 +41,7 @@ npm run test:proving   # Proving Grounds browser flow (needs npm run dev)
 ## Architecture
 
 `src/bootstrap.ts` waits for decoded artwork and fonts behind the loading screen before `main.ts` paints and starts gameplay; a failure reloads the page by itself twice, each once a `HEAD` request finds the host serving the page again, then offers Retry, and `npm run sprites:manifest` maintains the complete preload inventory.
+Every startup sprite is drawn from the two sprite atlases (`public/assets/atlases/`); a packed original lives in `assets/legacy-sprites/`, kept but never built or deployed, and only sprites not packed yet ship as their own files (docs/art/ui-atlas.md).
 
 **Modes.** The modes are `tower` and `delve` (unlocked by upgrade).
 Tower and Delve share the tab bar's one board button (`data-tab="board"`, wearing the active mode's art); the only way between them is the **forest sign** (`Game.swapForest`: in the Tower's forest while the Delve is open, which is only while a tournament is open for entry (`Game.delveOpen`), and always in the Delve's, tapped, `#forest-sign`, which `BoardOverlay.placeSign` keeps over the path, or walked onto, the path's foot, `OutsideWorld.atExit`), which leaves the hero at the forest's start tile and arrives at the other's (`switchMode(next, outside)` starts a mode with no run in its forest).

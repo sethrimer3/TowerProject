@@ -5,6 +5,7 @@ import { RELICS, PREVIEW_RELICS } from "../src/economy/relics.ts";
 import { RELIC_ART, relicSpriteId } from "../src/sprites/relics.ts";
 import { relicIcon } from "../src/ui/dom.ts";
 import { decodePng } from "../tools/ui-atlas-png.mjs";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("every live relic has one distinct named sprite, including previews and tower rewards", () => {
   assert.deepEqual(Object.keys(RELIC_ART).sort(), Object.keys(RELICS).sort());
@@ -31,14 +32,14 @@ test("generic navigation and future relics retain their rarity fallback", () => 
 });
 
 test("130 unique individual PNGs use the game palette, binary alpha and exact padded atlas regions", () => {
-  const root = new URL("../public/assets/", import.meta.url);
+  const root = new URL("../assets/legacy-sprites/", import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL("relics/atlas.json", root), "utf8"));
   const atlas = decodePng(readFileSync(new URL("relics/atlas.png", root)));
   const words = readFileSync(new URL("../assets/ui-sprites/palette.ppm", import.meta.url), "utf8").replace(/#[^\n]*/g, "").trim().split(/\s+/).slice(4).map(Number);
   const palette = new Set(Array.from({length:words.length/3}, (_,i)=>words.slice(i*3,i*3+3).join(",")));
   const images = new Set<string>(), occupied = new Set<string>();
   for (const [id, art] of Object.entries(RELIC_ART)) {
-    const region = manifest.regions[id], p = decodePng(readFileSync(new URL(`style/${art.id}.png`,root)));
+    const region = manifest.regions[id], p = decodePng(readFileSync(spriteUrl(`assets/style/${art.id}.png`)));
     assert.equal(region.name, RELICS[id]!.name);
     assert.equal(p.width,24); assert.equal(p.height,24);
     images.add(p.pixels.toString("base64"));

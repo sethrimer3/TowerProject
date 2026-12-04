@@ -15,14 +15,14 @@ import { GOAL_SPRITES, UI_DETAIL_SPRITES, UI_ORNAMENT_SPRITES } from "../src/spr
 import { CARDS } from "../src/cards/cards.ts";
 import { ICON_ROWS } from "../src/ui/equipment-icons.ts";
 import { paintContents, paintHero } from "../src/render/tile-painters.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("every world, UI, Equipment and card sprite ships as a real native-sized PNG", () => {
-  const base = new URL("../public/assets/style/", import.meta.url);
-  const manifest = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   for (const id of [...COMBAT_SPRITES, ...Object.values(SMALL_CONTROL_SPRITES), ...SLIDER_SPRITES, "ui-fill-gain", "ui-menu-close", ...EQUIPMENT_FRAME_SPRITES, ...EQUIPMENT_MARK_SPRITES, ...Object.values(BOON_SPRITES), ...SHRINE_CONTROL_SPRITES, "shrine-fill", ...UI_DETAIL_SPRITES, ...UI_ORNAMENT_SPRITES, ...CURRENCY_ICON_SPRITES, ...ICON_SPRITES, ...WORLD_SPRITES, ...CONTROL_SPRITES, ...DETAIL_SPRITES, ...NAMED_ENEMY_SPRITES.map(id => `enemy-${id}`), ...Object.keys(ICON_ROWS).map(id => `equip-${id}`), ...Object.keys(CARDS).map(id => `card-${id}`), ...BADGE_IDS.map(id => `badge-${id}`), "badge-star", "card-exchange", ...["common", "rare", "epic"].map(rarity => `badge-frame-${rarity}`)]) {
     const asset = manifest.assets[id];
     assert.ok(asset, id);
-    const png = readFileSync(new URL(asset.file, base));
+    const png = readFileSync(spriteUrl(`assets/style/${asset.file}`));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", id);
     assert.equal(png.readUInt32BE(16), asset.width, id);
     assert.equal(png.readUInt32BE(20), asset.height, id);
@@ -84,27 +84,25 @@ test("a missing or loading PNG falls back, then draws without smoothing when rea
 
 
 test("every badge and card has a distinct PNG, with card subjects clear of live names", () => {
-  const base = new URL("../public/assets/style/", import.meta.url);
   for (const ids of [BADGE_IDS.map(id => `badge-${id}`), Object.keys(CARDS).map(id => `card-${id}`)]) {
-    const hashes = ids.map(id => createHash("sha256").update(readFileSync(new URL(`${id}.png`, base))).digest("hex"));
+    const hashes = ids.map(id => createHash("sha256").update(readFileSync(spriteUrl(`assets/style/${id}.png`))).digest("hex"));
     assert.equal(new Set(hashes).size, ids.length, "no badge or card silently reuses another face");
   }
   assert.deepEqual(Object.keys(CARD_SPRITE_LAYERS).sort(), Object.keys(CARDS).sort());
   for (const layers of Object.values(CARD_SPRITE_LAYERS)) for (const layer of layers) {
     assert.ok(layer.x >= 6 && layer.y >= 8 && layer.x + layer.size <= 42 && layer.y + layer.size <= 44, "leave frame and name band clear");
-    assert.ok(readFileSync(new URL(`${layer.sprite}.png`, base)).length > 100);
+    assert.ok(readFileSync(spriteUrl(`assets/style/${layer.sprite}.png`)).length > 100);
   }
 });
 
 
 test("all Goal unlocks have deployed matching art and new utility symbols are distinct", () => {
-  const base = new URL("../public/assets/style/", import.meta.url);
   for (const [unlock, id] of Object.entries(GOAL_SPRITES)) {
-    const png = readFileSync(new URL(`${id}.png`, base));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", unlock);
   }
   const ids = [...UI_DETAIL_SPRITES, ...UI_ORNAMENT_SPRITES];
-  const hashes = ids.map(id => createHash("sha256").update(readFileSync(new URL(`${id}.png`, base))).digest("hex"));
+  const hashes = ids.map(id => createHash("sha256").update(readFileSync(spriteUrl(`assets/style/${id}.png`))).digest("hex"));
   assert.equal(new Set(hashes).size, ids.length, "range, charge, rapid fire and attack speed must remain distinguishable");
 });
 
@@ -113,7 +111,7 @@ test("every Shrine boon has distinct native PNG art and both kinds keep complete
   assert.deepEqual(Object.keys(BOON_SPRITES).sort(), BOON_IDS.filter(id => id !== "unlockArcanum" && !id.startsWith("augment")).sort());
   const ids = [...Object.values(BOON_SPRITES), ...SHRINE_CONTROL_SPRITES];
   const hashes = ids.map(id => {
-    const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.equal(png.readUInt32BE(16), 24, id);
     assert.equal(png.readUInt32BE(20), 24, id);
     return createHash("sha256").update(png).digest("hex");
@@ -122,7 +120,7 @@ test("every Shrine boon has distinct native PNG art and both kinds keep complete
 });
 
 test("small controls keep their native grid and slider states remain distinct", () => {
-  const png = (id: string) => readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+  const png = (id: string) => readFileSync(spriteUrl(`assets/style/${id}.png`));
   for (const [name, id] of Object.entries(SMALL_CONTROL_SPRITES)) {
     const size = name === "star" ? 24 : 12, data = png(id);
     assert.equal(data.readUInt32BE(16), size, id); assert.equal(data.readUInt32BE(20), size, id);
@@ -138,7 +136,7 @@ test("small controls keep their native grid and slider states remain distinct", 
 
 test("combat pieces retain distinct facings and native tile density", () => {
   const hashes = [...COMBAT_SPRITES, ...Object.values(BOARD_MARK_SPRITES).map(mark => mark.id)].map(id => {
-    const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
     if (/combat-(arrow|charged)-/.test(id)) assert.deepEqual([width, height], [16, 16], id);
     if (id.startsWith("combat-shield-")) assert.deepEqual([width, height], [Number(id.split("-").at(-1)), Number(id.split("-").at(-1))]);

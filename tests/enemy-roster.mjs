@@ -89,7 +89,7 @@ try {
     await context.close();
   }
   const page=await browser.newPage({viewport:{width:1200,height:900}});
-  await page.goto(`${base}assets/enemy-roster/preview.html`);
+  await page.goto(`${base}assets/legacy-sprites/enemy-roster/preview.html`);
   assert.equal(await page.locator('article').count(),126);
   await page.screenshot({path:'test-results/enemy-roster/bestiary.png',fullPage:true});
   console.log('Passed: modern/legacy rendering, repeat switching, saved setting, atlas and individual-image modes, 126-entry preview.');

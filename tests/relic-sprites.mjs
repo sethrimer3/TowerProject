@@ -11,14 +11,15 @@ mkdirSync('test-results/relic-sprites',{recursive:true});
 try {
   for(const experimentalAtlas of [true,false]) {
     const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),errors=[];
+    await page.addInitScript(atlas=>{globalThis.__spriteFiles=!atlas;},experimentalAtlas);
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(`${base}assets/relics/preview.html`);
+    await page.goto(`${base}assets/legacy-sprites/relics/preview.html`);
     const samples=await page.evaluate(async experimentalAtlas=>{
       const {defaults}=await import('/src/save/save.ts');
       const {Game}=await import('/src/state.ts');
       const {RELICS}=await import('/src/economy/relics.ts');
       const {RELIC_ART}=await import('/src/sprites/relics.ts');
-      const save=defaults();save.settings.experimentalAtlas=experimentalAtlas;save.settings.reduceMotion=true;
+      const save=defaults();save.settings.reduceMotion=true;
       save.relics=Object.keys(RELICS);
       const game=new Game(save);game.newRun({outside:true,seed:641});
       localStorage.setItem('towerdelve.v1',JSON.stringify(save));
@@ -50,7 +51,7 @@ try {
     await context.close();
   }
   const page=await browser.newPage({viewport:{width:1200,height:900}});
-  await page.goto(`${base}assets/relics/preview.html`);
+  await page.goto(`${base}assets/legacy-sprites/relics/preview.html`);
   assert.equal(await page.locator('article').count(),126);
   await page.screenshot({path:'test-results/relic-sprites/catalog.png',fullPage:true});
   console.log('Passed: all 126 owned relics, distinct rare/epic/legendary artwork, matching collection/popups, both loading modes and unchanged ownership.');

@@ -5,10 +5,11 @@ import { HeroIdleAnimation, keyShineFrame, potionBubbleFrame, deathSkullFrame, H
 import { paintContents, paintHero } from "../src/render/tile-painters.ts";
 import { drawStruckDown, DEFEAT_MS } from "../src/render/effects/struck-down.ts";
 import type { FrameContext } from "../src/render/render-frame.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("ambient strips use native frames and every required facing ships", () => {
   for (const [id, frames] of [["ambient-potion-bubbles", 5], ["ambient-key-shine", 5], ["ambient-death-skull", 6], ...HERO_FACINGS.map(facing => [`ambient-hero-${facing}`, 4])] as [string, number][]) {
-    const bytes = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [frames * 24, 24]);
   }
 });

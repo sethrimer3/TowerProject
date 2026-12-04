@@ -5,6 +5,7 @@ import { Game } from "../src/state.ts";
 import { defaults, decode } from "../src/save/save.ts";
 import { LakeWorld, FISHERMAN, FISHERMAN_DIALOGUE, onDock } from "../src/lakeside.ts";
 import { routeTo } from "../src/pathfinding.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 function forest(seed = 7) {
   const g = new Game(defaults(), () => .345);
@@ -107,7 +108,7 @@ test("lake location is accepted only for an outside Tower I run and all original
   const sizes = { "lake-water": [96, 96], "lake-shore": [24, 24], "lake-dock": [24, 24], "lake-reeds": [24, 36], "lake-fisherman": [48, 40] };
   const inventory = readFileSync(new URL("../src/sprites/assets.ts", import.meta.url), "utf8");
   for (const [id, size] of Object.entries(sizes)) {
-    const bytes = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], size);
     assert.ok(inventory.includes(`assets/style/${id}.png`));
   }

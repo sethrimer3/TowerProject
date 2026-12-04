@@ -21,7 +21,6 @@ import "./styles/pixel.css";
 import "./styles/doodle.css";
 import "./styles/murk.css";
 import "./styles/ui-sprites.css";
-import "./sprites/ui-atlas.css";
 import "./styles/death-loop.css";
 import "./styles/landscape.css";
 import "./styles/battery.css";

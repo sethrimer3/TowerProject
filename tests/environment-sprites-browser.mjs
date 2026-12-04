@@ -14,7 +14,7 @@ try {
   await fixClock(page);
   page.setDefaultTimeout(60000);
   const errors = []; page.on("pageerror", e => errors.push(e.message));
-  await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; localStorage.setItem("towerdelve.v1", JSON.stringify({settings:{experimentalAtlas:false}})); });
+  await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; globalThis.__spriteFiles = true; });
   let release; const pending = new Promise(resolve => { release = resolve; });
   await page.route("**/env-water-deep.png", route => release(route));
   // Isolate delayed material loading from the app's all-assets boot barrier.
@@ -41,7 +41,7 @@ try {
     return { off, loading: read(baker.bake(src, 0, 0, d, true)) };
   });
   assert.deepEqual(loading.loading, loading.off, "water keeps the complete old look until all four materials load");
-  await route.fulfill({ path: resolve("public/assets/style/env-water-deep.png"), contentType: "image/png" });
+  await route.fulfill({ path: resolve("assets/legacy-sprites/style/env-water-deep.png"), contentType: "image/png" });
   await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("env-water-deep"));
   await page.evaluate(async () => {
     const { ENVIRONMENT_SPRITES } = await import("/src/sprites/environment.ts");

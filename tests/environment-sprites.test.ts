@@ -5,16 +5,17 @@ import test from "node:test";
 import { decodePng } from "../tools/ui-atlas-png.mjs";
 import { paintKitFlower, paintKitPlant } from "../src/render/decor/decor-bake.ts";
 import { ENVIRONMENT_SPRITES, FLOWER_SPRITES, GLOWCAP_SPRITES, MOSS_SPRITES, SAND_PROP_SPRITES, VINE_SPRITES, WATER_SPRITES } from "../src/sprites/environment.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("environment PNGs retain native density and distinct material/plant variants", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   const hashes = new Set<string>();
   const materials = new Set<string>([...MOSS_SPRITES, ...WATER_SPRITES]), caps = new Set<string>(GLOWCAP_SPRITES);
   const sand = new Set<string>(Object.values(SAND_PROP_SPRITES).flat());
   for (const id of ENVIRONMENT_SPRITES.filter(id => !sand.has(id))) {
     const tile = materials.has(id);
     const size = tile ? 24 : caps.has(id) ? 12 : 8;
-    const bytes = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${id}.png`));
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [size, size], id);
     assert.equal(!!manifest.assets[id].tile, tile, id);
     hashes.add(createHash("sha256").update(bytes).digest("hex"));
@@ -47,7 +48,7 @@ test("flowers and glowing mushroom variants use native pixels at their planned a
 test("sandstone sprites have native dimensions, transparent padding and orthogonal outlines", () => {
   const hashes = new Set<string>();
   for (const [kind, variants] of Object.entries(SAND_PROP_SPRITES)) for (const [variant, id] of variants.entries()) {
-    const { width, height, pixels } = decodePng(readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url)));
+    const { width, height, pixels } = decodePng(readFileSync(spriteUrl(`assets/style/${id}.png`)));
     assert.deepEqual([width, height], kind === "urn" ? variant === 2 ? [16, 12] : [12, 16] : [12, 12], id);
     const ink = (i: number) => pixels.subarray(i * 4, i * 4 + 3).toString("hex");
     const alpha = (i: number) => pixels[i * 4 + 3];

@@ -115,11 +115,11 @@ The screen (`ui/catacomb-view.ts`) runs the engine on the wall clock and credits
 `tools/prepare-catacomb-sprites.mjs` exports the retained generated sheets in `assets/game-sprites/catacombs-sources/` to 33 native PNGs with the shared palette, binary alpha and clear padding.
 `sprites/catacombs.ts` names the seven undead, eight Spirit subjects including fragments, separate board/UI ingots, five menu icons, four buff marks and the 72-pixel Mausoleum.
 Spirit currently has seven live rarity balances; the fragment asset and `spiritIcon("fragments")` are available without adding a balance or conversion rule.
-Currency helpers, upgrade prices, currency tables, the Codex, the in-run Catacomb button and the four menu tabs use the shared icon renderer in both atlas modes.
+Currency helpers, upgrade prices, currency tables, the Codex, the in-run Catacomb button and the four menu tabs use the shared icon renderer.
 The board uses whole backing pixels per native texel; buff marks stay outside the body and MHP bar, within the space before the next slot.
 New atlas entries append after existing artwork, preserving old source rectangles and atlas dimensions.
 
-`node tests/catacomb-sprites.mjs` checks literal texels for all 33 subjects in both atlas modes, real phone/desktop forest and menu layouts, all Codex portraits and read-only board rendering.
+`node tests/catacomb-sprites.mjs` checks literal texels for all 33 subjects, real phone/desktop forest and menu layouts, all Codex portraits and read-only board rendering.
 `tests/catacomb-sprites.test.ts` checks native sizes, exact palette, binary alpha, transparent edges, unique art and currency helpers.
 The appended `catacombSprites` render scene shows the Mausoleum, every undead and buff mark, all four Ingot rooms and consumed pickups without moving existing scene seeds.
 

@@ -7,7 +7,7 @@ import {defaults} from '../src/save/save.ts';
 import {Game} from '../src/state.ts';
 const manifest=JSON.parse(readFileSync('public/assets/atlases/ui.json')),world=JSON.parse(readFileSync("public/assets/atlases/world.json")),packed=new Set([...Object.keys(manifest.regions),...Object.keys(world.regions)]);
 const save=defaults();Object.keys(save.tutorials).forEach(k=>save.tutorials[k]=true);
-Object.assign(save.settings,{experimentalAtlas:true,reduceMotion:true,weatherSound:false});Object.assign(save.upgrades,{combatStance:1,buildout:1});
+Object.assign(save.settings,{reduceMotion:true,weatherSound:false});Object.assign(save.upgrades,{combatStance:1,buildout:1});
 const game=new Game(save);game.newRun({outside:true,seed:7});
 const mount='/TowerProject/';
 const server=await preview({base:mount,preview:{host:'127.0.0.1',port:5192,strictPort:true},logLevel:'error'});

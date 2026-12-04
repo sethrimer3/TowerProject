@@ -1,11 +1,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {decodePng,encodePng} from './ui-atlas-png.mjs';
 import {createHash} from 'node:crypto';
+import {allSprites,spriteFile} from './sprite-sources.mjs';
 const output='public/assets/atlases';
 const ui=JSON.parse(readFileSync(output+'/ui.json'));
-const source=readFileSync('src/sprites/assets.ts','utf8');
-const paths=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1));
-const entries=paths.filter(path=>!ui.regions[path]).map(path=>{const p=decodePng(readFileSync('public/'+path));return {path,width:p.width,height:p.height}});
+const paths=allSprites();
+const entries=paths.filter(path=>!ui.regions[path]).map(path=>{const p=decodePng(readFileSync(spriteFile(path)));return {path,width:p.width,height:p.height}});
 // Append newer world art without repacking existing artwork.
 const isSandProp = e => e.path.startsWith("assets/style/sand-");
 const isNativeContainer = e => /^assets\/style\/(crate|barrel)-\d+\.png$/.test(e.path);
@@ -19,7 +19,7 @@ const width=2048,padding=2;let x=padding,y=padding,rowHeight=0;
 for(const e of entries){if(e.width+padding*2>width)throw Error(`Sprite exceeds atlas width: ${e.path}`);if(x+e.width+padding>width){x=padding;y+=rowHeight+padding*2;rowHeight=0;}e.x=x;e.y=y;x+=e.width+padding*2;rowHeight=Math.max(rowHeight,e.height);}
 const height=2**Math.ceil(Math.log2(y+rowHeight+padding));
 const pixels=Buffer.alloc(width*height*4);
-for(const e of entries){const input=decodePng(readFileSync(`public/${e.path}`));
+for(const e of entries){const input=decodePng(readFileSync(spriteFile(e.path)));
  if(input.width!==e.width||input.height!==e.height)throw Error(`Manifest dimensions differ: ${e.path}`);
  for(let row=0;row<e.height;row++)input.pixels.copy(pixels,((e.y+row)*width+e.x)*4,row*e.width*4,(row+1)*e.width*4);
 }

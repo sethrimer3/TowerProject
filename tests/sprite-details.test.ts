@@ -8,6 +8,7 @@ import { DETAIL_SPRITES } from "../src/sprites/kit.ts";
 import { DecorBaker, paintKitPlant } from "../src/render/decor/decor-bake.ts";
 import type { DecorSource, TileDecor } from "../src/render/decor/decor.ts";
 import { drawCrates } from "../src/render/decor/decor-sprites.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("all shared PNGs obey the shared palette, binary transparency and native grid", () => {
   const values = readFileSync(new URL("../assets/ui-sprites/palette.ppm", import.meta.url), "utf8")
@@ -21,9 +22,9 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
   const desertPalette = new Set(sandstonePalette);
   for (const hex of "f0d79a d2a865 b88d52 946e40 8a9068 ece0c0 cdbb94 9c8a68 3c4a78".split(" "))
     desertPalette.add([...Buffer.from(hex, "hex")].join(","));
-  const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   for (const [id, asset] of Object.entries(manifest.assets) as [string, { width: number; height: number; tile?: boolean }][]) {
-    const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
     assert.equal(width, asset.width, id);
     assert.equal(height, asset.height, id);

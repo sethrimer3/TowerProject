@@ -15,7 +15,7 @@ try {
   const errors = []; page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(() => {
     globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
-    localStorage.setItem("towerdelve.v1",JSON.stringify({settings:{experimentalAtlas:false}}));
+    globalThis.__spriteFiles = true;
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(type, options) {
       return getContext.call(this, type, type === "2d" ? { ...options, willReadFrequently: true } : options);
@@ -33,7 +33,7 @@ try {
   const route = await requested;
   await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("dungeon-tower-2-walls"));
   assert.equal(await paint(), false, "floors and walls switch as one complete material group");
-  await route.fulfill({ path: resolve("public/assets/style/dungeon-tower-2-floor.png"), contentType: "image/png" });
+  await route.fulfill({ path: resolve("assets/legacy-sprites/style/dungeon-tower-2-floor.png"), contentType: "image/png" });
   await page.unroute("**/dungeon-tower-2-floor.png");
   await page.locator("#hp").waitFor();
   await page.waitForFunction(async () => {
@@ -145,7 +145,7 @@ try {
   await page.locator("#tier-art").screenshot({ path: "test-results/tower-tiers/native-materials.png" });
   const failed = await browser.newPage();
   await fixClock(failed);
-  await failed.addInitScript(()=>localStorage.setItem("towerdelve.v1",JSON.stringify({settings:{experimentalAtlas:false}})));
+  await failed.addInitScript(()=>{ globalThis.__spriteFiles = true; });
   await failed.route("**/dungeon-tower-3-walls.png", route => route.abort());
   await failed.goto(server.resolvedUrls.local[0],{waitUntil:"domcontentloaded"});
   const fallback = await failed.evaluate(async () => {

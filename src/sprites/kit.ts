@@ -43,6 +43,9 @@ export const RUBY_SPRITE = "ruby";
 export const CURRENCY_ICON_SPRITES = [INSPIRATION_SPRITE,BREAKTHROUGH_SPRITE,VIP_SPRITE,CHAMPION_STAR_SPRITE,ONE_PIECE_SPRITE,RUBY_SPRITE] as const;
 export type KitSprite = typeof ICON_SPRITES[number] | typeof WORLD_SPRITES[number] | typeof CONTROL_SPRITES[number] | typeof DETAIL_SPRITES[number] | typeof CURRENCY_ICON_SPRITES[number] | typeof SPELL_ICON_SPRITES[number] | keyof typeof DESERT_SPRITES;
 export const kitUrl = (id: string) => `${BASE}assets/style/${id}.png`;
+/** A sprite as a bare picture with `className`: its atlas region, or the loose file in public/. */
+export const kitPicture = (id: string, className: string) =>
+  atlasIcon(`assets/style/${id}.png`, className) ?? `<img class="${className}" src="${kitUrl(id)}" alt="">`;
 /** Native PNG controls have one art source across UI themes. */
 export function pngIcon(id: string, className: string, alt = "") {
   return `<span class="sprite-icon sprite-ready ${className}" aria-hidden="true">${atlasIcon(`assets/style/${id}.png`, "sprite-native") ?? `<img class="sprite-native" src="${kitUrl(id)}" alt="${alt}">`}</span>`;

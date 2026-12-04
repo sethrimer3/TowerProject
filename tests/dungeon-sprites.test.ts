@@ -7,10 +7,11 @@ import { paintTile, type BoardLook } from "../src/render/tile-painters.ts";
 import { WaterReflections, type ReflectionScene } from "../src/render/decor/decor-reflections.ts";
 import type { TileDecor } from "../src/render/decor/decor.ts";
 import { towerFloorAtlasId, towerFloorFrame } from "../src/sprites/dungeon.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("Tower paving crosses positive and negative tile boundaries in screen order without rotating its light", () => {
   for (let tone = 0; tone < 10; tone++) {
-    const bytes = readFileSync(new URL(`../public/assets/style/${towerFloorAtlasId(tone)}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${towerFloorAtlasId(tone)}.png`));
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [96, 96]);
   }
   for (const seed of [0, 3, 1103, -7]) for (let y = -8; y < 8; y++) for (let x = -8; x < 8; x++) {
@@ -23,10 +24,10 @@ test("Tower paving crosses positive and negative tile boundaries in screen order
 });
 
 test("interior PNGs contain native 24-pixel floors, all sixteen wall joins and shared transition masks", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   assert.equal(DUNGEON_ATLASES.length, 21);
   for (const id of [...DUNGEON_ATLASES, DUNGEON_EDGE_ATLAS, DUNGEON_BLEND_ATLAS, DUNGEON_INFILL_ATLAS]) {
-    const bytes = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const bytes = readFileSync(spriteUrl(`assets/style/${id}.png`));
     const height = id === DUNGEON_EDGE_ATLAS ? 216 : id === DUNGEON_BLEND_ATLAS ? 480 : id === DUNGEON_INFILL_ATLAS ? 96 : 720;
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [96, height], id);
     assert.equal(manifest.assets[id].tile, true);

@@ -54,7 +54,7 @@ html.orbit {
   /* Deep space: a field of stars (`public/assets/style/theme-orbit-stars.png`), a faint
      violet and teal nebula, then black. */
   --o-stars:
-    url("../../public/assets/style/theme-orbit-stars.png") 0 0 / 360px 360px,
+    var(--sprite-style-theme-orbit-stars, none) 0 0 / 360px 360px,
     radial-gradient(ellipse at 85% 12%, #5a3a9a40, transparent 45%),
     radial-gradient(ellipse at 10% 90%, #1a6a8a33, transparent 50%),
     var(--o-space);

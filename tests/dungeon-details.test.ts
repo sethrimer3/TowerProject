@@ -4,12 +4,13 @@ import test from "node:test";
 import { dungeonDetail, dungeonDetailId, dungeonDetailVariants } from "../src/render/dungeon-details.ts";
 import { DUNGEON_ATLASES } from "../src/sprites/dungeon.ts";
 import type { Tile } from "../src/entities.ts";
+import { spriteUrl } from "./sprite-file.ts";
 
 test("contextual detail PNGs share native two-tile motifs, two shades and all existing biome ramps", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../public/assets/style/manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   for (const base of DUNGEON_ATLASES) {
     const id = base.replace("dungeon-", "dungeon-details-");
-    const png = readFileSync(new URL(`../public/assets/style/${id}.png`, import.meta.url));
+    const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
     const width = base.startsWith("dungeon-masonry-") ? 336 : 192;
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, 48], id);
     assert.deepEqual(manifest.assets[id], { file: `${id}.png`, width, height: 48, tile: true });
