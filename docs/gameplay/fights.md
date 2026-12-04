@@ -9,6 +9,8 @@ Creatures face down the screen in the same view from above and in front as the d
 An enemy with several traits keeps all of them; its body follows Aggroed, Flying, Shielded, Armored, Ranged, then Fast, and the board still shows its other trait effects and marks.
 Every trait's mark sits in one row along the bottom of the enemy's tile, in alphabetical order from the left: Armored, Assassin, Ensnaring, Fast, Flying, Ranged, Venomous.
 A monster with many traits overlaps its marks a little so they all fit.
+About half of the Assassins, Ensnaring and Venomous monsters look the part: a Veilblade or Shadeblade, a web spider or lashing briar, a hooded cobra or striped viper.
+A monster's look is fixed by where it stands, so it keeps it all run; a Flying one keeps its wings, and Legacy Enemies keeps every old look.
 Aggroed is the pursuit state a Flying enemy enters after being wounded, rather than an extra spawn roll.
 Settings → Legacy Enemies restores the previous names and Classic sprites.
 Switching rosters changes neither fights nor rewards and works on an existing run.
