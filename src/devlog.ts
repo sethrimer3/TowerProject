@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "Half of Assassin, Ensnaring and Venomous enemies now look the part: blades, spiders, briars, cobras and vipers." },
   { date: "2026-12-04", text: "Towers III to IX now stand in their own lands outside, from prairie and savanna to swamp and jungle." },
   { date: "2026-12-04", text: "The Codex Art lab shows two new appearances each for Venomous, Ensnaring and Assassin enemies." },
   { date: "2026-12-04", text: "Every enemy trait mark now sits in one row along the bottom of its tile, in alphabetical order." },

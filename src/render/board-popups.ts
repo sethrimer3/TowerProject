@@ -755,7 +755,7 @@ function paintPixels(c: CanvasRenderingContext2D, pixels: { x: number; y: number
 function paintSpentTile(c: CanvasRenderingContext2D, f: PopupFrame, p: Popup & { gain: Gain }, art: Extract<GainArt, { tile: unknown }>) {
   const look = f.look, amount = countedAmount(p.gain);
   const paint = () => look.themed ? look.themed.contents(c, art.tile)
-    : paintContents(c, art.tile, { x: p.x, y: p.y, time: f.now, reduceMotion: look.reduceMotion, lifted: true, legacyEnemies: look.legacyEnemies, styledSprites: look.styledSprites });
+    : paintContents(c, art.tile, { x: p.x, y: p.y, time: f.now, reduceMotion: look.reduceMotion, lifted: true, legacyEnemies: look.legacyEnemies, styledSprites: look.styledSprites, seed: look.seed });
   if (amount) {
     // The item in the coin's 18 px square, its amount before it: "+3 ⚔".
     c.save();

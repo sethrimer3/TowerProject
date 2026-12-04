@@ -787,7 +787,7 @@ export class Renderer {
       const at = contentsAt(f, x, y);
       f.c.save();
       toTileSpace(f.c, f, at.x, at.y);
-      paintEnemyShadow(f.c, t.enemy, f.look.legacyEnemies);
+      paintEnemyShadow(f.c, t.enemy, f.look.legacyEnemies, { x, y, seed: f.look.seed });
       tally("shadows.enemy");
       f.c.restore();
     });
