@@ -74,7 +74,9 @@ All of them breathe on one clock (`statusPulse`, `STATUS_PULSE_MS`) from a light
 Which icon each status draws comes from `STATUS_ICONS` through `statusIcon`: with the Dev setting `statusHalfPixels` on (the renderer applies it each frame, `useHalfPixelStatusIcons`), an icon with a 0.5-pixel twin in `HALF_PIXEL_STATUS_ICONS` (a PNG with pixels half as wide, drawn at the same size) draws that instead.
 The Developer Sprites Lab's Status Effects tab shows both sets (ui.md).
 `tools/prepare-codex-sprites.py` draws the two icon densities without baked outlines and exports the three attribute marks and stamped Catacomb ingots.
-`tools/prepare-biome-art.py` exports ground panels, two props and a landmark for each of Towers III to IX, and a separate Assassin body.
+`tools/prepare-biome-art.py` authors the seven outdoor sets for Towers III to IX in the shared palette, with opaque 96 × 96 ground, 72 × 72 tall props, 24 × 24 scatter and 96 × 96 landmarks.
+Ground strokes wrap on the 96-pixel panel and objects use binary alpha, orthogonal outlines and upper-left highlights.
+The tool also exports the separate Assassin prototype.
 `sprites/biome-art.ts` (`BIOME_ART`) names each biome's ground panel, tall prop, landmark, small prop and frame tint.
 A Tower's clearing carries its biome (`OutsideWorld.biome`, set by `Game.forestWorld` from `TOWER_BIOMES`) over the forest's unchanged layout: `drawForestTile` samples the 96 px ground panel a tile at a time off the path (`drawBiomeGround`, repeating every four tiles), `planForest` plants the biome's tall prop where crowns go (its landmark in about one crown spot in eight), and its small prop for every shrub, rock and flower, the forest's animated grass stays out, and the cloud shadows read the same plan.
 The renderer waits for all of a biome's art (`biomeArtReady`) before swapping, so it never mixes half of each; the board frame takes `BIOME_ART`'s tint; `tests/biomes.test.ts` checks the layout is the forest's and only the biome's sprites are planted.

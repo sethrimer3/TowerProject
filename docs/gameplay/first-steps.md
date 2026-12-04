@@ -228,6 +228,8 @@ With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gem
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.
 Epic through Ancestral equipment has distinct rarity borders, and the two Respec skills have separate icons.
 
-### Preview new enemy sprites
+### Preview new sprites
 
-Open **Codex Art** to compare two native pixel-art variants each for Venomous, Ensnaring and Assassin enemies. The tab also shows the original Assassin prototype, attribute marks, equipment art and outdoor biome sprites.
+Open **Codex Art** to compare two native pixel-art variants each for Venomous, Ensnaring and Assassin enemies.
+The tab also shows the original Assassin prototype, attribute marks and equipment art.
+Compare the new ground, plants, rocks and landmarks for Prairie, Savanna, Bamboo Forest, Rocky Ruins, Mountains, Swamp and Jungle in the same tab.
