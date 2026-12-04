@@ -68,6 +68,8 @@ The first time you travel there from Tower I, you see the caravan's journey: for
 A tap skips it, and it never plays again.
 Its ground has rolling dunes: by day they cast short shadows down and to the right, and on an evening the low sun throws long shadows east from every ruin and the tower.
 It never rains there; the weather is sunny, a long evening, or cloudy, when nothing casts a shadow.
+Towers III to IX each stand in their own land, gentlest first: a prairie, a savanna, a bamboo forest, rocky ruins, mountains, a swamp and a jungle.
+Each keeps the forest's paths and buildings, with its own ground, plants and landmarks in place of the trees.
 Your hero leaves footprints on the sand, though not on the old road; the wind fills each one in over about a minute.
 The new screen pauses for 0.1 seconds before your hero walks in from the opposite side; movement waits until the walk finishes.
 Fast transitions shorten the walk, while Instant transitions and Reduce motion keep the pause and place the hero directly on its landing tile.

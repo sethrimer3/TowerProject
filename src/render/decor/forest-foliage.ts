@@ -1,10 +1,13 @@
 import { OUTSIDE_SIZE, ENTRANCE_Y, OutsideWorld, onPath, roadsOf, BLACKSMITH, MAUSOLEUM, TOURNAMENT_HALL } from "../../outside.ts";
 import { tileRandom } from "../../random.ts";
 import type { BoardView } from "../render-frame.ts";
-import { FOREST_CANOPIES, FOREST_SPRITES, drawForestSprite, type ForestSprite } from "../../sprites/forest.ts";
+import { FOREST_CANOPIES, FOREST_SPRITES } from "../../sprites/forest.ts";
+import { BIOME_LANDMARK_SIZE, BIOME_SMALL_SIZE, BIOME_TALL_SIZE, biomeArt, type BiomeArt } from "../../sprites/biome-art.ts";
+import { drawKit } from "../../sprites/kit.ts";
 
 export type ForestObject = {
-  id: ForestSprite; x: number; y: number; width: number; height: number;
+  /** The sprite: a forest one, or the clearing's biome's (sprites/biome-art.ts). */
+  id: string; x: number; y: number; width: number; height: number;
   layer: "understory" | "canopy"; dressing: boolean;
 };
 
@@ -38,19 +41,36 @@ const floorPlants = ["forest-fern", "forest-flowers", "forest-mushrooms", "fores
 const overlaps = (a: ForestObject, b: ForestObject) =>
   a.x + 12 < b.x + b.width && b.x + 12 < a.x + a.width && a.y + 12 < b.y + b.height && b.y + 12 < a.y + a.height;
 
+/** The sprites a clearing plants: the forest's, or its biome's in the same
+ * places (its tall things for crowns, now and then its landmark among them,
+ * and its small things for every shrub, rock and flower). */
+type Families = { canopies: readonly string[]; landmark?: string; smallTrees: readonly string[]; smallRocks: readonly string[]; floorPlants: readonly string[] };
+const FOREST_FAMILIES: Families = { canopies: FOREST_CANOPIES, smallTrees, smallRocks, floorPlants };
+const biomeFamilies = (art: BiomeArt): Families => ({ canopies: art.tall, landmark: art.landmark, smallTrees: art.small, smallRocks: art.small, floorPlants: art.small });
+/** A planted sprite's native size. */
+function spriteSize(id: string, families: Families): readonly [number, number] {
+  if (id in FOREST_SPRITES) return FOREST_SPRITES[id as keyof typeof FOREST_SPRITES];
+  const side = id === families.landmark ? BIOME_LANDMARK_SIZE : families.canopies.includes(id) ? BIOME_TALL_SIZE : BIOME_SMALL_SIZE;
+  return [side, side];
+}
+/** One crown in this many is the biome's landmark instead. */
+const LANDMARK_ODDS = 0.12;
+
 /** Pure visual placement: read tiles, use independent coordinate hashes,
  * and never consume a game RNG or change a collision/interaction tile. */
 export function planForest(world: OutsideWorld): ForestObject[] {
   const understory: ForestObject[] = [], canopies: ForestObject[] = [];
-  const center = world.entranceX, seed = world.seed;
-  const place = (id: ForestSprite, x: number, y: number, layer: ForestObject["layer"], dressing = false): ForestObject => {
-    const [width, height] = FOREST_SPRITES[id];
+  const center = world.entranceX, seed = world.seed, art = biomeArt(world.biome);
+  const families = art ? biomeFamilies(art) : FOREST_FAMILIES;
+  const place = (id: string, x: number, y: number, layer: ForestObject["layer"], dressing = false): ForestObject => {
+    const [width, height] = spriteSize(id, families);
     return { id, x: x * 24 + 12 - width / 2, y: -y * 24 + 22 - height, width, height, layer, dressing };
   };
   // Roots outside the board fill the viewport's spare columns as before.
   for (let y = OUTSIDE_SIZE + 3; y >= -2; y--) for (let x = center - 13; x <= center + 13; x++) {
     if ((x + y) % 2 || world.tile(x, y).kind !== "wall" || tileRandom(x + 170, y - 93, seed) > .68) continue;
-    const id = FOREST_CANOPIES[Math.floor(tileRandom(x - 223, y + 49, seed) * FOREST_CANOPIES.length)];
+    const landmark = families.landmark && tileRandom(x + 311, y - 17, seed) < LANDMARK_ODDS ? families.landmark : undefined;
+    const id = landmark ?? families.canopies[Math.floor(tileRandom(x - 223, y + 49, seed) * families.canopies.length)]!;
     const p = place(id, x, y, "canopy");
     if (forestObjectClear(world, p) && !canopies.some(other => overlaps(p, other))) canopies.push(p);
   }
@@ -59,8 +79,8 @@ export function planForest(world: OutsideWorld): ForestObject[] {
     const wall = world.tile(x, y).kind === "wall", roll = tileRandom(x - 79, y + 197, seed);
     if (!wall && roll > .14) continue;
     if (wall && canopies.some(p => Math.abs(p.x + p.width / 2 - (x * 24 + 12)) < 18 && Math.abs(p.y + p.height - (-y * 24 + 22)) < 18)) continue;
-    const family = !wall ? floorPlants : tileRandom(x, y, seed) > .2 ? smallTrees : smallRocks;
-    const id = family[Math.floor(tileRandom(x + 41, y - 133, seed) * family.length)];
+    const family = !wall ? families.floorPlants : tileRandom(x, y, seed) > .2 ? families.smallTrees : families.smallRocks;
+    const id = family[Math.floor(tileRandom(x + 41, y - 133, seed) * family.length)]!;
     const p = place(id, x, y, "understory", !wall);
     if (forestObjectClear(world, p)) understory.push(p);
   }
@@ -72,7 +92,7 @@ export class ForestFoliage {
   private key = "";
   private plan: ForestObject[] = [];
   draw(c: CanvasRenderingContext2D, view: BoardView, world: OutsideWorld, decoration: boolean) {
-    const key = [world.seed, world.mode, world.width, world.entranceX, world.blacksmith, world.hall, world.prevRoad, world.nextRoad, world.mausoleum].join(":");
+    const key = [world.seed, world.mode, world.width, world.entranceX, world.blacksmith, world.hall, world.prevRoad, world.nextRoad, world.mausoleum, world.biome].join(":");
     if (key !== this.key) { this.key = key; this.plan = planForest(world); }
     c.save();
     c.translate(-view.left * view.s, (view.n - 1 + view.bottom) * view.s);
@@ -81,7 +101,7 @@ export class ForestFoliage {
       if (p.dressing && !decoration) continue;
       const left = view.left * 24, top = -(view.bottom + view.n - 1) * 24;
       if (p.x + p.width < left || p.x > left + view.n * 24 || p.y + p.height < top || p.y > top + view.n * 24) continue;
-      drawForestSprite(c, p.id, p.x, p.y);
+      drawKit(c, p.id, p.x, p.y, p.width, p.height);
     }
     c.restore();
   }

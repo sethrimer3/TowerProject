@@ -84,5 +84,6 @@ Each Tower's biome is set in `TOWER_BIOMES` (`src/biomes.ts`), mildest to most e
 ### Biomes for Towers III to IX
 
 - [x] Give each Tower a biome, mildest to most extreme, in one table (`TOWER_BIOMES` in `src/biomes.ts`): moving a biome to another Tower is changing its number there.
-- [ ] Build each biome's outside as Codex's art lands (Part 1), following the Sunken Sands (`DesertWorld`, `docs/agents/desert.md`): its layout, ground and props, and `outsideArt` in `src/biomes.ts` pointing at it.
+- [x] Build each biome's outside as Codex's art lands (Part 1), following the Sunken Sands (`DesertWorld`, `docs/agents/desert.md`): its layout, ground and props, and `outsideArt` in `src/biomes.ts` pointing at it.
+  Done over the forest clearing's layout: each biome's ground, tall prop, landmark and small prop replace the forest's (`BIOME_ART` in `src/sprites/biome-art.ts`).
   Biome themes apply outdoors only. The themes are set and the layouts are still open.

@@ -819,7 +819,10 @@ export class Game {
     const { tier } = this.slice, all = seesAll(this.save);
     if (this.atLake) return new LakeWorld(seed);
     const World = this.mode === "tower" && outsideArt(towerBiome(tier)) === "desert" ? DesertWorld : OutsideWorld;
-    return new World(seed, this.mode, this.save.equipment.unlocked || all, goalUnlocked(this.save, "tournament") || all, this.mode === "tower" || tier > 1, tier < tiersReachable(this.save, this.mode), catacombsOpen(this.save));
+    const world = new World(seed, this.mode, this.save.equipment.unlocked || all, goalUnlocked(this.save, "tournament") || all, this.mode === "tower" || tier > 1, tier < tiersReachable(this.save, this.mode), catacombsOpen(this.save));
+    // A Tower's clearing stands in its biome, drawn in that biome's art; the Delve's is the forest.
+    if (this.mode === "tower") world.biome = towerBiome(tier);
+    return world;
   }
   /** Map edits saved under an older layout can't be applied to the new one:
    * they are dropped, and progress, stats and inventory are kept. */
