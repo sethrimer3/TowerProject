@@ -44,7 +44,8 @@ export function statusOutlineColor(kind: StatusKind, pulse: number): [number, nu
  * the icon itself, at the same spot. */
 export function drawStatusOutline(c: CanvasRenderingContext2D, id: string, kind: StatusKind, now: number, animate: boolean, spot: OutlineSpot = {}) {
   const color = statusOutlineColor(kind, statusPulse(now, animate));
-  return drawPixelOutline(c, id, [color, color, color], spot);
+  // A 0.5-pixel icon's outline is half a pixel wide, fitted to its finer art.
+  return drawPixelOutline(c, id, [color, color, color], { density: isHalfPixelIcon(id) ? 2 : 1, ...spot });
 }
 
 /** Each status effect's board icon (the sprite id of its 1-pixel set). */
@@ -75,3 +76,9 @@ export function useHalfPixelStatusIcons(on: boolean) {
 }
 /** The sprite to draw for status icon `id`, from the set chosen. */
 export const statusIcon = (id: string) => (halfPixels ? HALF_PIXEL_STATUS_ICONS[id] ?? id : id);
+
+/** Whether `id` is one of the 0.5-pixel set's icons. */
+export const isHalfPixelIcon = (id: string) => Object.values(HALF_PIXEL_STATUS_ICONS).includes(id);
+/** The sprite for status icon `id` in the set chosen by `half`, whatever the
+ * board's setting (the lab's own switch). */
+export const statusIconIn = (id: string, half: boolean) => (half ? HALF_PIXEL_STATUS_ICONS[id] ?? id : id);

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { decodePng } from "../tools/ui-atlas-png.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STATUS_COLORS, STATUS_PULSE_MS, STATUS_ICONS, statusIcon, statusOutlineColor, statusPulse, useHalfPixelStatusIcons } from "../src/sprites/status-outline.ts";
+import { HALF_PIXEL_STATUS_ICONS, STATUS_COLORS, STATUS_PULSE_MS, STATUS_ICONS, isHalfPixelIcon, statusIcon, statusIconIn, statusOutlineColor, statusPulse, useHalfPixelStatusIcons } from "../src/sprites/status-outline.ts";
 import { pixelOutline } from "../src/sprites/pixel-outline.ts";
 
 test("status outlines breathe together from a light tint to near black and back", () => {
@@ -76,4 +76,16 @@ test("the lab trap has its own pair and keeps the live snare on the tethered boo
   } finally {
     useHalfPixelStatusIcons(false);
   }
+});
+
+test("the lab's own switch picks either set, and only the 0.5-pixel icons get the half-pixel rim", () => {
+  useHalfPixelStatusIcons(false);
+  for (const [full, half] of Object.entries(HALF_PIXEL_STATUS_ICONS)) {
+    assert.equal(statusIconIn(full, false), full);
+    assert.equal(statusIconIn(full, true), half);
+    assert.ok(isHalfPixelIcon(half), `${half} is drawn with a half-pixel outline`);
+    assert.ok(!isHalfPixelIcon(full), `${full} keeps its one-pixel outline`);
+  }
+  // The lab's switch never changes the board's set.
+  assert.equal(statusIcon("familiar-burn"), "familiar-burn");
 });

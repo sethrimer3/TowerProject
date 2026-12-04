@@ -231,7 +231,7 @@ It draws a few dozen cells a frame, so a long grid never stalls the page, and bu
 `tests/enemy-lab.test.ts` checks the roster grid covers every roster sprite and the bodies are bundled.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
-It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
+It repaints about 15 times a second, holds still under Reduce motion or the system preference, and has its own 1-pixel / 0.5-pixel switch (`#status-lab-full`, `#status-lab-half`, `statusIconIn`), starting from the Dev setting `statusHalfPixels` and kept until reload without changing the board's set.
 The Snared row also previews a jaw-trap variant in both sizes.
 
 Codex Art shows the attribute marks, optional enemy bodies, stamped ingots, Forge icons and outdoor biome assets on the native pixel grid. The Venomous, Ensnaring and Assassin variants appear in pairs beside the separate Assassin prototype.

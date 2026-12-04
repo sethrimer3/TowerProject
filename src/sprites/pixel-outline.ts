@@ -46,17 +46,19 @@ onSpritesLoaded(() => cache.clear());
 
 /** Where an outlined sprite lands, in world pixels (24 a tile), and which
  * 24-pixel-wide frame of a horizontal sheet it shows. */
-export type OutlineSpot = { x?: number; y?: number; w?: number; h?: number; frame?: number };
+/** `density`: art pixels to a world pixel (2 for 0.5-pixel art), so the rim
+ * is one art pixel wide, hugging finer art as closely as it is drawn. */
+export type OutlineSpot = { x?: number; y?: number; w?: number; h?: number; frame?: number; density?: number };
 
 /** Only world painters call this: interface icons keep their native art.
  * The sprite is rasterized at the size it is drawn, so the rim is one world
  * pixel wide whatever the art's own size.
  * A missing image emits no outline; image arrival invalidates warm masks. */
-export function drawPixelOutline(c: CanvasRenderingContext2D, id: string, kind: OutlineKind | OutlinePalette, { x = 0, y = 0, w = 24, h = 24, frame }: OutlineSpot = {}) {
+export function drawPixelOutline(c: CanvasRenderingContext2D, id: string, kind: OutlineKind | OutlinePalette, { x = 0, y = 0, w = 24, h = 24, frame, density = 1 }: OutlineSpot = {}) {
   if (typeof document === "undefined") return false;
   const source = kitImage(id);
   if (!source) return false;
-  const width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
+  const width = Math.max(1, Math.round(w * density)), height = Math.max(1, Math.round(h * density));
   const key = `${id}:${typeof kind === "string" ? kind : kind.join("/")}:${width}x${height}:${frame ?? ""}`;
   let outline = cache.get(key);
   if (!outline) {
@@ -78,6 +80,7 @@ export function drawPixelOutline(c: CanvasRenderingContext2D, id: string, kind: 
     if (cache.size >= 256) cache.clear();
     cache.set(key, outline);
   }
-  c.save(); c.imageSmoothingEnabled = false; c.drawImage(outline, x - 1, y - 1, w + 2, h + 2); c.restore();
+  const rim = 1 / density;
+  c.save(); c.imageSmoothingEnabled = false; c.drawImage(outline, x - rim, y - rim, w + 2 * rim, h + 2 * rim); c.restore();
   return true;
 }

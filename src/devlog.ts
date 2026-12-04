@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "The Status Effects lab can switch icon sets, and 0.5-pixel status icons wear finer half-pixel outlines." },
   { date: "2026-12-04", text: "Towers III through IX have new outdoor terrain, plants and landmarks." },
   { date: "2026-12-04", text: "The Sprites Lab has an Enemies tab: every enemy, plain and with each attribute, in every profile and rank." },
   { date: "2026-12-04", text: "Half of Assassin, Ensnaring and Venomous enemies now look the part: blades, spiders, briars, cobras and vipers." },
