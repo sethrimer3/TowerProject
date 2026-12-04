@@ -6131,6 +6131,23 @@ html:has(#settings.active .arcana-lab) .shell > nav,
 html:has(#settings.active .arcana-lab) #training-bar { display: none !important; }
 @media (max-width: 700px) { .arcana-comparison { grid-template-columns: 1fr; } }
 
+/* The Developer Sprites Lab's tabs (ui/sprites-lab.ts) over the lab shown. */
+.sprites-lab-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 16px; }
+.sprites-lab-tabs button { min-height: 44px; padding: 0 14px; }
+.sprites-lab-tabs button.active { border-color: #e1bb78; color: #e1bb78; }
+/* Every status effect's icon, large, breathing with its outline. */
+.status-lab { max-width: 650px; margin: 0 auto; }
+.status-lab .hint { line-height: 1.6; }
+.status-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.status-lab-cell { margin: 0; border: 2px solid #63717b; background: #0c1016; text-align: center; }
+.status-lab-cell canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.status-lab-cell figcaption { display: grid; gap: 4px; padding: 8px; color: #eee0b7; }
+.status-lab-cell figcaption span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: .8rem; color: #b8c2bb; }
+.status-lab-swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid #000; }
+.status-lab-cell small { color: #b8c2bb; }
+html:has(#settings.active .status-lab) .shell > nav,
+html:has(#settings.active .status-lab) #training-bar { display: none !important; }
+
 /* --- Card powers and ascending (ui/card-power-view.ts, ui/card-ascend-reveal.ts) --- */
 /* "Ready to ascend" or "MAX" after a card's level and XP. */
 .card-level-flag { color: #6fdc6f; font-weight: 700; white-space: nowrap; }

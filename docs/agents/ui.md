@@ -217,15 +217,25 @@ The early class in `index.html` prevents original CSS backgrounds from loading b
 A failed atlas uses the loading barrier and exposes an explicit switch back to original sprites.
 The packer, preserved-source contract and tests are documented in [Experimental UI atlas](../art/ui-atlas.md).
 
+## Developer Sprites Lab
+
+The Visual Settings section always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
+`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and three tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects and Status Effects, remembering the last tab shown until reload.
+Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
+Escape in any tab returns to Visual Settings.
+
+The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom, snared, and bleeding and frozen marked "No icon yet") eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
+It repaints about 15 times a second, holds still under Reduce motion or the system preference, and says which icon set the Dev setting `statusHalfPixels` shows.
+
 ## Tileset Lab
 
-The Visual Settings section always offers Tileset Lab, including to players without Dev Mode.
-`settings-page.ts` keeps its `tilesets` submenu transient; `ui/tileset-lab.ts` presents all nine Tower sets, including all ten Tower I palettes, all ten Delve palettes with blended stone and earth, and three experimental designs with stable IDs EXP-A, EXP-B and EXP-C.
+The Developer Sprites Lab's Tilesets tab: `ui/tileset-lab.ts` presents all nine Tower sets, including all ten Tower I palettes, all ten Delve palettes with blended stone and earth, and three experimental designs with stable IDs EXP-A, EXP-B and EXP-C.
 The initial slide is EXP-A, and previous/next buttons and Left/Right wrap through all 31 slides; Home/End jump to the endpoints and Escape or Back returns to Visual Settings.
 The hand and run-training controls hide only while this submenu is visible.
 `src/tileset-lab.ts` defines the catalog and one fixed 13×13 example room, hero, torches and props; it never constructs or mutates a Game, changes equipped themes or writes save state.
 The preview uses native Classic art independently of the equipped Game theme, with static poses and identical scene conditions on every slide.
 Copy example name copies its stable ID and name for feedback through Discord or text; there is no voting collection or tally.
+`node tests/tileset-lab.mjs` opens it through the Sprites Lab's Tilesets tab.
 
 ## Familiars tab
 
@@ -233,7 +243,7 @@ The Events screen's third tab is `ui/familiars-panel.ts`, with `ui/hatch-reveal.
 
 ## Arcana Effects Lab
 
-Visual Settings also offers Arcana Effects Lab to every player, without requiring Arcana unlocks or Dev Mode.
+The Developer Sprites Lab's Arcana Effects tab, open to every player, without requiring Arcana unlocks or Dev Mode.
 `src/arcana-lab.ts` lists nine base comparisons and eight research comparisons with stable `ARC-<exampleId>` names and a shared presentation clock.
 `ui/arcana-lab-scene.ts` caches one native room and its actors, calls the existing production painters for Before, and draws experimental After effects from `render/effects/arcana-pixel-preview.ts` at the same time and coordinates.
 The proposals use opaque shared-palette pixels on the 24-pixel tile grid; production renderers and gameplay rules do not select them.

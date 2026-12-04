@@ -1,4 +1,5 @@
 import { paintShockStatus, paintDilationGuard } from "../sprites/spell-art.ts";
+import { useHalfPixelStatusIcons } from "../sprites/status-outline.ts";
 import { boardFont } from "../sprites/font.ts";
 import { FISHERMAN, LakeWorld } from "../lakeside.ts";
 import { drawLakeGround, drawLakeObjects } from "./lakeside.ts";
@@ -1131,6 +1132,7 @@ export class Renderer {
   }
   private look(): BoardLook {
     const g = this.game, battery = g.save.settings.batterySaver;
+    useHalfPixelStatusIcons(g.save.settings.statusHalfPixels);
     return {
       mode: g.mode, tier: g.run.tier ?? 1, height: g.run.height, seed: g.run.seed, outside: !!g.run.outside, entranceX: MODES[g.mode].entranceX,
       roads: g.run.outside ? roadsOf(g.world) : undefined,

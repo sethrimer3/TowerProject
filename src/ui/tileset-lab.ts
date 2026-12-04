@@ -32,11 +32,10 @@ export function drawTilesetExample(canvas:HTMLCanvasElement,index:number):boolea
   return true;
 }
 
-/** Accessible, static presentation: settings-page navigation already pauses gameplay. */
+/** The Developer Sprites Lab's Tilesets tab, in `root` (ui/sprites-lab.ts):
+ * accessible, static presentation; settings-page navigation already pauses gameplay. */
 export function renderTilesetLab(root:HTMLElement,back:()=>void) {
-  root.innerHTML=`<button class="back" id="tileset-lab-back">${controlIcon("back")} Visual Settings</button>
-    <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Tileset Lab</h2></div>
-    <div class="tileset-lab"><div class="tileset-lab-heading" aria-live="polite" aria-atomic="true"><small id="tileset-kind"></small><h3 id="tileset-name"></h3><p id="tileset-description"></p></div>
+  root.innerHTML=`<div class="tileset-lab"><div class="tileset-lab-heading" aria-live="polite" aria-atomic="true"><small id="tileset-kind"></small><h3 id="tileset-name"></h3><p id="tileset-description"></p></div>
     <div class="tileset-stage"><canvas id="tileset-room" width="312" height="312" role="img"></canvas><p id="tileset-loading" hidden>Loading artwork…</p></div>
     <div class="tileset-navigation" role="group" aria-label="Tileset slides"><button id="tileset-prev" aria-label="Previous tileset">${controlIcon("back")}</button><span id="tileset-counter"></span><button id="tileset-next" aria-label="Next tileset">${controlIcon("forward")}</button></div>
     <button id="tileset-copy" class="wide">Copy example name</button>
@@ -61,7 +60,6 @@ export function renderTilesetLab(root:HTMLElement,back:()=>void) {
   find("tileset-prev").onclick=()=>show(selected-1);find("tileset-next").onclick=()=>show(selected+1);
   find("tileset-copy").onclick=e=>{const ex=TILESET_EXAMPLES[selected];copyText(e.currentTarget as HTMLButtonElement,`Tower Delve Tileset Lab — ${ex.id}: ${ex.name}`);};
   const close=()=>{cancelAnimationFrame(frame);root.onkeydown=null;back();};
-  find("tileset-lab-back").onclick=close;
   root.onkeydown=e=> {
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==="ArrowLeft"||e.key==="ArrowRight") {e.preventDefault();show(selected+(e.key==="ArrowLeft"?-1:1));}

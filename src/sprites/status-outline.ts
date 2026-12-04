@@ -49,3 +49,29 @@ export function drawStatusOutline(c: CanvasRenderingContext2D, id: string, kind:
   const color = statusOutlineColor(kind, statusPulse(now, animate));
   return drawPixelOutline(c, id, [color, color, color], spot);
 }
+
+/** Each status effect's board icon (the sprite id of its 1-pixel set), or
+ * none while it has no icon yet. */
+export const STATUS_ICONS: Record<StatusKind, string | undefined> = {
+  bleed: undefined,
+  burn: "familiar-burn",
+  poison: "combat-venom",
+  frost: undefined,
+  shock: "status-shock",
+  stun: "familiar-stun",
+  snare: "combat-snare",
+};
+
+/** The 0.5-pixel set: each 1-pixel icon's id beside its finer twin, drawn at
+ * the same size with pixels half as wide. Empty until that art is made
+ * (SethNextSteps.md); an icon without a twin keeps its 1-pixel art. */
+export const HALF_PIXEL_STATUS_ICONS: Readonly<Record<string, string>> = {};
+
+let halfPixels = false;
+/** Whether status icons draw from the 0.5-pixel set (the Dev setting
+ * `statusHalfPixels`, applied by the renderer each frame). */
+export function useHalfPixelStatusIcons(on: boolean) {
+  halfPixels = on;
+}
+/** The sprite to draw for status icon `id`, from the set chosen. */
+export const statusIcon = (id: string) => (halfPixels ? HALF_PIXEL_STATUS_ICONS[id] ?? id : id);

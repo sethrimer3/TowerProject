@@ -1,5 +1,5 @@
 import { drawKit, kitImage } from "./kit.ts";
-import { drawStatusOutline } from "./status-outline.ts";
+import { drawStatusOutline, statusIcon } from "./status-outline.ts";
 
 export const SPELL_FRAMES = 6;
 /** Presentation clocks never consume gameplay randomness or saved state. */
@@ -15,8 +15,9 @@ export function paintSpellFrame(c: CanvasRenderingContext2D, id: string, frame: 
  * icon's outline breathes in the shock's colour unless `breathe` is off
  * (reduced motion). */
 export function paintShockStatus(c: CanvasRenderingContext2D, now: number, animate: boolean, breathe = animate) {
-  drawStatusOutline(c, "status-shock", "shock", now, breathe, { w: 8, h: 8 });
-  drawKit(c, "status-shock", 0, 0, 8);
+  const shock = statusIcon("status-shock");
+  drawStatusOutline(c, shock, "shock", now, breathe, { w: 8, h: 8 });
+  drawKit(c, shock, 0, 0, 8);
   if (animate && now % 3000 < 600) paintSpellFrame(c, "ambient-ricochet-shock", spellFrame(now, true, 600));
 }
 /** Damage reduction feedback only while the researched field is protecting the hero. */

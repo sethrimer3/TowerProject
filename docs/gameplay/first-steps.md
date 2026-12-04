@@ -180,9 +180,14 @@ The Upgrades tab carries one too, once the first run that earns Inspiration is o
 **Experimental Atlas feature** in Visual settings loads sprites from two shared atlases and is on by default.
 It starts off, remembers your choice and reloads the game when changed; turn it off to return to individual sprites.
 
+### Developer Sprites Lab
+
+**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in three tabs: Tilesets, Arcana Effects and Status Effects.
+None of them change your run, your themes or your save.
+
 ### Preview experimental tilesets
 
-Open **Settings → Visual Settings → Tileset Lab** to compare three experimental designs with all nine current Tower tilesets, the additional Tower I palettes, and all ten Delve palettes.
+Open the Sprites Lab's **Tilesets** tab to compare three experimental designs with all nine current Tower tilesets, the additional Tower I palettes, and all ten Delve palettes.
 Every slide shows the same example room, hero and props; the preview never changes your run or equipped theme.
 Use the left/right buttons or arrow keys to move between slides, and Home/End to jump to the first/last.
 Copy example name gives you an ID such as **EXP-A: Iron Citadel** to share through Discord or text.
@@ -190,7 +195,7 @@ There are no in-game votes; Back or Escape returns to Visual Settings.
 
 ### Compare Arcana effects
 
-Open **Settings → Visual Settings → Arcana Effects Lab** to compare the current effects with pixel-art proposals for all nine Arcana, plus eight research effect examples.
+Open the Sprites Lab's **Arcana Effects** tab to compare the current effects with pixel-art proposals for all nine Arcana, plus eight research effect examples.
 Before and After show the same room and animation time, beside each other on desktop and stacked on phones.
 Use the arrows to browse, Pause to hold the animation, the timeline to inspect a frame, and Restart to replay from the beginning.
 Short impact flashes play at one-third speed on both sides to make them easier to compare.
@@ -204,6 +209,11 @@ Each keeps the current field or reused impact in Before and shows proposed statu
 Research previews use the same pause, replay, scrub and copy controls and never enable research or alter combat.
 
 Ricochet Shock and Time Dilation Damage Reduction also have comparison slides, bringing the lab to seventeen examples.
+
+### See every status effect
+
+The Sprites Lab's **Status Effects** tab shows each status effect's icon up close, with the coloured outline it wears on the board, breathing slowly light to dark.
+Bleeding and Frozen have their colours but no icons yet.
 Their new lightning and hourglass-shield feedback is used in Classic; the remaining proposals stay experimental.
 With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gems twinkle, and Phoenix Spark shows a small phoenix animation.
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.
