@@ -3,7 +3,7 @@ import { tally } from "../debug/counters.ts";
 import { LIGHTING_CONFIG, getTorchFlicker } from "./lighting.ts";
 import { insidePolygon, torchReaches } from "./floor-relief.ts";
 import { lightFalloff } from "./torch-light.ts";
-import { attributeBody, paintContents, paintHero } from "./tile-painters.ts";
+import { paintContents, paintHero } from "./tile-painters.ts";
 import { paintTorchHardware } from "./torch-fire.ts";
 import { spriteRevision } from "../sprites/kit.ts";
 import { contentsAt, forEachViewTile, tileOrigin, toTileSpace, type FrameContext } from "./render-frame.ts";
@@ -184,7 +184,7 @@ export class EntityLighting {
       const at = contentsAt(f, x, y);
       casters.push({
         x: at.x, y: at.y,
-        key: `${t.enemy ? attributeBody(t.enemy, { x, y, seed: f.look.seed }, legacyEnemies) ?? "" : ""}|${legacyEnemies}|${t.enemy?.profile}|${t.enemy?.aggro}|${t.enemy?.shielded}|${t.kind}|${t.color}|${t.tier}|${t.enemy?.name ?? ""}|${t.enemy?.tier}|${t.enemy?.strength}|${styledSprites ? `|kit|${t.enemy?.fast}|${t.enemy?.ranged}|${t.enemy?.flying}|${t.enemy?.armored}|${!!t.enemy?.assassin}|${!!t.enemy?.venomous}|${!!t.enemy?.ensnaring}` : ""}`,
+        key: `${legacyEnemies}|${t.enemy?.profile}|${t.enemy?.aggro}|${t.enemy?.shielded}|${t.kind}|${t.color}|${t.tier}|${t.enemy?.name ?? ""}|${t.enemy?.tier}|${t.enemy?.strength}|${styledSprites ? "|kit" : ""}|${t.enemy?.fast}|${t.enemy?.ranged}|${t.enemy?.flying}|${t.enemy?.armored}|${!!t.enemy?.assassin}|${!!t.enemy?.venomous}|${!!t.enemy?.ensnaring}`,
         draw: (c) => paintContents(c, t, { x, y, time: f.now, reduceMotion, styledSprites, squareDoors, legacyEnemies, outline: false, seed: f.look.seed }),
       });
     });

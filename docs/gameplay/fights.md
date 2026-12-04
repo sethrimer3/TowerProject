@@ -2,15 +2,16 @@
 
 ## Enemy appearances
 
-The default bestiary has 126 dungeon creatures: six strengths, seven appearances (ordinary, Fast, Ranged, Shielded, Flying, Armored and Aggroed), and three stat profiles.
+The default bestiary has 180 dungeon creatures across six strengths, ten appearances and three stat profiles.
 Attack-heavy enemies emphasize fangs, claws and weapons; balanced enemies are dungeon dwellers such as oozes and ratfolk; defense-heavy enemies have shells, stone bodies and heavy armor.
 Higher strengths grow larger and more ornate.
 Creatures face down the screen in the same view from above and in front as the downward-facing hero.
-An enemy with several traits keeps all of them; its body follows Aggroed, Flying, Shielded, Armored, Ranged, then Fast, and the board still shows its other trait effects and marks.
+An enemy with several traits keeps all of them.
+Its species follows this priority order from highest to lowest: Aggroed, Flying, Shielded, Armored, Ranged, Fast, Assassin, Ensnaring, Venomous and ordinary.
 Every trait's mark sits in one row along the bottom of the enemy's tile, in alphabetical order from the left: Armored, Assassin, Ensnaring, Fast, Flying, Ranged, Venomous.
 A monster with many traits overlaps its marks a little so they all fit.
-About half of the Assassins, Ensnaring and Venomous monsters look the part: a Veilblade or Shadeblade, a web spider or lashing briar, a hooded cobra or striped viper.
-A monster's look is fixed by where it stands, so it keeps it all run; a Flying one keeps its wings, and Legacy Enemies keeps every old look.
+Assassins appear as Veilblades, Shadeblades or Buckler Duelists, depending on their stat profile.
+Ensnaring enemies are Web Spiders, Net Trappers or Briars, and Venomous enemies are Cobras, Bog Toads or Vipers.
 Aggroed is the pursuit state a Flying enemy enters after being wounded, rather than an extra spawn roll.
 Settings → Legacy Enemies restores the previous names and Classic sprites.
 Switching rosters changes neither fights nor rewards and works on an existing run.

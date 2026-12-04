@@ -5254,6 +5254,276 @@
       "file": "combat-assassin-body-shadeblade.png",
       "width": 24,
       "height": 24
+    },
+    "delve-enemy-attackHeavy-weak-assassin": {
+      "file": "delve-enemy-attackHeavy-weak-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-normal-assassin": {
+      "file": "delve-enemy-attackHeavy-normal-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-strong-assassin": {
+      "file": "delve-enemy-attackHeavy-strong-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-elite-assassin": {
+      "file": "delve-enemy-attackHeavy-elite-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-boss-assassin": {
+      "file": "delve-enemy-attackHeavy-boss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-greaterBoss-assassin": {
+      "file": "delve-enemy-attackHeavy-greaterBoss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-weak-assassin": {
+      "file": "delve-enemy-balanced-weak-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-normal-assassin": {
+      "file": "delve-enemy-balanced-normal-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-strong-assassin": {
+      "file": "delve-enemy-balanced-strong-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-elite-assassin": {
+      "file": "delve-enemy-balanced-elite-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-boss-assassin": {
+      "file": "delve-enemy-balanced-boss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-greaterBoss-assassin": {
+      "file": "delve-enemy-balanced-greaterBoss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-weak-assassin": {
+      "file": "delve-enemy-defenseHeavy-weak-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-normal-assassin": {
+      "file": "delve-enemy-defenseHeavy-normal-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-strong-assassin": {
+      "file": "delve-enemy-defenseHeavy-strong-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-elite-assassin": {
+      "file": "delve-enemy-defenseHeavy-elite-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-boss-assassin": {
+      "file": "delve-enemy-defenseHeavy-boss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-greaterBoss-assassin": {
+      "file": "delve-enemy-defenseHeavy-greaterBoss-assassin.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-weak-ensnaring": {
+      "file": "delve-enemy-attackHeavy-weak-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-normal-ensnaring": {
+      "file": "delve-enemy-attackHeavy-normal-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-strong-ensnaring": {
+      "file": "delve-enemy-attackHeavy-strong-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-elite-ensnaring": {
+      "file": "delve-enemy-attackHeavy-elite-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-boss-ensnaring": {
+      "file": "delve-enemy-attackHeavy-boss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-greaterBoss-ensnaring": {
+      "file": "delve-enemy-attackHeavy-greaterBoss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-weak-ensnaring": {
+      "file": "delve-enemy-balanced-weak-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-normal-ensnaring": {
+      "file": "delve-enemy-balanced-normal-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-strong-ensnaring": {
+      "file": "delve-enemy-balanced-strong-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-elite-ensnaring": {
+      "file": "delve-enemy-balanced-elite-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-boss-ensnaring": {
+      "file": "delve-enemy-balanced-boss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-greaterBoss-ensnaring": {
+      "file": "delve-enemy-balanced-greaterBoss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-weak-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-weak-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-normal-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-normal-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-strong-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-strong-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-elite-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-elite-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-boss-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-boss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-greaterBoss-ensnaring": {
+      "file": "delve-enemy-defenseHeavy-greaterBoss-ensnaring.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-weak-venomous": {
+      "file": "delve-enemy-attackHeavy-weak-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-normal-venomous": {
+      "file": "delve-enemy-attackHeavy-normal-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-strong-venomous": {
+      "file": "delve-enemy-attackHeavy-strong-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-elite-venomous": {
+      "file": "delve-enemy-attackHeavy-elite-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-boss-venomous": {
+      "file": "delve-enemy-attackHeavy-boss-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-attackHeavy-greaterBoss-venomous": {
+      "file": "delve-enemy-attackHeavy-greaterBoss-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-weak-venomous": {
+      "file": "delve-enemy-balanced-weak-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-normal-venomous": {
+      "file": "delve-enemy-balanced-normal-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-strong-venomous": {
+      "file": "delve-enemy-balanced-strong-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-elite-venomous": {
+      "file": "delve-enemy-balanced-elite-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-boss-venomous": {
+      "file": "delve-enemy-balanced-boss-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-balanced-greaterBoss-venomous": {
+      "file": "delve-enemy-balanced-greaterBoss-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-weak-venomous": {
+      "file": "delve-enemy-defenseHeavy-weak-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-normal-venomous": {
+      "file": "delve-enemy-defenseHeavy-normal-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-strong-venomous": {
+      "file": "delve-enemy-defenseHeavy-strong-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-elite-venomous": {
+      "file": "delve-enemy-defenseHeavy-elite-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-boss-venomous": {
+      "file": "delve-enemy-defenseHeavy-boss-venomous.png",
+      "width": 24,
+      "height": 24
+    },
+    "delve-enemy-defenseHeavy-greaterBoss-venomous": {
+      "file": "delve-enemy-defenseHeavy-greaterBoss-venomous.png",
+      "width": 24,
+      "height": 24
     }
   }
 }

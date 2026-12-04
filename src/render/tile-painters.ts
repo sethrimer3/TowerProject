@@ -1,7 +1,6 @@
 import type { ThemedBoard } from "./boards/themed-board.ts";
 import type { Enemy, EnemyStrength, Mode, Tile, Torch } from "../entities.ts";
 import type { BiomeId } from "../biomes.ts";
-import { tileRandom } from "../random.ts";
 import { potionShade } from "../entities.ts";
 import { drawForestTile, type Roads } from "../outside.ts";
 import { doorRule, drainsHp } from "../doors.ts";
@@ -158,7 +157,7 @@ export function gild(c: CanvasRenderingContext2D, look: GoldenLook) {
 
 /** Classic contents always use the decoded PNG kit; themes paint their own contents. */
 export function paintContents(c: CanvasRenderingContext2D, t: Tile, art: TileArt) {
-  if (t.kind === "enemy") { paintEnemy(c, t, art.legacyEnemies, { x: art.x, y: art.y, seed: art.seed ?? 0 }); return; }
+  if (t.kind === "enemy") { paintEnemy(c, t, art.legacyEnemies); return; }
   if (art.squareDoors && t.kind === "door") { drawSquareDoor(c, t, art.outline !== false); return; }
   paintKitContents(c, t, art.outline !== false);
   if (art.spriteAnimations && !art.reduceMotion && !art.lifted) drawPickupAnimation(c, t, art.x, art.y, art.time, art.seed);
@@ -218,37 +217,8 @@ const bakedEnemies = new Map<string, HTMLCanvasElement>();
 // A body may arrive before its small marks. Re-bake when either loads.
 onSpritesLoaded(() => bakedEnemies.clear());
 
-/** The two bodies each attribute's enemies may wear (Codex's art), one of
- * which half of them wear: the roster's body still shows on the rest. */
-export const ATTRIBUTE_BODIES = {
-  assassin: ["combat-assassin-body-veilblade", "combat-assassin-body-shadeblade"],
-  ensnaring: ["combat-ensnaring-body-spider", "combat-ensnaring-body-briar"],
-  venomous: ["combat-venomous-body-cobra", "combat-venomous-body-viper"],
-} as const;
-/** The share of attributed enemies that wear an attribute's body. */
-export const ATTRIBUTE_BODY_SHARE = 0.5;
-const BODY_SALT = 0xb0d1e5;
-/** Where an enemy is drawn: its tile and the run seed. */
-export type EnemySpot = { x: number; y: number; seed: number };
-
-/** The attribute body enemy `e` at `spot` wears, or none: presentation only,
- * a fixed roll on the tile it stood on as the board made it (`home`, else
- * where it stands), so it keeps its look as it moves and on every visit.
- * With several attributes the first alphabetically (`ATTRIBUTE_BODIES`'
- * order) decides; a Flying enemy keeps its winged body, and the Legacy
- * Enemies setting keeps every roster body. */
-export function attributeBody(e: Enemy, spot: EnemySpot | undefined, legacy = false): string | undefined {
-  if (!spot || legacy || e.flying) return undefined;
-  const kind = (Object.keys(ATTRIBUTE_BODIES) as (keyof typeof ATTRIBUTE_BODIES)[]).find((k) => !!e[k]);
-  if (!kind) return undefined;
-  const [x, y] = e.home ? e.home.split(",").map(Number) as [number, number] : [spot.x, spot.y];
-  const seed = (spot.seed ^ BODY_SALT) | 0;
-  if (tileRandom(x, y, seed) >= ATTRIBUTE_BODY_SHARE) return undefined;
-  return ATTRIBUTE_BODIES[kind][tileRandom(x + 97, y - 31, seed) < 0.5 ? 0 : 1];
-}
-
-export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false, spot?: EnemySpot) {
-  const e = t.enemy!, body = attributeBody(e, spot, legacy) ?? kitEnemy(e, legacy);
+export function paintEnemy(c: CanvasRenderingContext2D, t: Tile, legacy = false) {
+  const e = t.enemy!, body = kitEnemy(e, legacy);
   const key = `${body}|${e.profile}|${e.shielded}|${e.aggro}|${e.name}|${e.tier}|${e.strength}|${e.fast}|${e.ranged}|${e.flying}|${e.armored}|${!!e.assassin}|${!!e.venomous}|${!!e.ensnaring}`;
   let baked = bakedEnemies.get(key);
   if (!baked) bakedEnemies.set(key, (baked = bakeEnemy(e, body)));
@@ -266,8 +236,8 @@ onSpritesLoaded(() => enemyShadows.clear());
  * onto the ground under it. Drawn in its own pass before the contents and
  * after the room's darkness, so it darkens the lit floor rather than taking
  * the sprites' lighter share of the darkness. */
-export function paintEnemyShadow(c: CanvasRenderingContext2D, e: Enemy, legacy = false, spot?: EnemySpot) {
-  const body = attributeBody(e, spot, legacy) ?? kitEnemy(e, legacy), key = `${body}|${!!e.flying}`;
+export function paintEnemyShadow(c: CanvasRenderingContext2D, e: Enemy, legacy = false) {
+  const body = kitEnemy(e, legacy), key = `${body}|${!!e.flying}`;
   let shadow = enemyShadows.get(key);
   if (shadow === undefined) enemyShadows.set(key, (shadow = bakeShadow(e, body)));
   if (!shadow) return;

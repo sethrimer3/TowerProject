@@ -280,7 +280,12 @@ The HP the Archer's arrows have taken off an enemy that still stands; the enemy 
 _Avoid_: damage taken, injury
 
 **Enemy profile**:
-Which of an enemy's stats lead: attack-heavy (more ATK, less DEF), balanced, or defense-heavy (more DEF, less ATK). Any strength may wear any profile; bosses are balanced. In the Tower a profile also names the enemy: each zone's **roster** has one enemy per profile (Goblin, Thief, Iron Knight on the first zone's floors), each tower starting its rosters one zone further along.
+Which of an enemy's stats lead: attack-heavy (more ATK, less DEF), balanced, or defense-heavy (more DEF, less ATK). Any strength may wear any profile; bosses are balanced. Each Tower zone gives the three profiles their legacy identities, with each tower starting one zone further along.
+
+### Enemy species
+
+An enemy's displayed identity in the default bestiary, chosen by its profile and highest-priority trait.
+Its rank determines the version of the species' name and artwork.
 _Avoid_: enemy type, class, archetype
 
 **Enemy schedule**:

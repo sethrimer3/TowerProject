@@ -8,17 +8,21 @@ Retained sources and their authored catalog are in `assets/game-sprites/relic-so
 The Shop's three relics (`shop.*`) the VIP Points crown (`vip.png`, `VIP_SPRITE`) and the Ruby (`ruby.png`, `RUBY_SPRITE`, `rubyIcon`; a gain's `{ ruby: true }` art, `paintRuby` without the kit) are drawn pixel by pixel in the shared palette by `tools/prepare-shop-sprites.mjs`, which adds the relics to the review atlas and regenerates `sprites/relics.ts`; run it after `prepare-relic-sprites.mjs`, which leaves them out.
 `tests/relic-sprites.test.ts` checks full catalog coverage, fallbacks, unique pixels, palette, alpha, padding and lossless regions; `node tests/relic-sprites.mjs` checks collection and popup art for each rarity in both image-loading modes without changing ownership.
 
-`enemies/roster.ts` defines the default bestiary: 126 named creatures, six strengths × seven appearances (ordinary and six traits) × three stat profiles.
+`enemies/roster.ts` defines the default bestiary: 180 named creatures, six strengths × ten appearances (ordinary and nine traits) × three stat profiles.
 Every default creature faces screen-down in the same elevated front perspective as `hero-down.png`; the standalone bestiary preview embeds that player sprite as its camera reference.
 `enemies/legacy-roster.ts` retains the former Tower and Delve identities for save/generation compatibility and the Legacy Enemies setting.
-`rosterEntry` selects a presentation from the enemy's actual profile, strength and traits, with precedence Aggroed, Flying, Shielded, Armored, Ranged, Fast, ordinary; additional trait mechanics and marks remain active.
+`rosterEntry` selects a presentation from the enemy's actual profile, strength and traits, with precedence Aggroed, Flying, Shielded, Armored, Ranged, Fast, Assassin, Ensnaring, Venomous, ordinary.
+Additional trait mechanics and marks remain active.
 Trials retain their dedicated actors and sprites.
-`tools/prepare-enemy-sprites.mjs` exports the three retained source sheets to 126 individual palette-matched, binary-alpha 24 × 24 PNGs, with increasing footprints by strength, then packs a review atlas and labeled preview in `assets/legacy-sprites/enemy-roster/`.
-`npm run sprites:atlas` also packs the individual enemy PNGs into the runtime UI atlas and registers them for preloading.
+`python3 tools/prepare-attribute-enemies.py` authors the 54 Assassin, Ensnaring and Venomous roster PNGs in the sprite archive and their native source sheet at `assets/game-sprites/attribute-roster.png`.
+`node --experimental-transform-types tools/prepare-enemy-sprites.mjs` exports the first 126 PNGs from the three original source sheets and packs all 180 into the padded atlas and named preview in `assets/legacy-sprites/enemy-roster/`.
+Use `--pack-only` when the 24 × 24 PNGs already exist.
+Sprites share the palette, use binary alpha and have increasing footprints by strength.
+`npm run sprites:atlas` packs the roster images into the runtime atlases and registers them for preloading.
 Board content, smite, popups, sprite lighting and silhouette caches receive the saved roster preference; labels use that same preference without changing saved enemy identities or combat statistics.
 The cached enemy canvas is blitted with image smoothing disabled, preserving hard sprite pixels at fractional board scales and restoring the caller's canvas state afterwards.
 `tests/enemy-roster.test.ts` verifies the full roster, legacy names, saved preference, shared palette and lossless atlas regions.
-`node tests/enemy-roster.mjs` starts its own Vite server and checks persisted toggles, both image-loading modes and live board/cache switching, then saves bestiary and Settings screenshots under `test-results/enemy-roster/`.
+`node tests/enemy-roster.mjs` starts its own Vite server and checks the persisted Legacy Enemies setting and live board/cache switching, then saves bestiary and Settings screenshots under `test-results/enemy-roster/`.
 It also compares cached enemy draws with a nearest-neighbor pixel reference at 1×, 1.25× and 1.5× scales, for both rosters and inherited smoothing states.
 
 The additions art library lives in `assets/legacy-sprites/additions/`: 100 unassigned relic designs, Trial Points, twelve skill icons, five event pennants and ten Standard equipment icons.
@@ -82,9 +86,7 @@ The tool also exports the separate Assassin prototype.
 A Tower's clearing carries its biome (`OutsideWorld.biome`, set by `Game.forestWorld` from `TOWER_BIOMES`) over the forest's unchanged layout: `drawForestTile` samples the 96 px ground panel a tile at a time off the path (`drawBiomeGround`, repeating every four tiles), `planForest` plants the biome's tall prop where crowns go (its landmark in about one crown spot in eight), and its small prop for every shrub, rock and flower, the forest's animated grass stays out, and the cloud shadows read the same plan.
 The renderer waits for all of a biome's art (`biomeArtReady`) before swapping, so it never mixes half of each; the board frame takes `BIOME_ART`'s tint; `tests/biomes.test.ts` checks the layout is the forest's and only the biome's sprites are planted.
 The Developer Sprites Lab previews this artwork in Codex Art.
-`tools/prepare-attribute-enemies.py` exports two native 24 × 24 bodies each for Venomous, Ensnaring and Assassin enemies and assembles `assets/game-sprites/attribute-enemies.png`. Codex Art previews the six bodies.
-Half of the Assassin, Ensnaring and Venomous enemies wear one (`ATTRIBUTE_BODIES`, `attributeBody` in `render/tile-painters.ts`): a fixed roll (`ATTRIBUTE_BODY_SHARE`) on the tile the enemy was made on (`home`, else where it stands) with the run seed, then a second for which of the two; several attributes take the first alphabetically, a Flying enemy keeps its wings and Legacy Enemies keeps the roster.
-It is presentation only, never saved: `paintEnemy`, `paintEnemyShadow`, the lighting's silhouettes, Smite and a rising reward all pass the spot (`EnemySpot`), and the bake keys on the body; `tests/attribute-row.test.ts` covers the share, the precedence and the moved enemy.
+The six original attribute bodies remain as prototypes in Codex Art.
 `tests/status-outline.test.ts` covers the colours and the breath.
 Floors beside a wall draw a one-pixel near-black line along each side a wall stands on (`WALL_OUTLINE` in `sprites/dungeon.ts`), so walls wear the same orthogonal outline, and `Renderer.drawWallOutlines` draws it once a frame, after the hero (`LitBoard.wallOutlines`), so neither moss, flora nor any sprite covers it.
 The line is opaque, so that one pass over everything is all it needs; it comes from its own tile cache (`wallOutlineCache`), which shares the ground's key and so repaints only as the walls (or, under `archedDoorsInWalls`, the doors) change.

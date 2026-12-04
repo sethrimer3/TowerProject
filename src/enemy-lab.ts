@@ -2,7 +2,6 @@ import type { Enemy, EnemyProfile, EnemyStrength } from "./entities.ts";
 import { ROSTER_PROFILES, ROSTER_STRENGTHS } from "./enemies/roster.ts";
 import { TOWER_ZONE_ENEMIES, DELVE_ENEMY_NAMES } from "./enemies/legacy-roster.ts";
 import { enemyTier, enemyTitle } from "./enemies/scaling.ts";
-import { ATTRIBUTE_BODIES } from "./render/tile-painters.ts";
 
 /** The Enemies tab of the Developer Sprites Lab (ui/enemy-lab.ts): every
  * enemy as the board draws it, plain and with each attribute, at each rank.
@@ -31,18 +30,6 @@ export const ENEMY_LAB_RANKS: readonly { id: EnemyStrength; name: string }[] = R
 export const ENEMY_LAB_PROFILES: readonly { id: EnemyProfile; name: string }[] = ROSTER_PROFILES.map(id => ({
   id, name: { attackHeavy: "Attack-heavy", balanced: "Balanced", defenseHeavy: "Defense-heavy" }[id],
 }));
-
-/** The names the lab gives the bodies Codex drew for the newer attributes. */
-const BODY_NAMES: Record<string, string> = {
-  "combat-assassin-body-veilblade": "Veilblade", "combat-assassin-body-shadeblade": "Shadeblade",
-  "combat-ensnaring-body-spider": "Web Spider", "combat-ensnaring-body-briar": "Briar",
-  "combat-venomous-body-cobra": "Cobra", "combat-venomous-body-viper": "Viper",
-};
-/** Every attribute body half of those attributes' enemies wear on the board
- * (`ATTRIBUTE_BODIES` in render/tile-painters.ts), each with its attribute,
- * shown below the grid. */
-export const ATTRIBUTE_BODY_LAB: readonly { id: string; name: string; attribute: string }[] =
-  Object.entries(ATTRIBUTE_BODIES).flatMap(([attribute, ids]) => ids.map(id => ({ id, name: BODY_NAMES[id] ?? id, attribute })));
 
 /** Every legacy enemy name, Tower zones first, then the Delve's. */
 export const LEGACY_LAB_ENEMIES: readonly { name: string; profile: EnemyProfile }[] = [

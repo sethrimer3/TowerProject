@@ -225,15 +225,15 @@ Escape in any tab returns to Visual Settings.
 
 The Enemies tab (`ui/enemy-lab.ts`, its catalog in `src/enemy-lab.ts`) draws every enemy with the board's own `paintEnemy`, three times larger: a row per profile and rank for the roster (`enemyLabRows`), or per legacy name and rank, each plain and with every attribute (`ENEMY_LAB_ATTRIBUTES`), captioned by `enemyTitle`.
 Its Enemies, Profile and Rank pickers (`#enemy-lab-view`, `#enemy-lab-profile`, `#enemy-lab-rank`) are remembered until reload; the legacy view starts at Normal rank, since all its ranks make hundreds of cells.
-Below the grid, `ATTRIBUTE_BODY_LAB` shows Codex's Assassin, Ensnaring and Venomous bodies with their rank's rings and their attribute's mark; the grid itself shows the roster body, which the other half of those enemies wear on the board.
+The roster grid shows all 180 named appearances, including Assassin, Ensnaring and Venomous species.
 It draws a few dozen cells a frame, so a long grid never stalls the page, and builds plain `Enemy` values without touching a Game.
-`tests/enemy-lab.test.ts` checks the roster grid covers every roster sprite and the bodies are bundled.
+`tests/enemy-lab.test.ts` checks that the roster grid covers every roster sprite.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and has its own 1-pixel / 0.5-pixel switch (`#status-lab-full`, `#status-lab-half`, `statusIconIn`), starting from the Dev setting `statusHalfPixels` and kept until reload without changing the board's set.
 The Snared row also previews a jaw-trap variant in both sizes.
 
-Codex Art shows the attribute marks, optional enemy bodies, stamped ingots, Forge icons and outdoor biome assets on the native pixel grid. The Venomous, Ensnaring and Assassin variants appear in pairs beside the separate Assassin prototype.
+Codex Art shows the attribute marks, original enemy prototypes, stamped ingots, Forge icons and outdoor biome assets on the native pixel grid.
 
 ## Tileset Lab
 

@@ -1,9 +1,7 @@
 import type { EnemyProfile, EnemyStrength, Tile } from "../entities.ts";
-import { ATTRIBUTE_BODY_LAB, ENEMY_LAB_ATTRIBUTES, ENEMY_LAB_PROFILES, ENEMY_LAB_RANKS, enemyLabRows } from "../enemy-lab.ts";
-import { attributeRow, paintEnemy, paintRingedSprite } from "../render/tile-painters.ts";
-import { RANK_CHEVRONS } from "../render/rank-chevrons.ts";
-import { COMBAT_MARKS } from "../sprites/combat.ts";
-import { drawKit, kitEnemy, kitImage } from "../sprites/kit.ts";
+import { ENEMY_LAB_ATTRIBUTES, ENEMY_LAB_PROFILES, ENEMY_LAB_RANKS, enemyLabRows } from "../enemy-lab.ts";
+import { paintEnemy } from "../render/tile-painters.ts";
+import { kitEnemy, kitImage } from "../sprites/kit.ts";
 
 /** Screen pixels a world pixel takes in the Enemies tab. */
 const ZOOM = 3;
@@ -31,26 +29,16 @@ function prepare(canvas: HTMLCanvasElement) {
   return c;
 }
 
-/** One of the newer attributes' bodies, with its rank's rings and chevrons
- * and its attribute's mark, as an enemy wearing it would look. */
-function paintBody(c: CanvasRenderingContext2D, id: string, attribute: string, strength: EnemyStrength) {
-  paintRingedSprite(c, id, strength);
-  const chevrons = RANK_CHEVRONS[strength];
-  for (let i = 0; i < chevrons.count; i++) drawKit(c, chevrons.down ? COMBAT_MARKS.rankDown : COMBAT_MARKS.rankUp, 0, i * 4, 7, 6);
-  for (const mark of attributeRow({ [attribute]: true } as Parameters<typeof attributeRow>[0])) drawKit(c, mark.id, mark.x, mark.y, mark.w, mark.h);
-}
-
 const figure = (attrs: string, label: string, title: string) =>
   `<figure class="enemy-lab-cell"><canvas ${attrs} width="${CELL * ZOOM}" height="${CELL * ZOOM}" role="img" aria-label="${title}"></canvas>` +
   `<figcaption><b>${label}</b><span>${title}</span></figcaption></figure>`;
 
 /** The Enemies tab: every enemy as the board draws it, plain and with each
  * attribute, in each profile and at each rank, with the name the game gives
- * it; then the bodies drawn for the newer attributes. */
+ * it. */
 export function renderEnemyLab(root: HTMLElement, back: () => void) {
   const legacy = view === "legacy";
   const rows = enemyLabRows(view, profile, rank);
-  const bodyRank = rank === "all" ? "normal" : rank;
   root.innerHTML = `<div class="enemy-lab">
     <p class="hint">Every enemy as the board draws it: plain, then with each attribute, in each profile and rank. The name under each is what the game calls it.</p>
     <div class="enemy-lab-filters">
@@ -60,8 +48,6 @@ export function renderEnemyLab(root: HTMLElement, back: () => void) {
     </div>
     ${rows.map((row, r) => `<section class="enemy-lab-row"><h3>${row.heading}</h3><div class="enemy-lab-strip">${row.cells.map((cell, i) =>
       figure(`data-enemy-row="${r}" data-enemy-cell="${i}"`, ENEMY_LAB_ATTRIBUTES[i]!.name, cell.title)).join("")}</div></section>`).join("")}
-    <section class="enemy-lab-row"><h3>Attribute sprites · ${ENEMY_LAB_RANKS.find(r => r.id === bodyRank)!.name}</h3><div class="enemy-lab-strip">${ATTRIBUTE_BODY_LAB.map(body =>
-      figure(`data-enemy-body="${body.id}"`, body.name, ENEMY_LAB_ATTRIBUTES.find(a => a.id === body.attribute)!.name)).join("")}</div></section>
   </div>`;
 
   const jobs: { canvas: HTMLCanvasElement; ready: () => boolean; draw: (c: CanvasRenderingContext2D) => void }[] = [];
@@ -69,10 +55,6 @@ export function renderEnemyLab(root: HTMLElement, back: () => void) {
     const enemy = rows[Number(canvas.dataset.enemyRow)]!.cells[Number(canvas.dataset.enemyCell)]!.enemy;
     const tile: Tile = { kind: "enemy", enemy };
     jobs.push({ canvas, ready: () => !!kitImage(kitEnemy(enemy, legacy)), draw: c => paintEnemy(c, tile, legacy) });
-  }
-  for (const canvas of root.querySelectorAll<HTMLCanvasElement>("canvas[data-enemy-body]")) {
-    const body = ATTRIBUTE_BODY_LAB.find(b => b.id === canvas.dataset.enemyBody)!;
-    jobs.push({ canvas, ready: () => !!kitImage(body.id), draw: c => paintBody(c, body.id, body.attribute, bodyRank) });
   }
   // Draw a few cells a frame; a cell whose art hasn't loaded waits its turn again.
   let frame = 0, tries = 0;

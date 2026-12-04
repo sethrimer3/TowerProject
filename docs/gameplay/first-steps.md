@@ -216,8 +216,7 @@ Ricochet Shock and Time Dilation Damage Reduction also have comparison slides, b
 The Sprites Lab's **Enemies** tab shows every enemy as the board draws it, with the name the game gives it.
 Each enemy appears plain, then with each attribute: Armored, Assassin, Ensnaring, Fast, Flying, Ranged, Venomous, Shielded and Aggroed.
 Pick the Roster or the Legacy Enemies, and filter by profile (attack-heavy, balanced or defense-heavy) and rank (Weak to Greater Boss).
-Below the grid are the bodies drawn for the newer attributes: Veilblade, Shadeblade, Web Spider, Briar, Cobra and Viper.
-Half of Assassin, Ensnaring and Venomous enemies wear one of these on the board; the grid shows the look the other half keep.
+Assassin, Ensnaring and Venomous each have their own species in every profile and rank.
 
 ### See every status effect
 
@@ -228,8 +227,8 @@ With Classic artwork, Golden and Stellar Gems have distinct sprites, Stellar Gem
 Reduce motion freezes these effects; the Animations setting also controls the Phoenix, shock and protection motion.
 Epic through Ancestral equipment has distinct rarity borders, and the two Respec skills have separate icons.
 
-### Preview new sprites
+### See the original enemy concepts and biome art
 
-Open **Codex Art** to compare two native pixel-art variants each for Venomous, Ensnaring and Assassin enemies.
+Open **Codex Art** to compare the original Venomous, Ensnaring and Assassin prototypes.
 The tab also shows the original Assassin prototype, attribute marks and equipment art.
 Compare the new ground, plants, rocks and landmarks for Prairie, Savanna, Bamboo Forest, Rocky Ruins, Mountains, Swamp and Jungle in the same tab.
