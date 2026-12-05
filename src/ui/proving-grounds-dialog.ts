@@ -262,7 +262,7 @@ export class ProvingGroundsDialog {
     el("message").textContent=g.message;el("inspect").textContent="";
     el("height-label").textContent="TRIAL";el("height").textContent=String(trial.number);el("height-tier").textContent=`×${trial.multiplier(s.level).toFixed(1)}`;el("height-tier").hidden=false;
     for(const id of ["section-pick","enter-run","stuck-end-run","run-earned","best-reward","gold-bonus","gold-bonus-divider"])el(id).hidden=true;
-    el("end-run").textContent="Leave trial";(el("base-enemy") as HTMLButtonElement).disabled=true;el("base-enemy").title=trial.name;
+    el("end-run").textContent="Leave trial";(el("base-enemy") as HTMLButtonElement).disabled=true;el("base-enemy").dataset.tip=trial.name;
     (el("auto") as HTMLButtonElement).disabled=manual || s.status!=="active";
     if(manual){el("auto-state").textContent="MANUAL";el("auto").setAttribute("aria-label","Manual movement, cards disabled");}
     (el("speed-down") as HTMLButtonElement).disabled ||= manual;(el("speed-up") as HTMLButtonElement).disabled ||= manual;
@@ -277,21 +277,21 @@ export class ProvingGroundsDialog {
       dmgRun.textContent=`Damage this run: ${shortAmount(dmg,1000)}`;
       dptEl.textContent=`DPT: ${dpt>=1000?shortAmount(Math.floor(dpt),1000):dpt}`;
       iconEl.textContent=s.trialId==="umbral-warden"?"☾":s.trialId==="magic-tower"?"♜":s.trialId==="monolith"?"❖":s.trialId==="keymaster"?"⚿":"✦";
-      iconEl.title=trial.name;
+      iconEl.dataset.tip=trial.name;
     }
     const names=["N","NE","E","SE","S","SW","W","NW"],direction=beamHeadings(nextBeamAxis(s),beamCount(s.level)).map(i=>names[i]).join("/");
     const bv=s.bossVariant;
     const partsInfo=bv?.multiPart?` · Parts ${activeBossParts(bv).length}/${bv.parts.length}`:"";
     el("trial-vitals").textContent=s.room==="staging"?`Trial ${trial.number} · Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Staging room`:s.umbral?`Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Warden ${shortAmount(wholeHp(s.bossHp),1000)}/${shortAmount(whole(s.bossMaxHp),1000)} · DEF ${shortAmount(whole(s.umbral.def),1000)} · Ember ${s.umbral.ember} (ATK ×${emberFactor(s.umbral).toFixed(1)}) · ${s.umbral.glimmers.length?`Glimmers ${s.umbral.collected.length}/${s.umbral.collected.length+s.umbral.glimmers.length}`:"Ring bound"} · ${s.umbral.aim?`Laser on your ${s.umbral.aim.axis==="row"?"row":"column"} in ${bossDueIn(s,laserInterval(s.level))}`:`Laser aims in ${Math.max(0,bossDueIn(s,laserInterval(s.level))-LASER_WARNING)}`}`:bv?.variant==="magic-tower"?`Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Magic Tower ${shortAmount(wholeHp(s.bossHp),1000)}/${shortAmount(whole(s.bossMaxHp),1000)} · Regen +${effectiveBossRegen(bv)}/turn${partsInfo} · Minions ${bv.minions.length}`:bv?.variant==="monolith"?`Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Monolith ${shortAmount(wholeHp(s.bossHp),1000)}/${shortAmount(whole(s.bossMaxHp),1000)} · Turns ${s.steps}/${bv.turnLimit}${partsInfo} · Bolt in ${bossDueIn(s,MONOLITH_SHOT_INTERVAL)}`:s.keymaster?`Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Keymaster ${Math.ceil(s.bossHp)}/${Math.ceil(s.bossMaxHp)} · Golden keys ${s.keymaster.keys} · Doors ${s.keymaster.doors.length}/4 · Mimics ${s.keymaster.mimics.length} · ${s.elemental.incorporeal?`Incorporeal · Reforms in ${bossDueIn(s,KEYMASTER_REFORM_INTERVAL)}`:"Corporeal"}`:`Difficulty ${s.level} · ×${trial.multiplier(s.level).toFixed(1)} · Elemental ${Math.ceil(s.bossHp)}/${Math.ceil(s.bossMaxHp)} · ${s.elemental.incorporeal?"Incorporeal · invincible":"Corporeal"} · Beam ${direction} in ${bossDueIn(s,BEAM_INTERVAL)}`;
     const keyUse=el("trial-key-use") as HTMLButtonElement;keyUse.hidden=!s.keymaster || s.status!=="active";
-    if(s.keymaster){keyUse.textContent=s.keymaster.useKeys?"Mimics: use keys":"Mimics: save keys";keyUse.setAttribute("aria-pressed",String(s.keymaster.useKeys));keyUse.title="Use one golden key to defeat a mimic for free, or save keys for doors and fight mimics normally.";}
+    if(s.keymaster){keyUse.textContent=s.keymaster.useKeys?"Mimics: use keys":"Mimics: save keys";keyUse.setAttribute("aria-pressed",String(s.keymaster.useKeys));keyUse.dataset.tip="Use one golden key to defeat a mimic for free, or save keys for doors and fight mimics normally.";}
     const retry=el("trial-retry") as HTMLButtonElement;retry.hidden=s.status==="active";retry.disabled=s.status==="won" && next===null;retry.textContent=s.status==="won"?(next===null?"All difficulties cleared":"Next difficulty"):"Try again";
     (el("trial-wait") as HTMLButtonElement).hidden=s.mode==="cards" || s.status!=="active";
-    const utility=document.querySelector<HTMLButtonElement>('[data-run-group="utility"]');if(utility)utility.title="Utility training does not apply to this boss trial.";
+    const utility=document.querySelector<HTMLButtonElement>('[data-run-group="utility"]');if(utility)utility.dataset.tip="Utility training does not apply to this boss trial.";
     el("hand").classList.toggle("can-focus",!manual && s.status==="active");
     el("hand").querySelectorAll<HTMLElement>(".hand-card").forEach(card=> {
       const id=card.dataset.card as keyof typeof CARDS,slot=Number(card.dataset.handSlot);
-      card.setAttribute("aria-disabled",String(manual));card.title=`${CARDS[id].name}${manual?" (disabled in manual trials)":" (tap to switch target)"}`;
+      card.setAttribute("aria-disabled",String(manual));card.dataset.tip=`${CARDS[id].name}${manual?" (disabled in manual trials)":" (tap to switch target)"}`;
       if(manual)card.classList.remove("active","focused");
       else card.classList.toggle("focused",bv?.focusedCard===slot);
     });

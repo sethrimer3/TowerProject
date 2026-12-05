@@ -10,7 +10,6 @@ import type { DelveRun } from "../runs.ts";
 import type { EnemyStrength, Mode } from "../entities.ts";
 import type { Save } from "../save/shape.ts";
 import { goalUnlocked, type GoalUnlock } from "../goals.ts";
-import { arrowDamage, enemiesWithin } from "../enemies/ranged.ts";
 import { FOE_ATTACK, FOE_GOLD, isFoeCard, type FoeCard } from "./foe-cards.ts";
 
 /** What a card gives, on top of where it moves the hero, for as long as the
@@ -76,9 +75,9 @@ export const CARDS = {
   redSiphon: { name: "RK Siphon", text: "Trade ATK training levels for a red key. The first use takes 1 level and each use after takes 1 more (2, then 3…)." },
   torch: { name: "Torch", text: "Move toward the closest lit torch, putting it out." },
   woodenDoor: { name: "Wooden Door", text: "Move toward the closest Wooden Door you can open.", bonus: { door: { kind: "wood", percent: DOOR_CARD_DISCOUNT } } },
-  flyingEnemy: { name: "Flying Enemy", text: "Move toward the closest Flying enemy your shots can hurt, stopping once one is in Attack Range.", bonus: { shot: { attack: 5, speed: 5 }, ...FOE } },
+  ranger: { name: "Ranger", text: "Never moves you. A class card: its powers work while it is in hand." },
   archer: { name: "Archer", text: "Never moves you. While in hand, fire at the closest enemy in Attack Range.", bonus: { boss: { attack: 5 } } },
-  angelWings: { name: "Angel Wings", text: "Never moves you. While in hand, a strike that would fell you and that Revive doesn't save raises you at full HP instead. Limited use." },
+  healer: { name: "Healer", text: "Never moves you. A class card: its powers work while it is in hand." },
   gem: { name: "Gem", text: "Move toward the closest Gem lying on the floor. Gains XP from each Gem you collect; its upgrades count while it is in either hand." },
   scarab: { name: "Scarab", text: "Move toward the closest Golden Scarab lying on the floor. Gains XP from each scarab you claim; its upgrades count while it is in either hand." },
 } as const;
@@ -227,13 +226,21 @@ export const BASE_HAND: readonly CardId[] = ["stairs"];
  * holds. */
 const FIRST_CARDS: readonly CardId[] = ["stairs", "door", "key", "monster"];
 /** The cards a Goal adds to the deck once claimed (goals.ts). */
-export const GOAL_CARDS: Partial<Record<GoalUnlock, CardId>> = { archerCard: "archer", flyingEnemyCard: "flyingEnemy" };
+export const GOAL_CARDS: Partial<Record<GoalUnlock, CardId>> = { archerCard: "archer", rangerCard: "ranger" };
 /** Whether `hand` makes the hero an Archer: it holds ARCHER, so its arrows
  * fly and its Archer training rows can be raised in the run. */
 export const shootsWith = (hand: readonly CardId[]) => hand.includes("archer");
-/** Whether `hand` holds ANGEL WINGS, whose charge raises the hero once a
- * run (`Game.wingsReady`). */
-export const wingedWith = (hand: readonly CardId[]) => hand.includes("angelWings");
+/** Whether `hand` holds HEALER, whose Angel Wings power raises the hero
+ * (`Game.wingsReady`). */
+export const wingedWith = (hand: readonly CardId[]) => hand.includes("healer");
+/** The class cards (cards/class-taps.ts): passive cards that never move the
+ * hero, each with a Tap. */
+export const CLASS_CARDS: ReadonlySet<CardId> = new Set<CardId>(["archer", "healer", "ranger"]);
+/** The hero's class by the cards `hand` holds: the Archer before the Ranger
+ * before the Healer (the order they open), none without any. */
+export function classOf(hand: readonly CardId[]): "archer" | "ranger" | "healer" | undefined {
+  return (["archer", "ranger", "healer"] as const).find((id) => hand.includes(id));
+}
 /** The cards the player owns, in `CARDS` order: the base hand's, each card
  * whose upgrade is owned, and each card whose Goal is claimed (`goals`;
  * none without). A hand holds any of them, but always STAIRS. */
@@ -360,10 +367,6 @@ export type HandAt = Position & {
   gems?: ReadonlySet<string>;
   /** The tiles (`point`) Golden Scarabs lie on: SCARAB's targets. None when absent. */
   scarabs?: ReadonlySet<string>;
-  /** How far the Archer's arrows reach, in hundredths of a tile, and the
-   * board's wrap (its width in the Delve, else 0): FLYING ENEMY plans by
-   * them. Absent while the hero can't shoot, when that card can't act. */
-  shotReach?: { range: number; wrap: number };
 };
 
 /** What each key the door `tile` takes costs a card heading for it: Key
@@ -450,12 +453,10 @@ const WANTS: Record<CardId, (t: Tile, at: HandAt, rules: CardRules | undefined, 
   crate: (t) => t.kind === "crate",
   bossEnemy: fightable(["boss", "greaterBoss"]),
   nonBossEnemy: fightable(["weak", "normal", "strong", "elite"]),
-  // Planned apart (`flyerPlan`): it stops once a Flying enemy is in reach.
-  flyingEnemy: never,
-  // Never moves the hero: it only makes it an Archer while held.
+  // The class cards never move the hero: their powers work while held, and a press taps them.
+  ranger: never,
   archer: never,
-  // Never moves the hero: it only raises it, once a run, while held.
-  angelWings: never,
+  healer: never,
   // A Gem lying on the floor: not a tile of the board, but a mark over a plain one.
   gem: (_t, at, _rules, r) => !!at.gems?.has(point(r.x, r.y)),
   scarab: (_t, at, _rules, r) => !!at.scarabs?.has(point(r.x, r.y)),
@@ -499,7 +500,6 @@ export function planHand(at: HandAt, hand: readonly CardId[], mode: Mode, only?:
       return target ? { card, path: pathTo(target) } : null;
     }
     if (IN_PLACE.has(hand[card])) return at.canAct?.(hand[card]) ? { card, path: [] } : null;
-    if (hand[card] === "flyingEnemy") return flyerPlan(at, card, reached);
     const target = targetOf(at, hand[card], mode, rules?.charge ? chargeSearch(at, rules.charge, marked) : reached, reached, rules);
     if (target && rules?.deprioritize) {
       // Passed over and marked: the cards after it go round it too.
@@ -519,24 +519,6 @@ export function planHand(at: HandAt, hand: readonly CardId[], mode: Mode, only?:
     if (best && !at.links?.[card]) return best;
   }
   return best;
-}
-
-/** FLYING ENEMY's plan (card `card` of the hand): while a Flying enemy its
- * arrows can hurt is within the Archer's reach, a turn waiting where the
- * hero stands (no path); otherwise the way toward the closest such enemy
- * the hero can walk under (`reached`, the plain search), cut short at the
- * first tile from which one is within reach. Null while the hero can't
- * shoot (`shotReach` absent) or no such enemy is in reach of its walk. */
-function flyerPlan(at: HandAt, card: number, reached: Reached[]): CardPlan | null {
-  const reach = at.shotReach;
-  if (!reach) return null;
-  const p = at.run.player, hurts = (t: Tile) => !!t.flyer && arrowDamage(p, t.flyer) > 0;
-  const inReach = (x: number, y: number) => enemiesWithin(at.world, { x, y }, reach.range, reach.wrap).some((e) => e.tile.enemy.flying && hurts({ kind: "floor", flyer: e.tile.enemy }));
-  if (inReach(p.x, p.y)) return { card, path: [] };
-  const target = reached.find((r) => hurts(r.tile));
-  if (!target) return null;
-  const path = pathTo(target), stop = path.findIndex((s) => inReach(s.x, s.y));
-  return { card, path: stop < 0 ? path : path.slice(0, stop + 1) };
 }
 
 /** Target's path to (x, y): the shortest over crossable tiles, round the

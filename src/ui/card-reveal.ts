@@ -1,7 +1,8 @@
 import { CARDS, cardBonusLines, type CardId } from "../cards/cards.ts";
 import { cardArt } from "./dom.ts";
 import { cardLevelHtml, cardLevelLines, cardXpBarHtml } from "./card-level-marks.ts";
-import type { CardLevelSave } from "../cards/levels.ts";
+import { levelIn, type CardLevelSave } from "../cards/levels.ts";
+import { hasTap, tapHtml } from "../cards/class-taps.ts";
 
 /** What a card's reveal says over and under it: the line above its name,
  * the hint at the foot, and the card button's label. */
@@ -28,7 +29,7 @@ function cardLayer(id: CardId, text: string, classes: string, words: Words, extr
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", words.label);
-  layer.innerHTML = `<div class="card-reveal-stage">${rays}<button type="button" class="card-reveal-card" id="card-reveal-card" aria-label="${card.name}: ${words.hint.toLowerCase()}">${cardArt(id, card.name)}${levels ? cardXpBarHtml(levels, id) + cardLevelHtml(levels, id) : ""}</button></div><div class="card-reveal-text"><small>${words.kicker}</small><b>${card.name}</b>${levels ? cardLevelLines(levels, id) : ""}<p>${text}</p>${bonusHtml(id)}${extra}<span>${words.hint}</span></div>`;
+  layer.innerHTML = `<div class="card-reveal-stage">${rays}<button type="button" class="card-reveal-card" id="card-reveal-card" aria-label="${card.name}: ${words.hint.toLowerCase()}">${cardArt(id, card.name)}${levels ? cardXpBarHtml(levels, id) + cardLevelHtml(levels, id) : ""}</button></div><div class="card-reveal-text"><small>${words.kicker}</small><b>${card.name}</b>${levels ? cardLevelLines(levels, id) : ""}<p>${text}</p>${hasTap(id) ? `<p class="card-tap">${tapHtml(id, levels ? levelIn(levels, id).level : 0)}</p>` : ""}${bonusHtml(id)}${extra}<span>${words.hint}</span></div>`;
   (document.querySelector("#app") ?? document.body).append(layer);
   // A tap that opened the layer on its release still clicks after it, onto
   // the layer: only a press begun on the layer (or a key) closes it.

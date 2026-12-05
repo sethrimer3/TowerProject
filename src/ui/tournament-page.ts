@@ -87,7 +87,7 @@ export class TournamentPage {
       `<p class="tournament-schedule">The Delve opens every Wednesday and Saturday (GMT).</p>` +
       `<div class="tournament-league">${leagueTrophy(league)}<div><b>${LEAGUE_INFO[league].name} League</b><small>${caveLabel(league)} · enemies ×${tournamentStatFactor(league)}</small></div></div>` +
       `<p class="tournament-phase" id="tournament-phase">${this.phaseText()}</p>` +
-      `<div class="tournament-tickets" title="Tickets: each enters the Delve once">${ticketIcon()}<b>${game.save.tournament.tickets}</b><small>${game.save.tournament.tickets === 1 ? "TICKET" : "TICKETS"}</small></div>` +
+      `<div class="tournament-tickets" data-tip="Tickets: each enters the Delve once">${ticketIcon()}<b>${game.save.tournament.tickets}</b><small>${game.save.tournament.tickets === 1 ? "TICKET" : "TICKETS"}</small></div>` +
       this.action() +
       `<p class="tournament-message" id="tournament-message" aria-live="polite">${this.message}</p>` +
       this.standing() +

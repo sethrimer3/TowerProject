@@ -72,14 +72,14 @@ export function notesText(title: string, sections: NotesSection[]) {
 /** Two sheets, one over the other: the copy button's icon. */
 export const COPY_ICON = kitIcon("ui-copy", "", "copy-icon");
 /** The copy button, its id `id`. */
-export const copyButton = (id: string) => `<button id="${id}" class="copy-button" aria-label="Copy to clipboard" title="Copy to clipboard">${COPY_ICON}</button>`;
+export const copyButton = (id: string) => `<button id="${id}" class="copy-button" aria-label="Copy to clipboard" data-tip="Copy to clipboard">${COPY_ICON}</button>`;
 
 /** Puts `text` in the clipboard, and says so on `button` for a moment. */
 export function copyText(button: HTMLButtonElement, text: string) {
   const done = (ok: boolean) => {
     button.classList.toggle("copied", ok);
-    button.title = ok ? "Copied" : "Copy failed";
-    setTimeout(() => ((button.title = "Copy to clipboard"), button.classList.remove("copied")), 1500);
+    button.dataset.tip = ok ? "Copied" : "Copy failed";
+    setTimeout(() => ((button.dataset.tip = "Copy to clipboard"), button.classList.remove("copied")), 1500);
   };
   const write = navigator.clipboard?.writeText(text);
   if (write) write.then(() => done(true), () => done(fallbackCopy(text)));
@@ -157,7 +157,7 @@ export class RunNotesDialog {
   /** The dialog's frame: the X, the copy button, the heading, and the body the tables fill. */
   private frame() {
     const { game } = this.ctx;
-    this.dialog.innerHTML = `<button id="run-notes-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>${copyButton("run-notes-copy")}<small>NOTE TAKING</small><h2 id="run-notes-title"></h2><div class="notes-body"></div>`;
+    this.dialog.innerHTML = `<button id="run-notes-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>${copyButton("run-notes-copy")}<small>NOTE TAKING</small><h2 id="run-notes-title"></h2><div class="notes-body"></div>`;
     this.dialog.querySelector<HTMLButtonElement>("#run-notes-close")!.onclick = () => this.dialog.close();
     const copy = this.dialog.querySelector<HTMLButtonElement>("#run-notes-copy")!;
     copy.onclick = () => copyText(copy, notesText(this.dialog.querySelector("#run-notes-title")!.textContent ?? "", notesSections(game.save, game.mode, game.run, game.clock())));

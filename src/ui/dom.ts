@@ -158,7 +158,7 @@ const SKILL_CARDS: Partial<Record<UpgradeId, CardId>> = { cardDoorKey: "door", c
   cardYellowDoor: "yellowDoor", cardHeartDoor: "heartDoor", cardCrate: "crate",
   cardBossEnemy: "bossEnemy", cardNonBossEnemy: "nonBossEnemy", cardChest: "chest", blueSiphon: "blueSiphon", blueTrader: "blueTrader", keyToHp: "keyToHp", smeltBlue: "smeltBlue", redTrader: "redTrader", smeltRed: "smeltRed",
   cardRedKey: "redKey", redSiphon: "redSiphon", cardTorch: "torch", cardWoodenDoor: "woodenDoor", heartDoorResilience: "heartDoor",
-  angelWings: "angelWings" };
+  healer: "healer" };
 const SKILL_DETAIL_SPRITES: Partial<Record<UpgradeId, string>> = {
   phoenixSpark: "phoenix-spark", goldenScarab: "scarab", trainingRespec: "respec-training", arcanaRespec: "respec-arcana",
   autoTrain: "ui-auto-train-on", shroud: "ui-ward", critical: "goal-damage-prediction", critPrediction: "goal-damage-prediction", superCritical: "badge-star",

@@ -73,9 +73,9 @@ export class RunTrainingBar {
   constructor(game: Game | (() => Game), private changed: () => void, private available: (id: TrainingId) => boolean = () => true, private showArcanum: (held: HeldArcanum) => void = () => {}) {
     this.gameSource=typeof game==="function"?game:()=>game;
     const bar = el("training-bar");
-    bar.innerHTML = `<button type="button" data-run-tab="hand" aria-pressed="true"></button><button type="button" data-run-tab="manual" aria-pressed="false" aria-label="Manual" title="Your Manual hand: its cards act only when you tap them" hidden>${DECK_ICON}<span class="group-name">Manual</span></button>` + (Object.entries(TRAINING_GROUPS) as [Group, string][])
+    bar.innerHTML = `<button type="button" data-run-tab="hand" aria-pressed="true"></button><button type="button" data-run-tab="manual" aria-pressed="false" aria-label="Manual" data-tip="Your Manual hand: its cards act only when you tap them" hidden>${DECK_ICON}<span class="group-name">Manual</span></button>` + (Object.entries(TRAINING_GROUPS) as [Group, string][])
       .map(([group, name]) => `<button type="button" data-run-group="${group}" aria-pressed="false" aria-label="${name}">${GROUP_ICONS[group]}<span class="group-name">${name}</span></button>`)
-      .join("") + `<button type="button" data-run-tab="arcana" aria-pressed="false" aria-label="Arcana" title="Your Arcana: their cards switch them on and off for this run" hidden>${arcaniteIcon("arcanite-icon group-sprite")}<span class="group-name">Arcana</span></button><span class="run-buy-quantity"></span>`;
+      .join("") + `<button type="button" data-run-tab="arcana" aria-pressed="false" aria-label="Arcana" data-tip="Your Arcana: their cards switch them on and off for this run" hidden>${arcaniteIcon("arcanite-icon group-sprite")}<span class="group-name">Arcana</span></button><span class="run-buy-quantity"></span>`;
     bar.onclick = (e) => {
       const button = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-run-group], [data-run-tab]");
       if (button && !button.disabled) this.select((button.dataset.runGroup as Group | undefined) ?? (button.dataset.runTab === "manual" || button.dataset.runTab === "arcana" ? button.dataset.runTab : null));
@@ -219,7 +219,7 @@ export class RunTrainingBar {
       this.handTab = html;
       hand.innerHTML = html;
       hand.setAttribute("aria-label", auto ? "Auto" : "Hand");
-      hand.title = auto ? "Your Auto hand: its cards play by themselves" : "Your card hand";
+      hand.dataset.tip = auto ? "Your Auto hand: its cards play by themselves" : "Your card hand";
     }
     hand.classList.toggle("selected", !this.open);
     hand.setAttribute("aria-pressed", String(!this.open));
@@ -235,7 +235,7 @@ export class RunTrainingBar {
       // Utility stays hidden until one of its rows can be trained.
       b.hidden = !training || (group === "utility" && !open);
       b.disabled = !open;
-      b.title = open ? `${TRAINING_GROUPS[group]} training for this ${MODES[this.game.mode].words.run}, with Silver` : `No ${TRAINING_GROUPS[group]} training unlocked yet`;
+      b.dataset.tip = open ? `${TRAINING_GROUPS[group]} training for this ${MODES[this.game.mode].words.run}, with Silver` : `No ${TRAINING_GROUPS[group]} training unlocked yet`;
       b.classList.toggle("selected", group === this.open);
       b.setAttribute("aria-pressed", String(group === this.open));
       this.renderBadge(b, group);
@@ -261,7 +261,7 @@ export class RunTrainingBar {
       badge.innerHTML = on ? AUTO_ON : AUTO_OFF;
     }
     b.setAttribute("aria-label", `${TRAINING_GROUPS[group]}, Auto-Train ${on ? "on" : "off"}`);
-    if (owned && group === this.open) b.title = `Auto-Train ${on ? "buys" : "skips"} ${TRAINING_GROUPS[group]} each floor: tap again to turn it ${on ? "off" : "on"}`;
+    if (owned && group === this.open) b.dataset.tip = `Auto-Train ${on ? "buys" : "skips"} ${TRAINING_GROUPS[group]} each floor: tap again to turn it ${on ? "off" : "on"}`;
   }
 
   /** The Buy Quantity dropdown, built again only when its choices change. */
@@ -315,7 +315,7 @@ export class RunTrainingBar {
         const done = cooldown.turns - cooldown.left;
         bar.setAttribute("aria-valuemax", String(cooldown.turns));
         bar.setAttribute("aria-valuenow", String(done));
-        bar.title = `${cooldown.left} ${cooldown.left === 1 ? "turn" : "turns"} until it strikes`;
+        bar.dataset.tip = `${cooldown.left} ${cooldown.left === 1 ? "turn" : "turns"} until it strikes`;
         bar.querySelector("i")!.style.width = `${(100 * done) / cooldown.turns}%`;
         bar.querySelector("span")!.textContent = String(cooldown.left);
       }
@@ -329,7 +329,7 @@ export class RunTrainingBar {
     this.changed();
     const left = game.arcana.togglesLeft;
     button.closest(".arcana-card")!.querySelector(".arcana-toggles-left")?.remove();
-    button.insertAdjacentHTML("afterend", `<span class="arcana-toggles-left" title="Toggles left this run, of ${RUN_TOGGLES}">${left}</span>`);
+    button.insertAdjacentHTML("afterend", `<span class="arcana-toggles-left" data-tip="Toggles left this run, of ${RUN_TOGGLES}">${left}</span>`);
     const shown = button.nextElementSibling!;
     setTimeout(() => shown.remove(), TOGGLES_SHOWN_MS);
   }

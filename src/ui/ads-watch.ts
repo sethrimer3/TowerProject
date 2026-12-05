@@ -115,7 +115,7 @@ export class AdsWatch {
     const boxes = AD_PRIZES.map((p, i) => {
       const state = claimed(s, i) ? "claimed" : prizeWaiting(s, i) ? "ready" : "locked";
       const label = `${prizeName(p)}: ${state === "ready" ? "claim" : state === "claimed" ? "claimed" : `at ${(i + 1) * ADS_PER_PRIZE} ads`}`;
-      return `<button type="button" class="ads-prize ${state}" data-ad-prize="${i}" style="grid-column:${i + 2}" ${state === "ready" ? "" : "disabled"} aria-label="${label}" title="${label}">${prizeFace(p)}${state === "claimed" ? checkIcon("ads-prize-check") : ""}</button>`;
+      return `<button type="button" class="ads-prize ${state}" data-ad-prize="${i}" style="grid-column:${i + 2}" ${state === "ready" ? "" : "disabled"} aria-label="${label}" data-tip="${label}">${prizeFace(p)}${state === "claimed" ? checkIcon("ads-prize-check") : ""}</button>`;
     }).join("");
     const marks = AD_PRIZES.map((_, i) => `<small class="ads-mark${i < reached ? " reached" : ""}" style="grid-column:${i + 2}">${(i + 1) * ADS_PER_PRIZE}</small>`).join("");
     const width = PLAY_W + AD_PRIZES.length * COLUMN_W;

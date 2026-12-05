@@ -202,9 +202,19 @@ export type RunCore = {
    * the hero's max HP is 1 + this / 100 times what it would be without
    * them (`badgeFactor`); absent with none. */
   maxHpBoost?: number;
-  /** Whether Angel Wings has raised the hero this run, spending its
-   * charge; absent until it has. */
-  wingsSpent?: true;
+  /** The equivalent floor Angel Wings (HEALER's power) last raised the
+   * hero on, spending its charge until Heavenly Mercy's floors pass (for the
+   * rest of the run without it); absent until it has. */
+  wingsSpentAt?: number;
+  /** Angelic Guard's invincibility after Angel Wings: the turns it has
+   * left; absent while there is none. */
+  guard?: number;
+  /** HEALER's Luck Potion (its Tap): the turns it has left; absent while
+   * none is working. */
+  luck?: { left: number; of: number };
+  /** ARCHER's Charged Quiver (its Tap), loaded for the next arrow; absent
+   * while none is. */
+  quiver?: true;
   /** The Dash Combo going on (`Game.comboTurn`): the Combo the next fight
    * would have (`next`) and the turns since the last fight (`idle`); absent
    * with none. */

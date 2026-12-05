@@ -23,7 +23,7 @@ export function championBanner(save: Pick<Save, "entitlements" | "vip" | "champi
   const waiting = ticketsWaiting(save);
   return `<section class="champion-status"><div class="champion-banner">${starIcon()}<b>Champion Status</b>${starIcon()}</div>
     <p class="champion-thanks">Thanks for your support! Enjoy!</p>
-    <p class="champion-vip">${tierName(tier)} · <span title="VIP Points earned">${vipIcon()} <b>${points(save.vip)}</b></span></p>
+    <p class="champion-vip">${tierName(tier)} · <span data-tip="VIP Points earned">${vipIcon()} <b>${points(save.vip)}</b></span></p>
     <button id="champion-club" class="champion-club-button${waiting ? " notify" : ""}">${starIcon()} Champion's Club</button></section>`;
 }
 
@@ -58,7 +58,7 @@ function clubHtml(save: Pick<Save, "entitlements" | "vip" | "champion">) {
   const tickets = `<section class="club-tier${open ? " reached" : ""}"><h3>${open ? checkIcon() : ""}Tier ${TICKET_TIER}+ ${starIcon()}<small class="club-points">${vipIcon()} ${points(tierPoints(TICKET_TIER))}, then every ${points(LATER_TIER_POINTS)}</small></h3>
     <ul><li class="${open ? "reached" : ""}">${open ? checkIcon() : ""}<span>${onePieceIcon()} One Piece Ticket each tier: a free five-Star Unique, redeemed on the Equipment page. <b>${earned}</b> available, <b>${save.champion.ticketsClaimed}</b> claimed</span></li></ul>
     ${waiting ? `<button id="club-claim" class="club-claim">Claim ${onePieceIcon()} ${waiting > 1 ? `1 of ${waiting}` : "1"}</button>` : ""}</section>`;
-  return `<div class="champion-club"><button id="club-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
+  return `<div class="champion-club"><button id="club-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>
     <small>CHAMPION STATUS</small><h2>${starIcon()} Champion's Club ${starIcon()}</h2>
     <p class="club-now">${tierName(tier)} · ${vipIcon()} <b>${points(save.vip)}</b> VIP Points earned${` · ${points(toNext)} to Tier ${next}`}</p>
     <p class="hint">Each tier's bonus grows with every tier reached past it. They count even before the research, skill or card they add to is open.</p>

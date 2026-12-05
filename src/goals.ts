@@ -51,8 +51,8 @@ import { seesAll } from "./access.ts";
  * percent potion, Finds.bossPotion), and Tower II's Training Discount (floor
  * 80: the Archives' project that cuts a trainer's Gold) and Card Groups
  * (floor 90: the Deck links neighbouring cards of the hand into a group
- * whose cards share one priority, cards/cards.ts), and Tower V's Flying Enemy
- * Card (floor 10: the FLYING ENEMY card joins the deck, `GOAL_CARDS` in
+ * whose cards share one priority, cards/cards.ts), and Tower V's Ranger
+ * Card (floor 10: the RANGER class card joins the deck, `GOAL_CARDS` in
  * cards/cards.ts) and Super Critical Research (floor 200: the Archives'
  * two Super Critical projects, which need the skill too), and Tower IV's
  * Drop & Material Research (floor 70: the Archives' Common Drop Chance, a
@@ -74,7 +74,7 @@ export type GoalUnlock =
   | "shardAttack" | "shardDefense" | "parryPercent"
   | "shrines" | "firstBoonChoice" | "improveTradeoffs" | "autoPickBoons" | "boonOptions" | "banBoons" | "autoPickRanking"
   | "badgeSlots" | "noteTaking" | "archerCard" | "attackRange" | "attackSpeed" | "attackPerTile" | "chargedShot" | "multishot" | "rapidFire"
-  | "trainingDiscount" | "cardGroups" | "flyingEnemyCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
+  | "trainingDiscount" | "cardGroups" | "rangerCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
   | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch" | "snareResearch";
 export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   damagePrediction: "Damage Prediction", combatForecast: "Combat Forecast", attackLore: "Attack Lore", warp: "Warp", damageVisual: "Damage Visual",
@@ -85,7 +85,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   autoPickBoons: "Auto Pick Boons", boonOptions: "Boon Option Quantity", banBoons: "Ban Boons", autoPickRanking: "Auto Pick Ranking",
   badgeSlots: "Badge Slots", noteTaking: "Note Taking",
   archerCard: "Archer Card", attackRange: "Attack Range", attackSpeed: "Attack Speed", attackPerTile: "ATK / m", chargedShot: "Charged Shot", multishot: "Multishot", rapidFire: "Rapid Fire",
-  trainingDiscount: "Training Discount", cardGroups: "Card Groups", flyingEnemyCard: "Flying Enemy Card",
+  trainingDiscount: "Training Discount", cardGroups: "Card Groups", rangerCard: "Ranger Card",
   warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", aetherShield: "Unlock Aether Shield",
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
@@ -225,7 +225,7 @@ const TOWER_FOUR: Record<number, CheckpointSet> = {
 };
 /** Tower V's checkpoints. */
 const TOWER_FIVE: Record<number, CheckpointSet> = {
-  10: { reward: unlock("flyingEnemyCard"), premium: gold(500_000) },
+  10: { reward: unlock("rangerCard"), premium: gold(500_000) },
   20: { reward: gems(30), premium: gems(35) },
   30: { reward: unlock("parryPercent"), premium: gold(1_000_000) },
   40: { reward: unlock("banBoons"), premium: gems(40) },
@@ -485,12 +485,13 @@ export function unlockAt(what: GoalUnlock) {
 }
 /** The checkpoint floor whose reward unlocks `what`. */
 export const unlockFloor = (what: GoalUnlock) => unlockAt(what).floor;
-/** The hero's class, as the HUD names it under its portrait: an Archer
- * while the hand holds the ARCHER card (`archer`, `shootsWith` in
- * cards/cards.ts), else a Wayfarer, or a Pathfinder once Tower II is open.
- * Cosmetic. */
-export const heroClass = (save: Pick<Save, "tower">, archer: boolean) =>
-  archer ? "Archer" : save.tower.tiersOpen >= 2 ? "Pathfinder" : "Wayfarer";
+/** The hero's class, as the HUD names it under its portrait: the class
+ * card the hand holds (`cls`, `classOf` in cards/cards.ts: an Archer before
+ * a Ranger before a Healer), else a Wayfarer, or a Pathfinder once Tower II
+ * is open. Cosmetic. */
+export const heroClass = (save: Pick<Save, "tower">, cls: "archer" | "ranger" | "healer" | undefined) =>
+  cls ? CLASS_NAMES[cls] : save.tower.tiersOpen >= 2 ? "Pathfinder" : "Wayfarer";
+const CLASS_NAMES = { archer: "Archer", ranger: "Ranger", healer: "Healer" } as const;
 /** Whether Warp is owned. */
 export const warpUnlocked = (save: Save) => goalUnlocked(save, "warp");
 

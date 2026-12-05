@@ -16,7 +16,7 @@ import { play } from "../sound.ts";
 /** A countdown on the page: *2d 5h*, *7h 12m*, *12m*. */
 const countdown = (ms: number) => shortCountdown(ms).replace(/([dh])(?=\d)/g, "$1 ");
 const amount = (icon: string, n: number, title: string) =>
-  `<span class="mission-reward" title="${title}">${icon}<b>${currencyAmount(n)}</b></span>`;
+  `<span class="mission-reward" data-tip="${title}">${icon}<b>${currencyAmount(n)}</b></span>`;
 
 /** What a daily mission's claim paid, each currency by its icon and amount,
  * flown to its place in the currencies bar, which keeps its amount until it
@@ -95,7 +95,7 @@ export class MissionsPage {
     this.shown = this.state();
     const list = missions.list;
     el("missions").innerHTML =
-      `<button class="missions-close" id="missions-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
+      `<button class="missions-close" id="missions-close" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>` +
       `<div class="page-title"><h2>Missions</h2></div>` +
       this.weekly() +
       `<p class="missions-next" id="missions-next">${this.nextText()}</p>` +
@@ -126,7 +126,7 @@ export class MissionsPage {
       const state = claimed ? "claimed" : ready ? "ready" : "dim";
       const pays = [`${currencyAmount(r.gold)} Gold`, `${r.gems} Gems`, r.medals && `${r.medals} Medals`, r.arcanite && `${r.arcanite} Arcanite`, r.training && `${r.training} Training Point${r.training === 1 ? "" : "s"}`].filter(Boolean).join(", ");
       const label = `${w.missions} missions: ${pays}${claimed ? " (claimed)" : ready ? " (claim)" : ""}`;
-      return `<button class="weekly-box ${state}" data-weekly="${i}" style="--at:${(100 * w.missions) / WEEKLY_MAX}%" aria-label="${label}" title="${label}"${ready ? "" : " aria-disabled=\"true\""}>` +
+      return `<button class="weekly-box ${state}" data-weekly="${i}" style="--at:${(100 * w.missions) / WEEKLY_MAX}%" aria-label="${label}" data-tip="${label}"${ready ? "" : " aria-disabled=\"true\""}>` +
         `<span class="weekly-prize">${giftIcon()}${claimed ? checkIcon() : ""}</span><small>${w.missions}</small></button>`;
     }).join("");
     return `<section class="weekly" aria-label="Weekly rewards"><div class="weekly-head"><b>Weekly rewards</b><small id="weekly-reset">${this.resetText()}</small></div>` +
@@ -144,7 +144,7 @@ export class MissionsPage {
     const reroll = `Reroll for ${MISSION_REROLL_GEMS} Gems`;
     return `<li class="mission${complete ? " complete" : ""}"><div class="mission-body"><b class="mission-text">${def.text}</b><div class="mission-rewards">${rewards}</div>${bar}</div>` +
       (complete ? `<button class="mission-claim" data-claim="${m.id}">Claim</button>` : "") +
-      (this.ctx.game.missions.canReroll(m.id) ? `<button type="button" class="mission-reroll" data-reroll="${m.id}" aria-label="${reroll}" title="${reroll}">${redoIcon()}</button>` : "") + `</li>`;
+      (this.ctx.game.missions.canReroll(m.id) ? `<button type="button" class="mission-reroll" data-reroll="${m.id}" aria-label="${reroll}" data-tip="${reroll}">${redoIcon()}</button>` : "") + `</li>`;
   }
 
   private bind() {

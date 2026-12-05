@@ -75,7 +75,7 @@ export function holdAmount(id: string) {
 function purse(game: Game, id: string, held: number, name: string, shown = held) {
   const dev = game.save.settings.devMode, value = whole(held);
   text(id, heldAmounts.get(id) ?? (dev ? "∞" : shortAmount(whole(shown))));
-  el(id).parentElement!.title = `${name}: ${dev ? "∞" : value.toLocaleString("en-US")}`;
+  el(id).parentElement!.dataset.tip = `${name}: ${dev ? "∞" : value.toLocaleString("en-US")}`;
 }
 /** Gold and Silver count up to each rise. */
 const goldShown = new CountUp(), silverShown = new CountUp();
@@ -129,7 +129,7 @@ function purseRate(game: Game, id: string, perMinute: number | null, name: strin
     amount = el(id).querySelector<HTMLElement>(".rate-amount")!;
   }
   amount.textContent = dev ? "∞" : rate === null ? "—" : shortAmount(rate, 1000);
-  el(id).parentElement!.title = `${name} found a minute, over the last minute of play: ${dev ? "∞" : rate === null ? "—" : rate.toLocaleString("en-US")} (tap for ${name} held)`;
+  el(id).parentElement!.dataset.tip = `${name} found a minute, over the last minute of play: ${dev ? "∞" : rate === null ? "—" : rate.toLocaleString("en-US")} (tap for ${name} held)`;
 }
 
 /** The purse: Gems, Arcanite in the forest, then Gold and, inside a
@@ -288,7 +288,7 @@ export function renderMissionsButton(game: Game) {
   text("missions-count", `${missions.list.length}/${MISSION_CAPACITY}`);
   button.classList.toggle("notify", missions.waiting);
   const label = `Missions: ${missions.list.length} of ${MISSION_CAPACITY}${missions.waiting ? "; rewards to claim" : ""}`;
-  button.title = label;
+  button.dataset.tip = label;
   button.setAttribute("aria-label", label);
 }
 /** The Events button, once Events are open: a pennant over the time left
@@ -307,14 +307,14 @@ export function renderEventsButtons(game: Game) {
   text("events-state", shortCountdown(events.info.endsAt - events.now));
   button.classList.toggle("notify", events.waiting);
   const label = `Carnival: ${events.info.name}${events.waiting ? "; something new" : ""}`;
-  button.title = label;
+  button.dataset.tip = label;
   button.setAttribute("aria-label", label);
 }
 /** The level at the front of the XP bar, which fills with this level's
  * progress; hovering shows the XP still needed. The hero's class names it
  * above (`heroClass`). */
 function renderXp(game: Game) {
-  text("hero-class", heroClass(game.save, game.isArcher).toUpperCase());
+  text("hero-class", heroClass(game.save, game.heroClass).toUpperCase());
   // Angel Wings' charge, ready, wears a wing in the portrait's corner.
   el("wings-ready").hidden = !game.wingsReady;
   const level = levelForXp(game.save.xp), from = xpForLevel(level),
@@ -323,7 +323,7 @@ function renderXp(game: Game) {
   el("xp-fill").style.width = `${(100 * into) / need}%`;
   const tip = `${into}/${need} XP to level ${level + 1}`;
   const row = el("xp");
-  row.title = tip;
+  row.dataset.tip = tip;
   row.setAttribute("aria-label", `Level ${level} · ${tip}`);
 }
 
@@ -378,7 +378,7 @@ function renderTierArrows(game: Game) {
     button.hidden = !shown;
     const direction = id === "tier-prev" ? -1 : 1;
     button.disabled = shown ? !game.canTravelForest(direction) : !!game.forestArrival || to < 1 || to > tiersReachable(game.save, game.mode);
-    button.title = button.disabled ? "" : game.atLake ? "Tower I" : to === 0 ? "Lakeside" : `${name} ${tierNumeral(to)} · ${tierRewardText(to)}`;
+    button.dataset.tip = button.disabled ? "" : game.atLake ? "Tower I" : to === 0 ? "Lakeside" : `${name} ${tierNumeral(to)} · ${tierRewardText(to)}`;
     button.setAttribute("aria-label", direction === -1 ? (shown && to === 0 ? "Go to Lakeside" : "Previous tower") : (game.atLake ? "Return to Tower I" : "Next tower"));
   }
 }
@@ -412,7 +412,7 @@ function renderAutoButton(game: Game) {
     enter.querySelector(".mini-icon")!.innerHTML = cave ? CAVE_ENTER_ICON : ENTER_ICON;
     enter.querySelector("small")!.innerHTML = cave ? `ENTER · ${ticketIcon()}<b>1</b>` : "ENTER";
     enter.setAttribute("aria-label", cave ? "Enter the Delve: costs 1 Ticket" : "Enter");
-    enter.title = cave ? "Enter the Delve · 1 Ticket" : "Enter";
+    enter.dataset.tip = cave ? "Enter the Delve · 1 Ticket" : "Enter";
   }
   el("stats").classList.toggle("outside", !inside);
   // Before Auto-Climb the hero waits for a card to be tapped: the button
@@ -435,7 +435,7 @@ function renderAutoButton(game: Game) {
   (button as HTMLButtonElement).disabled = inside && (game.teachesSpeed || game.boardLesson === "climb");
   button.classList.toggle("enabled", inside && game.auto);
   button.setAttribute("aria-label", label);
-  button.title = label;
+  button.dataset.tip = label;
 }
 
 /** The speed under play/pause, between its arrows: ‹ closed at 0, › at the
@@ -474,23 +474,32 @@ function badgeTitle(badge: RunBadge) {
   const unit = percent ? "%" : def.unit === def.name ? "" : ` ${def.unit}`;
   return `${def.name}: ${def.lead ? `${def.lead} ` : ""}${v}${unit}`;
 }
-/** A hand card's tooltip: its name, level and text, inside a run a line
- * for each badge it holds, top slot first, and a siphon's uses so far this
- * run. */
-function handCardTitle(game: Game, id: CardId) {
-  let title = `${CARDS[id].name} (${cardLevelTitle(game.save, id)}): ${game.cardText(id)}`;
-  const bonus = cardBonusText(id);
-  if (bonus) title += `
-${bonus}`;
-  if (game.run.outside) return title;
-  for (const badge of badgesOn(game.run.badges, id)) title += `
-Badge: ${badgeTitle(badge)}`;
-  if (isSiphon(id)) {
-    const uses = game.handRules.cardUses(id), next = game.handRules.siphonCost(id);
-    title += `
-Used ${uses} time${uses === 1 ? "" : "s"} this ${MODES[game.mode].words.run}; the next use takes ${next} level${next === 1 ? "" : "s"}.`;
+/** A hand card's info, as its long press (or a mouse resting on it)
+ * shows it: its name, level and text, its Tap on a row of its own (its name
+ * light green, its cost light red), what it gives while held, and inside a
+ * run a line for each badge it holds, top slot first, a siphon's uses so
+ * far this run, a Tap still working, and HEALER's Angel Wings: ready, or
+ * the floors until Heavenly Mercy recharges it. */
+export function handCardTip(game: Game, id: CardId) {
+  const lines = [`<b class="tip-name">${CARDS[id].name}</b> <small>${cardLevelTitle(game.save, id)}</small>`, game.cardText(id)];
+  const tap = game.tapHtml(id), bonus = cardBonusText(id);
+  if (tap) lines.push(tap);
+  if (bonus) lines.push(bonus);
+  if (!game.run.outside) {
+    for (const badge of badgesOn(game.run.badges, id)) lines.push(`Badge: ${badgeTitle(badge)}`);
+    if (isSiphon(id)) {
+      const uses = game.handRules.cardUses(id), next = game.handRules.siphonCost(id);
+      lines.push(`Used ${uses} time${uses === 1 ? "" : "s"} this ${MODES[game.mode].words.run}; the next use takes ${next} level${next === 1 ? "" : "s"}.`);
+    }
+    const left = game.tapTurnsLeft(id);
+    if (left) lines.push(`Working: ${left} turn${left === 1 ? "" : "s"} left.`);
+    else if (game.tapActive(id)) lines.push("Loaded: your next arrow.");
+    if (id === "healer" && game.powerBonus.wingsHeal > 0) {
+      const wait = game.wingsRechargeIn;
+      lines.push(wait === 0 ? "Angel Wings: ready." : wait === null ? `Angel Wings: spent this ${MODES[game.mode].words.run}.` : `Angel Wings: recharges in ${wait.toLocaleString("en-US")} floor${wait === 1 ? "" : "s"}.`);
+    }
   }
-  return title;
+  return lines.map((l) => `<div>${l}</div>`).join("");
 }
 /** The icons of the badges a hand card holds inside a run, down its top
  * right corner, top slot first (their levels are in the card's tooltip). */
@@ -528,8 +537,15 @@ function renderHand(game: Game, hand: readonly CardId[] = game.hand, first = 0) 
   row.querySelectorAll<HTMLElement>(".hand-card").forEach((card, i) => {
     card.classList.toggle("active", first + i === glowing);
     card.classList.toggle("focused", i === focused);
-    const title = handCardTitle(game, hand[i]);
-    if (card.title !== title) card.title = title;
+    // A lasting Tap working outlines its card in white, its turns left counting down on it.
+    const active = !game.run.outside && game.tapActive(hand[i]), left = active ? game.tapTurnsLeft(hand[i]) : undefined;
+    card.classList.toggle("tap-active", active);
+    let turns = card.querySelector<HTMLElement>(".tap-turns");
+    if (left && !turns) card.insertAdjacentHTML("beforeend", `<span class="tap-turns" aria-hidden="true"></span>`), turns = card.querySelector<HTMLElement>(".tap-turns");
+    if (turns) {
+      if (left) turns.textContent = String(left);
+      else turns.remove();
+    }
     // A card that acts in place greys out while it can't (GK SIPHON
     // without the Max HP training levels its next use takes), and one
     // resting for the floor (Deprioritize with every mark made).
@@ -558,7 +574,7 @@ let keysSeen: { run: number | null; colors: Set<string> } = { run: null, colors:
  * amount (and `about`) in the stat's tooltip. */
 function combatStat(id: string, name: string, n: number, about = "") {
   text(id, Number.isFinite(n) ? shortAmount(n) : n);
-  el(id).parentElement!.title = `${name}: ${Number.isFinite(n) ? n.toLocaleString("en-US") : n}${about}`;
+  el(id).parentElement!.dataset.tip = `${name}: ${Number.isFinite(n) ? n.toLocaleString("en-US") : n}${about}`;
 }
 
 /** What the combat stats' row was last fitted to: its text and the window's width. */
@@ -613,7 +629,7 @@ function renderShield(game: Game) {
   el("shield-track").classList.toggle("regrowing", !!regrow);
   el("shield-fill").classList.toggle("reforming", now - game.shieldFormedAt < SHIELD_FILL_MS);
   text("shield-hp", regrow ? `${shortAmount(regrow.left)} ${regrow.left === 1 ? "turn" : "turns"} to rebuild` : `${shortAmount(whole(shield))} / ${shortAmount(whole(max))}`);
-  el("shield-readout").title = regrow
+  el("shield-readout").dataset.tip = regrow
     ? `Shield regrowing: ${regrow.left.toLocaleString("en-US")} of ${regrow.of.toLocaleString("en-US")} turns left`
     : `Shield HP: ${whole(shield).toLocaleString("en-US")} / ${whole(max).toLocaleString("en-US")}`;
   el("shield-fill").style.width = `${max ? (100 * Math.min(shield, max)) / max : 0}%`;
@@ -627,7 +643,7 @@ export function renderVitals(game: Game) {
   // phone; the exact HP is in the tooltip.
   text("hp", `${shortAmount(wholeHp(hp))} / ${shortAmount(whole(p.maxHp))}`);
   const ceiling = game.hpCeiling, upTo = ceiling > p.maxHp ? ` (Overheal up to ${whole(ceiling).toLocaleString("en-US")})` : "";
-  el("hp").parentElement!.title = `HP: ${wholeHp(hp).toLocaleString("en-US")} / ${whole(p.maxHp).toLocaleString("en-US")}${upTo}`;
+  el("hp").parentElement!.dataset.tip = `HP: ${wholeHp(hp).toLocaleString("en-US")} / ${whole(p.maxHp).toLocaleString("en-US")}${upTo}`;
   const over = hp > p.maxHp, span = Math.max(ceiling, hp) - p.maxHp;
   el("overheal").hidden = !over;
   renderHealthGain(game, span);
@@ -775,7 +791,7 @@ function renderCharges(game: Game) {
       turnsTab(id, boost?.turns ?? null);
       const { percent, turns } = provisionBoost(game.save.archives, id);
       const title = `${name}: tap for +${percent}% ${id === "edge" ? "ATK" : "DEF"} for ${turns} turns`;
-      if (button.title !== title) button.title = title;
+      if (button.dataset.tip !== title) button.dataset.tip = title;
     }
   }
   // The Gold Key provisions hand themselves out: the keys each time, and
@@ -786,7 +802,7 @@ function renderCharges(game: Game) {
   turnsTab("yellowKey", floors);
   const every = `Gold Key: ${owned} gold key${owned === 1 ? "" : "s"} every ${PROVISION_KEY_FLOORS} floors`;
   const label = floors === null ? every : `${every}. Next in ${floors} floor${floors === 1 ? "" : "s"}`;
-  if (key.title !== label) key.title = label;
+  if (key.dataset.tip !== label) key.dataset.tip = label;
   key.setAttribute("aria-label", label);
 }
 
@@ -797,6 +813,14 @@ function turnsTab(id: string, left: number | null) {
   if (left !== null) text(`${id}-turns`, left);
 }
 
+/** Replays a brief white flash on `target`, as an acknowledgement (a class
+ * card's instant Tap). */
+export function flashWhite(target: Element) {
+  target.classList.remove("flash-white");
+  void (target as HTMLElement).offsetWidth;
+  target.classList.add("flash-white");
+  target.addEventListener("animationend", () => target.classList.remove("flash-white"), { once: true });
+}
 /** Replays a brief red flash on `target`, as a refusal. */
 export function flashRed(target: Element) {
   target.classList.remove("flash-red");
@@ -840,7 +864,7 @@ function renderProgress(game: Game) {
   const notes = !outside && notesResearched(game.save), height = document.querySelector<HTMLElement>(".height")!;
   if (height.classList.contains("takes-notes") !== notes) {
     height.classList.toggle("takes-notes", notes);
-    el("height").title = notes ? `${capitalized(rules.words.run)} Notes` : "";
+    el("height").dataset.tip = notes ? `${capitalized(rules.words.run)} Notes` : "";
   }
   renderRunEarned(game);
   renderGoldBonus(game);
@@ -851,7 +875,7 @@ function renderProgress(game: Game) {
   if (rewardEl.hidden || !rules.pays) return;
   text("best-reward-val", milestones(rules, rawAllBest, rawRunBest));
   text("best-reward-type", rules.pays.currency.toUpperCase());
-  rewardEl.title = rules.pays.newBest;
+  rewardEl.dataset.tip = rules.pays.newBest;
 }
 
 /** Inside a run, between lines under the floor: every Gold bonus applied,
@@ -891,7 +915,7 @@ function renderRunEarned(game: Game) {
     icon.dataset.mode = game.mode;
     icon.innerHTML = uiSprite(CURRENCY_SPRITES[game.mode]);
   }
-  box.title = `${MODES[game.mode].pays?.currency ?? ""} earned this ${MODES[game.mode].words.run}`;
+  box.dataset.tip = `${MODES[game.mode].pays?.currency ?? ""} earned this ${MODES[game.mode].words.run}`;
   text("run-earned-val", String(amount));
   const rose = earnedShown.mode === game.mode && amount > earnedShown.amount;
   earnedShown = { mode: game.mode, amount };
@@ -933,8 +957,8 @@ function renderGemBank(game: Game) {
     button.classList.toggle("full", banking && bank.full);
     if (banking) button.style.setProperty("--fill", bank.fill.toFixed(4));
     else if (button.style.getPropertyValue("--fill")) button.style.removeProperty("--fill");
-    if (button.title !== label) {
-      button.title = label;
+    if (button.dataset.tip !== label) {
+      button.dataset.tip = label;
       button.setAttribute("aria-label", label);
     }
   }
@@ -977,7 +1001,7 @@ function renderGoldAd(game: Game, inside: boolean) {
   const label = left > 0
     ? `Gold ×${GOLD_BOOST_FACTOR}: ${boostTime(left)} left${button.disabled ? " (nearly full)" : `; claim ${GOLD_BOOST_MS / 60_000} more minutes`}`
     : `Claim Gold ×${GOLD_BOOST_FACTOR} for ${GOLD_BOOST_MS / 60_000} minutes`;
-  button.title = label;
+  button.dataset.tip = label;
   button.setAttribute("aria-label", label);
 }
 
@@ -993,7 +1017,7 @@ function renderModeActions(game: Game) {
     modeActionsShown = game.mode;
     floorsButton.innerHTML = tower ? "Goals" : `${uiSprite("tower", "ui-sprite to-tower-icon")}<span>To Tower</span>`;
     floorsButton.setAttribute("aria-label", tower ? "Goals" : "To Tower: back up the path to the Tower");
-    floorsButton.title = tower ? "Goals" : "To Tower";
+    floorsButton.dataset.tip = tower ? "Goals" : "To Tower";
     floorsButton.classList.toggle("to-tower", !tower);
   }
   // A dot while a Goals reward waits to be claimed.
@@ -1031,7 +1055,7 @@ function renderModeTab(game: Game) {
   icon.dataset.mode = game.mode;
   icon.innerHTML = uiSprite(game.mode);
   const button = icon.parentElement!, name = capitalized(game.mode);
-  button.title = name;
+  button.dataset.tip = name;
   button.setAttribute("aria-label", name);
 }
 
@@ -1045,7 +1069,7 @@ function renderForestSign(game: Game) {
   sign.querySelector(".sign-icon")!.innerHTML = uiSprite(other);
   sign.querySelector(".sign-arrow")!.innerHTML = uiSprite("arrow-down");
   const label = other === "delve" ? "Down the path to the Delve" : "Down the path to the Tower";
-  sign.title = label;
+  sign.dataset.tip = label;
   sign.setAttribute("aria-label", label);
 }
 
@@ -1083,6 +1107,6 @@ function renderLockedTab(id: string, unlocked: boolean, name: string, hint: stri
   const tab = document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`);
   if (!tab) return;
   tab.hidden = !unlocked;
-  tab.title = unlocked ? name : hint;
+  tab.dataset.tip = unlocked ? name : hint;
   tab.setAttribute("aria-label", unlocked ? name : `${name} (locked)`);
 }

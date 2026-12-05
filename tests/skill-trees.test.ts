@@ -402,25 +402,25 @@ test("a save from before Path to Wealth and Physician keeps what it owns in view
   assert.deepEqual([decode(JSON.stringify(defaults())).upgrades.pathToWealth, decode(JSON.stringify(defaults())).upgrades.physician], [0, 0]);
 });
 
-test("Life, between Overheal and Key Mastery, reveals Revive, then Angel Wings and Avenging Angel straight down under it", () => {
+test("Life, between Overheal and Key Mastery, reveals Revive, then HEALER and Avenging Angel straight down under it", () => {
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!, inspiration = TREES[0];
   const at = (tree: typeof inspiration, id: string) => tree.nodes.find((n) => n.id === id)!;
   assert.equal(UPGRADES.find((u) => u.id === "life")!.currency, "breakthrough");
   assert.ok(["cardMastery", "ignore", "target", "manualHand", "limitBreak10"].every((id) => at(breakthrough, id).y > at(breakthrough, "keyMastery").y), "everything under Key Mastery a row lower");
   assert.equal(at(breakthrough, "doorMastery").y, at(breakthrough, "keyMastery").y, "Door Mastery beside Key Mastery");
   assert.ok(breakthrough.nodes.every((n) => n.y < treeHeight(breakthrough)), "every node on the map");
-  assert.deepEqual(["revive", "angelWings", "avengingAngel"].map((id) => [at(inspiration, id).x, at(inspiration, id).y, at(inspiration, id).requires, at(inspiration, id).reveal]),
-    [[90, 268, ["parry"], "life"], [90, 286, ["revive"], undefined], [90, 304, ["angelWings"], undefined]]);
-  for (const id of ["revive", "angelWings", "avengingAngel"] as const) assert.equal(UPGRADES.find((u) => u.id === id)!.currency, "inspiration", id);
+  assert.deepEqual(["revive", "healer", "avengingAngel"].map((id) => [at(inspiration, id).x, at(inspiration, id).y, at(inspiration, id).requires, at(inspiration, id).reveal]),
+    [[90, 268, ["parry"], "life"], [90, 286, ["revive"], undefined], [90, 304, ["healer"], undefined]]);
+  for (const id of ["revive", "healer", "avengingAngel"] as const) assert.equal(UPGRADES.find((u) => u.id === id)!.currency, "inspiration", id);
   const upgrades = { ...defaults().upgrades, trainers: 1, questForKnowledge: 1, physician: 1 };
-  for (const id of ["revive", "angelWings", "avengingAngel"] as const) assert.ok(skillHidden(id, upgrades), `${id} hidden before Life`);
+  for (const id of ["revive", "healer", "avengingAngel"] as const) assert.ok(skillHidden(id, upgrades), `${id} hidden before Life`);
   upgrades.life = 1;
-  for (const id of ["revive", "angelWings", "avengingAngel"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Life`);
+  for (const id of ["revive", "healer", "avengingAngel"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Life`);
   Object.assign(upgrades, { archives: 1, greaterHeal: 1, regenResearch: 1, parry: 1 });
-  assert.ok(skillAvailable("revive", upgrades) && !skillAvailable("angelWings", upgrades));
+  assert.ok(skillAvailable("revive", upgrades) && !skillAvailable("healer", upgrades));
   upgrades.revive = 1;
-  assert.ok(skillAvailable("angelWings", upgrades) && !skillAvailable("avengingAngel", upgrades));
-  upgrades.angelWings = 1;
+  assert.ok(skillAvailable("healer", upgrades) && !skillAvailable("avengingAngel", upgrades));
+  upgrades.healer = 1;
   assert.ok(skillAvailable("avengingAngel", upgrades));
 });
 

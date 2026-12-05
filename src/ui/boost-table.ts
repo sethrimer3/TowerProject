@@ -45,7 +45,7 @@ export function renderBoostTable(game: Game): string {
   box.hidden = !rows.length;
   const aria = (r: BoostRow) => `${r.label}, ${countdown(r.left)} left`;
   if (key !== shown) {
-    box.innerHTML = rows.map((r) => `<div class="boost-row" data-boost="${r.key}" title="${r.label}" aria-label="${aria(r)}" role="img">${pngIcon(r.icon, "boost-icon")}<span class="boost-time">${countdown(r.left)}</span></div>`).join("");
+    box.innerHTML = rows.map((r) => `<div class="boost-row" data-boost="${r.key}" data-tip="${r.label}" aria-label="${aria(r)}" role="img">${pngIcon(r.icon, "boost-icon")}<span class="boost-time">${countdown(r.left)}</span></div>`).join("");
     shown = key;
   } else {
     rows.forEach((r, i) => {

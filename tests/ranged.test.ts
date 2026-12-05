@@ -11,7 +11,7 @@ import { enemyTitle } from "../src/enemies/scaling.ts";
 import { tierCells, tierGold } from "../src/tiers.ts";
 import { generateTowerRoom, RoomWorld } from "../src/tower/room-world.ts";
 import { checkpoint, goalUnlocked, heroClass } from "../src/goals.ts";
-import { deckCards, handBonus } from "../src/cards/cards.ts";
+import { classOf, deckCards, handBonus } from "../src/cards/cards.ts";
 import { decode } from "../src/save/save.ts";
 import { runTrainingOpen, trainingOpen, trainingStep, trainingText } from "../src/progression/loadout.ts";
 import { runTrainingOffer } from "../src/progression/run-training.ts";
@@ -221,12 +221,15 @@ test("Attack Range and Attack Speed: 3.00 m and 1.00 shot every 10 turns, 0.05 m
   assert.deepEqual(runTrainingValue({ ...save, training: { ...save.training, attackSpeed: 10 } }, run, "attackSpeed"), { value: 1.5, unit: "shots" });
 });
 
-test("the hero's class: a Wayfarer, a Pathfinder once Tower II is open, an Archer while the hand holds the ARCHER card", () => {
+test("the hero's class: a Wayfarer, a Pathfinder once Tower II is open, then the class card the hand holds, the Archer first", () => {
   const save = defaults();
-  assert.equal(heroClass(save, false), "Wayfarer");
+  assert.equal(heroClass(save, undefined), "Wayfarer");
   save.tower.tiersOpen = 3;
-  assert.equal(heroClass(save, false), "Pathfinder");
-  assert.equal(heroClass(save, true), "Archer");
+  assert.equal(heroClass(save, undefined), "Pathfinder");
+  assert.equal(heroClass(save, "archer"), "Archer");
+  assert.equal(heroClass(save, "ranger"), "Ranger");
+  assert.equal(heroClass(save, "healer"), "Healer");
+  assert.deepEqual([classOf(["stairs", "healer", "ranger"]), classOf(["ranger", "archer"]), classOf(["healer"]), classOf(["stairs"])], ["ranger", "archer", "healer", undefined]);
   const g = new Game(defaults());
   g.newRun({ outside: true });
   g.save.goals.claimed[3] = [10];

@@ -79,7 +79,7 @@ export function renderRunMenu(game: Game) {
 export function setEndRunLabel(game: Game) {
   const words = MODES[game.mode].words, end = el("end-run"), html = `<small>${words.endRun.toUpperCase()}</small>`;
   if (end.innerHTML !== html) end.innerHTML = html;
-  end.title = el("stuck-end-run").textContent = words.endRun;
+  end.dataset.tip = el("stuck-end-run").textContent = words.endRun;
   end.setAttribute("aria-label", `End current ${words.run}`);
   el("stuck-end-run").setAttribute("aria-label", `End current ${words.run}`);
 }

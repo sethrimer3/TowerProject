@@ -78,7 +78,7 @@ export class GearPage {
     const unlock = unlockAt("equipment");
     const lockHint = (t: GearTab) => t === "equipment" || t === "forge" ? `Claim Tower ${tierNumeral(unlock.tower)}'s floor ${unlock.floor} Goal to open ${TAB_NAMES[t]}` : "Locked";
     el("gear").innerHTML = `<div class="tree-tabs page-tabs gear-tabs" role="group" aria-label="Gear tabs">
-      ${tabs.map((t) => `<button data-geartab="${t}" aria-pressed="${this.tab === t}"${t === "arcana" && this.ctx.game.notices.waiting("arcana") ? ` class="notify"` : ""} ${this.open(t) ? "" : `disabled title="${lockHint(t)}"`}><span>${TAB_ICONS[t]()}</span>${this.open(t) ? TAB_NAMES[t] : "???"}</button>`).join("")}
+      ${tabs.map((t) => `<button data-geartab="${t}" aria-pressed="${this.tab === t}"${t === "arcana" && this.ctx.game.notices.waiting("arcana") ? ` class="notify"` : ""} ${this.open(t) ? "" : `disabled data-tip="${lockHint(t)}"`}><span>${TAB_ICONS[t]()}</span>${this.open(t) ? TAB_NAMES[t] : "???"}</button>`).join("")}
     </div>
     ${body}`;
     this.bind();
@@ -144,10 +144,10 @@ export class GearPage {
     return `<div class="provision-head">${helpButton("About provisions", "gear-help")}<p class="hint">Each one owned is one use in every climb.</p></div>${open.map((item) => {
       const owned = game.save.provisions[item.id], price = provisionPrice(game.save, item.id), just = item.id === bought ? " bought" : "";
       // The count owned, in a circle at the icon's foot.
-      const count = owned ? `<b class="owned-count${just}" title="${whole(owned)} owned" aria-label="${whole(owned)} owned">${whole(owned)}</b>` : "";
+      const count = owned ? `<b class="owned-count${just}" data-tip="${whole(owned)} owned" aria-label="${whole(owned)} owned">${whole(owned)}</b>` : "";
       const buy = provisionOpen(game.save, item.id)
         ? `<button data-gold="${item.id}" ${price > game.save.gold && !game.free ? "disabled" : ""}>Buy · ${uiSprite("gold", "stat-sprite")} ${priceAmount(price)}</button>`
-        : `<button disabled title="Unlock ${UPGRADES.find((u) => u.id === item.requires)!.name} on the Upgrades page">Locked</button>`;
+        : `<button disabled data-tip="Unlock ${UPGRADES.find((u) => u.id === item.requires)!.name} on the Upgrades page">Locked</button>`;
       return `<article class="card provision"><div class="item-icon${just}">${provisionSprite(item.id)}${count}</div><div class="provision-text"><h3>${item.name}</h3><p>${provisionText(item.id, game.save.archives)}</p></div>${buy}</article>`;
     }).join("")}`;
   }

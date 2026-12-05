@@ -273,7 +273,7 @@ The circle round a Shielded enemy within which its guard cuts the hero's damage 
 _Avoid_: aura, shield radius, field
 
 **Archer**:
-The hero's class while the run's hand holds the **Archer card** (Tower III's floor 10 Goal adds it to the deck): the **tick** its arrow is ready, it shoots the closest enemy within its **Attack Range** (3 m, more with training) for one strike's damage, wounding it before any fight. **Attack Speed** sets how often (1 shot every 10 turns, more with training). **ATK / m** (training, Tower III's floor 50) multiplies an arrow's ATK by more for each **meter** to its target, and **Charged Shot** (research, floor 60) raises it for each turn a ready arrow waits unfired (ARCHER's and FLYING ENEMY's trees' Charge Shot raise its percent, as their Shot Speed and Range raise Attack Speed and the arrows' Attack Range); **Multishot** (training, floor 70) gives a shot a chance to fire at several enemies in range at once, and **Rapid Fire** (training, floor 80) a chance to make its arrows come four times as fast for a few turns. Without the card no arrow flies and the Archer's training can't be raised with Silver in a run, though it trains between runs. The class's name, shown under the portrait, is cosmetic otherwise (Wayfarer, then Pathfinder once Tower II is open).
+The hero's class while the run's hand holds the **Archer card** (Tower III's floor 10 Goal adds it to the deck): the **tick** its arrow is ready, it shoots the closest enemy within its **Attack Range** (3 m, more with training) for one strike's damage, wounding it before any fight. **Attack Speed** sets how often (1 shot every 10 turns, more with training). **ATK / m** (training, Tower III's floor 50) multiplies an arrow's ATK by more for each **meter** to its target, and **Charged Shot** (research, floor 60) raises it for each turn a ready arrow waits unfired (ARCHER's tree's Charge Shot raises its percent, as its and RANGER's Shot Speed and Range raise Attack Speed and the arrows' Attack Range); **Multishot** (training, floor 70) gives a shot a chance to fire at several enemies in range at once, and **Rapid Fire** (training, floor 80) a chance to make its arrows come four times as fast for a few turns. Without the card no arrow flies and the Archer's training can't be raised with Silver in a run, though it trains between runs. The class's name, shown under the portrait, is the **class card** the hand holds (Archer, else Ranger, else Healer), Wayfarer or Pathfinder without one.
 _Avoid_: ranger, bowman
 
 **Meter**:
@@ -405,7 +405,19 @@ The hero rising at full HP from a strike that would have felled it, by the Reviv
 _Avoid_: resurrection, second life
 
 **Angel Wings**:
-A card whose charge, once a run while either hand holds it, raises the hero at full HP from a strike or shot that would fell it and that Revive didn't save.
+The **Healer** card's Uncommon power, whose charge, once a run (or once each Heavenly Mercy recharge) while either hand holds it, raises the hero with a share of its max HP from a strike or shot that would fell it and that Revive and a **Luck Potion** didn't save.
+
+**Class card**:
+A card that never moves the hero (Archer, Ranger, Healer): its powers work while either hand holds it, it names the hero's class, and inside a run it has a **Tap**.
+
+**Tap**:
+A class card's special effect, set off by tapping the card inside a run, for a cost (an Elixir or a Food): the Healer's Luck Potion, the Ranger's Recover, the Archer's Charged Quiver. It gives the card XP and takes no turn.
+
+**Luck Potion**:
+The Healer's Tap: for its turns, a hit that would defeat the hero leaves it at 1 HP.
+
+**Buff** (of an enemy):
+A trait that makes an enemy more than an ordinary one of its strength: Fast, Ranged, Flying, Shielded, Armored, Assassin, Venomous, Ensnaring. Aggroed is a state, not a buff. The Ranger's powers pay and strike harder for them.
 
 **Smite**:
 Avenging Angel's stroke as Angel Wings raises the hero: every enemy left on the floor of a rank its research has learned falls at once and pays as a kill.
@@ -974,7 +986,7 @@ _Avoid_: dividend
 Gold paid for a floor skipped: Floor Skip Reward research's percent of the Gold the floor's battles, chests and items still held (each closed chest counted at its average, each item at its Pickup Gold). What it counts pays no Gold if met later.
 
 **Activation**:
-A card of the hand doing what it is for: its path's last step reaching its target, or a card that acts in place acting. Card badges pay on activation, and the card gains a card XP. Flying Enemy's arrival within reach of a flyer counts toward its level, though no badge pays then.
+A card of the hand doing what it is for: its path's last step reaching its target, or a card that acts in place acting. Card badges pay on activation, and the card gains a card XP.
 _Avoid_: trigger, proc
 
 **Stuck hand**:

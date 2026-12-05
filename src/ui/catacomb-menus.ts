@@ -81,8 +81,8 @@ const cardsRow = (cards: string) => `<div class="catacomb-cards" role="list">${c
 export function menuPanelHtml(c: CatacombSave, menu: CatacombMenu, open: MagicSkillId | null) {
   if (menu === "skills") {
     const free = pointsEarned(c.mxp) - pointsSpent(c.points);
-    return cardsRow(`<div class="catacomb-skills-side"><button type="button" id="catacomb-stats-table" class="catacomb-table-button" aria-label="All Catacomb stats" title="All Catacomb stats">≡</button>` +
-      `<small class="catacomb-free" title="Magic skill points to spend">${n(free)} free</small></div>` +
+    return cardsRow(`<div class="catacomb-skills-side"><button type="button" id="catacomb-stats-table" class="catacomb-table-button" aria-label="All Catacomb stats" data-tip="All Catacomb stats">≡</button>` +
+      `<small class="catacomb-free" data-tip="Magic skill points to spend">${n(free)} free</small></div>` +
       MAGIC_SKILL_IDS.map((id) => skillBoxHtml(c, id, id === open)).join(""));
   }
   const spirit = SPIRIT_RARITIES.filter((r) => c.spirit[r] >= 1).map((r) => `${spiritIcon(r)}${n(c.spirit[r])}`).join(" · ") || "No Spirit yet.";

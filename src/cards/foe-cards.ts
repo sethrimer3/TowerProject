@@ -7,7 +7,6 @@ import { snap } from "../exact.ts";
 export const FOE_CARDS = {
   bossEnemy: (e: Enemy) => e.strength === "boss" || e.strength === "greaterBoss",
   nonBossEnemy: (e: Enemy) => e.strength !== "boss" && e.strength !== "greaterBoss",
-  flyingEnemy: (e: Enemy) => !!e.flying,
 } as const satisfies Record<Exclude<FoeKey, TreeFoe>, (e: Enemy) => boolean>;
 export type FoeCard = keyof typeof FOE_CARDS;
 export const isFoeCard = (id: string): id is FoeCard => Object.hasOwn(FOE_CARDS, id);

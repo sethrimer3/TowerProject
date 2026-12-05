@@ -97,7 +97,7 @@ export class MailDialog {
     const rows = this.recent.map((m) => {
       const gift = waiting(m) ? giftIcon("gift-icon mail-gift") : "";
       const label = `${m.subject || "(no subject)"}${m.read ? "" : ", unread"}${waiting(m) ? ", reward to claim" : ""}`;
-      const remove = waiting(m) ? "" : `<button class="mail-remove" data-mail-hide="${escapeHtml(m.id)}" aria-label="Remove ${escapeHtml(m.subject)}" title="Remove">${controlIcon("close")}</button>`;
+      const remove = waiting(m) ? "" : `<button class="mail-remove" data-mail-hide="${escapeHtml(m.id)}" aria-label="Remove ${escapeHtml(m.subject)}" data-tip="Remove">${controlIcon("close")}</button>`;
       return `<li class="mail-row${m.read ? "" : " unread"}"><button class="mail-open" data-mail-open="${escapeHtml(m.id)}" aria-label="${escapeHtml(label)}"><i class="mail-dot" aria-hidden="true"></i><span class="mail-subject">${escapeHtml(m.subject)}</span>${gift}<small class="mail-age">${age(now, m.sentAt)}</small></button>${remove}</li>`;
     });
     return `<div class="mail-dialog"><small>INBOX</small><h2>Mail</h2><ul class="mail-list">${rows.join("")}</ul><div class="dialog-actions"><button id="mail-close">Close</button></div></div>`;

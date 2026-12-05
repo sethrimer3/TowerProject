@@ -46,7 +46,7 @@ test("a Slime's stun and linger worn off don't cost the run on a reload", () => 
   g.newRun({ seed: 3 });
   g.run.familiars = { slime: { turns: 0, timer: 1 } };
   for (let turn = 1; turn <= 12; turn++) {
-    (g as any).holdTurn();
+    { const h = g as any; h.turnFrom = h.standing(); h.endTurn(); }
     assert.equal(decode(JSON.stringify(g.save)).tower.run?.seed, 3, `turn ${turn}`);
   }
   assert.ok(Object.values(g.run.changes).some((t) => t.kind === "enemy" && !t.stun && !t.linger), "one wore off");

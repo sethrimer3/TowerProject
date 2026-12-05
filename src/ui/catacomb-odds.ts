@@ -10,7 +10,7 @@ const RARITY_NAMES = { common: "Common", uncommon: "Uncommon", rare: "Rare", epi
 const STRENGTH_NAMES: Record<CatacombStrength, string> = { normal: "", strong: "Strong", elite: "Elite", boss: "Boss" };
 
 /** A column head: its icon, as the run's enemy table shows it, named for screen readers. */
-const iconHead = (icon: string, label: string) => `<th scope="col" title="${label}" aria-label="${label}">${icon}</th>`;
+const iconHead = (icon: string, label: string) => `<th scope="col" data-tip="${label}" aria-label="${label}">${icon}</th>`;
 const HEAD = `<thead><tr><th scope="col">Undead</th><th scope="col">Chance</th>` +
   iconHead(uiSprite("health", "stat-sprite"), "MHP") +
   iconHead(itemSprite("upgrade_attack", "stat-sprite"), "MAtk") +
@@ -24,7 +24,7 @@ function row(id: UndeadId, strength: CatacombStrength, chance: string, hall: num
   const s = undeadStats(id, strength, hall, number), r = undeadRewards(id, strength), name = `${STRENGTH_NAMES[strength]} ${UNDEAD[id].name}`.trim();
   return `<tr><th scope="row"><span class="odds-name">${strengthMarks(strength)}${undeadIcon(id, "odds-undead")}${name}</span></th>` +
     `<td>${chance}</td><td>${shortStat(s.mhp)}</td><td>${shortStat(s.matk)}</td><td>${shortStat(s.mdef)}</td>` +
-    `<td>${r.mxp.toLocaleString("en-US")}</td><td title="${r.spirit} ${RARITY_NAMES[r.rarity]} Spirit">${spiritIcon(r.rarity)}${r.spirit}</td></tr>`;
+    `<td>${r.mxp.toLocaleString("en-US")}</td><td data-tip="${r.spirit} ${RARITY_NAMES[r.rarity]} Spirit">${spiritIcon(r.rarity)}${r.spirit}</td></tr>`;
 }
 
 /** The Catacomb enemy table for hall `hall` of Catacomb `number`: each type

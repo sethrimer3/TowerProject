@@ -72,7 +72,7 @@ const requirementText =(r: ResearchRequirement) =>
 export function rushEfficiencyHtml(maxed: number, rushing: string) {
   if (maxed <= 0) return "";
   const title = `${maxed} maxed: the Gems for ${rushing} are divided by ${(1000 + RUSH_EFFICIENCY_TENTHS * maxed) / 1000}`;
-  return `<span class="rush-efficiency" title="${title}">${rushEfficiencyText(maxed)}</span>`;
+  return `<span class="rush-efficiency" data-tip="${title}">${rushEfficiencyText(maxed)}</span>`;
 }
 
 /** The Upgrades page's Archives tab: the archivists, one a row, each busy
@@ -121,7 +121,7 @@ export class ArchivesPanel {
     const options = <T extends string>(entries: [T, string][], chosen: T) =>
       entries.map(([id, name]) => `<option value="${id}" ${id === chosen ? "selected" : ""}>${name}</option>`).join("");
     const categories: ["all" | ResearchCategory, string][] = [["all", "All categories"], ...Object.entries(RESEARCH_CATEGORIES) as [ResearchCategory, string][]];
-    return `<section class="archives picking"><header class="tree-heading"><h3>Select Research</h3><small class="research-pick-for">ARCHIVIST ${slot + 1}</small><button id="research-pick-close" class="research-pick-close" aria-label="Back to the archivists without choosing" title="Back">${controlIcon("close")}</button></header>
+    return `<section class="archives picking"><header class="tree-heading"><h3>Select Research</h3><small class="research-pick-for">ARCHIVIST ${slot + 1}</small><button id="research-pick-close" class="research-pick-close" aria-label="Back to the archivists without choosing" data-tip="Back">${controlIcon("close")}</button></header>
       <div class="research-filters">
         <input type="search" id="research-search" placeholder="Search research" aria-label="Search research" value="${this.search.replace(/"/g, "&quot;")}">
         <select id="research-category" aria-label="Category">${options(categories, this.category)}</select>${this.anyCompleted() ? `<label class="research-hide-done"><input type="checkbox" id="research-hide-done" ${this.hideCompleted ? "checked" : ""}> Hide Completed</label>` : ""}
@@ -251,7 +251,7 @@ export class ArchivesPanel {
    * for one Gem per ten minutes left, rounded up. */
   private rushHtml(slot: number) {
     const gems = this.ctx.game.research.rushGems(slot), short = this.rushShort(slot);
-    return `<button class="archivist-rush${short ? " short" : ""}" data-rush="${slot}" aria-label="Rush: complete this research now for ${gemCount(gems)}" title="${short ? `Needs ${gemCount(gems)}` : `Complete now for ${gemCount(gems)}`}">Rush · ${gemIcon()} <b data-rush-gems="${slot}">${gems}</b></button>`;
+    return `<button class="archivist-rush${short ? " short" : ""}" data-rush="${slot}" aria-label="Rush: complete this research now for ${gemCount(gems)}" data-tip="${short ? `Needs ${gemCount(gems)}` : `Complete now for ${gemCount(gems)}`}">Rush · ${gemIcon()} <b data-rush-gems="${slot}">${gems}</b></button>`;
   }
 
   /** Whether the Lore and Speed Ups show: once any Lore has been found. */
@@ -263,7 +263,7 @@ export class ArchivesPanel {
   private cellsHtml() {
     if (!this.cellsShown) return "";
     const cells = whole(this.ctx.game.save.cells);
-    return `<span class="research-cells" title="Lore: ${cells.toLocaleString("en-US")}" aria-label="${cells.toLocaleString("en-US")} Lore">${cellIcon()}<b>${shortAmount(cells)}</b></span>`;
+    return `<span class="research-cells" data-tip="Lore: ${cells.toLocaleString("en-US")}" aria-label="${cells.toLocaleString("en-US")} Lore">${cellIcon()}<b>${shortAmount(cells)}</b></span>`;
   }
 
   /** Archivist `slot`'s Speed Up in progress, its factor and time left in
@@ -271,9 +271,9 @@ export class ArchivesPanel {
    * have been found). */
   private speedUpHtml(slot: number) {
     const s = this.ctx.game.save.archives.slots[slot]?.speedUp, now = this.ctx.game.clock();
-    const active = s ? `<span class="archivist-speed" title="Speed Up in progress">${s.factor}x <span data-speed-left="${slot}">${formatDuration(s.endsAt - now)}</span></span>` : "";
+    const active = s ? `<span class="archivist-speed" data-tip="Speed Up in progress">${s.factor}x <span data-speed-left="${slot}">${formatDuration(s.endsAt - now)}</span></span>` : "";
     if (!this.cellsShown) return active;
-    return `${active}<button class="archivist-speed-up" data-speed-up="${slot}" aria-label="Speed Up: use Lore to speed up this research" title="Use Lore to speed up research">Speed Up ${cellIcon()}</button>`;
+    return `${active}<button class="archivist-speed-up" data-speed-up="${slot}" aria-label="Speed Up: use Lore to speed up this research" data-tip="Use Lore to speed up research">Speed Up ${cellIcon()}</button>`;
   }
 
   /** The Speed Up dialog for archivist `slot`: how long and how fast, the
@@ -300,7 +300,7 @@ export class ArchivesPanel {
       const confirm = queuing
         ? `<button id="speed-up-confirm" ${unchanged ? "disabled" : ""} aria-label="Next Speed Up: ${choice.factor}x for ${choice.hours} hours, ${cells.toLocaleString("en-US")} Lore as this one ends">Next Speed Up · ${cellIcon()} <b>${shortAmount(cells, 1000)}</b></button>`
         : `<button id="speed-up-confirm" ${active || short ? "disabled" : ""} aria-label="Speed Up for ${cells.toLocaleString("en-US")} Lore">Speed Up · ${cellIcon()} <b>${shortAmount(cells, 1000)}</b></button>`;
-      modal.innerHTML = `<div class="speed-up"><button id="speed-up-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
+      modal.innerHTML = `<div class="speed-up"><button id="speed-up-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>
         <h2>Speed Up</h2><p class="speed-up-what">${RESEARCH[job.research].name} · level ${job.level}</p><p>Use cells to speed up research</p>
         <div class="speed-up-options" role="group" aria-label="How long">${SPEED_UP_HOURS.map((h) => option("hours", h, `${h}h`)).join("")}</div>
         <div class="speed-up-options" role="group" aria-label="How fast">${SPEED_UP_FACTORS.map((f) => option("factor", f, `${f}x`)).join("")}</div>
@@ -407,17 +407,17 @@ export class ArchivesPanel {
     return Array.from({ length: a.slots.length + (price === undefined ? 0 : 1) }, (_, i) => {
       const slot = a.slots[i], title = `<small>ARCHIVIST ${i + 1}</small>`;
       if (!slot)
-        return `<article class="archivist hire" role="listitem">${title}<button class="archivist-hire${this.hireShort() ? " short" : ""}" data-hire aria-label="Hire an archivist for ${price} Gems" title="${this.hireShort() ? `Needs ${price} Gems` : "One more research runs at once"}">Hire · ${gemIcon()} <b>${price}</b></button></article>`;
-      const auto = `<label class="archivist-auto" title="Auto-continue: start the project's next level as soon as one completes"><input type="checkbox" data-auto="${i}" ${slot.autoContinue ? "checked" : ""} aria-label="Auto-continue archivist ${i + 1}: start the project's next level as soon as one completes">${redoIcon()}</label>`;
+        return `<article class="archivist hire" role="listitem">${title}<button class="archivist-hire${this.hireShort() ? " short" : ""}" data-hire aria-label="Hire an archivist for ${price} Gems" data-tip="${this.hireShort() ? `Needs ${price} Gems` : "One more research runs at once"}">Hire · ${gemIcon()} <b>${price}</b></button></article>`;
+      const auto = `<label class="archivist-auto" data-tip="Auto-continue: start the project's next level as soon as one completes"><input type="checkbox" data-auto="${i}" ${slot.autoContinue ? "checked" : ""} aria-label="Auto-continue archivist ${i + 1}: start the project's next level as soon as one completes">${redoIcon()}</label>`;
       const job = slot.job;
       // An idle archivist's Speed Up waits for its next research.
-      const paused = slot.speedUp ? `<span class="archivist-speed paused" title="Speed Up paused until this archivist researches again">${slot.speedUp.factor}x ${formatDuration(slot.speedUp.endsAt - slot.speedUp.appliedUntil)} · paused</span>` : "";
+      const paused = slot.speedUp ? `<span class="archivist-speed paused" data-tip="Speed Up paused until this archivist researches again">${slot.speedUp.factor}x ${formatDuration(slot.speedUp.endsAt - slot.speedUp.appliedUntil)} · paused</span>` : "";
       if (!job) return `<article class="archivist idle" role="listitem" data-pick="${i}"><div class="archivist-head">${title}<div class="archivist-actions">${paused}${auto}</div></div><button class="archivist-pick" aria-label="Select research for archivist ${i + 1}">Idle · Select research</button></article>`;
       const def = RESEARCH[job.research], shown = jobAt(slot, now)!, done = jobProgress(shown, now);
       const finish = game.save.settings.devMode ? `<button data-finish="${i}">Finish now</button>` : "";
-      return `<article class="archivist busy" role="listitem" data-pick="${i}" title="Select research: switch this archivist to other research"><div class="archivist-head"><div class="archivist-who">${title}<b>${def.name} · level ${job.level}</b></div><div class="archivist-actions">${auto}${this.rushHtml(i)}${finish}</div></div>
+      return `<article class="archivist busy" role="listitem" data-pick="${i}" data-tip="Select research: switch this archivist to other research"><div class="archivist-head"><div class="archivist-who">${title}<b>${def.name} · level ${job.level}</b></div><div class="archivist-actions">${auto}${this.rushHtml(i)}${finish}</div></div>
         <div class="research-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(done * 100)}"><i data-progress="${i}" style="width:${(done * 100).toFixed(2)}%"></i></div>
-        <div class="archivist-line">${this.changeHtml(job.research)}<p class="archivist-time"><span data-countdown="${i}" title="Time left">${formatCountdown(shown.completesAt - now)}</span>${this.speedUpHtml(i)}</p></div></article>`;
+        <div class="archivist-line">${this.changeHtml(job.research)}<p class="archivist-time"><span data-countdown="${i}" data-tip="Time left">${formatCountdown(shown.completesAt - now)}</span>${this.speedUpHtml(i)}</p></div></article>`;
     }).join("");
   }
 
@@ -475,7 +475,7 @@ export class ArchivesPanel {
       const gold = state === "available" ? "" : `${uiSprite("gold", "stat-sprite")} ${priceAmount(researchPrice(a, next))} · `;
       detail = `<span class="research-target">${RESEARCH_TARGETS[target].name}:</span><span class="training-box">${shown(a)}</span><span class="training-arrow" aria-hidden="true">→</span><span class="training-box next">${shown(withNextLevel(a, id))}</span>`;
       const time = share
-        ? `<span class="research-time kept" title="Progress kept: ${formatDuration(share * ms)} of ${formatDuration(ms)} done">${formatDuration((1 - share) * ms)}</span>`
+        ? `<span class="research-time kept" data-tip="Progress kept: ${formatDuration(share * ms)} of ${formatDuration(ms)} done">${formatDuration((1 - share) * ms)}</span>`
         : formatDuration(ms);
       price = `<span class="research-price">${gold}${time}</span>`;
     }
@@ -484,9 +484,9 @@ export class ArchivesPanel {
     else if (state === "locked") action = `<span class="research-state">Requires ${missing(save, id).map(requirementText).join(" + ")}</span>`;
     else {
       const why = this.picking === null ? "Choose an archivist first." : cannotSwitch(save, this.picking, id);
-      action = `<button data-research="${id}" aria-label="Research ${def.name} for ${currencyAmount(researchPrice(a, next!))} Gold" ${why ? `disabled title="${why}"` : ""}><span class="research-gold">${uiSprite("gold", "stat-sprite")} ${priceAmount(researchPrice(a, next!))}</span></button>`;
+      action = `<button data-research="${id}" aria-label="Research ${def.name} for ${currencyAmount(researchPrice(a, next!))} Gold" ${why ? `disabled data-tip="${why}"` : ""}><span class="research-gold">${uiSprite("gold", "stat-sprite")} ${priceAmount(researchPrice(a, next!))}</span></button>`;
     }
-    return `<article class="research ${state}" role="listitem"><div class="research-head"><b>${def.name}</b><button class="tree-help research-about" data-about="${id}" aria-label="About ${def.name}" title="About ${def.name}">?</button><small>LEVEL ${level} / ${maxLevel(id, save)}</small></div>
+    return `<article class="research ${state}" role="listitem"><div class="research-head"><b>${def.name}</b><button class="tree-help research-about" data-about="${id}" aria-label="About ${def.name}" data-tip="About ${def.name}">?</button><small>LEVEL ${level} / ${maxLevel(id, save)}</small></div>
       <div class="research-next">${detail}<span class="research-action">${price}${action}</span></div></article>`;
   }
 

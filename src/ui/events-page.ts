@@ -122,7 +122,7 @@ export class EventsPage {
     // Completed missions move under the rest only once the page has shown them done for a moment.
     const order = [...events.missions].sort((a, b) => Number(e.moved.includes(a.id)) - Number(e.moved.includes(b.id)) || a.id - b.id);
     el("events").innerHTML =
-      `<button class="missions-close" id="events-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
+      `<button class="missions-close" id="events-close" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>` +
       `<header class="event-banner"><span class="event-banner-art" aria-hidden="true">${eventIcon("event-icon event-banner-icon")}</span>` +
       `<span class="carnival-stars" aria-hidden="true">${BANNER_STARS}</span>` +
       `<div class="page-title"><small>STARLIT CARNIVAL</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
@@ -141,7 +141,7 @@ export class EventsPage {
    * event's missions pay, which the pages' currencies bar leaves to its dialog. */
   private heldHtml() {
     const medals = this.ctx.game.save.medals, exact = medals.toLocaleString("en-US");
-    return `<span class="event-held" title="Medals held: ${exact}" aria-label="${exact} Medals held">${medalIcon()}<b id="event-medals-held">${heldAmount(this.ctx.game, medals)}</b></span>`;
+    return `<span class="event-held" data-tip="Medals held: ${exact}" aria-label="${exact} Medals held">${medalIcon()}<b id="event-medals-held">${heldAmount(this.ctx.game, medals)}</b></span>`;
   }
 
   private endsText() {
@@ -169,7 +169,7 @@ export class EventsPage {
       const name = def?.name ?? `${m.premium ? "Premium " : ""}${RARITY_NAMES[m.rarity]} Relic`;
       const label = `${name} at ${m.medals.toLocaleString("en-US")} Medals${reached ? " (won)" : locked ? " (Carnival Booster)" : ""}`;
       // A relic of the theme's set shows its name and bonus when pressed.
-      const [tag, attrs] = def ? ["button", ` data-relic="${m.relic}" data-milestone="${milestones.indexOf(m)}"`] : ["span", ` role="img" title="${label}"`];
+      const [tag, attrs] = def ? ["button", ` data-relic="${m.relic}" data-milestone="${milestones.indexOf(m)}"`] : ["span", ` role="img" data-tip="${label}"`];
       return `<${tag} class="event-relic ${m.rarity}${reached ? " reached" : ""}${locked ? " locked" : ""}" style="--at:${(100 * m.medals) / top}%" aria-label="${label}"${attrs}>` +
         `<span class="event-relic-art">${relicIcon(def ?? m.rarity)}${reached ? checkIcon() : locked ? LOCK : ""}</span><small>${m.medals.toLocaleString("en-US")}</small></${tag}>`;
     };
@@ -211,7 +211,7 @@ export class EventsPage {
     const tier = Math.min(m.claimed, TIERS - 1), target = def.targets[tier], boost = this.ctx.game.events.boosted ? 2 : 1;
     const medals = TIER_MEDALS[tier] * boost;
     // A tier ready to claim shows its Medals on the Claim bar instead.
-    const reward = finished ? checkIcon() : ready ? "" : `<span class="mission-reward" title="${medals} Medals">${medalIcon()}<b>${medals}</b></span>`;
+    const reward = finished ? checkIcon() : ready ? "" : `<span class="mission-reward" data-tip="${medals} Medals">${medalIcon()}<b>${medals}</b></span>`;
     const fill = `<i style="width:${Math.min(100, (100 * m.progress) / target)}%"></i>`;
     const bar = ready
       ? `<button type="button" class="mission-bar event-claim" data-claim="${m.id}" aria-label="Claim ${medals} Medals">${fill}<span>Claim <b class="event-claim-medals">${medals}${medalIcon()}</b></span></button>`

@@ -38,7 +38,7 @@ export const traitMarks = (trait: Trait) => `<span class="odds-marks odds-traits
 const traitName = (trait: Trait) => named(TRAIT_MARKS[trait] ? pngIcon(TRAIT_MARKS[trait], `odds-mark odds-${trait}`) : "", TRAIT_NAMES[trait], "odds-traits");
 
 /** A stat's column head: its icon, as the enemy's panel shows it, named for screen readers. */
-const statHead = (icon: string, label: string) => `<th scope="col" title="${label}" aria-label="${label}">${icon}</th>`;
+const statHead = (icon: string, label: string) => `<th scope="col" data-tip="${label}" aria-label="${label}">${icon}</th>`;
 const statHeads = () => statHead(uiSprite("health", "stat-sprite"), "HP")
   + statHead(itemSprite("upgrade_attack", "stat-sprite"), "ATK")
   + statHead(itemSprite("upgrade_defense", "stat-sprite"), "DEF")
@@ -80,7 +80,7 @@ function content(game: Game) {
   const damage = predicted(game, odds.strengths);
   // A prediction that changes (the hero's stats did) redraws the box too.
   const key = `${game.mode}|${game.tier}|${odds.floor}|${odds.strengths.length}|${environments.map((e) => `${e.id}${e.here ? "+" : ""}`).join(",")}${damage ? `|${damage.map((d) => `${d.text}${d.color}`).join(",")}` : ""}`;
-  const damageHead = damage ? `<th scope="col" title="Damage Prediction" aria-label="Damage Prediction">DMG</th>` : "";
+  const damageHead = damage ? `<th scope="col" data-tip="Damage Prediction" aria-label="Damage Prediction">DMG</th>` : "";
   const strengths = `<table class="enemy-odds-table"><thead><tr><th scope="col">Strength</th><th scope="col">Chance</th>${statHeads()}${damageHead}</tr></thead><tbody>${odds.strengths.map((r, i) => strengthRow(r, damage?.[i])).join("")}</tbody></table>`;
   const traits = odds.traits.length
     ? `<table class="enemy-odds-table"><thead><tr><th scope="col">Attribute</th><th scope="col">Chance</th><th scope="col">Attack Speed</th><th scope="col">Move Speed</th></tr></thead><tbody>${odds.traits.map(traitRow).join("")}</tbody></table>`

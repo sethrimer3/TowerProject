@@ -18,24 +18,24 @@ const foe = (strength: EnemyStrength): Enemy => ({ name: "Imp", hp: 5, attack: 1
 test("Angel Wings raises the hero once a fight, only from a strike Revive doesn't save, and may smite the enemy", () => {
   const lost = bout(hero(), brute);
   assert.equal(heroHpAfter(lost, 100), 0);
-  const winged = bout(hero(), brute, undefined, undefined, { smites: false });
+  const winged = bout(hero(), brute, undefined, undefined, { smites: false, heal: 100 });
   const rose = winged.strikes.find((s) => s.revived)!;
   assert.deepEqual([rose.winged, rose.hp, rose.smote], [true, 100, undefined]);
   assert.equal(heroHpAfter(winged, 100), 100, "the Brute falls to the next strike");
   assert.equal(winged.strikes.filter((s) => s.winged).length, 1);
   // Once only: an enemy that fells the hero twice wins.
   const tough = { ...brute, hp: 400 };
-  assert.equal(heroHpAfter(bout(hero(), tough, undefined, undefined, { smites: false }), 100), 0);
+  assert.equal(heroHpAfter(bout(hero(), tough, undefined, undefined, { smites: false, heal: 100 }), 100), 0);
   // Revive's own revival comes first and doesn't spend the wings.
-  const revived = bout(hero(), brute, () => true, undefined, { smites: false });
+  const revived = bout(hero(), brute, () => true, undefined, { smites: false, heal: 100 });
   assert.ok(revived.strikes.some((s) => s.revived) && !revived.strikes.some((s) => s.winged));
   // Smiting ends the fight on the winged strike, the enemy at 0 HP.
-  const smitten = bout(hero(), tough, undefined, undefined, { smites: true });
+  const smitten = bout(hero(), tough, undefined, undefined, { smites: true, heal: 100 });
   const last = smitten.strikes.at(-1)!;
   assert.deepEqual([last.winged, last.smote, last.thornHp, last.hp], [true, true, 0, 100]);
   // Played on from after the raising (Training bought mid-fight), the wings stay spent.
   const from = smitten.strikes.findIndex((s) => s.winged) + 1;
-  const again = resume(bout(hero(), tough, undefined, undefined, { smites: false }), from, { player: { ...hero() }, enemy: tough, wings: { smites: false } });
+  const again = resume(bout(hero(), tough, undefined, undefined, { smites: false, heal: 100 }), from, { player: { ...hero() }, enemy: tough, wings: { smites: false, heal: 100 } });
   assert.equal(again.strikes.filter((s) => s.winged).length, 1);
 });
 
@@ -51,27 +51,28 @@ test("Avenging Angel's research: five levels on Buy Quantity's schedule at ten t
   assert.deepEqual([smittenText(0), smittenText(2)], ["None", "Weak, Standard"]);
 });
 
-test("the ANGEL WINGS card comes with its skill and never activates", () => {
+test("the HEALER card comes with its skill and never activates", () => {
   const s = defaults();
-  assert.ok(!deckCards(s.upgrades).includes("angelWings"));
-  s.upgrades.angelWings = 1;
-  assert.ok(deckCards(s.upgrades).includes("angelWings"));
-  assert.ok(PASSIVE_CARDS.has("angelWings"));
-  assert.equal(CARDS.angelWings.name, "Angel Wings");
+  assert.ok(!deckCards(s.upgrades).includes("healer"));
+  s.upgrades.healer = 1;
+  assert.ok(deckCards(s.upgrades).includes("healer"));
+  assert.ok(PASSIVE_CARDS.has("healer"));
+  assert.equal(CARDS.healer.name, "Healer");
 });
 
 /** A Delve run on `seed` with the hero two tiles above the Brute in a
- * walled corridor, ANGEL WINGS in the hand (unless `held` is false), and
+ * walled corridor, HEALER at level 20 (Angel Wings raising to full HP) in the hand (unless `held` is false), and
  * `others` standing beside the corridor, which `floorEnemies` reports. */
 function arena(seed: number, { held = true, level = 0, others = [] as [number, number, Enemy][] } = {}) {
   const g = new Game(defaults());
   g.save.upgrades.breakthrough = 1;
   g.save.settings.devMode = true;
-  g.save.upgrades.angelWings = 1;
+  g.save.upgrades.healer = 1;
   g.save.archives.levels.avengingAngel = level;
   g.switchMode("delve");
   g.newRun({ seed });
-  g.run.hand = held ? ["stairs", "angelWings"] : ["stairs"];
+  g.run.hand = held ? ["stairs", "healer"] : ["stairs"];
+  if (held) g.run.handLevels = { healer: 20 };
   for (let y = 0; y < 20; y++)
     for (let x = 0; x < 30; x++) g.run.changes[point(x, y)] = { kind: x === 15 && y < 10 ? "floor" : "wall" };
   Object.assign(g.run.player, { x: 15, y: 0, ...hero() });
@@ -95,7 +96,7 @@ test("in play, Angel Wings held raises the hero once a run", () => {
   assert.ok(g.wingsReady);
   g.move(0, 1);
   assert.ok(!g.fallen, "raised");
-  assert.deepEqual([g.run.player.hp, g.run.kills, g.run.wingsSpent], [100, 1, true]);
+  assert.deepEqual([g.run.player.hp, g.run.kills, g.run.wingsSpentAt !== undefined], [100, 1, true]);
   assert.ok(!g.wingsReady, "spent for the run");
   assert.equal(g.fights.wingedAt.length, 1, "the board shows its wings");
   assert.match(g.message, /^Angel Wings · Revived · Brute defeated/);
@@ -106,7 +107,7 @@ test("in play, Angel Wings held raises the hero once a run", () => {
   assert.ok(bare.fallen);
   // Spent, it doesn't raise the hero again.
   const spent = arena(1);
-  spent.run.wingsSpent = true;
+  spent.run.wingsSpentAt = 0;
   spent.move(0, 1);
   assert.ok(spent.fallen);
 });

@@ -21,7 +21,7 @@ import { playedSave } from "./first-skills.ts";
 
 test("only GOLD, BLUE and RED KEY, GOLD, HEART and WOODEN DOOR, CHEST, the enemy cards but ENEMY and ARCHER carry a bonus, and KEY none", () => {
   assert.deepEqual(CARD_IDS.filter((id) => cardBonus(id)), [
-    "yellowKey", "blueKey", "yellowDoor", "heartDoor", "bossEnemy", "nonBossEnemy", "chest", "redKey", "woodenDoor", "flyingEnemy", "archer",
+    "yellowKey", "blueKey", "yellowDoor", "heartDoor", "bossEnemy", "nonBossEnemy", "chest", "redKey", "woodenDoor", "archer",
   ]);
   assert.deepEqual(cardBonus("yellowDoor"), { door: { kind: "yellow", percent: 5 } });
   assert.deepEqual(cardBonus("heartDoor"), { door: { kind: "heart", percent: 5 } });
@@ -32,7 +32,6 @@ test("only GOLD, BLUE and RED KEY, GOLD, HEART and WOODEN DOOR, CHEST, the enemy
   assert.deepEqual(cardBonus("blueKey"), { key: { color: "blue", percent: 5, gold: 2 } });
   assert.deepEqual(cardBonus("redKey"), { key: { color: "red", percent: 5, gold: 3 } });
   assert.deepEqual(cardBonus("chest"), { chest: { supply: 1.5, equipment: 0.5 } });
-  assert.deepEqual(cardBonus("flyingEnemy"), { shot: { attack: 5, speed: 5 }, foe: { attack: 5, gold: 5 } });
   assert.deepEqual(cardBonus("archer"), { boss: { attack: 5 } });
   assert.deepEqual(cardBonusLines("archer").map((l) => l.text), ["+5% Shot ATK for Bosses"]);
   assert.equal(cardBonus("key"), undefined);
@@ -251,14 +250,14 @@ const foe = (strength: Enemy["strength"], extra: Partial<Enemy> = {}): Enemy => 
 
 test("an enemy card held strikes the enemies it covers with 5% more ATK, the cards' percents adding into one factor", () => {
   const hero: Player = { x: 0, y: 0, hp: 100, maxHp: 100, attack: 100, defense: 0, keys: { yellow: 0, blue: 0, red: 0 } };
-  const armed = { ...hero, foeAttack: { flyingEnemy: 5, nonBossEnemy: 5 } };
-  assert.equal(attackAgainst(armed, foe("weak", { flying: true })), 110, "FLYING ENEMY and NON-BOSS ENEMY both cover a Flying weak enemy");
+  const armed = { ...hero, foeAttack: { nonBossEnemy: 5 } };
+  assert.equal(attackAgainst(armed, foe("weak", { flying: true })), 105, "NON-BOSS ENEMY covers a Flying weak enemy");
   assert.equal(attackAgainst(armed, foe("strong")), 105);
   assert.equal(attackAgainst(armed, foe("boss")), 100);
   assert.equal(attackAgainst({ ...hero, bossAttack: 10, foeAttack: { bossEnemy: 5 } }, foe("greaterBoss")), 115.5, "multiplying the equipment's boss ATK");
-  assert.equal(attackAgainst({ ...hero, foeAttack: { flyingEnemy: 5 } }, foe("normal", { flying: true }), 5), 110, "an arrow's Shot ATK adds to the cards' factor");
+  assert.equal(attackAgainst({ ...hero, foeAttack: { nonBossEnemy: 5 } }, foe("normal", { flying: true }), 5), 110, "an arrow's Shot ATK adds to the cards' factor");
 
-  assert.equal(attackAgainst({ ...hero, foeAttack: { flyingEnemy: 5 } }, foe("normal", { flying: true })), 105);
+  assert.equal(attackAgainst({ ...hero, foeAttack: { nonBossEnemy: 5 } }, foe("normal", { flying: true })), 105);
 });
 
 test("a run going inside gives its hero the ATK of its hand's enemy cards", () => {
@@ -272,22 +271,22 @@ test("a run going inside gives its hero the ATK of its hand's enemy cards", () =
   assert.equal(decode(JSON.stringify({ ...g.save })).tower.run?.player.foeAttack, undefined);
 });
 
-test("an enemy card held makes each enemy it covers drop 5% more Gold, multiplying the other bonuses, and two cards' percents add", () => {
+test("an enemy card held makes each enemy it covers drop 5% more Gold, multiplying the other bonuses", () => {
   assert.equal(foeGold(["nonBossEnemy"], foe("weak")), 1.05);
-  assert.equal(foeGold(["flyingEnemy", "nonBossEnemy", "monster"], foe("weak", { flying: true })), 1.1);
+  assert.equal(foeGold(["nonBossEnemy", "monster"], foe("weak", { flying: true })), 1.05, "ENEMY adds none");
   assert.equal(foeGold(["bossEnemy"], foe("strong")), 1);
   const g = new Game(playedSave());
   g.newRun({ seed: 7 });
   const purse = () => new RunPurse(g.save, g.mode, g.run, () => 0.5);
   g.run.hand = ["stairs"];
   const plain = purse().killGoldPreview(foe("elite", { flying: true }), 3, 3);
-  g.run.hand = ["stairs", "flyingEnemy", "nonBossEnemy"];
-  assert.equal(purse().killGoldPreview(foe("elite", { flying: true }), 3, 3), snap(plain * 1.1));
+  g.run.hand = ["stairs", "nonBossEnemy"];
+  assert.equal(purse().killGoldPreview(foe("elite", { flying: true }), 3, 3), snap(plain * 1.05));
   assert.equal(purse().killGoldPreview(foe("weak"), 3, 3) > 0, true);
 });
 
 test("an arrow's Shot ATK from the cards adds to the enemy cards' ATK rather than multiplying it", () => {
-  const hero: Player = { x: 0, y: 0, hp: 100, maxHp: 100, attack: 100, defense: 0, keys: { yellow: 0, blue: 0, red: 0 }, foeAttack: { flyingEnemy: 5 } };
-  assert.equal(arrowDamage(hero, foe("normal", { flying: true }), 0, 1, 1, 5), 110, "FLYING ENEMY's +5% vs Flying and +5% Shot ATK make ×1.10");
+  const hero: Player = { x: 0, y: 0, hp: 100, maxHp: 100, attack: 100, defense: 0, keys: { yellow: 0, blue: 0, red: 0 }, foeAttack: { nonBossEnemy: 5 } };
+  assert.equal(arrowDamage(hero, foe("normal", { flying: true }), 0, 1, 1, 5), 110, "NON-BOSS ENEMY's +5% and +5% Shot ATK make ×1.10");
   assert.equal(arrowDamage(hero, foe("normal", { flying: true }), 0, 1, 2, 5), 220, "the arrow's boost multiplies the cards' factor");
 });

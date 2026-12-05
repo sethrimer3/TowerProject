@@ -142,12 +142,14 @@ export const SPRITE_ASSETS = [
   "assets/style/card-flyingEnemy.png",
   "assets/style/card-gem.png",
   "assets/style/card-heal.png",
+  "assets/style/card-healer.png",
   "assets/style/card-heartDoor.png",
   "assets/style/card-key.png",
   "assets/style/card-keySiphon.png",
   "assets/style/card-keyToHp.png",
   "assets/style/card-monster.png",
   "assets/style/card-nonBossEnemy.png",
+  "assets/style/card-ranger.png",
   "assets/style/card-redKey.png",
   "assets/style/card-redSiphon.png",
   "assets/style/card-redTrader.png",
@@ -1146,6 +1148,8 @@ export const SPRITE_ASSETS = [
 /** Startup images still shipped as their own files in public/, not yet archived. */
 export const LOOSE_SPRITES: readonly string[] = [
   "assets/style/card-crate.png",
+  "assets/style/card-healer.png",
+  "assets/style/card-ranger.png",
   "assets/style/card-scarab.png",
   "assets/style/ui-food.png"
 ];

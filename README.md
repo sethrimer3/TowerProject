@@ -24,11 +24,11 @@ The player-facing rules, in full, one topic a page:
 |---|---|
 | [How to play](docs/gameplay/how-to-play.md) | The game in brief: the hand, the currencies, ending a climb |
 | [First steps](docs/gameplay/first-steps.md) | The first runs and their lessons, the Divine Portal, the tab bar and its dots, the forest and its sign, moving by hand, the Archives lesson |
-| [The hand and cards](docs/gameplay/hand-and-cards.md) | The hand and every card, card levels, rarity, ascension and powers, the Deck page, pressing a card, Ignore and Target, Badges |
+| [The hand and cards](docs/gameplay/hand-and-cards.md) | The hand and every card, card levels, rarity, ascension and powers, class cards and Taps, the Deck page, pressing a card, Ignore and Target, Badges |
 | [Upgrades](docs/gameplay/upgrades.md) | The skill trees' tabs, prices and help, Critical |
 | [Gear and Equipment](docs/gameplay/gear-and-equipment.md) | Provisions, the Blacksmith, Equipment and the Forge |
 | [The Archives](docs/gameplay/archives.md) | Archivists, Rush, Lore and Speed Up, the library |
-| [Skills and stats](docs/gameplay/skills-and-stats.md) | Shroud, potions, Silver and Gold skills, Free Training, Buy Quantity, Revive, Angel Wings, Thorns, Parry |
+| [Skills and stats](docs/gameplay/skills-and-stats.md) | Shroud, potions, Silver and Gold skills, Free Training, Buy Quantity, Revive, Healer and Angel Wings, Thorns, Parry |
 | [The Aether Shield](docs/gameplay/aether-shield.md) | The shield, its bar and bubble, regrowing, its training and research |
 | [Fights](docs/gameplay/fights.md) | How a fight plays out, Fast, Ranged, Flying and Shielded monsters, the Archer, kill pay, fractions |
 | [Floors](docs/gameplay/floors.md) | Bosses and Greater Bosses, doors and keys, the early floors, world wrap |

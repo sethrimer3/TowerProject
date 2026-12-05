@@ -5539,6 +5539,16 @@
       "file": "card-scarab.png",
       "width": 48,
       "height": 64
+    },
+    "card-ranger": {
+      "file": "card-ranger.png",
+      "width": 48,
+      "height": 64
+    },
+    "card-healer": {
+      "file": "card-healer.png",
+      "width": 48,
+      "height": 64
     }
   }
 }

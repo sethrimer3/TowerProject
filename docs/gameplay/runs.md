@@ -14,6 +14,7 @@ Trials use the Delve's follow camera with a dead zone and path look-ahead by def
 There is no undo: a move, once made, stands.
 **Phoenix Spark** (1 Breakthrough, in the Breakthrough tree, under Aether Shield, above Echoes of time) instead shrugs off a hit that would defeat the hero, by itself: the hit does nothing at all (no HP, shroud or Aether Shield lost), and the fight goes on.
 It acts only once every revival has been tried and failed: Revive's roll first, then Angel Wings, then Phoenix Spark.
+While a Luck Potion works, a defeating hit leaves the hero at 1 HP instead, and no charge is spent.
 A monster's strike and a Ranged or Flying enemy's shot are both hits it can save the hero from.
 As it acts, a skull inside a red "no" circle flashes over the hero's head for a second, the fight pausing meanwhile, and the status line names it.
 Its charges are a limited resource, like Ignore and Target: each run has a number of them, shown beside the board, and one spent never comes back.

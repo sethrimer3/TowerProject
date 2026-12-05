@@ -69,7 +69,7 @@ const barAmount = (id: EquipMaterialId, n: number) => `${barIcon(id)}<b>${curren
 const GRID: readonly CategoryId[] = ["amulet", "helmet", "belt", "shield", "chestplate", "weapon", "cape", "boots", "gloves"];
 /** A dialog's title with its close button at the right edge of the same row. */
 const dialogHead = (title: string, id = "eq-close") =>
-  `<div class="eq-dialog-head"><span class="eq-dialog-pad" aria-hidden="true"></span><h2>${title}</h2><button id="${id}" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button></div>`;
+  `<div class="eq-dialog-head"><span class="eq-dialog-pad" aria-hidden="true"></span><h2>${title}</h2><button id="${id}" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button></div>`;
 /** Sets what pressing the button `sel` finds does, if it is there. */
 const onPress = (sel: string, fn: () => void) => { const b = document.querySelector<HTMLButtonElement>(sel); if (b) b.onclick = fn; };
 
@@ -118,7 +118,7 @@ export class EquipmentPanel {
     // the inventory below them stay in place.
     return `<div class="eq-screen"><div class="eq-top eq-top-${this.view}">${top}</div>
       <div class="eq-views" role="group" aria-label="Equipment views">${VIEWS.map((v) =>
-        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" title="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" title="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>
+        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" data-tip="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" data-tip="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>
       ${this.inventoryHtml()}</div>`;
   }
 
@@ -129,7 +129,7 @@ export class EquipmentPanel {
     const ores = materialsOf(category);
     if (ores.length !== 1) return "";
     const m = ores[0], name = BAR_NAMES[m];
-    return `<span class="mat-balance eq-slot-ore" data-eq-bar="${m}" title="${name}: smelted from ${EQUIP_MATERIALS[m].name} at the Forge" aria-label="${name}: ${this.e.bars[m]}">${barAmount(m, this.e.bars[m])}</span>`;
+    return `<span class="mat-balance eq-slot-ore" data-eq-bar="${m}" data-tip="${name}: smelted from ${EQUIP_MATERIALS[m].name} at the Forge" aria-label="${name}: ${this.e.bars[m]}">${barAmount(m, this.e.bars[m])}</span>`;
   }
 
   /** A piece as a square tile: its icon on its rarity's colour, the rarity
@@ -137,13 +137,13 @@ export class EquipmentPanel {
   private tile(item: EquipItem, attr: string, extra = "", inside = "") {
     const def = itemDef(item.def)!, worn = this.e.equipped[this.mode][def.category] === item.id;
     const label = `${def.name}, ${rarityName(item)}, Level ${item.level}${worn ? `, worn in the ${MODE_NAMES[this.mode]}` : ""}${item.locked ? ", locked" : ""}`;
-    return `<button class="eq-tile rar-${item.rarity}${extra}" data-${attr}="${item.id}" title="${label}" aria-label="${label}">${itemIcon(def.id, "eq-tile-icon")}
+    return `<button class="eq-tile rar-${item.rarity}${extra}" data-${attr}="${item.id}" data-tip="${label}" aria-label="${label}">${itemIcon(def.id, "eq-tile-icon")}
       <span class="eq-tile-mark">${RARITY_TIERS[item.rarity].mark}${item.stars ? `<span class="eq-tile-stars">★${item.stars}</span>` : ""}</span><span class="eq-tile-level">${item.level}</span>
       ${worn ? kitIcon("ui-equip-worn", "✓", "eq-tile-worn") : ""}${item.locked ? `<span class="eq-tile-lock">${ACTION_ICONS.lock}</span>` : ""}${def.class === "unique" ? kitIcon("ui-equip-unique", "★", "eq-tile-unique") : ""}${inside}</button>`;
   }
   /** An empty place for a piece of `category`, its icon dimmed. */
   private ghost(category: CategoryId, attr = "", label = CATEGORIES[category].name, inside = "") {
-    return `<${attr ? "button" : "span"} class="eq-tile eq-ghost"${attr} title="${label}" aria-label="${label}">${categoryIcon(category, "eq-tile-icon")}${inside}</${attr ? "button" : "span"}>`;
+    return `<${attr ? "button" : "span"} class="eq-tile eq-ghost"${attr} data-tip="${label}" aria-label="${label}">${categoryIcon(category, "eq-tile-icon")}${inside}</${attr ? "button" : "span"}>`;
   }
 
   // --- Equip: the loadout ---
@@ -163,10 +163,10 @@ export class EquipmentPanel {
       return `<div class="eq-slot${item ? ` rar-${item.rarity}` : ""}" data-eq-category="${c}">${item ? this.tile(item, "eq-item", "", name) : this.ghost(c, ` data-eq-slot="${c}"`, `${CATEGORIES[c].name}: empty`, name)}${this.oreHtml(c)}</div>`;
     }).join("");
     const switcher = delve
-      ? `<button class="eq-mode" data-eq-mode="${other}" title="Showing the ${MODE_NAMES[this.mode]} loadout: switch to the ${MODE_NAMES[other]}'s">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span><b aria-hidden="true">${controlIcon("swap")}</b></button>`
+      ? `<button class="eq-mode" data-eq-mode="${other}" data-tip="Showing the ${MODE_NAMES[this.mode]} loadout: switch to the ${MODE_NAMES[other]}'s">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span><b aria-hidden="true">${controlIcon("swap")}</b></button>`
       : `<span class="eq-mode">${uiSprite(this.mode)}<span>${MODE_NAMES[this.mode]}</span></span>`;
     const copy = delve ? `<button class="link-button eq-copy" data-eq-copy="${other}">Copy the ${MODE_NAMES[other]}'s</button>` : "";
-    return `<div class="eq-loadout" aria-label="${MODE_NAMES[this.mode]} loadout"><div class="eq-loadout-head">${switcher}<h3>Loadout<button class="tree-help eq-info" id="equip-info" aria-label="About Equipment" title="About Equipment">i</button></h3>${copy}</div>
+    return `<div class="eq-loadout" aria-label="${MODE_NAMES[this.mode]} loadout"><div class="eq-loadout-head">${switcher}<h3>Loadout<button class="tree-help eq-info" id="equip-info" aria-label="About Equipment" data-tip="About Equipment">i</button></h3>${copy}</div>
       <div class="eq-slots">${slots}</div></div>`;
   }
 
@@ -340,14 +340,14 @@ export class EquipmentPanel {
     const rows = merges.map((m, k) => {
       const target = findItem(this.e, m.target)!, plan = mergePlan(target)!, next = plan.kind === "rarity" ? plan.next : target.rarity;
       const fodder = m.fodder.map((id) => findItem(this.e, id)!);
-      const lost = fodder.some((i) => i.spent) ? ` <span class="warning" title="A piece used up has been leveled: what was put into it is lost">⚠</span>` : "";
+      const lost = fodder.some((i) => i.spent) ? ` <span class="warning" data-tip="A piece used up has been leveled: what was put into it is lost">⚠</span>` : "";
       return `<li><label class="eq-auto-row"><input type="checkbox" data-eq-auto="${k}" checked>
         <span class="equip-icon-frame rar-${target.rarity}">${itemIcon(target.def)}</span>
         <span class="eq-auto-text"><strong class="rar-${target.rarity} eq-need-name">${nameOf(target)}</strong>
         <span>${rarityTag(target.rarity)} → ${rarityTag(next)} Lv ${target.level}${target.locked ? ` ${ACTION_ICONS.lock}` : ""}</span>
         <small>Uses up Lv ${fodder.map((i) => i.level).join(", Lv ")}${lost}</small></span></label></li>`;
     }).join("");
-    modal.innerHTML = `<div class="eq-auto"><button id="eq-auto-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
+    modal.innerHTML = `<div class="eq-auto"><button id="eq-auto-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>
       <small>${ACTION_ICONS.merge} ASSEMBLE</small><h2>Auto-assemble</h2>
       <p class="eq-auto-note">Every merge your pieces make. Worn pieces take no part; locked ones are only kept. Uncheck any to leave it out.</p>
       <ul class="eq-auto-list">${rows}</ul>
@@ -395,7 +395,7 @@ export class EquipmentPanel {
       const gemPart = price ? `<span class="price">${price}</span>${gemIcon()}` : "";
       const ticketPart = paid.tickets ? `<b>${paid.tickets}</b>${equipTicketIcon()}${price ? `<span class="pull-plus">+</span>` : ""}` : "";
       const label = `Buy ${n} for ${[paid.tickets ? `${paid.tickets} Equipment Ticket${paid.tickets === 1 ? "" : "s"}` : "", price ? `${price} Gems` : ""].filter(Boolean).join(" and ") || "free"}`;
-      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" title="${label}"><span>Buy ×${n}</span><span class="pull-cost">${ticketPart}${gemPart}</span></button>`;
+      return `<button class="gem-buy${short ? " short" : ""}" data-eq-pull="${n}" aria-label="${label}" data-tip="${label}"><span>Buy ×${n}</span><span class="pull-cost">${ticketPart}${gemPart}</span></button>`;
     };
     return `<div class="pull-cats">${cats}</div>
       <div class="pull-buttons">${button(1)}${button(10)}<button class="pull-rates" id="eq-rates" aria-label="Draw rates">Rates</button></div>${this.onePieceHtml()}`;
@@ -414,7 +414,7 @@ export class EquipmentPanel {
   private showOnePiece() {
     const { modal } = this.ctx, save = this.game.save;
     const list = onePieceChoices(save).map((d) => `<li><button data-one-piece="${d.id}">${itemIcon(d.id)}<span><strong>${d.name}</strong><small>${CATEGORIES[d.category].name} · ${d.identity}</small></span></button></li>`).join("");
-    modal.innerHTML = `<div class="one-piece-dialog"><button id="eq-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
+    modal.innerHTML = `<div class="one-piece-dialog"><button id="eq-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>
       <small>ONE PIECE TICKET</small><h2>${onePieceIcon()} Choose a five-Star Unique</h2><p class="hint">${save.champion.tickets} held. The piece comes at Ancestral with five Stars, and leaves future Gem pulls.</p>
       <ul class="one-piece-list">${list}</ul></div>`;
     if (!modal.open) modal.showModal();
@@ -698,7 +698,7 @@ export class EquipmentPanel {
     const item = findItem(this.e, id);
     if (!item) return;
     const { modal } = this.ctx, def = itemDef(item.def)!;
-    modal.innerHTML = `<div class="equip-detail"><button id="eq-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button>
+    modal.innerHTML = `<div class="equip-detail"><button id="eq-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>
       <small>${CATEGORIES[def.category].name.toUpperCase()} · ${def.class === "unique" ? "UNIQUE" : "STANDARD"}</small>
       <h2 class="equip-title"><span class="equip-icon-frame rar-${item.rarity}">${itemIcon(def.id)}</span>${def.name}</h2>
       <p class="item-meta">${rarityTag(item.rarity, item.stars)} Level ${item.level}/${maxLevel(item)}</p>${this.progressHtml(item)}<p class="item-identity">${def.identity}.</p>${def.class === "unique" && isPower(def.id) ? `<h3 class="equip-heading">Power</h3><p class="item-power">${POWER_TEXT[def.id](powerTier(item.rarity))}.</p>` : ""}
@@ -751,7 +751,7 @@ export class EquipmentPanel {
       ? `<button data-eq-off="${m}">Take off (${MODE_NAMES[m]})</button>`
       : `<button data-eq-on="${m}">Equip (${MODE_NAMES[m]})</button>`).join("");
     const plan = mergePlan(item), chosen = plan ? defaultFodder(this.e, item) : [];
-    const mergeButton = plan ? `<button id="eq-merge"${fodderFits(item, plan, chosen) ? "" : " disabled"} title="Needs ${plan.need} more unlocked, unworn pieces">${ACTION_ICONS.merge} ${plan.kind === "star" ? "Add a Star" : "Assemble"} (${chosen.length}/${plan.need})</button>` : "";
+    const mergeButton = plan ? `<button id="eq-merge"${fodderFits(item, plan, chosen) ? "" : " disabled"} data-tip="Needs ${plan.need} more unlocked, unworn pieces">${ACTION_ICONS.merge} ${plan.kind === "star" ? "Add a Star" : "Assemble"} (${chosen.length}/${plan.need})</button>` : "";
     const dismantle = isProtected(this.e, item) ? "" : `<button id="eq-dismantle" class="danger">${ACTION_ICONS.dismantle} Dismantle</button>`;
     return `<div class="equip-actions"><div class="equip-actions-row">${equipButtons}</div><div class="equip-actions-row"><button id="eq-lock">${ACTION_ICONS.lock} ${item.locked ? "Unlock" : "Lock"}</button>${mergeButton}${dismantle}</div></div>`;
   }
@@ -775,7 +775,7 @@ export class EquipmentPanel {
   /** A price in Gold and bars of each of `category`'s elements, as icons and amounts. */
   private costText(c: { gold: number; bars: number }, category: CategoryId) {
     return `${uiSprite("gold", "ui-sprite gold-icon")} ${priceAmount(c.gold)} + ${materialsOf(category).map(m =>
-      `<span title="${BAR_NAMES[m]}">${barIcon(m)} ${c.bars}</span>`).join(" + ")}`;
+      `<span data-tip="${BAR_NAMES[m]}">${barIcon(m)} ${c.bars}</span>`).join(" + ")}`;
   }
   /** Whether the Gold and the bars held pay `c` (always, with free purchases on). */
   private affords(c: { gold: number; bars: number }, category: CategoryId) {
@@ -869,7 +869,7 @@ export class EquipmentPanel {
     const canImprove = slot.rarity && rarityRank(slot.rarity) < rarityRank(effectCap(item));
     return `<p class="level-cost">Refine: ${this.costText(rc, mat)}</p>
       <div class="dialog-actions"><button id="eq-refine"${this.affords(rc, mat) ? "" : " disabled"}>Refine</button>
-      ${canImprove ? `<button id="eq-improve"${this.affords(ic, mat) ? "" : " disabled"} title="${this.costText(ic, mat).replace(/<[^>]+>/g, "")}">Improve to ${RARITY_TIERS[EQUIP_RARITIES[rarityRank(slot.rarity!) + 1]].name}</button>` : ""}
+      ${canImprove ? `<button id="eq-improve"${this.affords(ic, mat) ? "" : " disabled"} data-tip="${this.costText(ic, mat).replace(/<[^>]+>/g, "")}">Improve to ${RARITY_TIERS[EQUIP_RARITIES[rarityRank(slot.rarity!) + 1]].name}</button>` : ""}
       ${choicesLeft(slot) ? `<button id="eq-choice">Use a Choice (${choicesLeft(slot)})</button>` : ""}</div>
       ${canImprove ? `<p class="hint">Improve: the same substat one rarity higher, for ${this.costText(ic, mat)}.</p>` : ""}`;
   }

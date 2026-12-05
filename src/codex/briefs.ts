@@ -39,9 +39,9 @@ export const CARD_BRIEFS: Record<CardId, string> = {
   blueTrader: "Trade Gold Keys up for a Blue Key.",
   redTrader: "Trade Blue Keys up for a Red Key.",
   torch: "Put out torches. Douse them all to call a Greater Boss.",
-  flyingEnemy: "Close in on Flying enemies so your arrows reach them.",
+  ranger: "A class card: richer kills of buffed enemies, a Tap to clear debuffs.",
   archer: "Fire arrows at enemies in range, without moving you.",
-  angelWings: "Rise again from a fatal blow, a few times a climb.",
+  healer: "A class card: Max HP, Regen, Angel Wings and a Luck Potion Tap.",
   gem: "Collect Gems lying on the floor.",
 };
 

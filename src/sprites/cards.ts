@@ -41,9 +41,9 @@ export const CARD_SPRITE_LAYERS = {
   redSiphon: trade("sword", "key-red"),
   torch: [subject("torch")],
   woodenDoor: [subject("door-wood")],
-  flyingEnemy: [subject("bat")],
+  ranger: [subject("archer"), mark("ui-food")],
   archer: [subject("archer")],
-  angelWings: [subject("combat-wing"), mark("heart")],
+  healer: [subject("combat-wing"), mark("heart")],
   gem: [subject("gem")],
   scarab: [subject("scarab")],
 } satisfies Record<CardId, CardSpriteLayer[]>;

@@ -115,11 +115,11 @@ export const TREES: SkillTree[] = [
     { id: "findPotion", icon: "⚗", x: 70, y: 250, requires: ["recovery"] },
     { id: "regenResearch", icon: "♥", x: 90, y: 232, requires: ["greaterHeal"] },
     { id: "parry", icon: "⇋", x: 90, y: 250, requires: ["regenResearch"] },
-    // Revive, Angel Wings and Avenging Angel straight down, revealed by Life
+    // Revive, Healer and Avenging Angel straight down, revealed by Life
     // (in the Breakthrough tree).
     { id: "revive", icon: "☼", x: 90, y: 268, requires: ["parry"], reveal: "life" },
-    { id: "angelWings", icon: "⚚", x: 90, y: 286, requires: ["revive"] },
-    { id: "avengingAngel", icon: "⚔", x: 90, y: 304, requires: ["angelWings"] },
+    { id: "healer", icon: "⚚", x: 90, y: 286, requires: ["revive"] },
+    { id: "avengingAngel", icon: "⚔", x: 90, y: 304, requires: ["healer"] },
     // Torch leads three ways, each revealed by a Mastery in the Breakthrough
     // tree. Down the middle (Door Mastery): Wooden Door, two rows under
     // Torch, then Gold Door, Heart Door Resilience and Heart Door below it.

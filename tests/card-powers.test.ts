@@ -29,7 +29,7 @@ test("each card with powers has a base power and one of each rarity from common 
   }
   assert.equal(powersOf("archer").filter((p) => p.rarity === "mythic").length, 2, "ARCHER's mythic holds two powers");
   // The cards without powers yet still level and ascend.
-  assert.deepEqual(CARD_IDS.filter((id) => !powersOf(id).length).sort(), ["angelWings", "blueSiphon", "flyingEnemy", "keySiphon", "redSiphon"]);
+  assert.deepEqual(CARD_IDS.filter((id) => !powersOf(id).length).sort(), ["blueSiphon", "keySiphon", "redSiphon"]);
 });
 
 test("a card's level makes its rarity, ten levels a rarity, and each power rises through its own ten", () => {

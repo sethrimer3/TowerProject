@@ -28,8 +28,6 @@ export interface HandHost {
   readonly keyCost: number;
   /** The percent less each kind of door costs (`HandAt.doorOff`). */
   readonly doorOff?: DoorDiscounts;
-  /** How far the Archer's arrows reach, and the wrap (`HandAt.shotReach`). */
-  readonly shotReach?: { range: number; wrap: number };
   /** The most HP the hero may hold: max HP, raised by Overheal. */
   readonly hpCeiling: number;
   /** Overheal now, in thousandths of max HP (`Game.overheal`). */
@@ -60,9 +58,6 @@ export class HandRules implements HandAt {
   }
   get doorOff() {
     return this.host.doorOff;
-  }
-  get shotReach() {
-    return this.host.shotReach;
   }
   /** The most HP the smelts and badge heals may heal to: max HP, raised by Overheal. */
   get hpCeiling() {
@@ -154,10 +149,9 @@ export class HandRules implements HandAt {
   }
   /** Whether Skip on card `card` (or, on STAIRS, its tree's Stair Skip)
    * rolls for its target at (x, y): never for a boss, the Delve's STAIRS
-   * card's climb (no stairs), a torch (no tile to vanish), or FLYING ENEMY
-   * (its path ends short of its target). */
+   * card's climb (no stairs) or a torch (no tile to vanish). */
   rollsSkip(card: CardId, x: number, y: number) {
-    if (this.run.outside || card === "torch" || card === "flyingEnemy") return false;
+    if (this.run.outside || card === "torch") return false;
     if (!badgeOn(this.run.badges, card, "skip") && !(card === "stairs" && this.stairSkip > 0)) return false;
     const t = this.world.tile(x, y);
     if (t.kind === "enemy" && (t.enemy!.strength === "boss" || t.enemy!.strength === "greaterBoss")) return false;

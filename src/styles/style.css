@@ -4377,6 +4377,58 @@ dialog.dismiss-anywhere { cursor: pointer; }
   box-shadow: 0 0 0 2px #fff, 0 0 14px 4px #ffffffcc;
 }
 /* A refused action: a card with no path, or pressed while another leads. */
+/* A class card's lasting Tap at work (a Luck Potion, a loaded Charged Quiver):
+ * white outlined like a pressed card, until it runs out or is used up. */
+.hand-card.tap-active {
+  box-shadow: 0 0 0 2px #fff, 0 0 14px 4px #ffffffcc;
+}
+/* The turns a lasting Tap has left, on its card's foot. */
+.tap-turns {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  z-index: 1;
+  min-width: 14px;
+  padding: 0 3px;
+  transform: translateX(-50%);
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background: #0c1018e6;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+/* An instant Tap acknowledged. */
+.flash-white { animation: flash-white 0.6s ease-out; }
+@keyframes flash-white {
+  0%, 60% { box-shadow: 0 0 0 2px #fff, 0 0 14px 4px #ffffffcc; background-color: #ffffff55; }
+}
+/* A class card's Tap row: its name light green, its cost light red. */
+.tap-row { display: block; }
+.tap-name { color: #9ef0a0; }
+.tap-cost { color: #ff9e94; }
+/* The game's own tooltips (tips.ts), held or hovered. */
+.game-tip {
+  position: fixed;
+  z-index: 40;
+  max-width: min(280px, calc(100vw - 12px));
+  padding: 6px 8px;
+  border: 1px solid #d6ae68;
+  border-radius: 5px;
+  background: #0b1018f2;
+  color: #efd496;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: pre-line;
+  pointer-events: none;
+  box-shadow: 0 2px 8px #000a;
+}
+.game-tip[hidden] { display: none; }
+.game-tip > div + div { margin-top: 3px; }
+.game-tip .tip-name { color: #ffe39a; }
 .flash-red { animation: flash-red 0.6s ease-out; }
 @keyframes flash-red {
   0%, 60% { box-shadow: 0 0 0 2px #ff5a4a, 0 0 14px 4px #e0302a; background-color: #5a1510; }

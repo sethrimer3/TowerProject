@@ -19,7 +19,8 @@ import { raised, wornEffects } from "../equipment/effects.ts";
 import { jackpotFactor, powerOf, yieldFactor } from "../equipment/powers.ts";
 import { keepDrop, rollChestPiece, rollCommonPiece, rollSupplies } from "../equipment/acquire.ts";
 import type { EquipItem } from "../equipment/inventory.ts";
-import { CATEGORIES, type EquipMaterialId } from "../equipment/catalog.ts";
+import { CATEGORIES, EQUIP_MATERIAL_IDS as ELEMENTAL_ORES, type EquipMaterialId } from "../equipment/catalog.ts";
+import { enemyBuffs } from "../enemies/buffs.ts";
 import { BOSS_DROPS, EQUIP_RARITIES, rarityRank, STANDARD_DROP_TOP, type EquipRarity } from "../equipment/balance.ts";
 import { runBoons } from "../shrines.ts";
 import { earn } from "../save/profile.ts";
@@ -256,7 +257,9 @@ export class RunPurse {
    * that trades it for Silver / Floor), paid as found at `at`. */
   killSilver(enemy: Enemy, floor: number, scale = 1, at?: { x: number; y: number }) {
     // ENEMY's tree raises it, its own factor beside the boons'.
-    const tree = this.tree, found = snap(silverForKill(enemy.strength, floor) + foeStat(tree, enemy, "Silver"));
+    // RANGER's Monster Hunter: Silver more for an enemy with buffs.
+    const tree = this.tree, hunted = tree.buffedSilver && enemyBuffs(enemy) ? tree.buffedSilver : 0;
+    const found = snap(silverForKill(enemy.strength, floor) + foeStat(tree, enemy, "Silver") + hunted);
     const base = snap(found * (this.boons?.killSilver ?? 1) * powerFactor(tree, "foeSilver"));
     return this.silver(scale === 1 ? base : snap(base * scale), at ? this.payAt(at.x, at.y) : PLAIN_FLOOR);
   }
@@ -281,8 +284,13 @@ export class RunPurse {
    * added into one factor with the card trees' (ENEMY's for every enemy,
    * TORCH's for a Greater Boss, and the enemy cards' own covering it, their
    * Instakill Bounty too for an `instakill`: `foeGold`). */
+  /** RANGER's Bounty Hunter: Gold more for a kill of an enemy with buffs, before Gold Bonus. */
+  private bountyGold(enemy: Enemy) {
+    const more = this.tree.buffedGold;
+    return more && enemyBuffs(enemy) ? more : 0;
+  }
   private killGold(enemy: Enemy, instakill = false) {
-    const raw = snap(((ENEMY_GOLD[enemy.strength] + (enemy.fast ? FAST_GOLD : 0) + (enemy.ranged || enemy.flying ? RANGED_GOLD : 0) + (enemy.shielded ? SHIELDED_GOLD : 0) + (enemy.armored ? ARMORED_GOLD : 0) + (enemy.assassin ? ASSASSIN_GOLD : 0) + (enemy.venomous ? VENOMOUS_GOLD : 0) + (enemy.ensnaring ? ENSNARING_GOLD : 0)) * this.goldBonus) / 10_000);
+    const raw = snap(((ENEMY_GOLD[enemy.strength] + (enemy.fast ? FAST_GOLD : 0) + (enemy.ranged || enemy.flying ? RANGED_GOLD : 0) + (enemy.shielded ? SHIELDED_GOLD : 0) + (enemy.armored ? ARMORED_GOLD : 0) + (enemy.assassin ? ASSASSIN_GOLD : 0) + (enemy.venomous ? VENOMOUS_GOLD : 0) + (enemy.ensnaring ? ENSNARING_GOLD : 0) + this.bountyGold(enemy)) * this.goldBonus) / 10_000);
     const gold = instakill ? snap((raw * researched(this.save.archives, "instakillGold")) / 100) : raw;
     const tree = this.tree, own = foeStat(tree, enemy, "Gold") + (instakill ? foeStat(tree, enemy, "InstakillGold") : 0);
     const more = snap(tree.foeGold + (enemy.strength === "greaterBoss" ? tree.bossGold : 0) + own);
@@ -367,6 +375,14 @@ export class RunPurse {
     if (piece && this.equipmentRng() * 100 < piece) found.push(this.chestEquipment("equipment"));
     const common = boss ? snap((researched(this.save.archives, "commonDrop") / 10) * relicFactor(this.save, "equipmentDrops") * eye) : 0;
     if (common && this.equipmentRng() * 100 < common) found.push(this.keepPiece(rollCommonPiece(this.equipmentRng, this.save.equipment.categories)));
+    // RANGER's Vigilante: one random elemental ore.
+    const ore = snap(tree.rangerOre * eye);
+    if (ore && this.equipmentRng() * 100 < ore) {
+      const id = ELEMENTAL_ORES[Math.min(ELEMENTAL_ORES.length - 1, Math.floor(this.equipmentRng() * ELEMENTAL_ORES.length))]!;
+      this.save.equipment.materials[id] += 1;
+      tallyIn(this.slice.runFinds.materials, id, 1);
+      found.push({ materials: { id, quantity: 1 }, item: null, salvaged: null });
+    }
     return found;
   }
 

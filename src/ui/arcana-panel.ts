@@ -88,7 +88,7 @@ export class ArcanaPanel {
     const inside = !game.run.outside, used = desk.respecUsed, short = !game.free && game.save.gems < ARCANUM_RESPEC_GEMS;
     const title = inside ? "Respec in the forest" : used ? "One respec each Carnival: this Carnival's is spent" : "Return all the Arcanite invested in one arcanum";
     const cost = game.free ? "free" : `${gemIcon()} <b>${ARCANUM_RESPEC_GEMS}</b>`;
-    return `<button id="arcana-respec" class="arcana-select${short ? " short" : ""}" ${inside || used ? "disabled" : ""} title="${title}" aria-label="${game.free ? "Respec an arcanum, free" : `Respec an arcanum for ${ARCANUM_RESPEC_GEMS} Gems`}">Respec Arcanum · ${cost}</button>`;
+    return `<button id="arcana-respec" class="arcana-select${short ? " short" : ""}" ${inside || used ? "disabled" : ""} data-tip="${title}" aria-label="${game.free ? "Respec an arcanum, free" : `Respec an arcanum for ${ARCANUM_RESPEC_GEMS} Gems`}">Respec Arcanum · ${cost}</button>`;
   }
 
   private rowHtml(id: ArcanumId) {

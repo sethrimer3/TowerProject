@@ -30,7 +30,7 @@ export function showDevlog(ctx: AppContext) {
   const modal = ctx.modal;
   const rows = devlogDays(DEVLOG).map(({ date, texts }) => texts.map((text, i) =>
     `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="${texts.length}">${devlogDay(date)}</th>` : ""}<td>${text}</td></tr>`).join("")).join("");
-  modal.innerHTML = `<div class="devlog-dialog"><button id="devlog-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button><small>WHAT'S CHANGED</small><h2>DEVLOG</h2>
+  modal.innerHTML = `<div class="devlog-dialog"><button id="devlog-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button><small>WHAT'S CHANGED</small><h2>DEVLOG</h2>
     <div class="devlog-scroll"><table class="stats-table devlog-table"><tbody>${rows}</tbody></table></div></div>`;
   el("devlog-close").onclick = () => modal.close();
   modal.showModal();

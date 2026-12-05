@@ -79,7 +79,7 @@ export function shownSpirits(spirit: Record<SpiritRarity, number>): SpiritRarity
 
 /** The HUD's Spirit grid: each shown Spirit's icon and amount. */
 export const spiritGridHtml = (spirit: Record<SpiritRarity, number>) => shownSpirits(spirit)
-  .map((r) => `<span role="listitem" title="${r[0]!.toUpperCase()}${r.slice(1)} Spirit: ${Math.floor(spirit[r]).toLocaleString("en-US")}">${spiritIcon(r)}<b>${shortAmount(Math.floor(spirit[r]))}</b></span>`).join("");
+  .map((r) => `<span role="listitem" data-tip="${r[0]!.toUpperCase()}${r.slice(1)} Spirit: ${Math.floor(spirit[r]).toLocaleString("en-US")}">${spiritIcon(r)}<b>${shortAmount(Math.floor(spirit[r]))}</b></span>`).join("");
 
 export class CatacombView {
   private board = new CatacombBoard(el("world") as HTMLCanvasElement);
@@ -313,16 +313,16 @@ export class CatacombView {
     this.menus.lore = () => this.ctx.game.save.cells;
     if (el("catacomb-bank")) return;
     document.querySelector(".purse")!.insertAdjacentHTML("beforeend",
-      `<span class="catacomb-lore-stat catacomb-only" title="Lore Fragments: kept between climbs">${cellIcon()} <b id="catacomb-lore"></b></span>`);
-    document.querySelector(".portrait-top")!.insertAdjacentHTML("beforeend", `<span id="magic-points" class="magic-points catacomb-only" title="Magic skill points to spend">${pointsIcon("points-icon magic-points-icon")}<b></b></span>`);
+      `<span class="catacomb-lore-stat catacomb-only" data-tip="Lore Fragments: kept between climbs">${cellIcon()} <b id="catacomb-lore"></b></span>`);
+    document.querySelector(".portrait-top")!.insertAdjacentHTML("beforeend", `<span id="magic-points" class="magic-points catacomb-only" data-tip="Magic skill points to spend">${pointsIcon("points-icon magic-points-icon")}<b></b></span>`);
     // The Spirit held, in the Gold bonus's place: two columns of three.
     el("gold-bonus").insertAdjacentHTML("afterend", `<div id="catacomb-spirit" class="catacomb-spirit catacomb-only" role="list" aria-label="Spirit held"></div>`);
     el("run-shop").insertAdjacentHTML("beforebegin",
-      `<button id="switch-back" class="mini-action switch-back catacomb-only" aria-label="Switch back to where you were" title="Switch Back"><span class="mini-icon">${uiSprite("arrow-left", "ui-sprite switch-back-icon")}</span><small>SWITCH BACK</small></button>`);
+      `<button id="switch-back" class="mini-action switch-back catacomb-only" aria-label="Switch back to where you were" data-tip="Switch Back"><span class="mini-icon">${uiSprite("arrow-left", "ui-sprite switch-back-icon")}</span><small>SWITCH BACK</small></button>`);
     el("switch-back").onclick = () => this.close();
     el("board-frame").insertAdjacentHTML("beforeend",
       `<div id="catacomb-highlight" class="tile-highlight active catacomb-only" hidden></div><div id="catacomb-inspect" class="inspect-box catacomb-inspect catacomb-only" hidden></div>` +
-      `<div id="catacomb-bank" class="catacomb-bank catacomb-only" title="Banked seconds: each hasted turn spends one, and each paused second adds one">${clockIcon()}<b id="catacomb-bank-time"></b>` +
+      `<div id="catacomb-bank" class="catacomb-bank catacomb-only" data-tip="Banked seconds: each hasted turn spends one, and each paused second adds one">${clockIcon()}<b id="catacomb-bank-time"></b>` +
       `<select id="catacomb-haste" aria-label="Turns a second">${HASTES.map((h) => `<option value="${h}">${hasteLabel(h)}</option>`).join("")}</select></div>`);
     const haste = el("catacomb-haste") as HTMLSelectElement;
     haste.onchange = () => {
@@ -342,25 +342,25 @@ export class CatacombView {
     text("catacomb-lore", shortAmount(whole(save.cells)));
     // MHP, MAtk and MDef in the HP, ATK and DEF slots.
     text("hp", `${shortAmount(whole(run.hero.mhp))} / ${shortAmount(hero.mhp)}`);
-    el("hp").parentElement!.title = `MHP: ${whole(run.hero.mhp).toLocaleString("en-US")} / ${hero.mhp.toLocaleString("en-US")}`;
+    el("hp").parentElement!.dataset.tip = `MHP: ${whole(run.hero.mhp).toLocaleString("en-US")} / ${hero.mhp.toLocaleString("en-US")}`;
     el("health").style.width = `${(100 * run.hero.mhp) / hero.mhp}%`;
     text("attack", shortAmount(hero.matk));
-    el("attack").parentElement!.title = `MAtk: ${hero.matk.toLocaleString("en-US")}`;
+    el("attack").parentElement!.dataset.tip = `MAtk: ${hero.matk.toLocaleString("en-US")}`;
     text("defense", shortAmount(hero.mdef));
-    el("defense").parentElement!.title = `MDef: ${hero.mdef.toLocaleString("en-US")}`;
+    el("defense").parentElement!.dataset.tip = `MDef: ${hero.mdef.toLocaleString("en-US")}`;
     // The Magic level, its MXP and the points to spend.
     const level = magicLevel(c.mxp), from = mxpForLevel(level), need = mxpForLevel(level + 1) - from, free = pointsEarned(c.mxp) - pointsSpent(c.points);
     text("hero-class", "MAGICIAN");
     text("level", String(level));
     el("xp-fill").style.width = `${(100 * (c.mxp - from)) / need}%`;
-    el("xp").title = `${(c.mxp - from).toLocaleString("en-US")}/${need.toLocaleString("en-US")} MXP to Magic level ${level + 1}`;
+    el("xp").dataset.tip = `${(c.mxp - from).toLocaleString("en-US")}/${need.toLocaleString("en-US")} MXP to Magic level ${level + 1}`;
     el("magic-points").querySelector("b")!.textContent = String(free);
     el("magic-points").hidden = free < 1;
     // The hall, as the floor is shown in a climb.
     text("height-tier", `CATACOMB ${tierNumeral(number)}`);
     text("height-label", "HALL");
     text("height", run.hall.toLocaleString("en-US"));
-    el("height").parentElement!.title = `Deepest hall in Catacomb ${tierNumeral(number)}: ${(c.best[number] ?? run.hall).toLocaleString("en-US")}`;
+    el("height").parentElement!.dataset.tip = `Deepest hall in Catacomb ${tierNumeral(number)}: ${(c.best[number] ?? run.hall).toLocaleString("en-US")}`;
     // The Spirit held in the Gold bonus's place (the Lore bonus is in the undead table), the Wisp here in the base enemy's.
     el("gold-bonus-divider").hidden = false;
     const spirit = spiritGridHtml(c.spirit);
@@ -370,7 +370,7 @@ export class CatacombView {
     text("base-enemy-atk", shortStat(wisp.matk));
     text("base-enemy-def", shortStat(wisp.mdef));
     text("base-enemy-hp", shortStat(wisp.mhp));
-    el("base-enemy").title = "A Wisp here: MAtk, MDef and MHP. Tap for every undead this hall can hold";
+    el("base-enemy").dataset.tip = "A Wisp here: MAtk, MDef and MHP. Tap for every undead this hall can hold";
     // The board's heading and the status line.
     text("board-title", "THE CATACOMBS");
     text("board-subtitle", `CATACOMB ${tierNumeral(number)} · HALL ${run.hall.toLocaleString("en-US")}`);

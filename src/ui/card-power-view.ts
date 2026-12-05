@@ -3,7 +3,7 @@
  * ascension names its new power), and each stat's words, units and icon.
  * The powers themselves come from `cards/powers.ts`. */
 import { CARDS, type CardId } from "../cards/cards.ts";
-import { powerAmounts, powerLevel, powersOf, type CardPower, type ColorKeyPart, type ColorKeyStat, type DoorLockPart, type DoorLockStat, type FoeCardStat, type FoePart, type FoeTreeCard, type SmeltPart, type SmeltStat, type TradeColor, type TradePart, type TradeStat, type PowerStat } from "../cards/powers.ts";
+import { powerAmounts, powerLevel, powersOf, wingsRecharge, WINGS_RECHARGE, type CardPower, type ColorKeyPart, type ColorKeyStat, type DoorLockPart, type DoorLockStat, type FoeCardStat, type FoePart, type FoeTreeCard, type SmeltPart, type SmeltStat, type TradeColor, type TradePart, type TradeStat, type PowerStat } from "../cards/powers.ts";
 import { KEY_NAMES, type DoorKind } from "../doors.ts";
 import type { KeyColor } from "../entities.ts";
 import { CARD_RARITY_NAMES, rarityRank } from "../cards/rarity.ts";
@@ -256,7 +256,18 @@ const STAT_TEXT: Record<PowerStat, (n: string) => string> = {
   torchGold: (n) => `+${n} Gold from each torch put out`,
   torchSilver: (n) => `+${n} Silver from each torch put out`,
   yellowToWood: (n) => `${n}% chance each Gold Door is a Wooden Door instead, still paying a Gold Door's Gold (from the next climb)`,
+  wingsHeal: (n) => `Once a climb, a hit that would defeat you, and that Revive and a Luck Potion don't save, brings you back with ${n}% of your Max HP`,
+  wingsGuard: (n) => `${n} turns of invincibility after Angel Wings brings you back: no enemy strike or shot hurts you`,
+  wingsRecharge: (n) => `Angel Wings recharges ${rechargeFloors(n)} floors after it brings you back, instead of once a climb`,
+  wingsOverheal: (n) => `Angel Wings heals ${n}% of your Max HP more, past Max HP and your Overheal ceiling`,
+  wingsShield: (n) => `Your Aether Shield comes back with ${n}% of its full amount when Angel Wings brings you back`,
+  buffedGold: (n) => `+${n} Gold from each enemy with buffs (Fast, Ranged, Flying, Shielded, Armored, Assassin, Venomous or Ensnaring), before Gold Bonus`,
+  buffedSilver: (n) => `+${n} Silver from each enemy with buffs, before Silver Bonus`,
+  rangerOre: (n) => `${n}% chance each enemy defeated drops 1 random elemental ore`,
+  vendetta: (n) => `+${n}% ATK against an enemy for each of its buffs`,
 };
+/** Heavenly Mercy's floors at `levels` (a power's amount as words give it). */
+const rechargeFloors = (levels: string) => (wingsRecharge(Number(levels)) ?? WINGS_RECHARGE[0]).toLocaleString("en-US");
 
 /** How a stat's amount reads: a bonus added (`+%`, or `+` for a count),
  * a cut (`−%`), or a chance or share (`%`). */
@@ -321,6 +332,8 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
   scarabOre: ["Ore drop chance", "%"], scarabBar: ["Bar drop chance", "%"], stellarScarab: ["Stellar Scarab chance", "%"],
   floorRuby: ["Ruby chance a floor", "%"], bossRubies: ["Rubies a boss", "+"], levelSkipBoost: ["Enemy Level Skip chance", "+%"],
   torchGold: ["Gold a torch", "+"], torchSilver: ["Silver a torch", "+"], yellowToWood: ["Gold Door to Wooden Door chance", "%"],
+  wingsHeal: ["Angel Wings HP", "%"], wingsGuard: ["Invincible turns", "+"], wingsRecharge: ["Heavenly Mercy level", "+"], wingsOverheal: ["Angel Wings overheal", "+%"], wingsShield: ["Aether Shield back", "%"],
+  buffedGold: ["Gold a buffed enemy", "+"], buffedSilver: ["Silver a buffed enemy", "+"], rangerOre: ["Ore drop chance", "%"], vendetta: ["ATK a buff", "+%"],
 };
 
 /** Each stat's icon on its node. */
@@ -372,6 +385,8 @@ const STAT_ICONS: Record<PowerStat, () => string> = {
   scarabOre: () => materialIcon("fire", "ui-sprite"), scarabBar: () => barIcon("fire", "ui-sprite"), stellarScarab: () => stellarGemIcon("ui-sprite"),
   floorRuby: () => rubyIcon("ui-sprite"), bossRubies: () => rubyIcon("ui-sprite"), levelSkipBoost: ui("arrow-up"),
   torchGold: ui("gold"), torchSilver: silver, yellowToWood: () => itemSprite("key_yellow"),
+  wingsHeal: ui("revive"), wingsGuard: ui("defense"), wingsRecharge: ui("revive"), wingsOverheal: ui("health"), wingsShield: ui("defense"),
+  buffedGold: ui("gold"), buffedSilver: silver, rangerOre: () => materialIcon("earth", "ui-sprite"), vendetta: ui("attack"),
 };
 
 /** A number as a power shows it: whole, or to two places at most. */
@@ -381,7 +396,7 @@ const shownIn = (unit: Unit, n: number) => `${n && unit[0] !== "%" ? unit[0] : "
 
 /** What `power` gives at `levels`, a stat a part: its few words and amount ("Silver Bonus +3%"). */
 export const powerValueText = (power: CardPower, levels: number) =>
-  powerAmounts(power, levels).map(([stat, n]) => `${STAT_LINES[stat][0]} ${shownIn(STAT_LINES[stat][1], n)}`).join(", ");
+  powerAmounts(power, levels).map(([stat, n]) => stat === "wingsRecharge" ? `Recharges after ${rechargeFloors(String(n))} floors` : `${STAT_LINES[stat][0]} ${shownIn(STAT_LINES[stat][1], n)}`).join(", ");
 
 /** What one level of `power` adds, a stat a part, with each stat's icon:
  * "+0.1 (Silver) / level", as an ascension names its new power. */
@@ -402,7 +417,7 @@ export function cardPowersHtml(card: CardId, level: number, upTo: number) {
     const n = powerLevel(power, level), open = n > 0, first = Object.keys(power.stats)[0] as PowerStat;
     const value = open ? powerValueText(power, n) : power.rarity === "base" ? "Opens at level 1" : `Opens at ${CARD_RARITY_NAMES[power.rarity]}`;
     const title = open ? powerText(power, n).join("; ") : `${CARD_RARITY_NAMES[power.rarity]} power: ${powerText(power, 1).join("; ")} a level`;
-    return `<li class="card-power r-${power.rarity}${open ? "" : " locked"}" title="${title}"><span class="card-power-icon" aria-hidden="true">${STAT_ICONS[first]()}</span>`
+    return `<li class="card-power r-${power.rarity}${open ? "" : " locked"}" data-tip="${title}"><span class="card-power-icon" aria-hidden="true">${STAT_ICONS[first]()}</span>`
       + `<span class="card-power-name">${power.name}</span><span class="card-power-value">${value}</span></li>`;
   }).join("");
   return `<ul class="card-powers" aria-label="${CARDS[card].name}'s powers">${rows}</ul>`;

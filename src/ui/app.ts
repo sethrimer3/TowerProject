@@ -14,7 +14,7 @@ export const isBoard = (id: string): id is "tower" | "delve" => id === "tower" |
 export type PageGame = Readonly<Pick<Game, "mode" | "run" | "world" | "save" | "fallen" | "fights" | "handStuck" | "stepRules" | "enemyGold" | "chestGold" | "free" | "maxSpeed" | "stepsPerSecond" | "canBeginTournament" | "delveOpen" | "sparksLeft" | "trainingView" | "archivesLesson" | "trainingLesson" | "introSkill" | "introBought" | "storyWaits" | "provisionsLesson" | "arcanaLesson" | "arcana" | "crit">> &
   Pick<
     Game,
-    | "acceptDefeat" | "stuckReport" | "cardText" | "retry" | "retryHeight" | "eraseAll" | "replaceSave" | "finish" | "setDevMode" | "setAccessAll"
+    | "acceptDefeat" | "stuckReport" | "cardText" | "tapHtml" | "retry" | "retryHeight" | "eraseAll" | "replaceSave" | "finish" | "setDevMode" | "setAccessAll"
     | "claimGoal" | "warp" | "clock" | "toDelveForest" | "finishArchivesLesson" | "finishTrainingLesson" | "reshapeForest"
     | "training" | "skills" | "shop" | "ads" | "themes" | "research" | "deck" | "cards" | "badges" | "gear" | "equipment" | "forge" | "tournament" | "mail" | "missions" | "events" | "familiars" | "shrine" | "notices" | "catacombs"
   >;

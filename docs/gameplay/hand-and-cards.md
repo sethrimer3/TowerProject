@@ -10,7 +10,7 @@ A new profile's hand is its whole deck, one card: **Stairs** (the stairs up; in 
 The Inspiration tree opens with three skills down its middle, 1 Inspiration each, every other skill hanging below them: **Door & Key** adds **Door** (a door you hold the keys for, or a Wooden Door you can break down) and **Key** (the closest key of any colour) to the deck and to the hand, after Stairs; **Enemy**, below it, adds **Enemy** (any enemy that can be fought, even a lethal one) to the deck and the hand, after Door and Key; and **Auto-Climb**, below Enemy, lets the hand play by itself (see How the hand plays).
 A card those skills add goes into the hand only while it has room; Door & Key's two cards rise onto the screen one after the other, Door first.
 Six more cards join the deck from the Inspiration tree: **Heal** (a potion; the Heal skill, 3 Inspiration, below Regen), **Gold Key** (a gold key, never a blue or red one; the Gold Key skill, 3 Inspiration, down and right of Buy Quantity), **ATK Up** (an ATK pickup; the ATK Up skill, 5 Inspiration, left of Trainers), **DEF Up** (a DEF pickup; the DEF Up skill, 5 Inspiration, left of ATK Up) and **Blue Key** (a blue key; the Blue Key skill, 5 Inspiration, after Gold Key, under it), and **GK Siphon** (the GK Siphon skill, 15 Inspiration, below Torch in the tree's middle path), which moves nowhere: when its turn comes it trades Max HP training levels, for the rest of the run only, for a gold key, the hero losing the max HP those levels give and standing still for the turn.
-The first use in a run takes 1 level, the second 2, the third 3, and so on, and its card's tooltip in the run says how many times it has been used.
+The first use in a run takes 1 level, the second 2, the third 3, and so on, and its card's tip in the run says how many times it has been used.
 Its levels are the hero's own Max HP ranks and any bought with Silver that run; without enough left for its next use it greys out in the hand and is skipped, so where it sits in the hand decides when it fires.
 Below Torch, its paths add more cards (20 Inspiration each unless said): down the middle, two rows under Torch, **Wooden Door** (a Wooden Door you hold a key for, or can break down and survive), then below it **Gold Door** (20; a single gold door, while you hold a gold key; a Wooden Door is DOOR's) and **Heart Door** (25, below Heart Door Resilience, which stands below Gold Door; a Heart Door), then down to its right **Crate** (30; the closest crate, see [Floors](floors.md#crates-and-food)); down to the left, after Find Gold Key, Key Efficiency and GK Siphon, **BK Siphon** and **RK Siphon** (GK Siphon's twins: DEF or ATK training levels for a blue or red key, each counting its own uses; RK Siphon under Red Key, under BK Siphon, with Key < Badges and Key ≥ Badges below it), **Smelt GK** (a gold key for 10% of max HP; the Smelt Gold Key skill, down and left of BK Siphon), **GK -> BK** (3 gold keys for a blue key, while 3 are held; below Smelt Gold Key), then down under it **Smelt BK** (a blue key for 30% of max HP; the Smelt Blue Key skill), **BK -> RK** (30; 3 blue keys for a red key, while 3 are held) and **Smelt RK** (30; a red key for 90% of max HP; the Smelt Red Key skill), each smelt healing past max HP up to the Overheal ceiling, and only while its whole heal fits under it, and **Red Key** (a red key); and on the wealth path, under Interest, **Chest** (a closed treasure chest or area reward chest), then **Torch** (the closest lit torch, putting it out) and Floor Skip Reward under it.
 Under Enemy Combat Level Skips, once Beast Mastery reveals them, **Boss Enemy** (20; a boss or a Greater Boss) and, under it, **Non-Boss Enemy** (40; any enemy but a boss or a Greater Boss) each head for the closest enemy of theirs that can be fought.
@@ -18,9 +18,7 @@ Below Torch, straight down, **Limit Break 1** to **10** (50 Inspiration each, ea
 Two skills on that path open research instead: **Heart Door Resilience** (below Gold Door, with Heart Door below it) opens research making every Heart Door drain 5% less of your HP a level, for ten levels, and **Floor Skip Reward** (below Chest, right of Torch) opens research that, when the Skip badge on STAIRS climbs past a Tower floor, pays 10% a level (up to 110%) of the Gold that floor's battles and chests held; both are priced and timed like Phoenix Spark Count (500 Gold and 8 hours, each level 8 hours more and 500 × n Gold more than the one before), with two and three more levels.
 The siphons and trades move nowhere, like GK Siphon, and grey out while they can't act.
 **Manual Hand** (1 Breakthrough, right of Card Mastery in the Breakthrough tree) opens a second hand, the [Manual hand](#the-manual-hand).
-Tower V's floor 10 Goal adds **Flying Enemy** to the deck: it heads for the closest Flying monster the Archer's arrows can hurt, stops as soon as one is within the Attack Range, and holds its ground there, a turn at a time, while one is, the arrows doing the work; once none is in reach, the hand moves on.
-It can't act unless the hand holds Archer too.
-While it is in the hand it also gives the arrows +5% Shot ATK and +5% Attack Speed.
+Tower V's floor 10 Goal adds **Ranger** to the deck, a class card (see [Class cards and Taps](#class-cards-and-taps)).
 Tower III's floor 10 Goal adds **Archer** to the deck, a plain wooden bow on its face: it never moves the hero, but while the run's hand holds it the hero is an Archer, firing arrows at the closest monster in reach ([The Archer](fights.md#the-archer)), and the Archer's Training rows can be raised with Silver in the run.
 
 ## The Gem card
@@ -56,7 +54,7 @@ Some cards also give a bonus for as long as the run's hand holds them, whichever
 **Gold Door**, **Heart Door** and **Wooden Door** make their doors cost 5% less (shown as *−5% Gold Door cost*): a gold door takes 0.95 of a gold key, a Heart Door drains 95% of the HP it would, and a Wooden Door takes 0.95 of a key, or 95% of the HP breaking it down would take.
 A gold door that also drains HP is both: Gold Door cheapens its key and Heart Door its drain.
 Each multiplies Key Efficiency, Heart Door Resilience and a card's Effective or Dampen (Key Efficiency at 90% with Gold Door held makes a gold door take 0.855 of a key); **Door** gives no bonus.
-The enemy cards but **Enemy** (Weak, Base, Strong, Elite, Boss, Non-Boss, Fast and Flying Enemy) give +5% ATK against the enemies they head for, in fights and for arrows alike, and make each of those enemies drop 5% more Gold when defeated, multiplying every other Gold bonus (shown as *+5% ATK vs Weak Enemies* and *+5% Gold from Weak Enemies*).
+The enemy cards but **Enemy** (Weak, Base, Strong, Elite, Boss, Non-Boss and Fast Enemy) give +5% ATK against the enemies they head for, in fights and for arrows alike, and make each of those enemies drop 5% more Gold when defeated, multiplying every other Gold bonus (shown as *+5% ATK vs Weak Enemies* and *+5% Gold from Weak Enemies*).
 Two such cards covering the same enemy add their ATK (+10%) and their Gold (+10%, one ×1.1 on the rest); a Boss Enemy covers Greater Bosses too, and **Enemy** gives no bonus.
 The cards' ATK bonuses add together into one factor, which multiplies the rest: equipment's ATK against bosses (+10% from equipment and +5% from Boss Enemy make ×1.155), and for arrows the cards' Shot ATK adds into it (Flying Enemy's +5% vs Flying and +5% Shot ATK make ×1.10).
 **Archer** gives its arrows +5% ATK against a boss or Greater Boss (shown as +5% Shot ATK for Bosses); fights are untouched.
@@ -116,9 +114,9 @@ With Buildout, the next lesson shows the X on ENEMY with a hand pointing at it, 
 ## Card levels and rarity
 
 Each card has a level of its own, from 0 to 60, raised by the XP it gains in runs.
-A card gains 1 XP each time it activates: its path reaching its target (once any fight there is over), or a card that moves nowhere acting (the siphons and trades); **Flying Enemy** gains it each time it brings a Flying enemy within reach.
-**Angel Wings** (from its Inspiration skill) never moves the hero either: while either hand holds it, it raises the hero once a climb ([Angel Wings](skills-and-stats.md#angel-wings-and-avenging-angel)), and it gains XP as Archer does.
-**Archer**, which never activates, gains 1 XP for each floor completed for the first time in the run while it is in the run's hand, a floor the Skip badge climbs past included (in the Delve, each equivalent floor passed).
+A card gains 1 XP each time it activates: its path reaching its target (once any fight there is over), or a card that moves nowhere acting (the siphons and trades).
+A class card gains its Tap's XP each time it is tapped, too.
+**Archer**, **Ranger** and **Healer**, which never activate, gains 1 XP for each floor completed for the first time in the run while it is in the run's hand, a floor the Skip badge climbs past included (in the Delve, each equivalent floor passed).
 
 The levels cost, in XP: 100, 200, 300, 400 and 500 for the first five; 700, 900, 1,100, 1,300 and 1,500 for the next five; then 1,800, 2,100, 2,400, 2,700 and 3,000; then 3,500, 4,000, 4,500, 5,000 and 5,500; then 6,250, 7,250, 8,500, 10,000 and 11,750; and from level 26 each level costs 250 XP more than the step before it (13,750, 16,000, 18,500 and so on, up to 230,500 for level 60; 3,541,500 in all).
 A card gains no XP past level 60's.
@@ -152,7 +150,7 @@ While the Gems held fall short, only its Gem price turns red, and a press says h
 Ascending raises the card to its next rarity and level at once, and any XP it gathered past that carries on up the new rarity's levels.
 A celebration shows the card in its new frame, glowing for its rarity (green for Uncommon, silver for Rare, gold with golden rays for Epic, rainbow hues with rainbow rays for Legendary, and for Mythic the screen darkening as stars shoot out), says **Card ascended!**, and names the **New Power** with what each level of it adds (*+0.1 Silver / level*).
 A card at level 60 is **MAX**.
-Every card levels and ascends, including the cards with no powers yet (GK Siphon, BK Siphon, RK Siphon, Angel Wings and Flying Enemy).
+Every card levels and ascends, including the cards with no powers yet (GK Siphon, BK Siphon and RK Siphon).
 
 **Rubies** are kept between runs: each boss and Greater Boss drops as many as its tower's number (1 in Tower I, 9 in Tower IX; in the Delve, its cave's), and the ad prize that once gave card draws gives 10.
 They show in the currencies dialog once you have had one, over the Deck section of the Deck page, and in the Stats table's *Rubies earned*.
@@ -189,6 +187,8 @@ Each card's powers, and what one level of each gives:
 - **Enemy**: **ATK vs enemies** (base: +3% ATK against every enemy), **Crit %** (common: +1% Crit % chance), **Crit x** (uncommon: +2% Crit x factor), **Kill XP** (rare: +2% XP from every kill), **Kill Gold** (epic: +2% Gold from every kill), **Enemy ATK** (legendary: −1% ATK for every enemy), **Surprise Attack chance** (mythic: 5% chance the first strike of a fight right after a Dash deals twice your ATK).
 - **Boss Enemy**: **ATK vs Bosses** (base: +5% ATK against bosses and Greater Bosses), **Crit % vs Bosses** (common: +3% Crit % chance against bosses and Greater Bosses), **Crit Factor vs Bosses** (uncommon: +4% Crit x factor against bosses and Greater Bosses), **Boss Lore** (rare: +1 Lore from each boss or Greater Boss killed), **Boss Rubies** (epic: +0.2 Rubies from each boss and Greater Boss (a fraction is the chance of one more)), **Equipment drop chance** (legendary: 0.3% chance each boss or Greater Boss killed drops a piece of equipment), **Takedown** (mythic: A boss or Greater Boss loses 3% of its max HP as a fight with it begins).
 - **Non-Boss Enemy**: **ATK vs non-boss enemies** (base: +3% ATK against non-boss enemies), **Crit x vs non-boss enemies** (common: +2% Crit x factor against non-boss enemies), **Lifesteal Overheal** (uncommon: Lifesteal heals up to 10% above max HP against non-boss enemies), **XP from non-boss enemies** (rare: +2% XP from each non-boss enemy killed), **Gold from non-boss enemies** (epic: +3% Gold from each non-boss enemy killed), **Salvage chance** (legendary: 1% chance each non-boss enemy killed drops upgrade materials), **Surprise Attack chance** (mythic: 5% chance the first strike of a fight with a non-boss enemy right after a Dash deals twice your ATK).
+- **Healer**: **MaxHP & Regen** (base: +5% Max HP; +2.5% Regen), **Apothecary** (common: +10% HP from every potion), **Angel Wings** (uncommon: once a climb, a hit that would defeat you, and that Revive and a Luck Potion don't save, brings you back with 10% of your Max HP), **Angelic Guard** (rare: 4 turns of invincibility after Angel Wings brings you back), **Heavenly Mercy** (epic: Angel Wings recharges after 2,000 floors, then 1,800, 1,600, 1,400, 1,200, 1,000, 800, 600, 500 and 400 at its tenth level), **Soul Healing** (legendary: Angel Wings heals 100% of your Max HP more, past Max HP and your Overheal ceiling), **Divine Favor** (mythic: your Aether Shield comes back with 10% of its full amount when Angel Wings brings you back).
+- **Ranger**: **Free Upgrades** (base: +0.2% Free Offense, Defense and Utility Upgrade chance, trained or not), **Bounty Hunter** (common: +0.1 Gold from each enemy with buffs, before Gold Bonus), **Monster Hunter** (uncommon: +0.1 Silver from each enemy with buffs), **Vigilante** (rare: 1% chance each enemy defeated drops 1 random elemental ore), **Longshot** (epic: +2% Attack Range for your arrows), **Quickdraw** (legendary: +1% Attack Speed), **Vendetta** (mythic: +3% ATK against an enemy for each of its buffs).
 - **Archer**: **Range** (base: +1% Attack Range for your arrows), **Spoils** (common: +0.1 Silver from each enemy killed), **Shot ATK** (uncommon: +5% Shot ATK), **Shot Speed** (rare: +6% Attack Speed), **Crit Chance** (epic: +2% Crit % chance), **Crit Factor** (legendary: +5% Crit x factor), **Charge Shot** (mythic: +10% Charged Shot), **Instakill Bounty** (mythic: +5% Gold from each Instakill of an enemy).
 - **ATK Up**: **Attack** (base: +2% ATK against every enemy), **ATK Shards** (common: +5% from each ATK shard), **Free Offense** (uncommon: +1% Free Offense Upgrade chance, trained or not), **Crit Chance** (rare: +1% Crit % chance), **Shard Gold** (epic: +10% Gold from each ATK shard), **Gold Bonus** (legendary: +1% Gold Bonus), **Takedown** (mythic: A boss loses 2.5% of its max HP as a fight with it begins).
 - **DEF Up**: **Defense** (base: +2% DEF against every enemy), **DEF Shards** (common: +5% from each DEF shard), **Free Defense** (uncommon: +1% Free Defense Upgrade chance, trained or not), **Parry** (rare: +1% Parry, owned or not), **Shard Gold** (epic: +10% Gold from each DEF shard), **Gold Bonus** (legendary: +1% Gold Bonus), **Tangle** (mythic: A boss loses 5% of its ATK as a fight with it begins).
@@ -216,6 +216,31 @@ How some of them work:
 - Double and Triple multiply a chest's Gold, Silver and a Supply Chest's materials, and an Equipment Chest gives that many pieces; a large ×2 or ×3 flashes over the chest, ×6 when both roll.
 - Takedown and Tangle take a share of a boss's max HP and ATK as a fight with it begins, their Greater kin a Greater Boss's, behind an opening before the first strike.
 - Gem rewards banked adds half a reward a level to the [Gem button](currencies-and-shop.md#ad-rewards)'s bank: each whole one always, and a half one on a refill whose roll comes up, rolled each time the bank is claimed.
+
+- An enemy's buffs are Fast, Ranged, Flying, Shielded, Armored, Assassin, Venomous and Ensnaring; Aggroed is not a buff.
+  Bounty Hunter and Monster Hunter pay the same for one buff or several, and Vendetta counts each.
+- Angel Wings works only while Healer is at level 11 or higher, and raises you with 10% of Max HP more at each level to 100% at level 20.
+  With Heavenly Mercy it comes back after that many floors (in the Delve, equivalent floors) instead of once a climb; the card's pop-up in a run says how many are left.
+
+## Class cards and Taps
+
+**Archer**, **Ranger** and **Healer** are the class cards.
+They never move the hero: their powers work while either hand holds them, and they gain 1 XP for each floor completed for the first time in the run.
+The hero's class, shown under the portrait, is the class card the hand holds: Archer first, then Ranger, then Healer.
+
+Inside a run, tapping a class card uses its **Tap**, a special effect with a cost.
+The card's details and its pop-up in the run show it on a row of its own, its name in light green and its cost in light red: *Tap: Luck Potion (Cost: 1 Elixir) Survive fatal hits with 1 HP for 20 turns.*
+
+| Card | Tap | Cost | What it does | XP |
+|---|---|---|---|---|
+| Healer | Luck Potion | 1 Elixir | For 10 turns, and 1 more a card level, a hit that would defeat you leaves you at 1 HP. Revive rolls first; Phoenix Spark isn't spent meanwhile. | 20 |
+| Ranger | Recover | 1 Food | Clears your venom and snares. | 5 |
+| Archer | Charged Quiver | 1 Food | Your next arrow fires fully charged (the Charged Shot cap, ×3 without research), with 10% a card level of a bonus charged arrow; each full 100% is a sure one. | 5 |
+
+A Tap that acts at once flashes the card white.
+One that lasts outlines the card in white while it works, with the turns left on the card when it has a duration; several cards' Taps can work at once.
+A card flashes red, and says why, when its Tap can't be used: no Elixir or Food left, its effect already working, nothing to clear, or outside a run.
+A Tap takes no turn.
 
 ## Card Groups
 
@@ -265,7 +290,7 @@ Drag a token onto a card, in the hand or the deck, to attach it: a card holds on
 Badges that can't work together, a key colour's < and ≥ gates (GK < with GK ≥) or Effective with Dampen, can't share a card: dropping one there instead opens a box naming the two.
 An attached token keeps its place in the box with an X that takes it off, and its card wears small marks of its badges down its top right, under its X, top slot first.
 **Badge Slots** (Archives research, opened by Tower VI's floor 50 Goal with Badges owned) gives every card one more slot a level: 1 billion Gold and 4 days, then 100 billion and 20 days.
-Inside a run a card wears its badges' icons down its top right, and its tooltip has a line for each.
+Inside a run a card wears its badges' icons down its top right, and its tip has a line for each.
 Pressing a token shows what it does at its level, its copies, and, for a gate, a slider to choose its threshold among those its level has opened; under the description, as when one is drawn, a line gives its value at every level, the one in use bright.
 Tokens move only in the forest; a run keeps the badges it went in with.
 

@@ -63,7 +63,7 @@ export class ForgePanel {
       const auto = stats.auto ? `<button class="forge-auto" data-forge-auto="${m}" aria-pressed="false" aria-label="Auto-queue ${ELEMENT_NAMES[m]}">Auto</button>` : "";
       return `<div class="forge-row ore-${m}" data-forge-row="${m}">
         <div class="forge-name"><b>${ELEMENT_NAMES[m]}</b><span class="forge-count" data-forge-count="${m}"></span></div>${auto}
-        <div class="forge-held"><span title="${ore}">${materialIcon(m)}<b data-forge-ore="${m}"></b></span><span class="forge-bars" title="${bar}">${barIcon(m)}<b data-forge-bar="${m}"></b></span></div>
+        <div class="forge-held"><span data-tip="${ore}">${materialIcon(m)}<b data-forge-ore="${m}"></b></span><span class="forge-bars" data-tip="${bar}">${barIcon(m)}<b data-forge-bar="${m}"></b></span></div>
         <div class="forge-recipe" aria-label="${stats.ore} ${ore} makes ${stats.bars} ${bar}"><span>${materialIcon(m)}<small>${stats.ore}</small></span><i class="forge-arrow" aria-hidden="true"></i><span>${barIcon(m)}<small>${stats.bars}</small></span></div>
         <div class="forge-buttons"><button data-forge-add="${m}" aria-label="Queue one ${ELEMENT_NAMES[m]} order">+1</button><button data-forge-max="${m}" aria-label="Queue as many ${ELEMENT_NAMES[m]} orders as fit">Max</button></div>
       </div>`;
@@ -75,7 +75,7 @@ export class ForgePanel {
     const open = catacombsOpen(this.game.save);
     const upgrades = open ? "" : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
     const ingots = open ? `<div class="forge-ingots">${INGOTS.map((i) =>
-      `<span title="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("")}</div>` : "";
+      `<span data-tip="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("")}</div>` : "";
     return `<div class="forge-screen"><p class="hint">Smelt ore into bars. Leveling Equipment costs bars.</p>
       <h3 class="forge-head">Smelting</h3><div class="forge-rows">${rows}</div>
       <div class="forge-level-head"><h3>Forge Level <b class="forge-level" data-forge-level>${this.game.forge.level}</b></h3>

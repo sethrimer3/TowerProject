@@ -7,9 +7,10 @@ import { CHAMPION_XP, championValue, extraStellarFloor, isChampion } from "./sho
 import { entrance, floorFor } from "./delve/labyrinth.ts";
 import { chooseStep } from "./automation.ts";
 import { cost } from "./progression/upgrades.ts";
-import { CARDS, cardText, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
+import { CARDS, cardText, classOf, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
 import { addCardXp, cardMaxLevel, levelIn, PASSIVE_CARDS } from "./cards/levels.ts";
-import { KEY_COLORS, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
+import { CLASS_TAPS, hasTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
+import { KEY_COLORS, wingsRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
 import { aggroTurn } from "./enemies/flying.ts";
 import { arrowRange, foeOn, stunWorn, TURN_TICKS, within as inShotRange } from "./enemies/ranged.ts";
 import { badgeOn, badgeValue, runBadges } from "./cards/badges.ts";
@@ -1286,7 +1287,6 @@ export class Game {
     // A card that acts in place takes the turn without a step.
     if (!plan.path.length) {
       this.cardPlan = null;
-      if (id === "flyingEnemy") return this.holdTurn();
       const p = this.run.player, key = `${this.rules.lootKey(this.run, p.x, p.y)}:${id}${this.handRules.cardUses(id)}`;
       this.activation.actInPlace(id, this.handRules.scaleOf(id));
       if (id === this.run.focused) this.run.focused = undefined;
@@ -1319,11 +1319,8 @@ export class Game {
     if (!dashed.moved) return;
     if (this.cardPlan) return;
     // The card's last step reaches its target: a press on it is done, and
-    // it activates (once a fight into its target has played out). FLYING
-    // ENEMY's last step only brings an enemy in reach: nothing activates.
+    // it activates (once a fight into its target has played out).
     if (id === this.run.focused) this.run.focused = undefined;
-    // Its arrival counts as its activation toward its level.
-    if (id === "flyingEnemy") return this.gainCardXp(id, 1);
     const fight = this.fights.encounter;
     // A roll counts once the step is taken (after a fight, once it settles).
     if (!fight) {
@@ -1407,8 +1404,13 @@ export class Game {
    * carrying its ATK, up to `COMBO_LIMIT`'s worth, which only the fight reads
    * (`squaredUp`). */
   get fighter(): Player {
-    const p = this.run.player, combo = this.run.combo;
-    return combo ? { ...p, comboAttack: snap((Math.min(combo.next, COMBO_LIMIT) * COMBO_PERCENT * (100 + this.worn.comboAttack)) / 100) } : p;
+    const p = this.run.player, combo = this.run.combo, lucky = this.lucky;
+    return combo || lucky ? { ...p, ...(combo ? { comboAttack: snap((Math.min(combo.next, COMBO_LIMIT) * COMBO_PERCENT * (100 + this.worn.comboAttack)) / 100) } : {}), ...(lucky ? { lucky: true as const } : {}) } : p;
+  }
+  /** Whether a Luck Potion (HEALER's Tap) is working: only the fights and
+   * shots played read it (`Player.lucky`), never a prediction. */
+  private get lucky() {
+    return !this.run.outside && !!this.run.luck;
   }
   /** The hero as it strikes (arrows, Bombs and the arcana): with Ricochet Shock
    * researched, a copy carrying Shock Multiplier (`Player.shock`), which
@@ -1416,8 +1418,8 @@ export class Game {
    * average of them (`Player.arcaneCrit`). Previews and planners take the
    * plain hero, the worst case. */
   get striker(): Player {
-    const shock = this.arcana.shock, guard = this.dilationGuard, tags = !!this.save.familiars.wolf, crit = this.arcana.critAverage;
-    return shock || guard || tags || crit !== 1 ? { ...this.run.player, ...(shock ? { shock: shock.factor } : {}), ...(guard ? { dilationGuard: guard } : {}), ...(tags ? { tags: true as const } : {}), ...(crit !== 1 ? { arcaneCrit: crit } : {}) } : this.run.player;
+    const shock = this.arcana.shock, guard = this.dilationGuard, tags = !!this.save.familiars.wolf, crit = this.arcana.critAverage, lucky = this.lucky;
+    return shock || guard || tags || crit !== 1 || lucky ? { ...this.run.player, ...(shock ? { shock: shock.factor } : {}), ...(guard ? { dilationGuard: guard } : {}), ...(tags ? { tags: true as const } : {}), ...(crit !== 1 ? { arcaneCrit: crit } : {}), ...(lucky ? { lucky: true as const } : {}) } : this.run.player;
   }
   /** The percent Time Dilation's Damage Reduction cuts what strikes the hero by
    * (`Player.dilationGuard`): while its field stands, once researched; else 0. */
@@ -1529,6 +1531,77 @@ export class Game {
     if (!snare.length) return;
     this.run.snare = snare;
     this.snareShown = { at, count: snareTotal(snare).count };
+  }
+  /** A turn taken counts down the Luck Potion and Angelic Guard working. */
+  private tickTaps() {
+    const run = this.run;
+    if (run.luck) {
+      if (run.luck.left > 1) run.luck = { ...run.luck, left: run.luck.left - 1 };
+      else delete run.luck;
+    }
+    if (run.guard) this.guardFor(run.guard - 1);
+  }
+  /** Angelic Guard keeps the hero invincible for `turns` more turns
+   * (`Player.invincible`, which every prediction counts); none at 0. */
+  private guardFor(turns: number) {
+    const run = this.run;
+    if (turns > 0) {
+      run.guard = turns;
+      run.player.invincible = true;
+    } else {
+      delete run.guard;
+      delete run.player.invincible;
+    }
+  }
+  /** Whether class card `id`'s lasting Tap is working: HEALER's Luck Potion,
+   * or ARCHER's Charged Quiver loaded. */
+  tapActive(id: CardId) {
+    if (this.run.outside) return false;
+    return id === "healer" ? !!this.run.luck : id === "archer" ? !!this.run.quiver : false;
+  }
+  /** The turns class card `id`'s working Tap has left, for the countdown on
+   * the card; undefined for one without a duration. */
+  tapTurnsLeft(id: CardId) {
+    return id === "healer" && !this.run.outside ? this.run.luck?.left : undefined;
+  }
+  /** Taps the class card in slot `slot` of the cards held (`held`): pays its
+   * cost (an Elixir or a Food) and sets off its effect, and the card gains
+   * its Tap's XP. HEALER's Luck Potion keeps fatal hits at 1 HP for its
+   * turns, RANGER's Recover clears venom and snares, and ARCHER's Charged
+   * Quiver loads a fully charged arrow. Refused outside a run, while its
+   * effect is still working or has nothing to do, and when the run can't
+   * pay. It is no turn of its own. */
+  tapClass(slot: number): TapResult {
+    const id = this.held[slot];
+    if (!id || !hasTap(id)) return "unable";
+    if (this.run.outside || this.fallen) return "outside";
+    const run = this.run, p = run.player, tap: ClassTap = CLASS_TAPS[id];
+    if (id === "healer" ? !!run.luck : id === "archer" ? !!run.quiver : !run.venom && !run.snare) return "unable";
+    if (tap.cost === "elixir" ? this.provisionsLeft("heal") < 1 : (p.food ?? 0) < 1) return "cantPay";
+    this.fights.finish();
+    if (this.fallen) return "outside";
+    if (tap.cost === "elixir") {
+      run.provisionsUsed = { ...run.provisionsUsed, heal: (run.provisionsUsed?.heal ?? 0) + 1 };
+      this.countProvisionsUsed();
+    } else p.food = snap((p.food ?? 0) - 1);
+    const level = run.handLevels?.[id] ?? 0;
+    if (id === "healer") {
+      const turns = luckTurns(level);
+      run.luck = { left: turns, of: turns };
+      this.message = `${tap.name} · survive fatal hits with 1 HP for ${turns} turns`;
+      this.cue("elixir");
+    } else if (id === "ranger") {
+      delete run.venom;
+      delete run.snare;
+      this.message = `${tap.name} · debuffs cleared`;
+      this.cue("provision");
+    } else {
+      run.quiver = true;
+      this.message = `${tap.name} · next arrow fully charged`;
+      this.cue("provision");
+    }
+    this.gainCardXp(id, tap.xp);
+    return tap.lasting ? "lasting" : "tapped";
   }
   /** The snares a turn later (`tickSnares`). */
   private tickSnares() {
@@ -1715,6 +1788,11 @@ export class Game {
   cardText(id: CardId) {
     return cardText(id, this.tournament.unlocked, this.handRules);
   }
+  /** Class card `id`'s Tap row as HTML (`tapHtml`), at its level now: the
+   * run's inside a run, else the save's; "" for a card without one. */
+  tapHtml(id: CardId) {
+    return tapHtml(id, this.run.outside ? levelIn(this.save, id).level : this.run.handLevels?.[id] ?? 0);
+  }
   /** After something the player does inside a run (an item used, a skill),
    * a stuck hand checks its cards again and plays on if one can act. */
   private afterPlayerAction() {
@@ -1816,6 +1894,9 @@ export class Game {
     }
     if (tree.parry) p.cardParry = tree.parry;
     else delete p.cardParry;
+    // RANGER's Vendetta: ATK for each buff of the enemy struck.
+    if (tree.vendetta) p.vendetta = tree.vendetta;
+    else delete p.vendetta;
     const stealOverheal = snap(tree.stealOverheal + relicAmount(this.save, "lifestealOverheal"));
     if (stealOverheal) p.stealOverheal = stealOverheal;
     else delete p.stealOverheal;
@@ -2034,14 +2115,38 @@ export class Game {
     return snap(trainedAmount(this.trainingNow, "revive") + this.powerBonus.reviveChance * 100);
   }
   /** Whether Angel Wings' charge is ready: inside a run, a hand holds the
-   * ANGEL WINGS card, and the run hasn't spent it. */
+   * HEALER card at its uncommon level or past (its Angel Wings power), and
+   * the run hasn't spent it, or Heavenly Mercy's floors have passed since. */
   get wingsReady() {
-    return !this.run.outside && !this.run.wingsSpent && wingedWith(this.held);
+    return !this.run.outside && wingedWith(this.held) && this.powerBonus.wingsHeal > 0 && this.wingsRechargeIn === 0;
+  }
+  /** The floors (equivalent floors, in the Delve) until Angel Wings is ready
+   * again: 0 while it is, null when it is spent for the run (no Heavenly
+   * Mercy). */
+  get wingsRechargeIn(): number | null {
+    const at = this.run.wingsSpentAt;
+    if (at === undefined || this.run.outside) return 0;
+    const recharge = wingsRecharge(this.powerBonus.wingsRecharge);
+    return recharge === undefined ? null : Math.max(0, at + recharge - this.wingsFloor);
+  }
+  /** The equivalent floor Angel Wings' recharge counts by: the highest the run has reached. */
+  private get wingsFloor() {
+    return this.rules.equivalentFloor(Math.max(this.run.height, this.run.maxHeight ?? 0));
   }
   /** Angel Wings' charge against `enemy`, while it is ready: whether its
-   * raising smites `enemy` too, by Avenging Angel's research now. */
+   * raising smites `enemy` too, by Avenging Angel's research now, the HP it
+   * raises the hero to (Angel Wings' percent of max HP and Soul Healing's),
+   * Angelic Guard, and the shield Divine Favor brings back. */
   wingsFor(enemy: Enemy): Wings | undefined {
-    return this.wingsReady ? { smites: smites(researched(this.save.archives, "avengingAngel"), enemy) } : undefined;
+    if (!this.wingsReady) return undefined;
+    const tree = this.powerBonus, p = this.run.player;
+    return { smites: smites(researched(this.save.archives, "avengingAngel"), enemy), heal: this.wingsHeal,
+      ...(tree.wingsGuard > 0 ? { guard: true } : {}), ...(tree.wingsShield > 0 && p.shieldMax ? { shield: snap((p.shieldMax * Math.min(100, tree.wingsShield)) / 100) } : {}) };
+  }
+  /** The HP Angel Wings raises the hero to: its percent of max HP, and Soul Healing's past it. */
+  private get wingsHeal() {
+    const tree = this.powerBonus;
+    return Math.max(1, snap((this.run.player.maxHp * (tree.wingsHeal + tree.wingsOverheal)) / 100));
   }
   /** The hero's critical strikes now (Critical, Crit % and Crit x training
    * and research, the run's Silver ranks counting), read when a fight is
@@ -2795,7 +2900,11 @@ export class Game {
    * which its fight settles), each paid as a kill, slashed and gone in a
    * poof. Returns the status line's words for it. */
   private spendWings(fighting?: { x: number; y: number }) {
-    this.run.wingsSpent = true;
+    this.run.wingsSpentAt = this.wingsFloor;
+    // Angelic Guard: invincible for its turns; Divine Favor's shield stands, its regrow over.
+    const tree = this.powerBonus, p0 = this.run.player;
+    if (tree.wingsGuard > 0) this.guardFor(tree.wingsGuard);
+    if (tree.wingsShield > 0 && (p0.shield ?? 0) > 0) delete this.run.shieldRegrow;
     const level = researched(this.save.archives, "avengingAngel"), p = this.run.player, now = performance.now();
     let smote = 0;
     if (level) for (const at of this.world.floorEnemies?.(p.x, p.y) ?? []) {
@@ -2807,7 +2916,7 @@ export class Game {
       this.smitten.push({ ...at, enemy, at: now });
       smote++;
     }
-    return [CARDS.angelWings.name, ...(smote ? [`Avenging Angel · ${smote} ${smote === 1 ? "enemy" : "enemies"} smitten`] : [])];
+    return ["Angel Wings", ...(tree.wingsGuard > 0 ? [`invincible for ${tree.wingsGuard} turns`] : []), ...(smote ? [`Avenging Angel · ${smote} ${smote === 1 ? "enemy" : "enemies"} smitten`] : [])];
   }
   /** Phoenix Spark shrugged off `n` hits that would have felled the hero:
    * its charges are spent for the run. */
@@ -2972,6 +3081,7 @@ export class Game {
     this.tickBoosts();
     this.tickVenom();
     this.tickSnares();
+    this.tickTaps();
     syncShield(this.save, this.run, this.mode);
     if (tickRegrow(this.run)) this.shieldFormedAt = performance.now();
     const beams = this.arcana.beams;
@@ -3004,8 +3114,10 @@ export class Game {
     const met = this.lifespringContact(from, 1);
     const v = this.run.volleys ?? { turn: 0 }, retribution = { pool: this.run.gear?.retribution ?? 0 };
     const out = volleyTurn({ board: this.world, wrap: this.wrap, floorOf: (x, y) => this.floorOf(x, y), hero: this.striker, from, seed: this.run.seed,
-      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
+      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, ...(this.run.quiver ? { quiver: { bonus: quiverBonus(this.run.handLevels?.archer ?? 0) } } : {}), assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
     this.run.volleys = out.volleys;
+    // Charged Quiver's arrow has flown.
+    if (out.quivered) delete this.run.quiver;
     // Mirror Vault: what the arrows spent of Retribution goes, the shots' damage comes in, multiplied.
     const mirror = powerOf(this.worn, "mirrorVault", "factor");
     if (mirror) {
@@ -3039,7 +3151,9 @@ export class Game {
     }
     // Angel Wings raises the hero from a shot that would fell it, as from a strike.
     if (out.fell && this.wingsReady) {
-      p.hp = p.maxHp;
+      const wings = this.wingsFor(out.fell)!;
+      p.hp = wings.heal;
+      if (wings.shield !== undefined && wings.shield > (p.shield ?? 0)) p.shield = wings.shield;
       this.fights.raise();
       this.message = this.spendWings().join(" · ");
     } else if (out.fell) {
@@ -3288,20 +3402,6 @@ export class Game {
     for (const { enemy, at, instakill, crits } of out.kills)
       this.message = [`Thunderbolt · ${this.enemyTitle(enemy)} defeated`, ...this.finds.kill(enemy, at, 1, instakill, crits)].join(" · ");
     return out.shots;
-  }
-  /** A turn the hero holds its ground (FLYING ENEMY with a Flying enemy in
-   * reach): no step, so no Regen, but a turn all the same, which the volley
-   * ends. */
-  private holdTurn() {
-    this.turnFrom = this.standing();
-    this.message = `${CARDS.flyingEnemy.name} · holding ground`;
-    this.endTurn();
-  }
-  /** How far the Archer's arrows reach and the board's wrap, which FLYING
-   * ENEMY plans by (`HandAt.shotReach`); undefined while the hero can't
-   * shoot (not an Archer, or in the forest). */
-  get shotReach() {
-    return this.isArcher && !this.run.outside ? { range: arrowRange(trainedAmount(this.trainingNow, "attackRange"), this.handShot.range), wrap: this.wrap } : undefined;
   }
   /** What the hand gives the Archer's arrows (`VolleyTurn.handShot`): the
    * cards' Shot ATK, Attack Speed and boss bonus (`handBonus`), each with
@@ -3947,6 +4047,10 @@ export class Game {
    * run. */
   get isArcher() {
     return shootsWith(this.held);
+  }
+  /** The hero's class by the class cards held (`classOf`): the HUD names it. */
+  get heroClass() {
+    return classOf(this.held);
   }
   /** What the cards held in the run give (`handBonus`), the Manual hand's
    * too: none in the forest. */

@@ -49,7 +49,7 @@ import { drawSelectsUnder } from "./ui/game-select.ts";
 import { BoardOverlay } from "./ui/board-overlay.ts";
 import { CardLevelUps } from "./ui/card-level-up.ts";
 import { renderFrameTint } from "./ui/frame-tint.ts";
-import { boardHeadingStale, flashRed, renderAdButton, renderEventsButtons, renderMailButton, renderMissionsButton, renderShopDot, renderTournamentButton, renderBoardHeading, renderHud, renderHandMore, renderVitals, purseFrame, togglePurseRates } from "./ui/hud.ts";
+import { boardHeadingStale, flashRed, flashWhite, handCardTip, renderAdButton, renderEventsButtons, renderMailButton, renderMissionsButton, renderShopDot, renderTournamentButton, renderBoardHeading, renderHud, renderHandMore, renderVitals, purseFrame, togglePurseRates } from "./ui/hud.ts";
 import { ResearchPage } from "./ui/research-page.ts";
 import { confirmAction, RunEndDialog } from "./ui/dialogs.ts";
 import { showCurrencies } from "./ui/currencies-dialog.ts";
@@ -81,6 +81,9 @@ import { toggleGoldBonusBox } from "./ui/gold-bonus-box.ts";
 import { refreshEnemyOddsBox, toggleEnemyOddsBox } from "./ui/enemy-odds-box.ts";
 import { bindFloorTip } from "./ui/floor-tip.ts";
 import { showCardTip } from "./ui/card-tip.ts";
+import { installTips, registerTip } from "./ui/tips.ts";
+import { hasTap, refusalWords } from "./cards/class-taps.ts";
+import type { CardId } from "./cards/cards.ts";
 import { MailClient } from "./mail/client.ts";
 import { postStubMail, stubMail } from "./mail/server.ts";
 import { MailDialog } from "./ui/mail-dialog.ts";
@@ -105,6 +108,9 @@ buildShell(document.querySelector<HTMLDivElement>("#app")!);
 drawSelectsUnder(document.querySelector<HTMLDivElement>("#app")!);
 const profile = loadProfile();
 const game = new Game(profile.save);
+// The game's own tooltips (ui/tips.ts): a hand card's is its info, built as it opens.
+installTips();
+registerTip(".hand-card", (card) => (card.dataset.card ? handCardTip(game, card.dataset.card as CardId) : ""));
 let choosingFirstHero = profile.isNew;
 // A new profile (or one from before profiles kept the date) is made now.
 stampProfile(game.save, game.clock());
@@ -462,6 +468,18 @@ el("hand").onclick = (e) => {
     return;
   }
   if (game.run.outside) return;
+  // A class card's press taps it: an instant Tap flashes it white, a lasting
+  // one outlines it white while it works (renderHand), a refused one flashes red.
+  const id = card.dataset.card as CardId;
+  if (hasTap(id)) {
+    const tapped = game.tapClass(Number(card.dataset.handSlot));
+    if (tapped === "tapped") flashWhite(card);
+    else if (tapped !== "lasting") {
+      flashRed(card);
+      showCardTip(card, refusalWords(id, tapped));
+    }
+    return update();
+  }
   const result = game.focus(Number(card.dataset.handSlot));
   if (result === "noPath" || result === "busy") flashRed(card);
   if (result === "noPath") showCardTip(card, "No open path exists.");

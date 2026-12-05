@@ -49,10 +49,10 @@ test("each charge saves one strike; with none left the hero falls", () => {
 test("it comes only after the revivals: Revive's roll first, then Angel Wings", () => {
   const revived = bout(hero(), brute, () => true, undefined, undefined, 1);
   assert.ok(revived.strikes.some((s) => s.revived) && !revived.strikes.some((s) => s.sparked));
-  const winged = bout(hero(), brute, undefined, undefined, { smites: false }, 1);
+  const winged = bout(hero(), brute, undefined, undefined, { smites: false, heal: 100 }, 1);
   assert.ok(winged.strikes.some((s) => s.winged) && !winged.strikes.some((s) => s.sparked));
   // Wings spent, the next lethal strike takes the charge.
-  const tough = { ...brute, hp: 400 }, both = bout(hero(), tough, undefined, undefined, { smites: false }, 1);
+  const tough = { ...brute, hp: 400 }, both = bout(hero(), tough, undefined, undefined, { smites: false, heal: 100 }, 1);
   const winging = both.strikes.findIndex((s) => s.winged), sparking = both.strikes.findIndex((s) => s.sparked);
   assert.ok(winging >= 0 && sparking > winging);
 });
@@ -113,10 +113,10 @@ test("a charge shrugs off a shot that would fell the hero, after Angel Wings", (
   const shot = (wings = false) => {
     const save = defaults();
     save.upgrades.phoenixSpark = 1;
-    if (wings) save.upgrades.angelWings = 1;
+    if (wings) save.upgrades.healer = 1;
     const g = new Game(save);
     g.run.tier = 3;
-    if (wings) g.run.hand = ["stairs", "angelWings"];
+    if (wings) Object.assign(g.run, { hand: ["stairs", "healer"], handLevels: { healer: 20 } });
     const w = g.world as RoomWorld;
     w.cells = new Map();
     for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) w.cells.set(`${x},${y}`, { kind: "floor" });
@@ -134,6 +134,6 @@ test("a charge shrugs off a shot that would fell the hero, after Angel Wings", (
   assert.match(g.message, /Phoenix Spark/);
   // Angel Wings, held and ready, raises the hero first, and keeps the charge.
   const winged = shot(true);
-  assert.ok(!winged.fallen && winged.run.wingsSpent);
+  assert.ok(!winged.fallen && winged.run.wingsSpentAt !== undefined);
   assert.equal(winged.run.sparksUsed, undefined);
 });

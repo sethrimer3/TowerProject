@@ -41,7 +41,7 @@ export function confirmAction(ctx: AppContext, { title, body, label, cancel, ari
 /** The ? beside a page's heading; `id` keeps each page's apart, since an
  * inactive page keeps its markup. */
 export const helpButton = (about: string, id = "tree-help") =>
-  `<button class="tree-help" id="${id}" aria-label="${about}" title="${about}">?</button>`;
+  `<button class="tree-help" id="${id}" aria-label="${about}" data-tip="${about}">?</button>`;
 
 /** A help dialog's body in short titled sections, each a few one-line
  * paragraphs, so it doesn't read as one block of text. */

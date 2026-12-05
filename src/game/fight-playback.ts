@@ -133,14 +133,17 @@ export class FightPlayback<S extends FoughtStep> {
     const foeCrits = this.foeCritRolls(step.dest, enemy), lethal = isLethal(outcome) || !!foeCrits, revive = lethal ? this.revival(step.dest) : undefined, wings = lethal ? this.host.wingsFor(enemy) : undefined;
     const sparks = lethal ? this.host.sparksLeft : 0;
     const crits = this.critRolls(step.dest, enemy), fighter = this.host.fighterAt(step.dest, enemy), powered = carriesPower(fighter);
-    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits) return this.take(step, 0);
+    // A Luck Potion (HEALER's Tap) keeps the hero standing at 1 HP, which no prediction counts.
+    const lucky = lethal && !!fighter.lucky;
+    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits && !lucky) return this.take(step, 0);
     const fight = bout(fighter, enemy, revive, crits, wings, sparks, foeCrits), start = performance.now(), rose = revivals(fight).length;
     step.crits = critHits(fight);
     step.winged = winged(fight);
     step.sparked = sparkings(fight).length;
     step.played = playedOf(fight, crits);
-    // Critical strikes (either side's), a smite, Phoenix Spark and the Uniques' powers change how the fight goes, so it ends as it was played.
-    if (crits || foeCrits || smote(fight) || step.sparked || powered) this.restate(outcome, fight);
+    // Critical strikes (either side's), a smite, Phoenix Spark, a Luck Potion, Angel Wings
+    // (its heal, Angelic Guard and Divine Favor) and the Uniques' powers change how the fight goes, so it ends as it was played.
+    if (crits || foeCrits || smote(fight) || step.sparked || powered || lucky || step.winged) this.restate(outcome, fight);
     else if (rose) {
       const rules = this.host.stepRules;
       outcome.player.hp = regenerate(healAfterVictory(afterExtra(heroHpAfter(fight, p.hp), outcome.extraDamage, p.maxHp), p.maxHp, rules), p.maxHp, rules);

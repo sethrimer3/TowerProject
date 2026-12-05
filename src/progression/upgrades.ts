@@ -17,10 +17,10 @@ export const UPGRADES = [
     currency: "inspiration",
   },
   {
-    id: "angelWings",
-    name: "Angel Wings",
-    description: "Add the ANGEL WINGS card to your deck. While it's in your hand, a strike that would defeat you, and that Revive doesn't save, brings you back at full HP instead. Limited use",
-    card: "angelWings",
+    id: "healer",
+    name: "Healer",
+    description: "Add the HEALER class card to your deck. Its powers raise Max HP and Regen, and from its uncommon level its Angel Wings bring you back from a defeat. Tap it for a Luck Potion",
+    card: "healer",
     base: 10,
     max: 1,
     currency: "inspiration",
@@ -28,7 +28,7 @@ export const UPGRADES = [
   {
     id: "avengingAngel",
     name: "Avenging Angel",
-    description: "Open Avenging Angel research: Improve Angel Wings",
+    description: "Open Avenging Angel research: Improve the HEALER's Angel Wings",
     base: 10,
     max: 1,
     currency: "inspiration",

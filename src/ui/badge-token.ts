@@ -30,7 +30,7 @@ export function tokenHtml(id: BadgeId, level: number, extra = "") {
 /** The small mark a card wears for the badge it holds. */
 export function cardBadgeHtml(id: BadgeId) {
   const def = badgeDef(id);
-  return `<span class="badge-mark rarity-${def.rarity}" style="${badgeStyle(id)}" title="${def.name}" aria-label="Badge: ${def.name}">${badgeGlyph(id)}</span>`;
+  return `<span class="badge-mark rarity-${def.rarity}" style="${badgeStyle(id)}" data-tip="${def.name}" aria-label="Badge: ${def.name}">${badgeGlyph(id)}</span>`;
 }
 
 /** "2/3": copies toward the next level, or MAX at the top. */

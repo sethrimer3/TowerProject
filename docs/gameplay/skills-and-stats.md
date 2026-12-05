@@ -66,7 +66,7 @@ Pressing or hovering over either row's training card in a run shows how many flo
 **Overheal** (2 Breakthrough, between Physician and Life in the Breakthrough tree) lets HP rise above max HP, and opens Overheal training.
 Potions, regular and percent, the smelts (Smelt GK, BK and RK) and the badges' heals then heal past max HP, up to the Overheal ceiling: max HP times the Overheal training row's value (×1.00 until it has ranks).
 Regen, Lifesteal, Dash Regen, equipment's victory and floor heals still stop at max HP, and none of them lowers HP held above it.
-The HP readout shows HP over max (1,240 / 1,000), and its tooltip the ceiling.
+The HP readout shows HP over max (1,240 / 1,000), and its tip the ceiling.
 The HP bar stays full red, and a blue bar over it shows the HP above max, full at the ceiling.
 While it shows, a fight's purple and a potion's growing heal are drawn on the blue bar instead of the red.
 Max HP changing in a run (training, a Shrine boon, the Max HP badge, a siphon) keeps HP above max, within the new ceiling; Revive still rises at max HP.
@@ -94,15 +94,16 @@ Forecasts, Automove and the hand still treat such a fight as lost.
 
 ## Angel Wings and Avenging Angel
 
-**Angel Wings** (10 Inspiration, under Revive) adds the **Angel Wings** card to the deck.
-It never moves the hero: while either hand holds it, once a climb, a monster's strike (or shot) that would fell the hero and that Revive doesn't save raises it at full HP instead.
+**Healer** (10 Inspiration, under Revive) adds the **Healer** class card to the deck ([Class cards and Taps](hand-and-cards.md#class-cards-and-taps)).
+Its Uncommon power, **Angel Wings**, from card level 11: while either hand holds it, once a climb, a monster's strike (or shot) that would fell the hero and that Revive doesn't save raises it with 10% of its Max HP, 10% more a level up to full HP at level 20.
+Its higher powers add turns of invincibility after it (Angelic Guard), recharge it after a number of floors (Heavenly Mercy), heal past Max HP (Soul Healing) and bring the Aether Shield back (Divine Favor).
 While its charge is ready, a small wing shows in the top-left corner of the hero's portrait.
 Its raising looks like Revive's, broader, with "ANGEL WINGS", a great pair of wings spreading behind the hero and a flurry of small wings fluttering down the beam.
 
-**Avenging Angel** (10 Inspiration, under Angel Wings) opens Avenging Angel research in the Archives (Defense), five levels at 10,000, 50,000, 250,000, 500,000 and 1,000,000 Gold, taking 4, 12, 24, 36 and 48 hours.
+**Avenging Angel** (10 Inspiration, under Healer) opens Avenging Angel research in the Archives (Defense), five levels at 10,000, 50,000, 250,000, 500,000 and 1,000,000 Gold, taking 4, 12, 24, 36 and 48 hours.
 When Angel Wings raises the hero, every monster left on the floor (in the Delve, the hero's equivalent floor of its area) of a rank the research has learned falls at once: weak at level 1, then standard, strong, elite, and at level 5 bosses and Greater Bosses.
 A golden slash cuts across each, which vanishes in a poof and pays as a kill (XP, Silver, Gold and drops).
-The monster being fought falls with them if its rank is learned, ending the fight; it smites only at that moment, never again in the climb.
+The monster being fought falls with them if its rank is learned, ending the fight; it smites only at that moment, and again only when Angel Wings has recharged.
 
 ## Thorns
 

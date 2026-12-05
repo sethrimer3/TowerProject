@@ -5,7 +5,7 @@ import { decode } from "../src/save/save.ts";
 import { ENEMY_GOLD, RANGED_GOLD } from "../src/economy/kill-pay.ts";
 import { aggroTurn, FLYING_TIER, flyingCells, flyingShare, walkToHero } from "../src/enemies/flying.ts";
 import { FOE_GAIN, foeShotCost, rangedShare, woundMore } from "../src/enemies/ranged.ts";
-import { planHand, handBonus, cardBonusLines, CARDS, type HandAt } from "../src/cards/cards.ts";
+import { planHand, handBonus, CARDS, type HandAt } from "../src/cards/cards.ts";
 import { volleyTurn, type VolleyTurn } from "../src/volley.ts";
 import { enemyTitle } from "../src/enemies/scaling.ts";
 import { tierCells } from "../src/tiers.ts";
@@ -180,10 +180,8 @@ test("Flying enemies shoot in the volley as Ranged ones do", () => {
   assert.deepEqual(out.shots.map((s) => [s.by, s.from, s.damage]), [["enemy", { x: 1, y: 1 }, 7]]);
 });
 
-test("the hand's Shot ATK and Attack Speed bonuses come from FLYING ENEMY in hand", () => {
+test("the hand's Shot ATK raises an arrow's damage", () => {
   assert.deepEqual(handBonus(["stairs", "monster"]).shot, { attack: 0, speed: 0, boss: 0 });
-  assert.deepEqual(handBonus(["stairs", "flyingEnemy"]).shot, { attack: 5, speed: 5, boss: 0 });
-  assert.deepEqual(cardBonusLines("flyingEnemy").map((l) => l.text), ["+5% Shot ATK", "+5% Attack Speed", "+5% ATK vs Flying Enemies", "+5% Gold from Flying Enemies"], "its details say so");
   // An arrow strikes 5% harder with it.
   const tiles = new Map<string, Tile>([["0,1", { kind: "enemy", enemy: { ...brute, hp: 5000 } }]]);
   const board = { tile: (x: number, y: number) => tiles.get(`${x},${y}`) ?? { kind: "floor" as const }, clear: () => {}, wound: () => {} };
@@ -193,7 +191,7 @@ test("the hand's Shot ATK and Attack Speed bonuses come from FLYING ENEMY in han
 
 /** A position from rows (bottom first): `#` wall, `.` floor, `@` the hero,
  * `F` a Flying enemy, `E` one on the ground. */
-function position(rows: string[], reach?: number): HandAt {
+function position(rows: string[]): HandAt {
   const tiles = new Map<string, Tile>(), player = hero();
   rows.forEach((row, y) => [...row].forEach((c, x) => {
     tiles.set(`${x},${y}`, c === "#" ? { kind: "wall" } : c === "F" ? { kind: "floor", flyer: bat } : c === "E" ? { kind: "enemy", enemy: brute } : { kind: "floor" });
@@ -204,47 +202,25 @@ function position(rows: string[], reach?: number): HandAt {
     tile: (x, y) => tiles.get(`${x},${y}`) ?? { kind: "wall" },
     step: (x, y, dx, dy) => (tiles.has(`${x + dx},${y + dy}`) ? { x: x + dx, y: y + dy } : null),
   };
-  return { world, run: { player } as Run, ...(reach ? { shotReach: { range: reach, wrap: 0 } } : {}) };
+  return { world, run: { player } as Run };
 }
 
-test("FLYING ENEMY walks toward the closest Flying enemy only until it is in reach, then holds its ground; ENEMY passes under them", () => {
-  const at = position(["@........F"], 300);
-  const plan = planHand(at, ["flyingEnemy"], "tower")!;
-  assert.deepEqual(plan.path.map((s) => s.x), [1, 2, 3, 4, 5, 6], "it stops 3 tiles off");
-  const near = position(["...@..F"], 300);
-  assert.deepEqual(planHand(near, ["flyingEnemy"], "tower"), { card: 0, path: [] }, "in reach: a turn holding ground");
-  assert.equal(planHand(position(["@..F"]), ["flyingEnemy"], "tower"), null, "no Archer, no plan");
-  assert.equal(planHand(position(["@..F"], 300), ["flyingEnemy"], "tower")?.path.length, 0);
-  // ENEMY walks under the Flying enemy to the one on the ground.
-  assert.deepEqual(planHand(position(["@.F.E"], 300), ["monster"], "tower")!.path.map((s) => s.x), [1, 2, 3, 4]);
-  assert.equal(planHand(position(["@.F.."], 300), ["monster"], "tower"), null, "nothing to fight");
+test("ENEMY walks under a Flying enemy to the one on the ground", () => {
+  assert.deepEqual(planHand(position(["@.F.E"]), ["monster"], "tower")!.path.map((s) => s.x), [1, 2, 3, 4]);
+  assert.equal(planHand(position(["@.F.."]), ["monster"], "tower"), null, "nothing to fight");
 });
 
-test("in a run, FLYING ENEMY holds its ground with a Flying enemy in reach while the arrows bring it down, then the next card leads", () => {
-  const g = archer(arena({ "6,0": { ...bat, attack: 0, hp: 2500 } }));
-  g.run.hand = ["flyingEnemy", "stairs", "archer"];
-  g.auto = true;
-  for (let i = 0; i < 3; i++) g.autoTurn();
-  assert.equal(g.run.player.x, 3, "it walked up to 3 tiles off");
-  const turns: number[] = [];
-  for (let i = 0; i < 40 && g.world.tile(6, 0).flyer; i++) {
-    g.autoTurn();
-    turns.push(g.run.player.x);
-  }
-  assert.ok(turns.every((x) => x === 3), "it held its ground");
-  assert.equal(g.world.tile(6, 0).flyer, undefined, "and the arrows felled it");
-});
-
-test("Tower V's floor 10 Goal unlocks the Flying Enemy card, which joins the deck", () => {
-  assert.deepEqual(checkpoint(5, 10)?.reward, { kind: "unlock", unlock: "flyingEnemyCard" });
+test("Tower V's floor 10 Goal unlocks the Ranger card, which joins the deck; an old save's FLYING ENEMY comes back as it", () => {
+  assert.deepEqual(checkpoint(5, 10)?.reward, { kind: "unlock", unlock: "rangerCard" });
   const save = playedSave();
-  assert.ok(!goalUnlocked(save, "flyingEnemyCard"));
+  assert.ok(!goalUnlocked(save, "rangerCard"));
   save.goals.claimed[5] = [10];
-  assert.ok(goalUnlocked(save, "flyingEnemyCard"));
-  assert.equal(CARDS.flyingEnemy.name, "Flying Enemy");
-  const reloaded = decode(JSON.stringify({ ...save, hand: ["stairs", "flyingEnemy"] }));
-  assert.deepEqual(reloaded.hand, ["stairs", "flyingEnemy"], "a hand may hold it once the Goal is claimed");
-  assert.deepEqual(decode(JSON.stringify({ ...playedSave(), hand: ["stairs", "flyingEnemy"] })).hand, ["stairs"], "and not before");
+  assert.ok(goalUnlocked(save, "rangerCard"));
+  assert.equal(CARDS.ranger.name, "Ranger");
+  const reloaded = decode(JSON.stringify({ ...save, hand: ["stairs", "ranger"] }));
+  assert.deepEqual(reloaded.hand, ["stairs", "ranger"], "a hand may hold it once the Goal is claimed");
+  assert.deepEqual(decode(JSON.stringify({ ...save, hand: ["stairs", "flyingEnemy"] })).hand, ["stairs", "ranger"], "renamed");
+  assert.deepEqual(decode(JSON.stringify({ ...playedSave(), hand: ["stairs", "ranger"] })).hand, ["stairs"], "and not before");
 });
 
 test("a Flying enemy that has moved keeps its loot key, so undo and a kill elsewhere can't pay it twice; saves keep it", () => {

@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-05", text: "Class cards: Healer and Ranger join Archer, each with a Tap. Tips now open on a long press." },
   { date: "2026-12-05", text: "Crates show their Food. Proving Grounds crates now open for Food, and the CRATE card heads for them." },
   { date: "2026-12-05", text: "Tidier code behind the Vanguard Banner skill." },
   { date: "2026-12-05", text: "CRATE's Treasure Crate now adds 1 Gold a level to each crate, far less than a treasure chest." },

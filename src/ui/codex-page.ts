@@ -144,7 +144,7 @@ export class CodexPage {
       ? `<button type="button" class="codex-tab" data-codex-tab="${c.id}" aria-pressed="${c.id === current.id}"><span class="codex-tab-icon">${iconHtml(c.icon)}</span><span>${c.name}</span>${c.fresh && c.id !== current.id ? DOT : ""}</button>`
       : `<button type="button" class="codex-tab locked" disabled aria-label="Not yet discovered"><span class="codex-tab-icon">${controlIcon("lock")}</span><span>???</span></button>`;
     el("codex").innerHTML =
-      `<button class="missions-close" id="codex-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
+      `<button class="missions-close" id="codex-close" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>` +
       `<div class="page-title"><h2>Codex</h2></div>` +
       `<div class="codex-tabs" role="group" aria-label="Codex categories">${categories.map(tab).join("")}</div>` +
       `<article class="codex-body" aria-labelledby="codex-heading"><h3 id="codex-heading">${current.name}</h3><p class="codex-summary">${current.summary}</p>` +

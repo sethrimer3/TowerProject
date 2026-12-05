@@ -2,7 +2,6 @@ import { givePowers, holdPowers, type GivenPowers } from "./powers-helper.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../src/state.ts";
-import { MAX_CARD_XP } from "../src/cards/levels.ts";
 import { FOE_TREE_CARDS, foeStat, powerBonus } from "../src/cards/powers.ts";
 import type { CardId } from "../src/cards/cards.ts";
 import { attackAgainst, bout, critAgainst, facing, heroHpAfter, predict } from "../src/combat.ts";
@@ -175,14 +174,12 @@ test("ARCHER's powers count against every enemy", () => {
 
 test("ARCHER's powers raise the arrows: Shot ATK, Attack Speed, the boss bonus, Range and Charge Shot", () => {
   const s = playedSave();
-  s.cardXp.flyingEnemy = MAX_CARD_XP;
-  s.hand = ["archer", "flyingEnemy", ...s.hand].slice(0, s.hand.length);
+  s.hand = ["archer", ...s.hand].slice(0, s.hand.length);
   holdPowers(s, "archer", { shotAttack: 10, bossShotAttack: 5, chargeShot: 10, shotSpeed: 10, shotRange: 10 });
   const g = new Game(s);
   g.newRun({ seed: 7 });
-  assert.deepEqual((g as unknown as { handShot: VolleyTurn["handShot"] }).handShot, { attack: 15, speed: 15, boss: 10, range: 10, charge: 10 },
-    "the cards' 5% Shot ATK, Attack Speed and boss bonus with the powers' added");
-  assert.equal(g.shotReach?.range, 330, "3 m and 10% more");
+  assert.deepEqual((g as unknown as { handShot: VolleyTurn["handShot"] }).handShot, { attack: 10, speed: 10, boss: 10, range: 10, charge: 10 },
+    "ARCHER's 5% boss bonus with the powers' added");
 });
 
 test("the powers' Range lengthens the arrows' reach, and Charge Shot raises Charged Shot's percent, the enemy cards' against theirs", () => {

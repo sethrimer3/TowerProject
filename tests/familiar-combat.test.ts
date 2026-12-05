@@ -40,7 +40,7 @@ const place = (g: Game, x: number, y: number, over: Partial<Enemy> = {}) => void
 const at = (g: Game, x: number, y: number) => foeOn(g.world.tile(x, y));
 const raw = (g: Game, x: number, y: number) => g.run.changes[`${x},${y}`]!;
 const hold = (g: Game, turns = 1) => {
-  for (let i = 0; i < turns; i++) (g as any).holdTurn();
+  for (let i = 0; i < turns; i++) { const h = g as any; h.turnFrom = h.standing(); h.endTurn(); }
 };
 /** Sets `id` to act this turn from the start of its path. */
 const due = (g: Game, id: FamiliarId) => void (g.run.familiars![id] = { turns: 0, timer: 1 });

@@ -60,9 +60,9 @@ export function currencyRows(game: Game): CurrencyRow[] {
 /** The currencies bar's chevron opens this: every currency held, a row each,
  * in a table that scrolls, closed by the X at its top right. */
 export function showCurrencies(modal: HTMLDialogElement, game: Game) {
-  modal.innerHTML = `<div class="currencies-dialog"><button id="currencies-close" class="dialog-x" aria-label="Close" title="Close">${controlIcon("close")}</button><h2>Currencies</h2>
+  modal.innerHTML = `<div class="currencies-dialog"><button id="currencies-close" class="dialog-x" aria-label="Close" data-tip="Close">${controlIcon("close")}</button><h2>Currencies</h2>
     <div class="currencies-scroll"><table class="stats-table currencies-table"><tbody>${currencyRows(game).map((r) =>
-      `<tr data-currency="${r.id}" title="${r.name}: ${r.exact}"><th scope="row"><span class="currencies-icon">${r.icon}</span>${r.name}</th><td>${r.value}</td></tr>`).join("")}</tbody></table></div></div>`;
+      `<tr data-currency="${r.id}" data-tip="${r.name}: ${r.exact}"><th scope="row"><span class="currencies-icon">${r.icon}</span>${r.name}</th><td>${r.value}</td></tr>`).join("")}</tbody></table></div></div>`;
   el("currencies-close").onclick = () => modal.close();
   modal.showModal();
 }

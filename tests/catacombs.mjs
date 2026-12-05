@@ -41,7 +41,7 @@ try {
   await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
   await expect(page.locator("#modal")).not.toBeVisible();
   await expect(page.locator("#height-label")).toHaveText("FLOOR");
-  if (!/Pause/.test((await page.locator("#auto").getAttribute("aria-label")) ?? (await page.locator("#auto").getAttribute("title")) ?? "")) await page.locator("#auto").click();
+  if (!/Pause/.test((await page.locator("#auto").getAttribute("aria-label")) ?? (await page.locator("#auto").getAttribute("data-tip")) ?? "")) await page.locator("#auto").click();
   /** Where the climb stands, as the save keeps it. */
   const climb = () => page.evaluate(() => { const r = JSON.parse(localStorage.getItem("towerdelve.v1")).tower.run; return JSON.stringify([r.height, r.player]); });
   await openMenu(page);

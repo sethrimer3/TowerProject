@@ -119,9 +119,9 @@ function game(mode: Mode = "tower", tier = 1, ids: readonly FamiliarId[] = FAMIL
   Object.assign(g.run.player, { attack: 1e6, defense: 1e6, hp: 1e6, maxHp: 1e6 });
   return g;
 }
-/** A turn taken standing still, as FLYING ENEMY holds its ground. */
+/** A turn taken standing still: no step, but a turn all the same. */
 const hold = (g: Game, turns = 1) => {
-  for (let i = 0; i < turns; i++) (g as any).holdTurn();
+  for (let i = 0; i < turns; i++) { const h = g as any; h.turnFrom = h.standing(); h.endTurn(); }
 };
 /** A step onto the open floor beside the hero. */
 function step(g: Game) {

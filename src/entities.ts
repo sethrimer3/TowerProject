@@ -177,7 +177,7 @@ export type Torch = {
 };
 /** A percent the hero carries against some enemies, by the card (or card
  * tree) covering them (cards/foe-cards.ts's `FoeKey`). */
-export type ByFoe = Partial<Record<"bossEnemy" | "nonBossEnemy" | "flyingEnemy" | "monster" | "torch" | "archer", number>>;
+export type ByFoe = Partial<Record<"bossEnemy" | "nonBossEnemy" | "monster" | "torch" | "archer", number>>;
 export type Player = {
   x: number;
   y: number;
@@ -273,6 +273,16 @@ export type Player = {
    * the run's hand covers with (cards/foe-cards.ts), by card, its tree's and
    * ENEMY's and TORCH's from their card trees; absent without one. */
   foeAttack?: ByFoe;
+  /** RANGER's Vendetta: the percent more ATK for each buff of the enemy
+   * struck (enemies/buffs.ts), added to the cards' factor; absent without it. */
+  vendetta?: number;
+  /** A Luck Potion (HEALER's Tap) is working: a strike or shot that would
+   * fell the hero leaves it at 1 HP instead. Only the fights and shots
+   * played read it, never a prediction. */
+  lucky?: true;
+  /** Angelic Guard's invincibility after Angel Wings: no enemy strike or
+   * shot hurts the hero (`strikeCut`), which every prediction counts. */
+  invincible?: true;
   /** The percent more DEF and shroud the hero holds against the enemies a
    * card tree covers (an enemy card's its own, ENEMY's every enemy, TORCH's
    * the Greater Boss), by card; absent without one. HEAL's tree's shroud,

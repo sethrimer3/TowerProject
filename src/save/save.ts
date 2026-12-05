@@ -275,7 +275,10 @@ const RUN_FIELD_CHECKS = {
   goldCombo: (v: unknown) => wholeIn(v, 1, 1e9),
   maxHpBoost: (v: unknown) => finite(v) && v > 0 && v <= 1e9,
   spawns: (v: unknown) => wholeIn(v, 1, 1e9),
-  wingsSpent: (v: unknown) => v === true,
+  wingsSpentAt: (v: unknown) => wholeIn(v, 0, 1e9),
+  guard: (v: unknown) => wholeIn(v, 1, 1e6),
+  luck: (v: any) => isRecord(v) && wholeIn(v.of, 1, 1e6) && wholeIn(v.left, 1, v.of),
+  quiver: (v: unknown) => v === true,
   beamTurns: (v: unknown) => wholeIn(v, 1, 1e12),
   lifespring: validLifespring,
   timeDilation: validDilation,
@@ -550,10 +553,16 @@ function decodeSeen(s: any, d: Save): Save["seen"] {
 export function topSpeed(save: Pick<Save, "archives" | "upgrades">) {
   return researched(save.archives, "moveSpeed") + save.upgrades.speedUp;
 }
+/** A save from before the class cards: ANGEL WINGS (card and skill) is
+ * HEALER, FLYING ENEMY (card and Goal) RANGER, and a run's spent Angel Wings
+ * spent on floor 0. TODO: remove once saves from before the rename are gone. */
+const renamedCards = (raw: string | null) =>
+  raw?.replaceAll('"angelWings"', '"healer"').replaceAll('"flyingEnemyCard"', '"rangerCard"').replaceAll('"flyingEnemy"', '"ranger"').replaceAll('"wingsSpent":true', '"wingsSpentAt":0') ?? null;
 export function decode(raw: string | null): Save {
   const d = defaults();
   try {
-    const s = JSON.parse(raw ?? "null") ?? {};
+    // TODO: remove once saves from before the class cards are gone (ANGEL WINGS became HEALER, FLYING ENEMY RANGER).
+    const s = JSON.parse(renamedCards(raw) ?? "null") ?? {};
     // First: the Shop's perks add archivists and trainers.
     d.entitlements = decodeEntitlements(s.entitlements);
     decodeUpgrades(s.upgrades, d);

@@ -39,6 +39,8 @@ const FOE_SHOT_CRIT_SALT = 0x5a0c7;
 const ARROW_SUPER_SALT = 0x5c218;
 const MULTISHOT_SALT = 0x3a17c;
 const RAPID_FIRE_SALT = 0x5f1d3;
+/** Seeds Charged Quiver's bonus arrows apart from the multishot's. */
+const QUIVER_SALT = 0x9c1a7;
 const RICOCHET_SALT = 0x71c0c;
 /** Salts the roll of a fight's Ricochet Shot apart from an arrow's. */
 const FIGHT_RICOCHET_SALT = 0x71c0d;
@@ -134,6 +136,10 @@ export type VolleyTurn = {
   /** Phoenix Spark's charges left: each shrugs off a shot that would fell
    * the hero. None when absent. */
   sparks?: number;
+  /** ARCHER's Charged Quiver, loaded (its Tap): the next arrow fires fully
+   * charged, and `bonus` percent is the chance of a charged bonus arrow
+   * (each full 100% a sure one). None when absent. */
+  quiver?: { bonus: number };
   /** What research cuts from an Assassin's crits, in percent (`assassinCritCut`),
    * for a Ranged or Flying Assassin's shots. None when absent. */
   assassinCut?: { chance: number; factor: number };
@@ -158,8 +164,9 @@ export type VolleyKill = { enemy: Enemy; at: { x: number; y: number }; instakill
  * the order they fired, the hero's HP after them, whether a Ranged enemy's
  * shot got through (`hurt`), the enemy whose shot felled the hero (the
  * turn then ends at that tick), the Phoenix Spark charges its shots
- * spent (`sparked`), and the enemies the arrows and thorns felled, in order. */
-export type VolleyOutcome = { volleys: Volleys; shots: Shot[]; hp: number; shield?: number; hurt: boolean; fell?: Enemy; sparked?: number; kills: VolleyKill[] };
+ * spent (`sparked`), the enemies the arrows and thorns felled, in order,
+ * and whether Charged Quiver's arrow flew (`quivered`). */
+export type VolleyOutcome = { volleys: Volleys; shots: Shot[]; hp: number; shield?: number; hurt: boolean; fell?: Enemy; sparked?: number; kills: VolleyKill[]; quivered?: true };
 
 /** The hero's walk over the turn: the tile it starts from and its step;
  * none when it stood still or came farther than a step (a dash, a floor's
@@ -282,6 +289,15 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
       const crit = foeShotCrit(turn, shooter, e, tick);
       const { damage, shrouded, shielded = 0 } = shotDamage(hero, weak, crit ? critMultiplier(crit.factor, crit.applications) : 1), onShield = (hero.shield ?? 0) > 0;
       s.charge = spent(s.charge, s.cost);
+      // A Luck Potion (HEALER's Tap) leaves the hero standing at 1 HP.
+      if (damage >= hero.hp && hero.lucky) {
+        const taken = snap(Math.max(0, hero.hp - 1));
+        hero.hp = Math.min(hero.hp, 1);
+        if (onShield) hero.shield = snap(hero.shield! - shielded);
+        shots.push({ by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage: taken, tick, ...(crit ? { crit: crit.applications } : {}), ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}) });
+        if (taken > 0) hurt = true;
+        continue;
+      }
       // Phoenix Spark shrugs off a shot that would fell the hero.
       if (damage >= hero.hp && sparked < (turn.sparks ?? 0)) {
         sparked++;
@@ -304,7 +320,7 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
   for (const s of shooters) if (s.charge !== undefined && shooterAt(s.near.x, s.near.y)) foes[s.key] = s.charge;
   if (Object.keys(foes).length) v.foes = foes;
   else delete v.foes;
-  return { volleys: v, shots, hp: hero.hp, ...(hero.shield === undefined ? {} : { shield: hero.shield }), hurt, ...(fell ? { fell } : {}), ...(sparked ? { sparked } : {}), kills };
+  return { volleys: v, shots, hp: hero.hp, ...(hero.shield === undefined ? {} : { shield: hero.shield }), hurt, ...(fell ? { fell } : {}), ...(sparked ? { sparked } : {}), kills, ...(archer?.quivered() ? { quivered: true as const } : {}) };
 }
 
 /** Thorns: a shot the hero lived through costs its shooter `e` the hero's
@@ -358,8 +374,12 @@ function arrows(turn: VolleyTurn, p: Player, v: Volleys, shots: Shot[], kills: V
     const more = snap(charge + foeAttack(foeCharge, tile.enemy));
     return more ? snap((percent * (100 + more)) / 100) : percent;
   };
+  // Charged Quiver (ARCHER's Tap): the next arrow fires at the cap's charge, whatever it waited.
+  let loaded = !!turn.quiver, quivered = false;
+  const full = snap((Math.max(cap, 1) - 1) * 100);
+  const charged = (e: InReach) => (loaded ? full : chargedShot(charging(e), v.waited ?? 0, cap));
   const boost = (e: InReach, tick: number) => {
-    const raised = arrowBoost(perTile, e.d2, chargedShot(charging(e), v.waited ?? 0, cap)), factor = beam(e.x, e.y, tick) * (turn.attackAt?.(e.x, e.y) ?? 1);
+    const raised = arrowBoost(perTile, e.d2, charged(e)), factor = beam(e.x, e.y, tick) * (turn.attackAt?.(e.x, e.y) ?? 1);
     return factor === 1 ? raised : snap(raised * factor);
   };
   // The cards' Shot ATK adds to the enemy cards' ATK, one factor for the hand.
@@ -388,14 +408,27 @@ function arrows(turn: VolleyTurn, p: Player, v: Volleys, shots: Shot[], kills: V
       // A ricochet may have struck this target since it was aimed at.
       const t = turn.ricochet ? inPlace(turn.board, aimed) : aimed;
       if (!t) continue;
-      const kill = arrow(turn, p, from, tick, t, crit, shot, boost(t, tick), cards(t), chargedShot(charging(t), v.waited ?? 0, cap), shots);
+      const kill = arrow(turn, p, from, tick, t, crit, shot, boost(t, tick), cards(t), charged(t), shots);
       if (kill) kills.push(kill);
       ricochet(turn, p, t, tick, shot, shots, kills, beam);
+    }
+    if (loaded) {
+      // Its bonus arrows: each full 100% a sure one, the rest a chance.
+      const bonus = turn.quiver!.bonus, sure = Math.floor(bonus / 100), more = sure + (shotRoll(QUIVER_SALT, shot) * 100 < bonus - 100 * sure ? 1 : 0);
+      for (let i = 0; i < more; i++) {
+        const next = inReach(tick).find((e) => hurts(e, tick));
+        if (!next) break;
+        const extra = fired++, kill = arrow(turn, p, from, tick, next, crit, extra, boost(next, tick), cards(next), charged(next), shots);
+        if (kill) kills.push(kill);
+      }
+      loaded = false;
+      quivered = true;
     }
     delete v.waited;
     return rapid ? 0 : rapidFire(shot);
   };
   return {
+    quivered: () => quivered,
     tick: (tick: number) => archerTick(clock, speed, tick, shoot),
     end() {
       const kept = archerClock(clock);

@@ -1,6 +1,7 @@
 import type { Enemy, Player } from "./entities.ts";
 import { snap } from "./exact.ts";
 import { foeAttack } from "./cards/foe-cards.ts";
+import { enemyBuffs } from "./enemies/buffs.ts";
 import { actsOf, slowedAct, tallyAfter, togetherSlow } from "./arcana/time-dilation.ts";
 import { AMBER_MOST } from "./equipment/powers.ts";
 
@@ -45,7 +46,7 @@ export const instakill = (r: CombatPrediction) => r.turns === 1 && !r.thornKill 
  * multiplies all of it on a shocked enemy, and the Hunting Wolf's tag on a
  * tagged one. */
 export function attackAgainst(player: Player, enemy: Enemy, cards = 0) {
-  const boss = isBoss(enemy) ? (player.bossAttack ?? 0) : 0, card = foeAttack(player.foeAttack, enemy) + cards;
+  const boss = isBoss(enemy) ? (player.bossAttack ?? 0) : 0, card = foeAttack(player.foeAttack, enemy) + cards + vendettaAttack(player, enemy);
   const geared = boss ? snap((player.attack * (100 + boss)) / 100) : player.attack;
   const carded = card ? snap((geared * (100 + card)) / 100) : geared;
   return taggedDamage(player, enemy, shockedAttack(player, enemy, carded));
@@ -58,6 +59,8 @@ export const taggedDamage = (player: Player, enemy: Enemy, damage: number) => (p
 /** `attack` on `enemy`, multiplied by Shock Multiplier when Ricochet Shock has
  * shocked it and the hero strikes with its factor (`Player.shock`), a kind of its own. */
 export const shockedAttack = (player: Player, enemy: Enemy, attack: number) => (player.shock && enemy.shocked ? snap(attack * player.shock) : attack);
+/** RANGER's Vendetta: the percent more ATK against `enemy`, `Player.vendetta` for each of its buffs. */
+export const vendettaAttack = (player: Player, enemy: Enemy) => (player.vendetta ? snap(player.vendetta * enemyBuffs(enemy)) : 0);
 export const isBoss = (enemy: Enemy) => enemy.strength === "boss" || enemy.strength === "greaterBoss";
 /** The percents a fight's opening takes off a boss (ATK UP's Takedown and
  * DEF UP's Tangle) or a Greater Boss (TORCH's Greater Takedown and Greater
@@ -136,8 +139,11 @@ export const PARRY_CAP = 98;
  * with any Parry % parries every strike, so every prediction counts it. */
 export const parryCut = (player: Player) => Math.min(snap((player.parry ?? 0) + (player.cardParry ?? 0)), PARRY_CAP);
 /** The percent every enemy strike's damage past DEF is cut by: the parry's, then
- * Time Dilation's Damage Reduction (`Player.dilationGuard`) of what the parry leaves. */
+ * Time Dilation's Damage Reduction (`Player.dilationGuard`) of what the parry
+ * leaves; all of it while the hero is invincible (Angelic Guard,
+ * `Player.invincible`), so every prediction counts that too. */
 export function strikeCut(player: Player) {
+  if (player.invincible) return 100;
   const parry = parryCut(player), guard = player.dilationGuard ?? 0;
   return guard ? snap(100 - ((100 - parry) * (100 - guard)) / 100) : parry;
 }
@@ -585,7 +591,7 @@ export const SPARK_MS = 1000;
  * would have felled the hero, which no revival saved, and that Phoenix
  * Spark shrugged off (`sparked`) does nothing at all: no damage, the shroud
  * and the shield as they were. */
-export type Strike = { by: "hero" | "enemy"; damage: number; retribution?: number; crit?: number; superCrit?: true; pronounced?: true; broken?: number; heroHp?: number; healed?: number; shrouded?: number; shielded?: number; shieldBroke?: true; revived?: true; winged?: true; smote?: true; sparked?: true; parried?: true; thorns?: number; thornHp?: number; start: number; at: number; end: number; hp: number };
+export type Strike = { by: "hero" | "enemy"; damage: number; retribution?: number; crit?: number; superCrit?: true; pronounced?: true; broken?: number; heroHp?: number; healed?: number; shrouded?: number; shielded?: number; shieldBroke?: true; shieldTo?: number; revived?: true; winged?: true; smote?: true; sparked?: true; parried?: true; thorns?: number; thornHp?: number; start: number; at: number; end: number; hp: number };
 /** A fight's opening, before the hero's first strike: a boss's Takedown
  * (`takedown`) and Tangle (`tangle`) shown over it, its HP left `hp` from
  * `at` ms in. */
@@ -599,10 +605,14 @@ const openingMs = (o: { takedown: boolean }) => (o.takedown ? OPENING_SHRINK_MS 
 /** Whether the enemy's strike numbered `strike` (from 0) in a fight, which
  * would fell the hero, revives it instead (the Revive skill). */
 export type Revival = (strike: number) => boolean;
-/** Angel Wings' charge, ready for the fight: the first strike that would
- * fell the hero and that Revive doesn't save raises it instead, and, when
- * Avenging Angel covers the enemy's rank (`smites`), fells the enemy. */
-export type Wings = { smites: boolean };
+/** Angel Wings' charge (HEALER's power), ready for the fight: the first
+ * strike that would fell the hero and that Revive and a Luck Potion don't
+ * save raises it instead, to `heal` HP (Soul Healing's overheal in it),
+ * and, when Avenging Angel covers the enemy's rank (`smites`), fells the
+ * enemy. With Angelic Guard (`guard`) no strike of the fight hurts the hero
+ * after it; with Divine Favor the Aether Shield comes back to `shield` HP,
+ * when that is more than it holds. */
+export type Wings = { smites: boolean; heal: number; guard?: boolean; shield?: number };
 
 /** The rounds `predict` sums up, one strike at a time: the hero strikes first
  * (a Fast enemy before it, once, enemies/fast.ts),
@@ -706,13 +716,14 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
  * An Assassin's critical strike (`foeCrits`) multiplies its damage past DEF
  * first, so the shroud takes what it can of the whole of it. */
 function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Revival, wings?: Wings, sparks = 0, foeCrits?: FoeCrits): Blow {
-  const cut = strikeCut(player), parried = parryCut(player) > 0, applications = foeCrits?.applications(s.enemyStrikes) ?? 0, crit = applications ? { crit: applications } : {};
+  // Angelic Guard: once Angel Wings has raised the hero, nothing more of the fight hurts it.
+  const cut = s.winged && wings?.guard ? 100 : strikeCut(player), parried = parryCut(player) > 0, applications = foeCrits?.applications(s.enemyStrikes) ?? 0, crit = applications ? { crit: applications } : {};
   // Amber Prison weakens its blows.
   const struck = struckDamage(s.amber ? snap((s.attack * (100 - s.amber)) / 100) : s.attack, player.defense, cut, critMultiplier(foeCrits?.factor ?? 1, applications)), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
   // What gets past the shroud comes off the Aether Shield first.
   const onShield = s.shield > 0, shielded = Math.min(s.shield, rest), taken = snap(rest - shielded);
-  // Phoenix Spark, once Revive's roll and Angel Wings have failed.
-  if (taken >= s.heroHp && s.sparked < sparks && !(wings && !s.winged) && !revives?.(s.enemyStrikes)) {
+  // Phoenix Spark, once Revive's roll, a Luck Potion and Angel Wings have failed.
+  if (taken >= s.heroHp && s.sparked < sparks && !player.lucky && !(wings && !s.winged) && !revives?.(s.enemyStrikes)) {
     s.sparked++;
     s.enemyStrikes++;
     const thorns = thorn && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
@@ -723,15 +734,25 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
   s.shield = snap(s.shield - shielded);
   const broke = onShield && !s.shield;
   s.heroHp = snap(Math.max(0, s.heroHp - taken));
-  const rolled = !s.heroHp && !!revives?.(s.enemyStrikes), winged = !s.heroHp && !rolled && !!wings && !s.winged, revived = rolled || winged;
-  if (revived) s.heroHp = player.reviveOverheal ? snap((player.maxHp * (100 + player.reviveOverheal)) / 100) : player.maxHp;
-  if (winged) s.winged = true;
+  const rolled = !s.heroHp && !!revives?.(s.enemyStrikes);
+  // A Luck Potion (HEALER's Tap) leaves the hero standing at 1 HP, Angel Wings unspent.
+  const lucky = !s.heroHp && !rolled && !!player.lucky;
+  if (lucky) s.heroHp = 1;
+  const winged = !s.heroHp && !rolled && !!wings && !s.winged, revived = rolled || winged;
+  if (rolled) s.heroHp = player.reviveOverheal ? snap((player.maxHp * (100 + player.reviveOverheal)) / 100) : player.maxHp;
+  // Divine Favor brings the Aether Shield back as Angel Wings raises the hero (`shieldTo`).
+  let shieldTo: number | undefined;
+  if (winged) {
+    s.heroHp = Math.max(1, wings!.heal);
+    s.winged = true;
+    if (wings!.shield !== undefined && wings!.shield > s.shield) s.shield = shieldTo = wings!.shield;
+  }
   const smote = winged && wings!.smites;
   if (smote) s.enemyHp = 0;
   s.enemyStrikes++;
   const thorns = thorn && s.heroHp && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
   if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
-  return { by: "enemy", damage: taken, ...crit, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
+  return { by: "enemy", damage: taken, ...crit, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(shieldTo !== undefined ? { shieldTo } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
 }
 
 /** The fight played on with the hero's stats changed mid-fight (training
@@ -824,7 +845,12 @@ export const sparkings = (fight: Bout) => fight.strikes.filter((s) => s.sparked)
 
 /** The shield left `elapsed` ms into a fight that began with `shield` of it. */
 export function shieldDuring(fight: Bout, shield: number, elapsed: number) {
-  for (const s of fight.strikes) if (s.at <= elapsed && s.shielded) shield = snap(shield - s.shielded);
+  for (const s of fight.strikes) {
+    if (s.at > elapsed) continue;
+    if (s.shielded) shield = snap(shield - s.shielded);
+    // Divine Favor brought it back as Angel Wings raised the hero.
+    if (s.shieldTo !== undefined) shield = s.shieldTo;
+  }
   return shield;
 }
 

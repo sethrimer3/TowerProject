@@ -161,7 +161,7 @@ A Ranged enemy (`src/enemies/ranged.ts`) shoots the hero from a distance, so a h
 
 ### Flying (built)
 
-A Flying enemy (`src/enemies/flying.ts`) hovers over the floor: it can't be fought, only shot, so the Archer's arrows, and the FLYING ENEMY card (Tower V's floor 10 Goal) that stands the hero in reach of one, earn their keep.
+A Flying enemy (`src/enemies/flying.ts`) hovers over the floor: it can't be fought, only shot, so the Archer's arrows earn their keep.
 
 - **Who:** any enemy but a boss, Greater Boss or Shielded enemy, from Tower V and Delve V up, on its own roll.
 - **Share** (`flyingShare`): the Ranged share (12.75% on Tower V's floor 1).

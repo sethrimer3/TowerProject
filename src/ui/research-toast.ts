@@ -39,7 +39,7 @@ export class ResearchToasts {
     box.className = "research-toast";
     box.setAttribute("role", "status");
     box.innerHTML = `<b>${record.title}</b><span>${record.text}</span><span class="toast-close" aria-hidden="true">×</span>`;
-    box.title = "Tap to dismiss";
+    box.dataset.tip = "Tap to dismiss";
     // Outside #app, and in the browser's top layer where it has one, so it
     // shows over open dialogs too.
     box.setAttribute("popover", "manual");

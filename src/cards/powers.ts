@@ -182,6 +182,19 @@ export type PowerStat =
    * generated a Wooden Door that still pays the Gold Door's Gold (WOODEN
    * DOOR's Transmute Gold to Wood). */
   | "yellowToWood"
+  /** HEALER's Angel Wings, all flat: the percent of max HP it raises the
+   * hero to (Angel Wings; it works only above 0), the turns of invincibility
+   * after it (Angelic Guard), Heavenly Mercy's levels (`WINGS_RECHARGE`:
+   * the floors until it recharges), the percent of max HP it heals more,
+   * past the Overheal ceiling (Soul Healing), and the percent of the Aether
+   * Shield's full amount it brings the shield back to (Divine Favor). */
+  | "wingsHeal" | "wingsGuard" | "wingsRecharge" | "wingsOverheal" | "wingsShield"
+  /** RANGER's, all flat: Gold and Silver more from each kill of an enemy
+   * with buffs (enemies/buffs.ts; Bounty Hunter, Monster Hunter), before
+   * Gold and Silver Bonus; the percent chance each kill drops one random
+   * elemental ore (Vigilante); and the percent more ATK for each buff of the
+   * enemy struck (Vendetta). */
+  | "buffedGold" | "buffedSilver" | "rangerOre" | "vendetta"
   /** GEM's, all flat but Gem XP: rewards more the ad button's bank holds
    * (Gem Bank), seconds off its cooldown (Gem Bank Speed) and Gems more
    * each reward pays (More Gems); the percent chances a Gem appearing is
@@ -309,11 +322,21 @@ export function foeStats(bonus: PowerBonus, part: FoePart): Partial<Record<FoeTr
   return out;
 }
 
+/** HEALER's and RANGER's own stats (`PowerStat`'s lines above GEM's). */
+const HEALER_STATS = ["wingsHeal", "wingsGuard", "wingsRecharge", "wingsOverheal", "wingsShield"] as const satisfies readonly PowerStat[];
+const RANGER_STATS = ["buffedGold", "buffedSilver", "rangerOre", "vendetta"] as const satisfies readonly PowerStat[];
+/** Heavenly Mercy: the floors (equivalent floors, in the Delve) after Angel
+ * Wings raises the hero until it is ready again, by the power's level. */
+export const WINGS_RECHARGE = [2000, 1800, 1600, 1400, 1200, 1000, 800, 600, 500, 400] as const;
+/** The floors Heavenly Mercy at `levels` takes to recharge Angel Wings;
+ * undefined without it (Angel Wings then works once a run). */
+export const wingsRecharge = (levels: number) => (levels > 0 ? WINGS_RECHARGE[Math.min(levels, WINGS_RECHARGE.length) - 1] : undefined);
+
 /** The stats added as they are, not as percents of a factor. */
 export const FLAT_STATS: ReadonlySet<PowerStat> = new Set<PowerStat>(["floorHeal", "overhealMax", "stairSkip", "potionMaxHp", "potionSilver", "freeOffenseChance", "freeDefenseChance", "freeUtilityChance",
   "doorSilver", "doorHeal", "skeletonKey", "lockPick", "secretKnock", "doorChest", "yellowLockHeal", "yellowTransmute", "woodTransmute", "heartLockPick", "heartShroud", "druidKey", ...doorLockStats(["Silver", "Chest", "Knock"]), "keyChest", "keyHeal", "keyOverheal", "keySilver", "doubleKey", "masterKey", "surpriseAttack", "foeAttackCut", "stealOverheal", "parry", "reviveChance",
   "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle", "bossCells", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
-  "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
+  "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
   ...smeltStats(["SmeltGold", "SmeltHeal", "SmeltSilver", "SmeltFree", "SmeltMaster"]), "keySmelter", ...foeCardStats(FLAT_FOE_PARTS), ...GEM_STATS.filter((s) => s !== "gemXp"), ...SCARAB_STATS]);
 
 /** One of a card's powers: the rarity whose levels raise it, its name, and
@@ -488,6 +511,24 @@ export const CARD_POWERS: Partial<Record<CardId, readonly CardPower[]>> = {
     p("legendary", "Salvage chance", { nonBossEnemyMaterial: 1 }),
     p("mythic", "Surprise Attack chance", { nonBossEnemySurpriseAttack: 5 }),
   ],
+  healer: [
+    p("base", "MaxHP & Regen", { maxHp: 5, regen: 2.5 }),
+    p("common", "Apothecary", { potionHeal: 10 }),
+    p("uncommon", "Angel Wings", { wingsHeal: 10 }),
+    p("rare", "Angelic Guard", { wingsGuard: 4 }),
+    p("epic", "Heavenly Mercy", { wingsRecharge: 1 }),
+    p("legendary", "Soul Healing", { wingsOverheal: 100 }),
+    p("mythic", "Divine Favor", { wingsShield: 10 }),
+  ],
+  ranger: [
+    p("base", "Free Upgrades", { freeOffenseChance: 0.2, freeDefenseChance: 0.2, freeUtilityChance: 0.2 }),
+    p("common", "Bounty Hunter", { buffedGold: 0.1 }),
+    p("uncommon", "Monster Hunter", { buffedSilver: 0.1 }),
+    p("rare", "Vigilante", { rangerOre: 1 }),
+    p("epic", "Longshot", { shotRange: 2 }),
+    p("legendary", "Quickdraw", { shotSpeed: 1 }),
+    p("mythic", "Vendetta", { vendetta: 3 }),
+  ],
   archer: [
     p("base", "Range", { shotRange: 1 }),
     p("common", "Spoils", { archerSilver: 0.1 }),
@@ -602,7 +643,7 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
     ...colorKeyStats(COLOR_KEY_PARTS), ...tradeStats(TRADE_PARTS), ...smeltStats(SMELT_PARTS), "keySmelter", ...foeCardStats(FOE_PARTS), "maxHp", "foeAttack", "foeDefense", "foeGold", "foeSilver", "critChance", "critFactor", "killXp", "surpriseAttack", "foeAttackCut", "stealOverheal", "moreEnemies", "attackShard", "defenseShard", "attackShardGold", "defenseShardGold",
     "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle",
     "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
-    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
+    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
 )) as PowerBonus;
 /** What the powers of the cards at `levels` (a run's `handLevels`) give, added up. */
 export function powerBonus(levels: CardLevels | undefined): PowerBonus {

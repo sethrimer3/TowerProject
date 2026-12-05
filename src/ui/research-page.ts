@@ -362,10 +362,10 @@ export class ResearchPage {
       return open.length ? `<h4 class="training-group">${name}</h4>${open.map(row).join("")}` : "";
     }).join("");
     const bank = save.trainingBank > 0
-      ? `<span class="training-bank" title="Time bank: taken off any stat's next ranks trainers train, after its own time credit">${clockIcon()} <b id="training-bank">${formatDuration(save.trainingBank)}</b></span>`
+      ? `<span class="training-bank" data-tip="Time bank: taken off any stat's next ranks trainers train, after its own time credit">${clockIcon()} <b id="training-bank">${formatDuration(save.trainingBank)}</b></span>`
       : "";
     // The points held, at the right end of the trainers' row once the Trainers skill is owned.
-    const held = `<span class="training-held" title="Training points"><span class="points-held">${pointsIcon()}<b id="training-points">${points.left}</b></span><small>Training Points</small></span>`;
+    const held = `<span class="training-held" data-tip="Training points"><span class="points-held">${pointsIcon()}<b id="training-points">${points.left}</b></span><small>Training Points</small></span>`;
     return `<section class="training"><canvas class="training-particles" aria-hidden="true"></canvas><header class="tree-heading">${rushEfficiencyHtml(trainingRowsFull(save), "finishing a rank in training")}<h3>Training${helpButton("How Training works", "research-help")}</h3></header>
       ${this.trainersLessonHtml()}${hired ? this.boostHtml() : ""}
       ${hired
@@ -390,7 +390,7 @@ export class ResearchPage {
     if (!isChampion(save)) return "";
     const now = this.serverNow, ready = dailyReady(save, now), amount = `${pointsIcon()}<b>${DAILY_TRAINING_POINTS}</b>`;
     const label = ready ? `Claim ${DAILY_TRAINING_POINTS} daily Training Points` : `Next daily Training Points in ${formatCountdown(nextDailyAt(now) - now)}`;
-    return `<button id="daily-points" class="daily-points${ready ? " notify" : ""}" ${ready ? "" : "disabled"} aria-label="${label}" title="${label}">${ready ? `Claim · ${amount}` : `<span id="daily-points-left">${formatCountdown(nextDailyAt(now) - now)}</span> · ${amount}`}</button>`;
+    return `<button id="daily-points" class="daily-points${ready ? " notify" : ""}" ${ready ? "" : "disabled"} aria-label="${label}" data-tip="${label}">${ready ? `Claim · ${amount}` : `<span id="daily-points-left">${formatCountdown(nextDailyAt(now) - now)}</span> · ${amount}`}</button>`;
   }
 
   /** Claims the Daily Training Points, celebrating them (and a multiplier rolled). */
@@ -484,11 +484,11 @@ export class ResearchPage {
     }
     const nowButton = step.maxed
       ? ""
-      : `<button class="training-box training-cost training-now" data-train="${t.id}" ${bulk.affordable && !locked ? "" : "disabled"} aria-label="Spend ${bulk.cost} training ${bulk.cost === 1 ? "point" : "points"} to train ${t.name} ${count === 1 ? "one rank" : `${count} ranks`} now" title="Train now">${maxCount(q, count)}${pointsIcon()}<span>${bulk.cost}</span>${this.trainPointer(bulk.affordable && !locked)}</button>`;
+      : `<button class="training-box training-cost training-now" data-train="${t.id}" ${bulk.affordable && !locked ? "" : "disabled"} aria-label="Spend ${bulk.cost} training ${bulk.cost === 1 ? "point" : "points"} to train ${t.name} ${count === 1 ? "one rank" : `${count} ranks`} now" data-tip="Train now">${maxCount(q, count)}${pointsIcon()}<span>${bulk.cost}</span>${this.trainPointer(bulk.affordable && !locked)}</button>`;
     const values = `<span class="training-box">${shown(now)}</span><span class="training-arrow" aria-hidden="true">→</span><span class="training-box next">${shown(next)}</span>`;
     if (job) {
       const speedup = job.speed > 1
-        ? `<span class="training-speedup" title="Training ${job.speed}x faster for training ${job.ranks} ranks at once">×${job.speed}</span>`
+        ? `<span class="training-speedup" data-tip="Training ${job.speed}x faster for training ${job.ranks} ranks at once">×${job.speed}</span>`
         : `<span aria-hidden="true"></span>`;
       return `<div class="training-row active" role="listitem" data-training-row="${t.id}"${job.speed > 1 ? ` data-speed="${job.speed}"` : ""}><span class="training-label training-head">${this.autoBox(t)}${this.nameHtml(t)} - ${this.levelText(t.id, true)}</span>${speedup}${values}${this.trainerHtml(t, step)}${nowButton || `<span aria-hidden="true"></span>`}${this.finishButton(t.id, t.name)}</div>`;
     }
@@ -511,7 +511,7 @@ export class ResearchPage {
     const training = this.ctx.game.training;
     const { remaining, work, speedup, banked } = training.nextWork(id, q);
     const title = speedup > 1 ? `Training ${speedup}x faster for training several ranks at once` : "Training time to the next rank";
-    return `<span class="training-left" title="${title}">${clockIcon()}${speedup > 1 ? `<span class="training-speedup">${formatDuration(remaining)} ×${speedup}x →</span>` : ""}<span data-training-left="${id}"${banked ? ' class="banked"' : ""}>${formatDuration(work)}</span></span>`;
+    return `<span class="training-left" data-tip="${title}">${clockIcon()}${speedup > 1 ? `<span class="training-speedup">${formatDuration(remaining)} ×${speedup}x →</span>` : ""}<span data-training-left="${id}"${banked ? ' class="banked"' : ""}>${formatDuration(work)}</span></span>`;
   }
 
   /** A row's level, its ranks, and while a trainer trains the next, the
@@ -527,7 +527,7 @@ export class ResearchPage {
    * the Gold is there. */
   private autoBox(t: TrainingRow) {
     const on = this.ctx.game.training.autoContinues(t.id);
-    return `<label class="training-auto-box" title="Auto-continue: train the next rank as soon as one is done"><input type="checkbox" class="training-auto" data-auto="${t.id}" ${on ? "checked" : ""} aria-label="Auto-continue ${t.name}: train the next rank as soon as one is done">${redoIcon()}</label>`;
+    return `<label class="training-auto-box" data-tip="Auto-continue: train the next rank as soon as one is done"><input type="checkbox" class="training-auto" data-auto="${t.id}" ${on ? "checked" : ""} aria-label="Auto-continue ${t.name}: train the next rank as soon as one is done">${redoIcon()}</label>`;
   }
 
   /** A rank a trainer is training shows its countdown (tap to stop it and
@@ -536,10 +536,10 @@ export class ResearchPage {
   private trainerHtml(t: TrainingRow, step: ReturnType<typeof trainingStep>, locked = false) {
     const game = this.ctx.game, save = game.save;
     if (trainingJob(save.trainingJobs, t.id))
-      return `<span class="training-job"><button class="training-box training-timer" data-cancel="${t.id}" aria-label="Training ${t.name}: tap to stop and get the Gold back" title="Tap to stop and get the Gold back"><span data-training-timer="${t.id}">${formatCountdown(game.training.left(t.id))}</span></button></span>`;
+      return `<span class="training-job"><button class="training-box training-timer" data-cancel="${t.id}" aria-label="Training ${t.name}: tap to stop and get the Gold back" data-tip="Tap to stop and get the Gold back"><span data-training-timer="${t.id}">${formatCountdown(game.training.left(t.id))}</span></button></span>`;
     const q = game.training.buyQuantity, batch = game.training.batch(t.id, q), slots = trainingSlots(save), full = !game.free && save.trainingJobs.length >= slots, gold = whole(batch.gold);
     const takes = formatDuration(game.training.toNextRank(t.id, q)), ranks = batch.count === 1 ? `to ${trainingText(step.next, step.unit)}` : `${batch.count} ranks`;
-    return `<button class="training-box training-cost training-gold" data-train-gold="${t.id}" ${batch.affordable && !full && !locked ? "" : "disabled"} aria-label="Pay ${gold} Gold to a trainer to train ${t.name} ${ranks}, taking ${takes}" title="${locked ? `${t.name} is locked` : full ? (slots ? "Every trainer is busy" : "Hire a trainer first") : `${batch.count === 1 ? "" : `${ranks}: `}Takes ${takes}`}">${maxCount(q, batch.count)}${goldIcon()}<span>${priceAmount(gold, 10_000)}</span></button>`;
+    return `<button class="training-box training-cost training-gold" data-train-gold="${t.id}" ${batch.affordable && !full && !locked ? "" : "disabled"} aria-label="Pay ${gold} Gold to a trainer to train ${t.name} ${ranks}, taking ${takes}" data-tip="${locked ? `${t.name} is locked` : full ? (slots ? "Every trainer is busy" : "Hire a trainer first") : `${batch.count === 1 ? "" : `${ranks}: `}Takes ${takes}`}">${maxCount(q, batch.count)}${goldIcon()}<span>${priceAmount(gold, 10_000)}</span></button>`;
   }
 
   /** A row's Gem reset: absent, its column kept empty, until the Training
@@ -550,7 +550,7 @@ export class ResearchPage {
     if (!this.ctx.game.training.resetUnlocked) return `<span aria-hidden="true"></span>`;
     const game = this.ctx.game, ranked = game.save.training[t.id] > 0 || inTraining, open = ranked && game.training.canReset;
     const title = !game.training.canReset ? "Stats reset only between climbs" : ranked ? `Reset ${t.name} for ${TRAINING_RESET_GEMS} Gems` : `${t.name} has no ranks to reset`;
-    return `<button class="training-reset" data-reset="${t.id}" ${open ? "" : "disabled"} aria-label="Reset ${t.name}" title="${title}">${uiSprite("undo")}</button>`;
+    return `<button class="training-reset" data-reset="${t.id}" ${open ? "" : "disabled"} aria-label="Reset ${t.name}" data-tip="${title}">${uiSprite("undo")}</button>`;
   }
 
   /** Notes the Gold and each stat's time credit held now; the function it
@@ -579,7 +579,7 @@ export class ResearchPage {
     if (permanentBoost(game.save)) return "";
     const left = boostLeft(game.save.trainingBoostUntil, game.clock()),
       full = claimBoost(game.save.trainingBoostUntil, game.clock()) === null;
-    return `<div class="training-boost${left ? " active" : ""}" id="training-boost"><b class="boost-rate">×${BOOST_RATE}</b><span class="boost-time" id="boost-time">${left ? formatDuration(left) : "Inactive"}</span><button id="boost-claim" class="boost-claim" ${full ? "disabled" : ""} aria-label="Watch an ad: training goes twice as fast for an hour more, up to four" title="${full ? `Can be claimed once under ${formatDuration(BOOST_MAX_MS - BOOST_CLAIM_MARGIN_MS)} is stored` : "Training goes twice as fast for an hour more"}">${adIcon()}<span>+1h</span></button></div>`;
+    return `<div class="training-boost${left ? " active" : ""}" id="training-boost"><b class="boost-rate">×${BOOST_RATE}</b><span class="boost-time" id="boost-time">${left ? formatDuration(left) : "Inactive"}</span><button id="boost-claim" class="boost-claim" ${full ? "disabled" : ""} aria-label="Watch an ad: training goes twice as fast for an hour more, up to four" data-tip="${full ? `Can be claimed once under ${formatDuration(BOOST_MAX_MS - BOOST_CLAIM_MARGIN_MS)} is stored` : "Training goes twice as fast for an hour more"}">${adIcon()}<span>+1h</span></button></div>`;
   }
 
   /** The Shop's permanent training speed, glowing on the trainers' row:
@@ -589,14 +589,14 @@ export class ResearchPage {
     const save = this.ctx.game.save, speed = (permanentBoost(save) ? BOOST_RATE : 1) * trainingRate(save);
     if (speed === 1) return "";
     const label = `Training permanently runs ×${speed} as fast`;
-    return `<span class="training-speed" id="training-speed" role="img" aria-label="${label}" title="${label}">×${speed}</span>`;
+    return `<span class="training-speed" id="training-speed" role="img" aria-label="${label}" data-tip="${label}">×${speed}</span>`;
   }
 
   /** The Gem button that finishes a rank in training at once: one Gem per
    * ten minutes its timer shows, rounded up. */
   private finishButton(id: TrainingId, name: string) {
     const game = this.ctx.game, gems = game.training.finishGems(id);
-    return `<button class="training-finish${game.save.gems >= gems ? "" : " short"}" data-finish="${id}" aria-label="Finish training ${name} now for ${gemCount(gems)}" title="Finish now for ${gemCount(gems)}">${gemIcon()}<span data-finish-gems="${id}">${gems}</span></button>`;
+    return `<button class="training-finish${game.save.gems >= gems ? "" : " short"}" data-finish="${id}" aria-label="Finish training ${name} now for ${gemCount(gems)}" data-tip="Finish now for ${gemCount(gems)}">${gemIcon()}<span data-finish-gems="${id}">${gems}</span></button>`;
   }
 
   /** Whether the Gems held fall short of the next trainer. */
@@ -614,7 +614,7 @@ export class ResearchPage {
     const label = first ? `Hire your first trainer for ${price} Gems` : `Buy a trainer for ${price} Gems: one more stat trains at once`;
     // While the trainers lesson waits on it, the tutorials' hand points up at it.
     const pointer = held ? `<span class="hire-pointer${game.save.settings.reduceMotion ? " still" : ""}" aria-hidden="true">${POINTER_SVG}</span>` : "";
-    return `<button id="buy-trainer" class="buy-trainer${short ? " short" : ""}"${held ? " data-lesson-hold" : ""} aria-label="${label}" title="${short ? `Needs ${price} Gems` : gain}">+ ${gemIcon()} ${price}${pointer}</button>`;
+    return `<button id="buy-trainer" class="buy-trainer${short ? " short" : ""}"${held ? " data-lesson-hold" : ""} aria-label="${label}" data-tip="${short ? `Needs ${price} Gems` : gain}">+ ${gemIcon()} ${price}${pointer}</button>`;
   }
 
   /** Once a second while the page shows: the Archives' countdowns, or the

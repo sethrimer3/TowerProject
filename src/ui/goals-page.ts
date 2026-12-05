@@ -41,7 +41,7 @@ const CURRENCY_ICONS: Record<CurrencyId, () => string> = { gems: () => gemIcon("
  * the Archer Card a card wearing a plain wooden bow, Attack Range an arrow flying past
  * a range ring, Attack Speed two arrows in a row, Training Discount a Gold
  * coin under a falling arrow, Card Groups two cards linked by a bracket and
- * a diamond, the Flying Enemy Card a card wearing a wing, Super Critical
+ * a diamond, the Ranger Card its card face, Super Critical
  * Research a purple star edged in gold, and every Shrine research a shrine's
  * gate (`shrineIcon`). */
 const UNLOCK_ICONS = Object.fromEntries((Object.keys(GOAL_SPRITES) as GoalUnlock[]).map(id => [id,
@@ -71,9 +71,8 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
     `<p class="hint">Each has 75 levels, so both stop at a 75% cut. Tap your hero during a climb to see the snares on you.</p>`,
   aetherShield: `<p>Once you own the Shield HP and Regrow Shield skills, their research opens in the Archives. Your shield holds more HP, and grows back sooner after it breaks.</p>`,
   superCriticalResearch: `<p>Once you own the Super Critical skill, Super Critical Chance and Super Critical Factor research open in the Archives. Critical hits turn Super Critical more often, and hit harder when they do.</p>`,
-  flyingEnemyCard: `<p>The Flying Enemy card joins your deck. It walks you toward the closest Flying enemy your arrows can hurt, then stops and holds still once that enemy is within your Attack Range.</p>` +
-    `<p>While it is in your hand, your arrows strike with 5% more ATK and charge 5% faster.</p>` +
-    `<p class="hint">Flying enemies hover out of reach of your sword. You can walk right under them, but only arrows bring them down, and one your arrow wounds will come after you.</p>`,
+  rangerCard: `<p>The Ranger class card joins your deck. It never moves you. Its powers give free upgrades and pay more for enemies with buffs. Tap it to spend 1 Food and clear your debuffs.</p>` +
+    `<p class="hint">With the Archer card in your hand too, your class shows as Archer.</p>`,
   warpLoot: `<p>Warp Loot opens in the Archives. When a climb starts above floor 1, from a Warp or a Retry after one, it brings some of the Silver the skipped floors would have paid.</p>` +
     `<p>Each level adds 2%, so level 50 brings all of it.</p>` +
     `<p class="hint">The skipped floors' kills, Wishing Well and Interest are estimated from your training and research when the climb begins.</p>`,
@@ -268,9 +267,9 @@ export class GoalsPage {
     const row = (c: Checkpoint) => {
       const done = high >= c.floor, warpable = canWarp(save, tower, c.floor);
       const mastered = warp && areaMastered(save, tower, c.floor), cleared = areaCleared(save, tower, c.floor);
-      const marks = (cleared ? `<span title="Enemies cleared: floors ${c.floor - 9}–${c.floor}">${CLEARED_MARK}</span>` : "") +
+      const marks = (cleared ? `<span data-tip="Enemies cleared: floors ${c.floor - 9}–${c.floor}">${CLEARED_MARK}</span>` : "") +
         // A mastered area's warp point stays greyed out until every one below it is mastered too.
-        (mastered ? `<span${warpable ? "" : ` class="inactive"`} title="Area mastered: ${warpable ? "warp here" : "warp here once every area below it is mastered"}">${SWIRL_MARK}</span>` : "");
+        (mastered ? `<span${warpable ? "" : ` class="inactive"`} data-tip="Area mastered: ${warpable ? "warp here" : "warp here once every area below it is mastered"}">${SWIRL_MARK}</span>` : "");
       return `<div class="goal-row" style="bottom:${floorY(c.floor, floors)}px">` +
         `<div class="goal-left">${this.reward(tower, c, false)}${marks ? `<span class="goal-marks">${marks}</span>` : ""}</div>` +
         `<button class="goal-floor${done ? " completed" : ""}${warpable ? " warpable" : ""}" data-warp="${tower}:${c.floor}" aria-label="Floor ${c.floor}${warpable ? ": warp" : ""}">${c.floor}</button>` +

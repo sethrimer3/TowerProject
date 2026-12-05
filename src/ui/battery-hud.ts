@@ -24,15 +24,15 @@ const shown = (id: string) => {
   const box = document.getElementById(id)?.parentElement;
   return !!box && !box.hidden;
 };
-const stat = (name: BatteryIcon, value: string, label: string) => `<span class="battery-stat" title="${label}">${icon(name)}<b>${value}</b></span>`;
+const stat = (name: BatteryIcon, value: string, label: string) => `<span class="battery-stat" data-tip="${label}">${icon(name)}<b>${value}</b></span>`;
 /** What Back does: set by main.ts, which turns Battery saver off. */
 let exit = () => {};
 /** Sets what Battery saver's Back button does. */
 export function onBatteryExit(fn: () => void) {
   exit = fn;
 }
-const back = () => `<button type="button" class="battery-press battery-back" data-exit aria-label="Back: leave Battery saver" title="Back: leave Battery saver">${icon("back")}</button>`;
-const press = (target: string, name: BatteryIcon, label: string, extra = "", after = "") => `<button type="button" class="battery-press${extra}" data-press="${target}" aria-label="${label}" title="${label}">${icon(name)}${after}</button>`;
+const back = () => `<button type="button" class="battery-press battery-back" data-exit aria-label="Back: leave Battery saver" data-tip="Back: leave Battery saver">${icon("back")}</button>`;
+const press = (target: string, name: BatteryIcon, label: string, extra = "", after = "") => `<button type="button" class="battery-press${extra}" data-press="${target}" aria-label="${label}" data-tip="${label}">${icon(name)}${after}</button>`;
 
 export function renderBatteryHud(game: Game) {
   let hud = document.getElementById(ID);
@@ -79,7 +79,7 @@ export function renderBatteryHud(game: Game) {
   // pressing the HUD's Gem button; cinematic mode has its own.
   const gems = document.getElementById("gem-ad") as HTMLButtonElement | null;
   if (gems && !gems.disabled && game.gemFinder.adReady && !document.documentElement.classList.contains("cinematic"))
-    presses.push(press("gem-ad", "gem", gems.title || "Claim Gems", " battery-gems", `<b>${game.gemFinder.adBank.gems || game.gemFinder.adBank.each}</b>`));
+    presses.push(press("gem-ad", "gem", gems.dataset.tip || "Claim Gems", " battery-gems", `<b>${game.gemFinder.adBank.gems || game.gemFinder.adBank.each}</b>`));
   // The stats and the presses are written apart: the stats change each step,
   // and rewriting the buttons with them would swallow a press made meanwhile.
   if (!hud.firstElementChild) {

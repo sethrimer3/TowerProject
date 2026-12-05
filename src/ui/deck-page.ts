@@ -206,7 +206,7 @@ export class DeckPage {
   private kindsHtml() {
     if (!this.showsKinds) return "";
     const option = (kind: HandKind, name: string, title: string) =>
-      `<button type="button" role="radio" data-hand-kind="${kind}" aria-checked="${this.kind === kind}" title="${title}">${name}</button>`;
+      `<button type="button" role="radio" data-hand-kind="${kind}" aria-checked="${this.kind === kind}" data-tip="${title}">${name}</button>`;
     return `<div class="hand-kinds${this.kind === "manual" ? " manual" : ""}" role="radiogroup" aria-label="Which hand to show">${option("auto", "Auto", "The Auto hand: its cards play by themselves, in order")}${option("manual", "Manual", "The Manual hand: its cards act only when you tap them in a climb")}<span class="hand-kinds-thumb" aria-hidden="true"></span></div>`;
   }
 
@@ -230,7 +230,7 @@ export class DeckPage {
         : "";
     // A lesson waiting on the player needs the hand in view.
     const collapsed = this.handCollapsed && !this.waitsOnPlayer;
-    const toggle = this.waitsOnPlayer ? "" : `<button type="button" class="deck-hand-toggle" id="deck-hand-toggle" aria-expanded="${!collapsed}" aria-controls="deck-hand" title="${collapsed ? "Show" : "Hide"} the hand" aria-label="${collapsed ? "Show" : "Hide"} the hand">${CHEVRON_SVG}</button>`;
+    const toggle = this.waitsOnPlayer ? "" : `<button type="button" class="deck-hand-toggle" id="deck-hand-toggle" aria-expanded="${!collapsed}" aria-controls="deck-hand" data-tip="${collapsed ? "Show" : "Hide"} the hand" aria-label="${collapsed ? "Show" : "Hide"} the hand">${CHEVRON_SVG}</button>`;
     el("deck").innerHTML = `<div class="deck-page${this.showsBadges ? " with-badges" : ""}">
       <section class="deck-hand-area${collapsed ? " collapsed" : ""}" aria-labelledby="deck-hand-label">
         <div class="deck-hand-head">${helpButton("How cards work", "deck-help")}<h3 id="deck-hand-label" class="deck-label">Hand</h3>${this.kindsHtml()}${toggle}</div>
@@ -279,7 +279,7 @@ export class DeckPage {
   /** The Rubies held, over the Deck section: what cards ascend with. */
   private rubiesHtml() {
     const rubies = this.ctx.game.save.rubies;
-    return `<p class="deck-rubies" title="Rubies: ${rubies.toLocaleString("en-US")}, spent ascending cards">${rubyIcon()}<b>${heldAmount(this.ctx.game, rubies)}</b></p>`;
+    return `<p class="deck-rubies" data-tip="Rubies: ${rubies.toLocaleString("en-US")}, spent ascending cards">${rubyIcon()}<b>${heldAmount(this.ctx.game, rubies)}</b></p>`;
   }
 
   /** The draw buttons over the Badges box, which lists each badge
@@ -291,8 +291,8 @@ export class DeckPage {
     const owned = BADGE_IDS.filter((id) => badges.owned[id]);
     const entries = owned.map((id) => {
       const copies = badges.owned[id]!.copies, on = cardWith(badges, id), name = BADGES[id].name;
-      const x = on ? `<button type="button" class="badge-detach" data-detach="${id}" title="Take ${name} off ${CARDS[on].name}" aria-label="Take ${name} off ${CARDS[on].name}">${X_SVG}</button>` : "";
-      return `<div class="badge-entry${on ? " attached" : ""}" role="listitem"><button type="button" class="badge-pick" data-badge="${id}" title="${name}${on ? ` · on ${CARDS[on].name}` : ""}: tap for details, or drag it onto a card" aria-label="${name}, level ${badgeLevel(copies)}${on ? `, on ${CARDS[on].name}` : ""}">${tokenHtml(id, badgeLevel(copies))}</button>${x}<span class="badge-name" aria-hidden="true">${name}</span><small class="badge-count">${progressText(copies)}</small></div>`;
+      const x = on ? `<button type="button" class="badge-detach" data-detach="${id}" data-tip="Take ${name} off ${CARDS[on].name}" aria-label="Take ${name} off ${CARDS[on].name}">${X_SVG}</button>` : "";
+      return `<div class="badge-entry${on ? " attached" : ""}" role="listitem"><button type="button" class="badge-pick" data-badge="${id}" data-tip="${name}${on ? ` · on ${CARDS[on].name}` : ""}: tap for details, or drag it onto a card" aria-label="${name}, level ${badgeLevel(copies)}${on ? `, on ${CARDS[on].name}` : ""}">${tokenHtml(id, badgeLevel(copies))}</button>${x}<span class="badge-name" aria-hidden="true">${name}</span><small class="badge-count">${progressText(copies)}</small></div>`;
     }).join("");
     return `<section class="deck-badges" aria-labelledby="badges-label">
         <div class="badge-draws">${this.drawButton(1)}${this.drawButton(10)}</div>
@@ -308,7 +308,7 @@ export class DeckPage {
   private drawButton(count: DrawCount) {
     const { game } = this.ctx, price = DRAW_GEMS[count], short = !game.free && game.save.gems < price;
     const can = game.badges.canDraw(count);
-    return `<button type="button" class="badge-draw${short ? " short" : ""}" data-draw="${count}" ${can ? "" : "disabled"} title="${can ? `Buy ${count === 1 ? "a badge" : "10 badges"} for ${price} Gems` : "Every badge is at its top level"}">Buy ×${count}<span>${gemIcon()}<b>${price}</b></span></button>`;
+    return `<button type="button" class="badge-draw${short ? " short" : ""}" data-draw="${count}" ${can ? "" : "disabled"} data-tip="${can ? `Buy ${count === 1 ? "a badge" : "10 badges"} for ${price} Gems` : "Every badge is at its top level"}">Buy ×${count}<span>${gemIcon()}<b>${price}</b></span></button>`;
   }
 
   /** Only cards in neither hand remain in the available-card grid. */
@@ -345,7 +345,7 @@ export class DeckPage {
     const { save, free, deck } = this.ctx.game, price = deck.slotGems(this.kind);
     if (price === null || this.waitsOnPlayer) return "";
     const short = save.gems < price && !free, what = this.kind === "manual" ? "a Manual hand slot" : "a hand slot";
-    return `<div class="deck-slot for-sale" role="listitem"><button type="button" class="deck-buy-slot${short ? " short" : ""}" data-buy-slot title="${short ? `Needs ${price} Gems` : `Buy ${what} for ${price} Gems`}" aria-label="Buy ${what} for ${price} Gems"><span>+</span>${gemIcon()}<b>${price}</b></button></div>`;
+    return `<div class="deck-slot for-sale" role="listitem"><button type="button" class="deck-buy-slot${short ? " short" : ""}" data-buy-slot data-tip="${short ? `Needs ${price} Gems` : `Buy ${what} for ${price} Gems`}" aria-label="Buy ${what} for ${price} Gems"><span>+</span>${gemIcon()}<b>${price}</b></button></div>`;
   }
 
   private cardSlotsHtml(hand: readonly CardId[], held: number | null) {
@@ -367,7 +367,7 @@ export class DeckPage {
     const halves = (linked[i - 1] ? `<span class="deck-link from-prev" aria-hidden="true"></span>` : "") + (on ? `<span class="deck-link to-next" aria-hidden="true"></span>` : "");
     if (!next) return halves;
     const names = `${CARDS[hand[i]!].name} and ${CARDS[next].name}`;
-    return `${halves}<button type="button" class="deck-link-toggle${on ? " on" : ""}" data-link="${i}" aria-pressed="${on}" aria-label="${on ? "Unlink" : "Link"} ${names}" title="${on ? `${names} share one priority: tap to unlink them` : `Link ${names}: they share one priority, the closest target of either taken first`}"></button>`;
+    return `${halves}<button type="button" class="deck-link-toggle${on ? " on" : ""}" data-link="${i}" aria-pressed="${on}" aria-label="${on ? "Unlink" : "Link"} ${names}" data-tip="${on ? `${names} share one priority: tap to unlink them` : `Link ${names}: they share one priority, the closest target of either taken first`}"></button>`;
   }
 
   /** Hand slot `i` holding card `id`: the card (fixed in place while a
@@ -377,7 +377,7 @@ export class DeckPage {
     const lesson = this.lesson, card = CARDS[id];
     const fixed = lesson === "remove" || (lesson === "order" && id !== "stairs");
     const pointed = lesson === "remove" && id === this.removeTarget;
-    const x = this.removable(id) ? `<button type="button" class="deck-remove${pointed ? " shown" : ""}" data-remove="${id}" title="Return ${card.name} to the deck" aria-label="Return ${card.name} to the deck">${X_SVG}</button>` + this.switchHtml(id) : "";
+    const x = this.removable(id) ? `<button type="button" class="deck-remove${pointed ? " shown" : ""}" data-remove="${id}" data-tip="Return ${card.name} to the deck" aria-label="Return ${card.name} to the deck">${X_SVG}</button>` + this.switchHtml(id) : "";
     const lessonPointer = lesson === "order" && id === "stairs" ? this.pointer("at-card") : pointed ? this.pointer("at-x") : "";
     return `<div class="deck-slot${held ? " held" : ""}" data-deck-card="${id}" role="listitem"${this.badgeTarget(id)}<button type="button" class="deck-card" data-slot="${i}" ${fixed ? "disabled" : ""} aria-label="${card.name}, slot ${i + 1} of ${count}. Tap for details. Drag, or press the left and right arrow keys, to move it.${id !== "stairs" ? " Swipe down or press Arrow Down to return it to the deck." : ""}">${cardArt(id, card.name)}${this.marksHtml(id)}</button>${x}${lessonPointer}${links}</div>`;
   }
@@ -389,7 +389,7 @@ export class DeckPage {
     if (!this.showsKinds) return "";
     const other = HAND_NAMES[this.kind === "auto" ? "manual" : "auto"], can = this.ctx.game.deck.canSwitch(id), name = CARDS[id].name;
     const title = can ? `Move ${name} to the ${other}` : `The ${other} is full`;
-    return `<button type="button" class="deck-switch" data-switch="${id}" ${can ? "" : "disabled"} title="${title}" aria-label="${can ? title : `${name} can't move: the ${other} is full`}">${SWITCH_SVG}</button>`;
+    return `<button type="button" class="deck-switch" data-switch="${id}" ${can ? "" : "disabled"} data-tip="${title}" aria-label="${can ? title : `${name} can't move: the ${other} is full`}">${SWITCH_SVG}</button>`;
   }
 
   /** What card `id` wears over its art: its XP toward its next level on the
@@ -804,7 +804,7 @@ export class DeckPage {
     const tree = cardPowersHtml(id, levelIn(save, id).level, powersShownTo(save, id)) + this.ascendHtml(id);
     const gesture = held ? (id === "stairs" ? "STAIRS always stays in your hand." : save.upgrades.buildout ? "Swipe down to return to deck." : "Unlock Buildout to return cards to the deck.") : "Swipe up to add to hand.";
     const full = !held && game.deck.full(this.kind) ? `<small class="deck-full-note" role="status">Your hand is full. Drag onto a card to swap.</small>` : "";
-    this.popover.show(id, anchor, `<b class="deck-popover-name">${CARDS[id].name}</b>${cardLevelLines(save, id)}<p>${game.cardText(id)}</p>${bonuses ? `<p class="card-bonus">${bonuses}</p>` : ""}${tree}<small class="deck-swipe-hint">${gesture}</small>${full}`, CARDS[id].name);
+    this.popover.show(id, anchor, `<b class="deck-popover-name">${CARDS[id].name}</b>${cardLevelLines(save, id)}<p>${game.cardText(id)}</p>${game.tapHtml(id) ? `<p class="card-tap">${game.tapHtml(id)}</p>` : ""}${bonuses ? `<p class="card-bonus">${bonuses}</p>` : ""}${tree}<small class="deck-swipe-hint">${gesture}</small>${full}`, CARDS[id].name);
     const ascend = document.querySelector<HTMLButtonElement>("#deck-card-popover [data-ascend]");
     if (ascend) ascend.onclick = () => this.ascend(id);
   }
@@ -821,7 +821,7 @@ export class DeckPage {
     const rubies = next.rubies.toLocaleString("en-US"), gems = next.gems.toLocaleString("en-US");
     if (!game.cards.unlocked(id)) return `<p class="deck-ascend-note">Unlock <b>${UPGRADES.find((u) => u.id === next.skill)!.name}</b> in the Breakthrough tree to ascend this card.</p>`;
     return `<p class="deck-ascend-note">Ascend to unlock the next 10 levels with a new power.</p>`
-      + `<button type="button" class="deck-ascend${short ? " short" : ""}" data-ascend="${id}"${short ? ` aria-disabled="true"` : ""} title="${short ? `Ascending to ${name} takes ${rubies} Rubies` : refused === "shortGems" ? `Needs ${gems} Gems` : `Ascend to ${name}`}" aria-label="Ascend to ${name} for ${rubies} Rubies and ${gems} Gems">Ascend · ${rubyIcon()} <b>${rubies}</b> <span class="deck-ascend-gems${refused === "shortGems" ? " short" : ""}">${gemIcon()} <b>${gems}</b></span></button>`;
+      + `<button type="button" class="deck-ascend${short ? " short" : ""}" data-ascend="${id}"${short ? ` aria-disabled="true"` : ""} data-tip="${short ? `Ascending to ${name} takes ${rubies} Rubies` : refused === "shortGems" ? `Needs ${gems} Gems` : `Ascend to ${name}`}" aria-label="Ascend to ${name} for ${rubies} Rubies and ${gems} Gems">Ascend · ${rubyIcon()} <b>${rubies}</b> <span class="deck-ascend-gems${refused === "shortGems" ? " short" : ""}">${gemIcon()} <b>${gems}</b></span></button>`;
   }
 
   /** A swipe appends to the next empty slot; a full hand never swaps a card. */

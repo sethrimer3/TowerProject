@@ -50,7 +50,7 @@ export class RelicsPage {
         (these.length ? `<div class="relic-grid">${these.map(cell).join("")}</div>` : `<p class="hint">None yet.</p>`) + `</section>`;
     };
     el("relics").innerHTML =
-      `<button class="missions-close" id="relics-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
+      `<button class="missions-close" id="relics-close" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>` +
       `<div class="page-title"><h2>Relics${helpButton("About relics", "relics-help")}</h2></div>` +
       this.giftsHtml() + RARITIES.map(section).join("") + this.divineHtml();
     el("relics-close").onclick = () => this.ctx.navigate(this.from || "board");

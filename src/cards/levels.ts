@@ -25,10 +25,10 @@ export const MAX_CARD_XP = CARD_LEVEL_XP.reduce((a, b) => a + b, 0);
 /** The most times a card ascends: uncommon, rare, epic, legendary, mythic. */
 export const MAX_ASCENSION = CARD_RARITIES.length - 2;
 
-/** The cards that never activate: each gains its XP from the floors
- * completed while the run's hand holds it, one a floor (a floor Skip climbs
- * past too). */
-export const PASSIVE_CARDS: ReadonlySet<CardId> = new Set<CardId>(["archer", "angelWings"]);
+/** The cards that never activate (the class cards): each gains its XP from
+ * the floors completed while the run's hand holds it, one a floor (a floor
+ * Skip climbs past too), and from its Tap (cards/class-taps.ts). */
+export const PASSIVE_CARDS: ReadonlySet<CardId> = new Set<CardId>(["archer", "healer", "ranger"]);
 
 /** Where a card with `xp` stands under its max level `cap`
  * (`cardMaxLevel`): its level, no higher than the cap; the XP gathered

@@ -107,7 +107,7 @@ export class SkillTreePage {
     if (tree.id !== "inspiration" && tree.id !== "breakthrough") return "";
     const game = this.ctx.game, held = tree.id === "inspiration" ? game.save.tower.inspiration : game.save.breakthrough;
     const name = tree.id === "inspiration" ? "Inspiration" : "Breakthrough";
-    return `<span class="tree-points" title="${name} to spend" aria-label="${name} to spend: ${heldAmount(game, held)}">${uiSprite(TREE_ICONS[tree.id])}<b>${heldAmount(game, held)}</b></span>`;
+    return `<span class="tree-points" data-tip="${name} to spend" aria-label="${name} to spend: ${heldAmount(game, held)}">${uiSprite(TREE_ICONS[tree.id])}<b>${heldAmount(game, held)}</b></span>`;
   }
 
   private bindTabs() {

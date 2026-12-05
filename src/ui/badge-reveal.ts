@@ -136,7 +136,7 @@ function summaryHtml(draws: readonly BadgeDraw[]) {
   const items = draws.map((d, i) => {
     const before = badgeLevel(d.before), after = badgeLevel(d.after);
     const tag = !d.before ? `<span class="badge-sum-tag new">NEW</span>` : after > before ? `<span class="badge-sum-tag up"><i aria-hidden="true">▲</i>LVL UP</span>` : "";
-    return `<div class="badge-sum" style="--i:${i}" title="${badgeDef(d.id).name}">${tokenHtml(d.id, after)}${tag}<small>${badgeDef(d.id).name}</small></div>`;
+    return `<div class="badge-sum" style="--i:${i}" data-tip="${badgeDef(d.id).name}">${tokenHtml(d.id, after)}${tag}<small>${badgeDef(d.id).name}</small></div>`;
   }).join("");
   return `<div class="badge-reveal-summary"><small class="badge-reveal-kicker">${draws.length} BADGES DRAWN</small><div class="badge-sum-grid">${items}</div></div>`;
 }
