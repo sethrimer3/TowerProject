@@ -2,7 +2,7 @@
 // drawn silhouettes. ImageMagick is
 // required only for authoring; the shipped game loads PNGs directly.
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -24,7 +24,12 @@ const run = (args) => new Promise((resolve, reject) => {
 // Limit equipment authoring to named icons without touching shipped atlases.
 const equipmentOnly = process.argv.find(a => a.startsWith("--equipment-only="))?.split("=")[1]?.split(",");
 const detailsOnly = process.argv.includes("--details-only");
-const cardsOnly = !!equipmentOnly || detailsOnly || process.argv.includes("--cards-only");
+// `--card=<id>[,<id>]` composes just those card faces (and implies --cards-only).
+const cardIds = process.argv.find(a => a.startsWith("--card="))?.split("=")[1]?.split(",");
+const onlyCards = !!cardIds || process.argv.includes("--cards-only");
+const cardsOnly = !!equipmentOnly || detailsOnly || onlyCards;
+// A sprite packed into the atlases keeps its original under assets/legacy-sprites.
+const asset = (path) => [join(root, "public/assets", path), join(root, "assets/legacy-sprites", path)].find(existsSync) ?? join(root, "public/assets", path);
 const previousManifest = JSON.parse(readFileSync(join(out,"manifest.json"),"utf8"));
 // Named enemy PNGs are native master assets now, not conversions
 // from a second legacy runtime directory. Preserve them and extension atlases.
@@ -57,7 +62,7 @@ if (!cardsOnly) for (const [file, ids] of [["icons.png", ICON_SPRITES], ["world.
 
 // Small dressing exports at 12 native pixels: it paints at 1:1 inside a
 // 24-pixel tile, keeping the same pixel density as the larger objects.
-if (!equipmentOnly && !process.argv.includes("--cards-only")) for (const [i, id] of DETAIL_SPRITES.entries()) {
+if (!equipmentOnly && !onlyCards) for (const [i, id] of DETAIL_SPRITES.entries()) {
   const image = join(source, "details.png");
   const edges = [40, 350, 655, 940, 1230];
   const row = Math.floor(i / 4), x = i % 4 * 313;
@@ -95,13 +100,17 @@ if (!cardsOnly || equipmentOnly) for (const [id, rows] of Object.entries(ICON_RO
   manifest.assets[`equip-${id}`]={file:`equip-${id}.png`,width:24,height:24};
 }
 
+// Card faces sit in the gold-cornered slot frame they shipped with (now
+// the LEGACY BORDERS one), stretched to 48 × 64, their layers on top.
+if (cardIds) for (const id of cardIds) if (!CARD_SPRITE_LAYERS[id]) throw new Error(`No card layers for ${id}`);
 if (!equipmentOnly && !detailsOnly) for (const [id, layers] of Object.entries(CARD_SPRITE_LAYERS)) {
-  const frame = join(root,"public/assets/ui/frames/slot.png");
+  if (cardIds && !cardIds.includes(id)) continue;
+  const frame = asset("ui/frames/legacy/slot.png");
   await run(["-size","48x64","xc:none","-filter","point",
     "(",frame,"-crop","48x6+0+0","+repage",")","-geometry","+0+0","-composite",
     "(",frame,"-crop","48x12+0+6","+repage","-resize","48x52!",")","-geometry","+0+6","-composite",
     "(",frame,"-crop","48x6+0+18","+repage",")","-geometry","+0+58","-composite",
-    ...layers.flatMap(({ sprite, x, y, size }) => ["(",join(out,`${sprite}.png`),"-resize",`${size}x${size}!`,")","-geometry",`+${x}+${y}`,"-composite"]),
+    ...layers.flatMap(({ sprite, x, y, size }) => ["(",asset(`style/${sprite}.png`),"-resize",`${size}x${size}!`,")","-geometry",`+${x}+${y}`,"-composite"]),
     "-strip",`PNG32:${join(out,`card-${id}.png`)}`]);
   manifest.assets[`card-${id}`]={file:`card-${id}.png`,width:48,height:64};
 }

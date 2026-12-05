@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-05", text: "CRATE's Treasure Crate now adds 1 Gold a level to each crate, far less than a treasure chest." },
   { date: "2026-12-05", text: "The Scarab Card skill adds SCARAB: more scarabs, ore, bars and Stellar Scarabs. Reveal Catacombs moves beside Torch." },
   { date: "2026-12-05", text: "Training starts capped at 150; the new Advanced Training raises it to 500, and Esoteric Training costs 3." },
   { date: "2026-12-05", text: "Equipment ores go by their elements everywhere: Fire, Earth, Air and Water." },

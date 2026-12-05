@@ -156,8 +156,8 @@ export type PowerStat =
   | "rarityUp"
   /** Flat: the percent chance a treasure chest's rewards are doubled (Double), and tripled (Triple). */
   | "chestDouble" | "chestTriple"
-  /** Flat (CRATE): Food more in each crate (Stockpile), treasure chests'
-   * worth of Gold in each (Treasure Crate), the percent chances a crate also
+  /** Flat (CRATE): Food more in each crate (Stockpile), Gold in
+   * each, 1 a level (Treasure Crate), the percent chances a crate also
    * holds upgrade materials (Ore Crate), a Standard piece (Equipment Crate)
    * and a Gem (Gem Crate), and that it pays twice (Double Crate) and three
    * times over (Triple Crate), both rolling: six times. */

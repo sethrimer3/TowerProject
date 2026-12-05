@@ -100,5 +100,6 @@ test("with CRATE held, each crate opened gives it 1 XP, its powers raise the Foo
   assert.ok(g.move(0, 1));
   assert.equal(g.run.player.food, (CRATE_FOOD + 6) * times);
   assert.equal(g.save.cardXp.crate, 1);
-  assert.ok(g.save.gold > gold, "Treasure Crate pays Gold");
+  // 1 for opening it, as every item pays, then Treasure Crate's 1 Gold a level, whatever the floor.
+  assert.equal(g.save.gold - gold, 1 + 10 * times);
 });
