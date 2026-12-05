@@ -4,6 +4,7 @@
 // and nothing overflows a phone's width. Screenshots go to test-results/codex/.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWelcome } from "./fixed-clock.mjs";
 
 const url = process.env.TEST_URL ?? "http://127.0.0.1:5173/";
 const out = "test-results/codex";
@@ -15,6 +16,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(url);
+  await passWelcome(page);
   await page.waitForSelector("#run-menu-toggle", { state: "visible", timeout: 60_000 });
   const openCodex = async () => {
     await page.click("#run-menu-toggle");

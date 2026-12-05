@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 
 const OUT = "test-results/arcana-boons";
@@ -21,7 +21,7 @@ const greenish = (css) => {
 };
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-  await fixClock(page);
+  await preparePage(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {

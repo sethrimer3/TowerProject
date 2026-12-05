@@ -1972,7 +1972,7 @@ dialog > small {
   font-size: 12px;
 }
 
-/* The Toggles menu's collapsible groups (the Arcana's), below its other rows. */
+/* The Toggles menu's collapsible sections: Fights, Debuffs, Loot, Arcana, Familiars. */
 .toggle-group > summary {
   padding: 20px 0;
   border-bottom: 1px solid #36404f;

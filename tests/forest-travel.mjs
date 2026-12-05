@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 5199 }, logLevel: "error" });
 await server.listen();
@@ -13,7 +13,7 @@ try {
   for (const width of [390, 1024]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
     const errors = []; page.on("pageerror", e => errors.push(e.message));
-    await fixClock(page);
+    await preparePage(page);
     await page.addInitScript(() => {
       globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
       const fixture = sessionStorage.getItem("forestTravelFixture");

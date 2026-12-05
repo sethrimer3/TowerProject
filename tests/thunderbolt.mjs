@@ -4,14 +4,14 @@
 // it and the arcana in a trial's own bar; review images in test-results/thunderbolt/.
 import {chromium,expect} from "@playwright/test";
 import {mkdirSync,writeFileSync} from "node:fs";
-import {fixClock} from "./fixed-clock.mjs";
+import {preparePage} from "./fixed-clock.mjs";
 
 const OUT="test-results/thunderbolt";
 mkdirSync(OUT,{recursive:true});
 const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
-  await fixClock(page);
+  await preparePage(page);
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=>{const s=sessionStorage.getItem("boltFixture");if(s){localStorage.setItem("towerdelve.v1",s);sessionStorage.removeItem("boltFixture");}});
   const world=page.locator("#world"),read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1")));

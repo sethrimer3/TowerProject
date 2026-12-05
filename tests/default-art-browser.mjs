@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { browserTarget } from "./browser-target.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 5196 }, logLevel: "error" });
 await server.listen();
-const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || "/usr/bin/chromium", headless: true });
+const browser = await chromium.launch({ ...browserTarget(), headless: true });
 mkdirSync("test-results/default-art", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await fixClock(page);
+  await preparePage(page);
   const errors = [], missing = [], legacy = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.status() >= 400 && /assets\//.test(r.url())) missing.push(r.url()); });
@@ -74,7 +75,7 @@ try {
 
   // A load that fails once (the world atlas) reloads by itself a second later and plays.
   const flaky = await browser.newPage();
-  await fixClock(flaky);
+  await preparePage(flaky);
   let dropped = 0;
   await flaky.route("**/assets/atlases/world.png*", route => (dropped++ === 0 ? route.abort() : route.continue()));
   await flaky.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
@@ -85,7 +86,7 @@ try {
   // A rate limit answers everything with 429 for a while, the page included:
   // the reload waits until the page is served instead of landing on the 429 page.
   const limited = await browser.newPage();
-  await fixClock(limited);
+  await preparePage(limited);
   let until = 0;
   await limited.route("**/*", (route, request) => {
     if (!until && new URL(request.url()).pathname === "/src/main.ts") until = Date.now() + 4000;
@@ -98,7 +99,7 @@ try {
 
   // One that keeps failing reloads twice, then offers Retry.
   const failed = await browser.newPage();
-  await fixClock(failed);
+  await preparePage(failed);
   let aborted = 0;
   await failed.route("**/assets/atlases/world.png*", route => { aborted++; return route.abort(); });
   await failed.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });

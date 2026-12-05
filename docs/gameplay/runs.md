@@ -78,7 +78,7 @@ No offline progress is calculated.
 
 Inside a run, the row of tabs at the bottom (board, Upgrades, Deck, Gear, Research and Shop) is hidden and its space left empty: modes, gear and upgrades are chosen in the forest before a run, and a run ends back there.
 The Settings button in the stats opens the Settings page at any time, with a Back button to the board.
-The page keeps its own few settings (debuffs shown, tile info, handedness, landscape layout) and opens four menus: **Visuals**, **Sounds**, **Toggles** and **Dev**, each with a Back button to the page.
+The page keeps its own few settings (tile info, handedness, landscape layout) and opens four menus: **Visuals**, **Sounds**, **Toggles** and **Dev**, each with a Back button to the page.
 **Visuals** holds the UI and Game themes, the hero skin and every look and motion setting.
 Its **Visual quality** slider, from Low to High, turns on these details in order, each one more costly to draw than the one before it: **Rain and lightning**, **Cloud shadows**, **Environment decor**, **Water reflections** (in the decor's pools) and **Torch light and shadows**.
 All are on at first.
@@ -111,10 +111,12 @@ It costs the same in all as Dash, about 201 billion Gold and 697 days, spread mo
 ## More controls
 
 Instant Combat likewise adds **Animate fights** (see [Fights](fights.md#how-a-fight-plays-out)).
-The **Toggles** button opens a menu of what the board shows during a run, each turned off on its own (what each pays is paid all the same):
-**ATK changes**, **DEF changes** and **HP changes** (a shard or potion picked up, a siphon, max HP raised, a heal), **Keys found**, **Door payments** (the keys and HP a door takes), **Gold found**, **Silver found**, **XP gained** (a badge's XP), **Gold combo** (Goldback's "×N Gold" as it grows), **Damage on enemies** and **Item amounts** (once Damage Visual is claimed; see [Towers](towers-areas-goals.md)), **Fight damage numbers** (the damage, shroud, thorns and Lifesteal numbers each strike raises) and **Enemy HP bars** (the bar over an enemy as it is struck).
 Once Auto-Climb is owned, the Settings page's Visuals menu adds **Path Line** (off at first: in a run, the golden line to the next target along the path of the card the hand chooses itself, as a pressed card's always shows; see [The hand](hand-and-cards.md#pressing-a-card)).
-Below them, the **Arcana** group, closed until you open it, holds the arcana's own toggles ([Arcana](arcana.md)).
+The **Toggles** button opens a menu of what the board shows during a run, each turned off on its own (what each pays is paid all the same), in sections you can fold away:
+**Fights**: **Fight damage numbers** (the damage, shroud, thorns and Lifesteal numbers each strike raises), **Enemy HP bars** (the bar over an enemy as it is struck) and **Damage on enemies** (once Damage Visual is claimed; see [Towers](towers-areas-goals.md)).
+**Debuffs**: **Venom Debuffs** and **Snare Debuffs** (once Tower VIII or Tower IX is open; see [Fights](fights.md)).
+**Loot**: **ATK changes**, **DEF changes** and **HP changes** (a shard or potion picked up, a siphon, max HP raised, a heal), **Keys found**, **Door payments** (the keys and HP a door takes), **Gold found**, **Silver found**, **XP gained** (a badge's XP), **Gold combo** (Goldback's "×N Gold" as it grows) and **Item amounts** (once Damage Visual is claimed).
+Below them, the **Arcana** and **Familiars** sections, closed until you open them, hold their own toggles ([Arcana](arcana.md), [Familiars](familiars.md)).
 Materials, Lore, Gems and Free Training's levels always show.
 The **Dev** menu near the bottom holds the Developer Sprites Lab and the **Dev Mode** toggle, which shows the testing tools under it while it is on, and turning it off turns them off; it grants nothing itself.
 Its first, **Unlimited currency**, is the Dev mode these pages speak of: it fills the purse and shows it as ∞, and lets the hero walk by hand inside a run, but unlocks nothing.

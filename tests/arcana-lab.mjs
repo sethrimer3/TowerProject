@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
+import { browserTarget } from "./browser-target.mjs";
 import { createServer } from "vite";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 5211 }, logLevel: "error" });
 await server.listen();
-const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || "/usr/bin/chromium" });
+const browser = await chromium.launch({ headless: true, ...browserTarget() });
 mkdirSync("test-results/arcana-lab", { recursive: true });
 try {
   for (const width of [390, 1100]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } }), errors = [];
-    page.on("pageerror", e => errors.push(e.message)); await fixClock(page);
+    page.on("pageerror", e => errors.push(e.message)); await preparePage(page);
     await page.addInitScript(() => {
       globalThis.__handHeld = true;
       const fixture = sessionStorage.getItem("arcanaLabFixture");

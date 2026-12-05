@@ -458,7 +458,7 @@ Assassins wear a dagger dripping blood, Venomous enemies a green droplet and Ens
 Classic's baked enemies and the alternate Game themes share the standard-density `COMBAT_MARKS` PNGs; Battery Saver uses monochrome silhouettes.
 The hero's new venom or snare draws the corresponding status icon above the hero, fading over 250 ms.
 Its stack count appears from two onward, replacing the tether for a snare.
-`Renderer.drawDebuffs` draws both, each only while its setting is on (**Venom Debuffs**, `venomDebuffs`; **Snare Debuffs**, `snareDebuffs`; on the Settings page once Tower VIII or Tower IX is open).
+`Renderer.drawDebuffs` draws both, each only while its setting is on (**Venom Debuffs**, `venomDebuffs`; **Snare Debuffs**, `snareDebuffs`; in the Debuffs section of Settings' Toggles menu once Tower VIII or Tower IX is open).
 Every themed board draws an enemy's rank chevrons as Classic does (`rankChevrons`), at the tile's top left in its own colours (Ember's down the left edge, under the name's letters), beside its own marks for strength and its Ranged and Fast marks.
 The boards share their rounded rectangles and the dark rim round the board (`roundRect`, `vignette`) from `themed-art.ts`.
 `tests/themed-boards.test.ts` hashes every call each themed board makes for each kind of tile contents, its heart, torches, hero and ground against `tests/fixtures/themed-boards.golden.json`, the boards' only golden: the render scenes are all Classic.

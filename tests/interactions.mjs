@@ -1,5 +1,5 @@
 import { chromium, expect } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { holdAnchor, openMenu } from "./run-menu.mjs";
 const browser = await chromium.launch({
   headless: true,
@@ -15,7 +15,7 @@ await page.addInitScript(() => {
     sessionStorage.removeItem("__fixture");
   }
 });
-await fixClock(page);
+await preparePage(page);
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
 // Inside a run the tabs are hidden: end the first Tower run to reach the forest
 // (with the Chrono Anchor, which the first climb needs to end).

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {createServer} from 'vite';
 import {chromium} from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 const server=await createServer({server:{host:'127.0.0.1',port:5198},logLevel:'error'});await server.listen();
-const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true});
+const browser=await chromium.launch({...browserTarget(),headless:true});
 mkdirSync('test-results/png-interface',{recursive:true});
 try {
  const page=await browser.newPage();const errors=[],missing=[];

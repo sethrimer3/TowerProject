@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 const server = await createServer({server:{host:'127.0.0.1',port:5194}});
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({headless:true, executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH || '/usr/bin/chromium'});
+const browser = await chromium.launch({headless:true, ...browserTarget()});
 mkdirSync('test-results/enemy-roster',{recursive:true});
 try {
   const context = await browser.newContext({viewport:{width:390,height:844}});

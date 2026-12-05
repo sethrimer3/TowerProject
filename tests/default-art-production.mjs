@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve } from "node:path";
+import { extname, resolve, sep } from "node:path";
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { browserTarget } from "./browser-target.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 
 const mount = "/TowerProject/", root = resolve("dist");
@@ -12,17 +13,17 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const file = resolve(root, path.slice(mount.length) || "index.html");
-  if (!path.startsWith(mount) || !file.startsWith(`${root}/`)) { res.writeHead(404).end(); return; }
+  if (!path.startsWith(mount) || !file.startsWith(`${root}${sep}`)) { res.writeHead(404).end(); return; }
   try {
     const data = await readFile(file);
     res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "public, max-age=600" }).end(data);
   } catch { res.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || "/usr/bin/chromium", headless: true });
+const browser = await chromium.launch({ ...browserTarget(), headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 320, height: 844 } });
-  await fixClock(page);
+  await preparePage(page);
   const missing = [], escaped = [], errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.status() >= 400) missing.push(`${r.status()} ${r.url()}`); });

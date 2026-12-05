@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {chromium,expect} from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 import {createServer} from 'vite';
 import {mkdirSync} from 'node:fs';
 const server=await createServer({server:{host:'127.0.0.1',port:5203},logLevel:'error'});await server.listen();
-const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'/usr/bin/chromium'});
+const browser=await chromium.launch({headless:true,...browserTarget()});
 mkdirSync('test-results/trial-voyage',{recursive:true});
 try {
  for(const width of [390,1024]) {

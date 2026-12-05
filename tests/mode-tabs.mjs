@@ -1,6 +1,6 @@
 import { chromium, expect } from "@playwright/test";
 import {mkdirSync} from "node:fs";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import assert from "node:assert/strict";
 import { holdAnchor, openMenu } from "./run-menu.mjs";
 
@@ -25,7 +25,7 @@ await page.addInitScript(() => {
 });
 
 const url = process.env.TEST_URL || "http://127.0.0.1:5173/";
-await fixClock(page);
+await preparePage(page);
 await page.goto(url);
 await expect(page.locator("#world")).toBeVisible({timeout:30000});
 

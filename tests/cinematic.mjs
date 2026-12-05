@@ -2,7 +2,7 @@
 // every control, and pinching out, three taps, Escape, Ctrl and the wheel or
 // the Back button bring them back.
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 
 const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || "msedge" });
@@ -19,7 +19,7 @@ await page.addInitScript(() => {
     sessionStorage.removeItem("__cinematicFixture");
   }
 });
-await fixClock(page);
+await preparePage(page);
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
 await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
 // A new game's first run, its climb lesson passed, with Cinematic mode on.

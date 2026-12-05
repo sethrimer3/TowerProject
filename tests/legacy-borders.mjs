@@ -3,13 +3,14 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 import { decodePng } from '../tools/ui-atlas-png.mjs';
-import { fixClock } from './fixed-clock.mjs';
+import { preparePage } from './fixed-clock.mjs';
 import { openMenu } from './run-menu.mjs';
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 5215 }, logLevel: 'error' });
 await server.listen();
-const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || '/usr/bin/chromium' });
+const browser = await chromium.launch({ headless: true, ...browserTarget() });
 const digest = pixels => createHash('sha256').update(Buffer.from(pixels)).digest('hex');
 const expected = legacy => {
   const { pixels } = decodePng(readFileSync(`assets/legacy-sprites/ui/frames/${legacy ? 'legacy/' : ''}panel.png`));
@@ -22,7 +23,7 @@ try {
   for (const atlas of [true, false]) for (const width of [390, 1100]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
-    await fixClock(page);
+    await preparePage(page);
     await page.addInitScript(atlas => {
       globalThis.__handHeld = true; globalThis.__handStartsPaused = true; globalThis.__spriteFiles = !atlas;
       const fixture = sessionStorage.getItem('__borderFixture');
@@ -41,19 +42,32 @@ try {
       }, { atlas, extra });
       await page.reload(); await ready();
     };
+    // Legacy borders frame the board in the old panel's art; otherwise its
+    // 3px trim is three lines drawn over the reserved border (ui-sprites.css),
+    // the inner two tinted by the tileset (tests/frame-tint.test.ts).
     const frame = async () => page.locator('#board-frame').evaluate(async e => {
-      const s = getComputedStyle(e), image = new Image();
+      const s = getComputedStyle(e), after = getComputedStyle(e, '::after');
+      const trim = { slice: s.borderImageSlice, width: s.borderImageWidth, source: s.borderImageSource, reserved: s.borderTopWidth, line: after.borderTopWidth, shadow: after.boxShadow };
+      if (s.borderImageSource === 'none') return trim;
+      const image = new Image();
       image.src = s.borderImageSource.slice(4, -1).replace(/^['"]|['"]$/g, ''); await image.decode();
       const c = document.createElement('canvas'); c.width = image.naturalWidth; c.height = image.naturalHeight;
       const ctx = c.getContext('2d'); ctx.drawImage(image, 0, 0);
-      return { slice: s.borderImageSlice, width: s.borderImageWidth, reserved: s.borderTopWidth, pixels: [...ctx.getImageData(0, 0, c.width, c.height).data] };
+      return { ...trim, pixels: [...ctx.getImageData(0, 0, c.width, c.height).data] };
     });
     const checkFrame = async legacy => {
       const f = await frame();
-      assert.equal(f.slice, `${legacy ? 6 : 3} fill`);
-      assert.equal(f.width, `${legacy ? 6 : 3}px`);
-      assert.equal(f.reserved, f.width, 'trim reserves its actual width outside the canvas');
-      assert.equal(digest(f.pixels), expected(legacy), 'actual CSS frame uses the selected native artwork');
+      if (legacy) {
+        assert.equal(f.slice, '6 fill');
+        assert.equal(f.width, '6px');
+        assert.equal(f.reserved, f.width, 'trim reserves its actual width outside the canvas');
+        assert.equal(digest(f.pixels), expected(true), 'actual CSS frame uses the selected native artwork');
+      } else {
+        assert.equal(f.source, 'none');
+        assert.equal(f.reserved, '3px', 'trim reserves its width outside the canvas');
+        assert.equal(f.line, '1px', 'the outer line drawn over the reserved border');
+        assert.equal((f.shadow.match(/inset/g) ?? []).length, 2, 'two tinted inner lines');
+      }
       assert.equal(await page.locator('html').evaluate(e => e.classList.contains('legacy-borders')), legacy);
     };
     await page.goto(server.resolvedUrls.local[0]); await ready(); await seed();
@@ -90,6 +104,7 @@ try {
     assert.equal(await page.locator('#board-frame').evaluate(e => getComputedStyle(e).borderImageSource), neonBorder);
     assert.equal(await page.locator('html').evaluate(e => e.classList.contains('legacy-borders')), false);
     await toggle.check();
+    await page.locator('#visuals-back').click();
     await page.locator('#erase').click();
     await page.locator('#confirm').click();
     await ready(); await checkFrame(false);

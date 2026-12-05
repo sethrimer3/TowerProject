@@ -1,5 +1,5 @@
 import { chromium, expect } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 import { openMenu } from "./run-menu.mjs";
 const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || "msedge" });
 try {
@@ -10,11 +10,19 @@ try {
     const fixture = sessionStorage.getItem("outsideFixture");
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("outsideFixture"); }
   });
-  await fixClock(page);
+  await preparePage(page);
+  // The Tower forest's sign leads to the Delve's only while a tournament is
+  // open for entry: Wednesday 2026-10-07, 01:00 GMT (tests/open-tournament.ts).
+  await page.clock.setFixedTime(new Date(Date.UTC(2026, 9, 7, 1)));
+  // The open tournament's free Ticket is celebrated over the board: a press
+  // puts it away.
+  await page.addLocatorHandler(page.locator(".reward-reveal"), (reveal) => reveal.click());
   await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
   await page.evaluate(async () => {
     const { Game } = await import("/src/state.ts"), { defaults } = await import("/src/save/save.ts");
     const g = new Game(defaults()); g.newRun({ outside: true }); g.save.upgrades.breakthrough = 1;
+    // The Tournament unlocked: Tower I floor 60's Goal claimed.
+    g.save.goals.claimed[1] = [60];
     g.switchMode("delve"); g.newRun({ outside: true });
     sessionStorage.setItem("outsideFixture", JSON.stringify(g.save));
   });
@@ -49,9 +57,12 @@ try {
     const gallery = document.createElement("div");
     gallery.style.cssText = "position:fixed;inset:0;display:grid;grid-template-columns:repeat(4,320px);background:#101a1c;z-index:99999";
     document.body.append(gallery);
-    const seeds = {};
-    for (let seed = 0; Object.keys(seeds).length < 4; seed++) seeds[outsideWeather(seed)] ??= seed;
-    for (const mode of ["tower", "delve"]) for (const weather of ["sunny", "cloudy", "rain", "storm"]) {
+    const seeds = {}, weathers = ["sunny", "cloudy", "rain", "storm"];
+    for (let seed = 0; !weathers.every((weather) => weather in seeds); seed++) {
+      const weather = outsideWeather(seed);
+      if (weathers.includes(weather)) seeds[weather] ??= seed;
+    }
+    for (const mode of ["tower", "delve"]) for (const weather of weathers) {
       const tile = document.createElement("div");
       tile.innerHTML = `<p style="margin:8px">${mode.toUpperCase()} · ${weather.toUpperCase()}</p><canvas style="width:320px;height:320px"></canvas>`;
       gallery.append(tile);
@@ -77,13 +88,16 @@ try {
     return seeds;
   });
   if (process.env.OUTSIDE_PREVIEW) await page.screenshot({ path: process.env.OUTSIDE_PREVIEW });
-  await page.evaluate(() => {
+  // Thunder plays through the game's shared audio, which a press unlocks.
+  await page.evaluate(async () => {
+    const sound = await import("/src/sound.ts");
+    window.outsideTestSound = sound;
     const b = document.createElement("button"); b.id = "audio-check"; b.textContent = "Enable thunder";
     b.style.cssText = "position:fixed;right:0;bottom:0;z-index:100000";
-    b.onclick = () => window.outsideTestWeather.unlock(); document.body.append(b);
+    b.onclick = () => sound.unlockAudio(); document.body.append(b);
   });
   await page.locator("#audio-check").click();
-  await expect.poll(() => page.evaluate(() => window.outsideTestWeather.audio?.state)).toBe("running");
+  await expect.poll(() => page.evaluate(() => window.outsideTestSound.runningAudio()?.state)).toBe("running");
   await page.evaluate(() => { window.outsideTestWeather.rumble(42); window.outsideTestWeather.silence(); });
   expect(errors).toEqual([]);
   console.log("Both forest entrances, all four weather states, entrance taps, reduced motion, storm scheduling and audio activation passed.", result);

@@ -3,15 +3,16 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
+import { browserTarget } from "./browser-target.mjs";
 import { openMenu } from "./run-menu.mjs";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 const server = await createServer({ server: { host: "127.0.0.1", port: 5193 }, logLevel: "error" });
 await server.listen();
-const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || "/usr/bin/chromium" });
+const browser = await chromium.launch({ headless: true, ...browserTarget() });
 mkdirSync("test-results/sprite-layout", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await fixClock(page);
+  await preparePage(page);
   const errors = []; page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(() => {
     globalThis.__handHeld = true; globalThis.__handStartsPaused = true;

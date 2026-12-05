@@ -5,14 +5,14 @@
 // Game theme and Battery saver. Review images go to test-results/familiars/.
 import { chromium, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 
 const OUT = "test-results/familiars";
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || "msedge" });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-  await fixClock(page);
+  await preparePage(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {

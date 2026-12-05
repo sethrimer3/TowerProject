@@ -2,7 +2,7 @@
 // board about the pointer, a whole number of screen pixels an art pixel each
 // step, up to the first past ×4, and a drag pans it without tapping.
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 
 const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || "msedge", ...(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE, channel: undefined } : {}) });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
@@ -16,7 +16,7 @@ await page.addInitScript(() => {
     sessionStorage.removeItem("__zoomFixture");
   }
 });
-await fixClock(page);
+await preparePage(page);
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
 await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
 const reload = async (devTools) => {

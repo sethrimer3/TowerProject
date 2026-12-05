@@ -22,7 +22,7 @@ import { firstLevelOf } from "../cards/rarity.ts";
 
 /** The settings on the main page, in order (what isn't a look, a sound,
  * a board value or a dev tool); each control comes from its row in SETTINGS. */
-const PAGE = ["venomDebuffs", "snareDebuffs", "infoDisplay", "hand", "autoLandscape"] as const satisfies readonly SettingKey[];
+const PAGE = ["infoDisplay", "hand", "autoLandscape"] as const satisfies readonly SettingKey[];
 /** The Visuals menu's settings after its themes, hero skin and Visual
  * quality block, in order: how the board and the page look and move. */
 const VISUALS = [
@@ -75,19 +75,27 @@ const HINTS: Partial<Record<PageKey, string>> = {
 };
 /** The dev section's settings, shown under Dev Mode while it is on. */
 const DEV = ["devMode", "freePurchases", "accessAll", "debugStats", "statusHalfPixels"] as const satisfies readonly SettingKey[];
-/** The settings on the Toggles menu, in order: the values the board shows
- * in a run. */
-const TOGGLES = [
-  "attackGains", "defenseGains", "hpGains", "keyGains", "doorGains", "goldGains", "silverGains", "xpGains", "comboGains",
-  "damageVisual", "itemLabels", "hitNumbers", "enemyBars",
-] as const satisfies readonly SettingKey[];
-/** The Toggles menu's Arcana group, below the rest, collapsed until opened: how
- * the board shows what the arcana do. */
-const ARCANA_TOGGLES = [
-  "ricochetAnimation", "thunderboltAnimation", "lifespringDamage", "phantasmDamage", "phantasmAlpha", "necroDamage", "voidwellDamage",
-] as const satisfies readonly SettingKey[];
-const FAMILIAR_TOGGLES = ["dragonDamage"] as const satisfies readonly SettingKey[];
-type PageKey = (typeof PAGE)[number] | (typeof VISUALS)[number] | VisualDetail | (typeof SOUNDS)[number] | (typeof TOGGLES)[number] | (typeof ARCANA_TOGGLES)[number] | (typeof FAMILIAR_TOGGLES)[number] | (typeof DEV)[number] | "devTools";
+/** The Toggles menu's sections, in order, each a collapsible group of what
+ * the board shows in a run: Fights (what a fight shows), Debuffs (the marks
+ * an enemy's hit leaves), Loot (what the floor's tiles and the enemies'
+ * drops give and take), then Arcana and Familiars (how the board shows what
+ * they do), those two closed until opened. A section none of whose rows
+ * shows yet is left out. */
+const TOGGLE_SECTIONS = [
+  { id: "fight-toggles", title: "Fights", open: true, keys: ["hitNumbers", "enemyBars", "damageVisual"] },
+  { id: "debuff-toggles", title: "Debuffs", open: true, keys: ["venomDebuffs", "snareDebuffs"] },
+  {
+    id: "loot-toggles", title: "Loot", open: true,
+    keys: ["attackGains", "defenseGains", "hpGains", "keyGains", "doorGains", "goldGains", "silverGains", "xpGains", "comboGains", "itemLabels"],
+  },
+  {
+    id: "arcana-toggles", title: "Arcana", open: false,
+    keys: ["ricochetAnimation", "thunderboltAnimation", "lifespringDamage", "phantasmDamage", "phantasmAlpha", "necroDamage", "voidwellDamage"],
+  },
+  { id: "familiar-toggles", title: "Familiars", open: false, keys: ["dragonDamage"] },
+] as const satisfies readonly { id: string; title: string; open: boolean; keys: readonly SettingKey[] }[];
+type ToggleKey = (typeof TOGGLE_SECTIONS)[number]["keys"][number];
+type PageKey = (typeof PAGE)[number] | (typeof VISUALS)[number] | VisualDetail | (typeof SOUNDS)[number] | ToggleKey | (typeof DEV)[number] | "devTools";
 
 /** Whether tower `tier` is open: the tower below's floor 100 Goal claimed. */
 const towerOpen = (save: Save, tier: number) => !!save.goals.claimed[tier - 1]?.includes(TOWER_UNLOCK_FLOOR);
@@ -236,10 +244,8 @@ const menuButton = (id: string, label: string, extra = "") =>
 /** A menu's Back and title. */
 const menuHead = (id: string, to: string, title: string) =>
   `<button class="back" id="${id}">${controlIcon("back")} ${to}</button><div class="page-title"><h2>${title}</h2></div>`;
-/** Whether the Toggles menu's Arcana group is open, kept while the page redraws. */
-let arcanaTogglesOpen = false;
-/** Whether its Familiars group is, likewise. */
-let familiarTogglesOpen = false;
+/** Which of the Toggles menu's sections are open, kept while the page redraws. */
+const togglesOpen: Record<string, boolean> = Object.fromEntries(TOGGLE_SECTIONS.map((section) => [section.id, section.open]));
 
 /** The buttons that open each kind's theme menu, naming the look worn. */
 const themeButtons = (game: PageGame) =>
@@ -277,18 +283,17 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
     return;
   }
   if (menu === "toggles") {
-    const keys = shownOf(TOGGLES, game.save), arcana = shownOf(ARCANA_TOGGLES, game.save), familiars = shownOf(FAMILIAR_TOGGLES, game.save);
+    const sections = TOGGLE_SECTIONS.map((section) => ({ ...section, shown: shownOf(section.keys, game.save) })).filter((section) => section.shown.length);
     el("settings").innerHTML =
       `<button class="back" id="toggles-back">${controlIcon("back")} Settings</button><div class="page-title"><h2>Toggles</h2></div>` +
-      keys.map((key) => control(key, game)).join("") +
-      (arcana.length ? `<details class="toggle-group" id="arcana-toggles"${arcanaTogglesOpen ? " open" : ""}><summary>Arcana</summary>${arcana.map((key) => control(key, game)).join("")}</details>` : "") +
-      (familiars.length ? `<details class="toggle-group" id="familiar-toggles"${familiarTogglesOpen ? " open" : ""}><summary>Familiars</summary>${familiars.map((key) => control(key, game)).join("")}</details>` : "");
-    const group = document.getElementById("arcana-toggles") as HTMLDetailsElement | null;
-    if (group) group.ontoggle = () => { arcanaTogglesOpen = group.open; };
-    const familiarGroup = document.getElementById("familiar-toggles") as HTMLDetailsElement | null;
-    if (familiarGroup) familiarGroup.ontoggle = () => { familiarTogglesOpen = familiarGroup.open; };
+      sections.map(({ id, title, shown }) =>
+        `<details class="toggle-group" id="${id}"${togglesOpen[id] ? " open" : ""}><summary>${title}</summary>${shown.map((key) => control(key, game)).join("")}</details>`).join("");
+    for (const { id } of sections) {
+      const group = el(id) as HTMLDetailsElement;
+      group.ontoggle = () => { togglesOpen[id] = group.open; };
+    }
     el("toggles-back").onclick = () => back(ctx);
-    bindControls(ctx, overlay, [...keys, ...arcana, ...familiars]);
+    bindControls(ctx, overlay, sections.flatMap((section) => section.shown));
     return;
   }
   if (menu) {

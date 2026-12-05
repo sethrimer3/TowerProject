@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-import { fixClock } from "./fixed-clock.mjs";
+import { passWelcome, preparePage } from "./fixed-clock.mjs";
 import { holdAnchor, openMenu } from "./run-menu.mjs";
 const browser = await chromium.launch({
   headless: true,
@@ -12,18 +12,30 @@ const page = await browser.newPage({
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.addInitScript(() => { const fixture = sessionStorage.getItem("__treeFixture"); if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__treeFixture"); } });
-await fixClock(page);
+await preparePage(page);
+// The Delve opens only while a tournament is open for entry: Wednesday
+// 2026-10-07, 01:00 GMT (tests/open-tournament.ts), its free Ticket's
+// celebration put away by a press.
+await page.clock.setFixedTime(new Date(Date.UTC(2026, 9, 7, 1)));
+await page.addLocatorHandler(page.locator(".reward-reveal"), (reveal) => reveal.click());
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
+// A new profile saves once its hero is chosen.
+await passWelcome(page);
 // Movement fixtures begin after the Delve unlock; fresh progression has its own suite.
 await page.evaluate(() => {
   const save = JSON.parse(localStorage.getItem("towerdelve.v1"));
   save.upgrades.breakthrough = 1;
+  // The Tournament unlocked: Tower I floor 60's Goal claimed.
+  save.goals.claimed[1] = [...(save.goals.claimed[1] ?? []), 60];
+  // Each tournament run after the first costs a Ticket.
+  save.tournament.tickets = 10;
   // Inside a run only Dev mode walks by hand, and it starts the hand paused.
   save.settings.devMode = true;
   save.settings.accessAll = true;
   sessionStorage.setItem("__treeFixture", JSON.stringify(save));
 });
 await page.reload();
+await passWelcome(page);
 await page.evaluate(() => document.fonts.ready);
 /** Shows the Delve's board: the board button, then (from the Tower's
  * forest) the sign down the path. */
@@ -31,6 +43,13 @@ async function toDelve() {
   const board = page.locator('[data-tab="board"]');
   if (await board.isVisible()) await board.click();
   if ((await board.getAttribute("aria-label")) !== "Delve") await page.locator("#forest-sign").click();
+}
+/** Ends the run from the menu, confirmed, and waits out the return to the
+ * forest (the death loop's dialog). */
+async function endRun() {
+  await openMenu(page); await page.locator("#end-run").click();
+  await page.locator("#confirm").click();
+  await page.locator("#modal.death-loop").waitFor({ state: "hidden", timeout: 30000 });
 }
 /** One step up by the keyboard, which reaches the board only with no
  * button focused. */
@@ -40,14 +59,16 @@ async function stepUp() {
 }
 /** A forest run's hero starts on row 6; the entrance is on row 12. */
 const FOREST_STEPS = 6;
+// The default PNG kit writes its interface in the bundled Tower Pixel
+// (AGENTS.md); no font comes from the network.
 const fontCheck = await page.evaluate(() => ({
-  loaded: document.fonts.check("16px Cinzel"),
+  loaded: document.fonts.check('16px "Tower Pixel"'),
   wrong: [
     ...document.querySelectorAll(
       "h1,h2,h3,p,small,button,select,span,b,footer",
     ),
   ]
-    .filter((e) => !getComputedStyle(e).fontFamily.startsWith("Cinzel"))
+    .filter((e) => !getComputedStyle(e).fontFamily.startsWith('"Tower Pixel"'))
     .map((e) => e.tagName),
   remote: performance
     .getEntriesByType("resource")
@@ -55,7 +76,7 @@ const fontCheck = await page.evaluate(() => ({
 }));
 if (!fontCheck.loaded || fontCheck.wrong.length || fontCheck.remote)
   throw Error(
-    "Local Cinzel font verification failed: " + JSON.stringify(fontCheck),
+    "Local Tower Pixel font verification failed: " + JSON.stringify(fontCheck),
   );
 // Text can't be selected by cursor, except in typing fields.
 const selectCheck = await page.evaluate(() => {
@@ -89,8 +110,7 @@ if (!(await page.locator("#world").isVisible()))
 // Inside a run the tabs are hidden: end the first Tower run to reach the forest
 // (with the Chrono Anchor, which the first climb needs to end).
 await holdAnchor(page);
-await openMenu(page); await page.locator("#end-run").click();
-await page.locator("#confirm").click();
+await endRun();
 await toDelve();
 await page.locator("#enter-run").click();
 // Enter walks the hero to the entrance; the run begins as it arrives.
@@ -105,11 +125,12 @@ if ((await page.locator("#height").textContent()) !== "1")
 // The viewport is a fixed 17 × 17 tiles, independent of world size.
 if ((await page.locator("#density-label").textContent()) !== "17 × 17")
   throw Error("Viewport size failed");
-await openMenu(page); await page.locator("#end-run").click();
-await page.locator("#confirm").click();
-// Delve Breakthrough is credited per 10 height as it's reached; ending pays nothing extra.
-// Dev mode shows balances as ∞, so read the saved one.
-if ((await page.evaluate(() => JSON.parse(localStorage.getItem("towerdelve.v1")).delve.breakthrough)) !== 0)
+// The Delve pays no Breakthrough (Goals do), so ending its run leaves the
+// balance alone. Dev mode shows balances as ∞, so read the saved one.
+const breakthrough = () => page.evaluate(() => JSON.parse(localStorage.getItem("towerdelve.v1")).breakthrough);
+const breakthroughBefore = await breakthrough();
+await endRun();
+if ((await breakthrough()) !== breakthroughBefore)
   throw Error("End Run paid an unexpected reward");
 const overflow = await page.evaluate(
   () => document.documentElement.scrollWidth > innerWidth,
@@ -136,17 +157,20 @@ console.log(
 );
 for (let i = 0; i < 2; i++) {
   await toDelve();
-  // Restart now begins outside; reaching the cave must not earn depth.
+  // Restart now begins outside; walking up to the cave never goes in by
+  // itself (it asks for the tournament's run) or earns depth.
   for (let step = 0; step < FOREST_STEPS; step++)
     await stepUp();
-  // The HUD counts the cave's first row as 1, so check the saved run instead.
-  const entered = await page.evaluate(() => JSON.parse(localStorage.getItem("towerdelve.v1")).delve.run);
-  if (entered.outside || entered.height !== 0)
-    throw Error("Forest walking awarded depth");
+  const walked = await page.evaluate(() => JSON.parse(localStorage.getItem("towerdelve.v1")).delve.run);
+  if (!walked.outside || walked.height !== 0)
+    throw Error("Forest walking entered the Delve or awarded depth");
+  await page.locator("#modal").evaluate((m) => m.open && m.close());
+  await page.locator("#enter-run").click();
+  // The server registers the entry, spending a Ticket, and the run begins.
+  await page.locator("#enter-run").waitFor({ state: "hidden" });
   for (let step = 0; step < i + 2; step++)
     await stepUp();
-  await openMenu(page); await page.locator("#end-run").click();
-  await page.locator("#confirm").click();
+  await endRun();
 }
 // Earning Breakthrough takes 10 height per point, so grant enough for Automove.
 await page.evaluate(() => {
@@ -158,8 +182,11 @@ await page.reload();
 await page.locator('[data-tab="upgrades"]').click();
 await page.locator('[data-tree="breakthrough"]').click();
 // A skill node's first tap shows its tooltip; tapping it again buys it.
-await page.locator('[data-skill="moveSpeed"]').click();
-await page.locator('[data-skill="moveSpeed"]').click();
+// Movement Speed sits under Quest for Knowledge.
+for (const id of ["questForKnowledge", "moveSpeed"]) {
+  await page.locator(`[data-skill="${id}"]`).click();
+  await page.locator(`[data-skill="${id}"]`).click();
+}
 await toDelve();
 for (let step = 0; step < FOREST_STEPS; step++)
   await stepUp();
@@ -183,11 +210,11 @@ await page.locator("#erase").click();
 await page.locator("#cancel").click();
 // The reload reopens the Delve run; ending it shows the tabs again.
 await page.reload();
-await openMenu(page); await page.locator("#end-run").click();
-await page.locator("#confirm").click();
+await endRun();
 await page.locator('[data-tab="upgrades"]').click();
 await page.locator('[data-tree="breakthrough"]').click();
-if ((await page.locator('[data-skill="moveSpeed"] small').textContent()) !== "1 / 1")
+// The Breakthrough tree's skills are unlocks: owned, with no rank to show.
+if (!(await page.locator('[data-skill="moveSpeed"]').getAttribute("class")).includes("owned"))
   throw Error("Upgrade persistence failed");
 console.log(
   "Upgrade purchase, auto unlock, climbing, pause, erase cancellation, and upgrade persistence passed",

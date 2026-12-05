@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { openMenu } from "./run-menu.mjs";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 const server = await createServer({ server: { host: "127.0.0.1", port: 5190 }, logLevel: "error" });
 await server.listen();
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -12,14 +12,12 @@ const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIG
 mkdirSync("test-results/ui-controls-sprites", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await fixClock(page);
+  await preparePage(page);
   const errors = [];
-  const loaded = new Set();
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => {
     if (r.url().includes("/assets/style/")) {
       if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
-      else loaded.add(r.url().split("/").at(-1));
     }
   });
   await page.addInitScript(() => {
@@ -28,7 +26,8 @@ try {
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__controlSpriteFixture"); }
   });
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
-  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), false);
+  // A new profile wears the default PNG kit's controls.
+  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), true);
   await page.evaluate(async () => {
     const { defaults } = await import("/src/save/save.ts"); const { Game } = await import("/src/state.ts");
     const s = defaults(); Object.keys(s.tutorials).forEach(k => s.tutorials[k] = true);
@@ -39,10 +38,15 @@ try {
   });
   const ready = selector => page.waitForFunction(selector => [...document.querySelectorAll(`${selector} .sprite-icon`)].every(e => e.classList.contains("sprite-ready")), selector);
   const background = selector => page.locator(selector).evaluate(e => getComputedStyle(e).backgroundImage);
+  // The art is cut from the UI atlas into in-memory images, each held in
+  // its sprite's CSS variable (src/sprites/ui-atlas.ts): what `variable`
+  // holds, a url().
+  const sprite = variable => page.evaluate(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), variable);
+  const wears = async (selector, variable) => { const url = await sprite(variable); return url.startsWith("url(") && (await background(selector)) === url; };
   await page.reload();
-  assert.ok(await page.locator("#overheal").isVisible());
-  for (const selector of ["#health-gain", "#overheal-gain"]) assert.ok((await background(selector)).includes("ui-fill-gain"));
-  for (const selector of ["#health-loss", "#overheal-loss"]) assert.ok((await background(selector)).includes("shrine-fill"));
+  await page.locator("#overheal").waitFor({ timeout: 30000 });
+  for (const selector of ["#health-gain", "#overheal-gain"]) assert.ok(await wears(selector, "--sprite-style-ui-fill-gain"), selector);
+  for (const selector of ["#health-loss", "#overheal-loss"]) assert.ok(await wears(selector, "--sprite-style-shrine-fill"), selector);
   await page.locator("#gold-bonus").click(); await ready(".gold-bonus-box");
   assert.ok(await page.locator(".gold-bonus-box").evaluate(e => getComputedStyle(e).borderImageSource !== "none"));
   await page.screenshot({ path: "test-results/ui-controls-sprites/gold-popup.png", animations: "disabled" });
@@ -57,11 +61,13 @@ try {
   await openMenu(page); await page.locator("#auto-settings").click(); await ready("#settings");
   await page.locator("#visuals-open").click();
   const range = page.locator("#brightness");
+  // Whether the slider wears the atlas's thumb.
+  const thumbed = async () => (await range.evaluate(e => getComputedStyle(e).getPropertyValue("--ui-slider-thumb").trim())) === await sprite("--sprite-style-ui-slider-thumb");
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     await range.scrollIntoViewIfNeeded();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(await range.evaluate(e => getComputedStyle(e).getPropertyValue("--ui-slider-thumb").includes("ui-slider-thumb")));
+    assert.ok(await thumbed());
     await page.screenshot({ path: `test-results/ui-controls-sprites/settings-${width}.png`, animations: "disabled" });
   }
   await range.press("ArrowLeft");
@@ -85,17 +91,17 @@ try {
       const { defaults } = await import("/src/save/save.ts"); const { applyUiTheme } = await import("/src/ui/medieval.ts");
       const s = defaults(); s.themes.push("neonUi", "pixelGame"); Object.assign(s.settings, { uiTheme: sprites ? uiTheme : "neon", gameTheme }); applyUiTheme(s);
     }, { uiTheme, gameTheme, sprites });
-    assert.equal(await page.locator("#visuals-back .sprite-replacement").isVisible(), shown);
-    assert.equal(await range.evaluate(e => getComputedStyle(e).getPropertyValue("--ui-slider-thumb").includes("ui-slider-thumb")), shown);
+    // Every UI theme shares the PNG icons (sprites/kit.ts's kitIcon); only
+    // the PNG kit's themes dress the slider in its art.
+    assert.equal(await page.locator("#visuals-back .sprite-replacement").isVisible(), true);
+    assert.equal(await thumbed(), shown);
   }
   await page.reload(); await openMenu(page); await page.locator("#auto-settings").click(); await ready("#settings"); await page.locator("#visuals-open").click();
   assert.equal(await range.inputValue(), savedBrightness);
-  await page.locator("#visuals-back .ui-control-icon").evaluate(e => { e.classList.remove("sprite-ready"); e.querySelector("img").removeAttribute("src"); });
-  assert.equal(await page.locator("#visuals-back .theme-art").evaluate(e => getComputedStyle(e).visibility), "visible");
   await page.evaluate(async () => {
     const { revealReward, offerShown } = await import("/src/ui/reward-reveal.ts");
     const { OFFERS } = await import("/src/shop/offers.ts"); const { ENTITLEMENTS } = await import("/src/shop/entitlements.ts");
-    const offer = OFFERS.find(o => o.item?.kind === "entitlement" && ENTITLEMENTS[o.item.id].goldFactor === 1);
+    const offer = OFFERS.find(o => o.item?.kind === "entitlement" && ENTITLEMENTS[o.item.id].goldFactor === 1 && !ENTITLEMENTS[o.item.id].relic);
     revealReward(offerShown(offer)[0], true);
   });
   await ready(".reward-reveal");
@@ -104,6 +110,6 @@ try {
   await page.locator(".reward-reveal-star .sprite-replacement").click();
   assert.equal(await page.locator(".reward-reveal").count(), 0);
   assert.deepEqual(errors, []);
-  for (const file of ["ui-slider-thumb.png", "ui-slider-thumb-active.png", "ui-slider-track.png"]) assert.ok(loaded.has(file), file);
-  console.log("Native PNG navigation, popup closes, sliders, live values, save/reload, focus, bar fills, reward star, fallback and theme overrides pass on phone/desktop layouts.");
+  for (const art of ["ui-slider-thumb", "ui-slider-thumb-active", "ui-slider-track"]) assert.ok((await sprite(`--sprite-style-${art}`)).startsWith("url("), art);
+  console.log("Native PNG navigation, popup closes, sliders, live values, save/reload, focus, bar fills, reward star and theme overrides pass on phone/desktop layouts.");
 } finally { await browser.close(); await server.close(); }

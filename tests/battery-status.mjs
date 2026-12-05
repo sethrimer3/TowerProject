@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
-import { fixClock } from './fixed-clock.mjs';
+import { browserTarget } from "./browser-target.mjs";
+import { preparePage } from './fixed-clock.mjs';
 import { openMenu } from './run-menu.mjs';
 const server=await createServer({server:{host:'127.0.0.1',port:5217},logLevel:'error'});await server.listen();
-const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'/usr/bin/chromium'});
+const browser=await chromium.launch({headless:true,...browserTarget()});
 mkdirSync('test-results/battery-status',{recursive:true});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));await fixClock(page);
+  page.on('pageerror',e=>errors.push(e.message));await preparePage(page);
   await page.addInitScript(()=>{
     globalThis.__handStartsPaused=true;
     const fixture=sessionStorage.getItem('__batteryStatusFixture');

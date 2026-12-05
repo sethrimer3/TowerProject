@@ -226,7 +226,7 @@ What it leaves alone: a stunned enemy still replies in a fight, the Shielded bub
 Voidwell's information gains a Research box (`ARCANUM_RESEARCH` in `ui/arcana-panel.ts`). `tests/voidwell-research.test.ts` covers them.
 **Drawing** (`render/effects/voidwell.ts`): `drawVortex`, `paintVortex`, through the same `underContents` hook as Time Dilation's, first of them: a see-through dark blue radial disc with a rim, and `ARMS` spiral arms turning once in `TURN_MS` (9 s); reduced motion stills them. `drawFlyers` adds a themed board's wing to an enemy that is `flying` on the ground; Classic's baked enemies wear it already.
 
-**Toggles.** `ricochetAnimation` and `thunderboltAnimation` (Settings' Toggles menu, in its Arcana group, `ARCANA_TOGGLES`, once `arcanaReached`), `lifespringDamage`, `phantasmDamage` and `necroDamage` (once it is owned or lent), and `voidwellDamage` (once Voidwell Damage has a level), only hide: `Game.showVolley` leaves those shots out of the volley it shows, so no line or bolt, number or sound, and `TrialRenderer` skips them by its `hidden` option. They strike all the same.
+**Toggles.** `ricochetAnimation` and `thunderboltAnimation` (Settings' Toggles menu, in its Arcana section of `TOGGLE_SECTIONS`, once `arcanaReached`), `lifespringDamage`, `phantasmDamage` and `necroDamage` (once it is owned or lent), and `voidwellDamage` (once Voidwell Damage has a level), only hide: `Game.showVolley` leaves those shots out of the volley it shows, so no line or bolt, number or sound, and `TrialRenderer` skips them by its `hidden` option. They strike all the same.
 `phantasmAlpha` (a slider, 0 to 1, default 0.5, shown with `phantasmDamage`) is how solid the ghosts and their bursts are drawn; at 0 they don't draw at all.
 
 **In a trial.**

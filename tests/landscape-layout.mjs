@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {createServer} from 'vite';
 import {chromium} from '@playwright/test';
-import {fixClock} from './fixed-clock.mjs';
+import {preparePage} from './fixed-clock.mjs';
 import {openMenu} from './run-menu.mjs';
 const server=await createServer({server:{host:'127.0.0.1',port:5228},logLevel:'error'});await server.listen();
 const executablePath=process.env.PLAYWRIGHT_EXECUTABLE_PATH||process.env.PW_EXECUTABLE;
@@ -11,7 +11,7 @@ const browser=await chromium.launch({headless:true,...(executablePath?{executabl
 mkdirSync('test-results/landscape-layout',{recursive:true});
 try {
  const page=await browser.newPage({viewport:{width:3840,height:1440}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await fixClock(page);
+ await preparePage(page);
  await page.addInitScript(()=>{globalThis.__handHeld=true;globalThis.__handStartsPaused=true;const fixture=sessionStorage.getItem('__layoutFixture');if(fixture){localStorage.setItem('towerdelve.v1',fixture);sessionStorage.removeItem('__layoutFixture');}});
  await page.goto(server.resolvedUrls.local[0]);await page.locator('#boot-loading').waitFor({state:'hidden',timeout:120000});
  const seed=async(outside,hand,uiTheme='medieval')=>{

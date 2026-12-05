@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium,expect} from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 import {createServer} from 'vite';
-import {fixClock} from './fixed-clock.mjs';
+import {preparePage} from './fixed-clock.mjs';
 import {openMenu} from './run-menu.mjs';
 const server=await createServer({server:{host:'127.0.0.1',port:5210},logLevel:'error'});await server.listen();
-const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'/usr/bin/chromium'});
+const browser=await chromium.launch({headless:true,...browserTarget()});
 mkdirSync('test-results/tileset-lab',{recursive:true});
 try {
  for(const width of [390,1100]) {
   const page=await browser.newPage({viewport:{width,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await fixClock(page);
+  await preparePage(page);
   await page.addInitScript(()=>{globalThis.__handHeld=true;const f=sessionStorage.getItem('labFixture');if(f){localStorage.setItem('towerdelve.v1',f);sessionStorage.removeItem('labFixture');}});
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.locator('#boot-loading').waitFor({state:'hidden',timeout:120000});
   await page.evaluate(async()=>{
@@ -24,6 +25,8 @@ try {
   await page.locator('#dev-open').click();await expect(page.getByRole('heading',{name:'Dev',exact:true})).toBeVisible();
   const read=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('towerdelve.v1'));return {tower:s.tower,delve:s.delve,gold:s.gold,xp:s.xp,settings:s.settings};});
   const before=await read();assert.equal(before.settings.devMode,false,'screen accessible without gameplay cheats');
+  // Inside a run a page hides the run's nav, so the Lab leaves it as Settings had it.
+  const nav=page.locator('nav[aria-label="Main navigation"]'),navShown=await nav.isVisible();
   await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();const room=page.locator('#tileset-room');
   await expect(room).toHaveAttribute('data-example','EXP-A');await expect(page.locator('#tileset-counter')).toHaveText('29 / 31');
   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeHidden();
@@ -50,7 +53,7 @@ try {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'phone layout has no horizontal overflow');
   assert.deepEqual(await read(),before,'previewing and copying never changes the current run, currencies or settings');
   await page.keyboard.press('Escape');await expect(page.locator('#sprites-lab-open')).toBeVisible();
-  await expect(page.locator('nav[aria-label="Main navigation"]')).toBeVisible();
+  assert.equal(await nav.isVisible(),navShown,'leaving the Lab restores the nav');
   await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();await page.locator('#sprites-lab-back').click();
   await page.locator('#dev-back').click();await page.locator('#settings-back').click();await expect(page.locator('#world')).toBeVisible();assert.deepEqual(await read(),before);
   assert.deepEqual(errors,[]);await page.close();console.log(`Tileset Lab: all slides, arrows, keyboard, clipboard, run isolation and return passed at ${width}px`);

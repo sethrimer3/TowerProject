@@ -2,14 +2,14 @@
 import {chromium,expect} from "@playwright/test";
 import assert from "node:assert/strict";
 import {mkdirSync} from "node:fs";
-import {fixClock} from "./fixed-clock.mjs";
+import {preparePage} from "./fixed-clock.mjs";
 
 const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH
   ? {executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH} : {channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"})});
 const out="test-results/upgrade-tabs";mkdirSync(out,{recursive:true});
 try {
   const page=await browser.newPage({viewport:{width:320,height:844},deviceScaleFactor:1});
-  await fixClock(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await preparePage(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=> {
     globalThis.__handHeld=true;globalThis.__handStartsPaused=true;
     const fixture=sessionStorage.getItem("upgradeTabsFixture");

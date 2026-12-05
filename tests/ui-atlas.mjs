@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {createServer} from 'vite';
 import {chromium} from '@playwright/test';
+import { browserTarget } from "./browser-target.mjs";
 import {openMenu} from './run-menu.mjs';
 const manifest=JSON.parse(readFileSync('public/assets/atlases/ui.json'));
 const world=JSON.parse(readFileSync("public/assets/atlases/world.json"));
 const packed=new Set([...Object.keys(manifest.regions),...Object.keys(world.regions)]);
 const server=await createServer({server:{host:'127.0.0.1',port:5193},logLevel:'error'});await server.listen();
-const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true});
+const browser=await chromium.launch({...browserTarget(),headless:true});
 mkdirSync('test-results/ui-atlas',{recursive:true});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}}),requests=[],errors=[];

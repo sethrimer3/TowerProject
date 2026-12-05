@@ -1,11 +1,11 @@
 import {chromium,expect} from "@playwright/test";
 import {mkdirSync} from "node:fs";
-import {fixClock} from "./fixed-clock.mjs";
+import {preparePage} from "./fixed-clock.mjs";
 
 const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"})});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  await fixClock(page);page.setDefaultNavigationTimeout(120000);
+  await preparePage(page);page.setDefaultNavigationTimeout(120000);
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=> {
     const fixture=sessionStorage.getItem("trialFixture");

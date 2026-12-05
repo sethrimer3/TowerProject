@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-05", text: "Settings' Toggles sort into Fights, Debuffs and Loot sections; the debuff toggles move there." },
   { date: "2026-12-05", text: "A welcome to pick your hero, Settings menus with a Visual quality slider, smoother new floors, the forest sign restored." },
   { date: "2026-12-04", text: "A Starlit Carnival story chapter; its Challenges and Menagerie tabs, twinkling stars; the Archives tab lesson holds." },
   { date: "2026-12-04", text: "The Delve forest gets a To Tower button and a cave Enter icon; ready Goals glow, and damage notes show examples." },

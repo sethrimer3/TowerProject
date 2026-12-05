@@ -1,11 +1,11 @@
 import {chromium,expect} from "@playwright/test";
 import {mkdirSync} from "node:fs";
-import {fixClock} from "./fixed-clock.mjs";
+import {preparePage} from "./fixed-clock.mjs";
 
 const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  await fixClock(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await preparePage(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=>{const s=sessionStorage.getItem("keymasterFixture");if(s){localStorage.setItem("towerdelve.v1",s);sessionStorage.removeItem("keymasterFixture");}});
   const world=page.locator("#world"),read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1"))),trial=async()=>(await read()).provingGrounds;
   async function reload(){await page.reload({waitUntil:"domcontentloaded"});await expect(world).toBeVisible({timeout:30000});}

@@ -74,7 +74,7 @@ The sprites (frames 1, 2, 3, 2), the Dragon's 30 flames and the icons go in `dra
 Only presentation is kept outside the run: the Wolf's place as it lags after the hero, and `Game.familiarFx`.
 `drawEnemyStates` draws the burn icon at a tile's top center and a stun icon at its bottom center (whatever stunned it; Battery saver's board draws its own stun), clear of the other marks.
 Battery saver draws white silhouettes keeping their ink.
-`dragonDamage` (Settings' Toggles, its Familiars group) hides the Dragon's numbers alone.
+`dragonDamage` (Settings' Toggles, its Familiars section) hides the Dragon's numbers alone.
 
 **The tab** is `FamiliarsPanel`, inside `EventsPage`.
 A control short of Medals wears `unaffordable`, not `short`, which several themes paint red throughout: only a Hatch's price turns red, and only a stat's outline greys.

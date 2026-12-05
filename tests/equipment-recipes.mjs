@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { startPreview, bounded } from "./snapshot-preview.mjs";
 import { mkdirSync } from "node:fs";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 const server = await startPreview(4191);
 const browser = await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH
   ? {executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"})});
@@ -11,7 +11,7 @@ try {
   const page = await browser.newPage({viewport:{width:390,height:844}}), errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("response",r=>{if(r.url().includes("/assets/style/")&&r.status()>=400) errors.push(`${r.status()} ${r.url()}`);});
-  await fixClock(page);
+  await preparePage(page);
   await page.addInitScript(()=>{
     globalThis.__handStartsPaused=true;globalThis.__handHeld=true;
     const s=sessionStorage.getItem("equipmentRecipeFixture");

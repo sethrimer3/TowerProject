@@ -33,7 +33,7 @@ An arcanum with a cooldown also has a bar on its card, filling as the cooldown r
 Entering a new floor interrupts none of them: the cooldown runs on, and whatever the arcanum has in progress continues there for the turns it has left.
 You can switch them on and off up to 40 times a run, all of them together; the number left rises off the switch each time.
 An arcanum with a cooldown starts it over when switched back on.
-**Toggles** in Settings, in their collapsible **Arcana** group, hide Ricochet Shot's and Thunderbolt's damage animations and, once you have them, Lifespring's, Phantasm's and Necrotic Frost's damage on enemies, and once Voidwell Damage is researched, Voidwell's; they strike all the same.
+**Toggles** in Settings, in their collapsible **Arcana** section, hide Ricochet Shot's and Thunderbolt's damage animations and, once you have them, Lifespring's, Phantasm's and Necrotic Frost's damage on enemies, and once Voidwell Damage is researched, Voidwell's; they strike all the same.
 Once you have Phantasm, an alpha slider there, 0 to 1, sets how solid its ghosts are drawn: 0.5 at first, and at 0 you don't see them at all.
 Pressing a card anywhere else shows its stats and what modifies them.
 

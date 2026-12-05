@@ -1,6 +1,9 @@
+import { passWelcome } from "./fixed-clock.mjs";
+
 /** Settings, Missions and the rest wait in the HUD's menu, in the forest
- * and inside a run: opens it if it is shut. */
+ * and inside a run: opens it if it is shut (past a new profile's welcome). */
 export async function openMenu(page) {
+  await passWelcome(page);
   const toggle = page.locator("#run-menu-toggle");
   if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
 }
@@ -19,7 +22,8 @@ export async function holdAnchor(page) {
       if (s) { localStorage.setItem("towerdelve.v1", s); sessionStorage.removeItem("__anchorSave"); }
     });
   }
-  // The game has started and saved once.
+  // The game has started (past a new profile's welcome) and saved once.
+  await passWelcome(page);
   await page.waitForFunction(() => !!localStorage.getItem("towerdelve.v1"), undefined, { timeout: 60000 });
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem("towerdelve.v1"));

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
-import { fixClock } from "./fixed-clock.mjs";
+import { preparePage } from "./fixed-clock.mjs";
 
 const server = await createServer({ server: { host: "127.0.0.1", port: 5198 }, logLevel: "error" });
 await server.listen();
@@ -14,7 +14,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await fixClock(page);
+  await preparePage(page);
   await page.addInitScript(() => {
     globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
     const fixture = sessionStorage.getItem("deckSwipeFixture");

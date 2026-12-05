@@ -1,13 +1,13 @@
 import {chromium,expect} from "@playwright/test";
 import {mkdirSync} from "node:fs";
-import {fixClock} from "./fixed-clock.mjs";
+import {preparePage} from "./fixed-clock.mjs";
 import {openMenu} from "./run-menu.mjs";
 
 const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"});
 let releaseHero;
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  await fixClock(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await preparePage(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
   const heroGate=new Promise(resolve=>releaseHero=resolve);
   await page.route("**/assets/style/hero-down.png",async route=>{await heroGate;await route.continue();});
   await page.addInitScript(()=> {
