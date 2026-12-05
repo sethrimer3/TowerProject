@@ -5,12 +5,21 @@ import { Game } from "../state.ts";
 import { random } from "../random.ts";
 import type { TowerRun } from "../runs.ts";
 import { trialBoard } from "./autoplay.ts";
-import type { TrialState } from "./trial.ts";
+import { trialHeld, type TrialState } from "./trial.ts";
+import { levelsOf } from "../cards/powers.ts";
+import type { TapResult } from "../cards/class-taps.ts";
+import type { Gain, GameCue } from "../shown.ts";
+import { snap } from "../exact.ts";
+import { foodAmount } from "../whole.ts";
 
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
 /** The ordinary HUD and run-training bar read a real, isolated Game.
- * Only copied hero stats, trial Silver and trial training return to the attempt. */
+ * Only copied hero stats, trial Silver and trial training return to the attempt,
+ * with the Food, Luck Potion and Elixirs a Tap changes (`tap`).
+ * Its run holds the attempt's hand and Manual hand at their levels, so their
+ * powers and Taps work as a run's: an arena crate pays through it (`payCrates`),
+ * into the player's own Gold, Gems, Equipment, card XP and lifetime record. */
 export class TrialSession {
   readonly game: Game;
   constructor(private base: Game, readonly state: TrialState) {
@@ -32,11 +41,17 @@ export class TrialSession {
     game.save.settings=base.save.settings;
     // Trials use their own turn controls and do not repeat Tower lessons.
     for(const key of Object.keys(game.save.tutorials)) game.save.tutorials[key as keyof typeof game.save.tutorials]=true;
+    const levels=levelsOf(game.save,trialHeld(state));
     const run: TowerRun={seed:state.seed,player:{...state.player,keys:{yellow:state.keymaster?.keys??0,blue:0,red:0}},
       height:1,maxHeight:1,floor:1,kills:0,treasures:0,changes:{},damaged:false,
-      hand:[...state.hand],silver:state.purchases.silver,training:{...state.purchases.training},
+      hand:[...state.hand],...(state.manual?.length?{manual:[...state.manual]}:{}),...(Object.keys(levels).length?{handLevels:levels}:{}),
+      silver:state.purchases.silver,training:{...state.purchases.training},
       loadout:{attack:state.player.attack,defense:state.player.defense,maxHp:state.player.maxHp}};
     game.run=run; game.save.tower.run=run; game.world=trialBoard(state);
+    // What a crate or a Tap pays is the player's own: the real save's
+    // Equipment (and its ore), card XP and lifetime record; Gold and Gems are
+    // copied back as they're paid (`settle`).
+    game.save.equipment=base.save.equipment;game.save.cardXp=base.save.cardXp;game.save.profile=base.save.profile;
     const train=game.trainInRun.bind(game);
     game.trainInRun=(...args)=> {
       if(state.status!=="active" || !TRIAL_TRAINING.has(args[0]) || !train(...args)) return false;
@@ -50,6 +65,9 @@ export class TrialSession {
     game.run.player.keys.yellow=state.keymaster?.keys??0;
     // The arena crates' Food shows beside the keys, as a run's does.
     if(state.food)game.run.player.food=state.food;else delete game.run.player.food;
+    // A Luck Potion working, and the Elixirs the attempt's Taps spent of the uses it carries.
+    if(state.luck)game.run.luck={...state.luck};else delete game.run.luck;
+    game.run.provisionsUsed={...game.run.provisionsUsed,heal:state.elixirs??0};
     game.run.silver=state.purchases!.silver;
     game.run.training={...state.purchases!.training};
     game.auto=state.mode!=="manual" && state.playing && state.status==="active";
@@ -73,6 +91,53 @@ export class TrialSession {
     // The boosts running count in a trial too; no Golden Scarab turns up in one.
     game.save.boosts=this.base.save.boosts;game.save.scarab={...this.base.save.scarab,out:null,more:[],readyAt:Number.MAX_SAFE_INTEGER};
     for(const key of ["gold","gems","arcanite","medals"] as const) game.save[key]=this.base.save[key];
+  }
+  /** Pays the crates the hero opened since (`state.toPay`), each as a run's
+   * crate pays: its Food (`Game.crateFoodAt`) to the attempt, and what the
+   * CRATE card's powers add (Gold, ore, Gems, its XP, Double and Triple
+   * Crate) to the player (`Finds.crate`). Returns the line the status shows
+   * and what rises off the board; null with none to pay. */
+  payCrates() {
+    const {game,state}=this;
+    if(!state.toPay?.length)return null;
+    this.sync();
+    game.gains.length=0;game.cues.length=0;
+    const lines: string[]=[];
+    for(const k of state.toPay) {
+      const [x,y]=k.split(",").map(Number),food=game.crateFoodAt(x,y);
+      state.food=snap((state.food??0)+food);game.run.player.food=state.food;
+      game.message=`+${foodAmount(food)} Food`;
+      game.finds.crate(x,y);
+      lines.push(game.message);
+    }
+    delete state.toPay;
+    return {message:lines.join(" · "),...this.settle()};
+  }
+  /** Taps the class card in slot `slot` of the cards held, as a run does
+   * (`Game.tapClass`): its cost paid from the attempt's Food or Elixirs, and
+   * its effect (a Luck Potion) kept on the attempt. ARCHER's Charged Quiver
+   * is refused (`noArrows`): no arrow flies in a trial. */
+  tap(slot: number): TapResult | "noArrows" {
+    const {game,state}=this;
+    this.sync();
+    if(game.held[slot]==="archer")return "noArrows";
+    game.gains.length=0;game.cues.length=0;
+    const result=game.tapClass(slot);
+    if(result!=="tapped" && result!=="lasting")return result;
+    const run=game.run,food=run.player.food??0,elixirs=run.provisionsUsed?.heal??0;
+    if(food)state.food=food;else delete state.food;
+    if(run.luck)state.luck={...run.luck};else delete state.luck;
+    if(elixirs)state.elixirs=elixirs;else delete state.elixirs;
+    return result;
+  }
+  /** Hands what the session's Game paid back to the player's own: its Gold,
+   * Gems and their fraction, and the card level-ups to show. Returns what
+   * rose and sounded meanwhile, for the trial's board to raise. */
+  settle(): {gains: Gain[]; cues: GameCue[]} {
+    const base=this.base.save,own=this.game.save;
+    base.gold=own.gold;base.gems=own.gems;base.gemDrop.fraction=own.gemDrop.fraction;
+    this.base.cardLevelUps.push(...this.game.cardLevelUps.splice(0));
+    return {gains:this.game.gains.splice(0),cues:this.game.cues.splice(0).map(c=>c.cue)};
   }
   capture() {
     const p=this.game.run.player;

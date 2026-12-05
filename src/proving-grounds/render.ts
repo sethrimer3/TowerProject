@@ -63,6 +63,10 @@ export class TrialRenderer {
   private strikesAt = -Infinity;
   /** Numbers, rewards and sounds, as a run raises them. */
   private fx = new TrialFx();
+  /** Raises what the session paid outside a turn (`TrialFx.raise`). */
+  raise(...args: Parameters<TrialFx["raise"]>) {
+    this.fx.raise(...args);
+  }
   /** Trial 5's dark chamber: its light map, glows, lasers and streams. */
   private umbral: UmbralView | null = null;
   constructor(private canvas: HTMLCanvasElement) {

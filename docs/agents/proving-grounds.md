@@ -34,7 +34,15 @@ Leaving the trial or pressing Escape on its board discards the attempt and retur
 Cards-only snapshots the equipped hand and plays automatically; manual has no active cards, while hybrid retains autoplay and accepts player commands.
 `autoplay.ts` adapts the staging room and arena into a `Board` and isolated `TowerRun` for the existing `planHand` planner, preserving card priority and enemy categories.
 It replans each turn because slime targets and the elemental move; a corporeal elemental is a boss enemy, an incorporeal elemental is passable floor, and slimes are weak enemies.
-There are no normal-run card activations, badges, supplies or rewards in these encounters.
+Badges and supplies stay out of these encounters; the cards' powers, the Manual hand and Taps work as in a run (below), and a crate's finds are the player's.
+`TrialSession`'s run holds the attempt's hand and Manual hand (`TrialState.manual`, copied by `startTrial`'s `manual` option outside Without cards) at their levels (`handLevels` from `levelsOf`), so its `Game` reads their powers as a run's does.
+It shares the real save's `equipment`, `cardXp` and `profile`, and `settle` copies its Gold, Gems and their fraction back and hands its card level-ups to the base game.
+`trialHeld` is the hand then the Manual hand, the slots a press names.
+A Manual card pressed (`pressTrialCard`, refused in Without cards, for a hand slot, or with no path) sets `pressed`: `trialPlan` plans it first (`planHand`'s `only`), and `autoplayTrial` clears it with the step that reaches its target or once it can't plan; the hand's own plan never includes Manual cards.
+`ProvingGroundsDialog.pressCard`, which main.ts's `#hand` handler calls in a trial, taps a class card (`TrialSession.tap` → `Game.tapClass`), leads with a Manual card, and switches the target for a hand card (`focusCard`); it answers `tapped`, `lasting`, `focused` or the refusal's words.
+`TrialSession.tap` copies the Food, the Luck Potion (`TrialState.luck`) and the Elixirs spent (`elixirs`, of `save.provisions.heal`) back to the attempt, and refuses ARCHER (`noArrows`): trials have no Archer arrows; RANGER finds no venom or snares, so it refuses as `unable`.
+`trial-luck.ts`'s `spared` keeps the attempt at 1 HP at each encounter's defeat check while `luck` lasts, and `trialStep` counts it down a turn at a time (`tickLuck`).
+main.ts passes no trial hand to `renderHud` while the Manual tab is selected, so the session's Manual hand shows at its slots after the hand's.
 The existing On the Job unlock and Silver prices govern ATK, DEF and Max HP purchases; unsupported training rows are filtered rather than accepting purchases with no encounter effect.
 Trial Silver starts at `Game.startingSilver`, and purchases do not advance arena movement/hazard turns.
 The normal HUD shows the trial hero and play/pause/speed controls, and the normal hand displays the copied equipped cards.
@@ -82,9 +90,10 @@ Every third arena turn existing light slimes hop within a two-tile square radius
 Independent releases happen every `max(2,20-2*floor(level/5))` arena turns, up to six slimes at once; spawned IDs are the turn of release, and a new slime immediately hops out from the elemental.
 `ARENA_TORCHES`, `ARENA_CRATES` and `ARENA_POTIONS` occupy distinct cardinal wall-adjacent floor tiles, with a coordinate pattern keeping potions at their previous positions.
 Standing torches remain passable floor props; they do not alter the card planner's board or block movement or rays.
-Crates are a run's Food crates (`arena-crates.ts`): `openArenaCrate`, called where each encounter's step takes a potion (Light Elemental, Keymaster, Magic Tower and Monolith; the Umbral Warden has none), opens a crate still shut (`crateShut`: not in `opened`, not in `destroyed`) for `CRATE_FOOD`, kept in `TrialState.food` and `opened`.
-`trialBoard` shows a shut crate as `kind: "crate"`, so a CRATE card in the trial's hand heads for it; CRATE's powers, XP and rewards don't apply in a trial.
-`TrialSession.sync` copies the Food onto the session's hero, so the HUD shows it after the keys; `TrialFx` raises `+N Food` with the `chestCreak` cue, and `TrialRenderer` draws nothing on an opened crate's tile.
+Crates are a run's Food crates (`arena-crates.ts`): `openArenaCrate`, called where each encounter's step takes a potion (Light Elemental, Keymaster, Magic Tower and Monolith; the Umbral Warden has none), opens a crate still shut (`crateShut`: not in `opened`, not in `destroyed`) into `opened` and `toPay`.
+`TrialSession.payCrates`, which the dialog calls after each turn and on resume, pays each as a run's crate: `Game.crateFoodAt` (Stockpile, Double and Triple Crate) into `TrialState.food`, and `Finds.crate` for CRATE's XP, Gold, ore, Equipment and Gems, then `settle`s them to the real save.
+`trialBoard` shows a shut crate as `kind: "crate"`, so a CRATE card in the trial's hand heads for it.
+`TrialSession.sync` copies the Food onto the session's hero, so the HUD shows it after the keys; `TrialFx` raises `+N Food` with the `chestCreak` cue, `TrialFx.raise` (through `TrialRenderer.raise`) the session's own gains and cues, and `TrialRenderer` draws nothing on an opened crate's tile.
 A laser or slime breaks only a crate still shut (`breakProp` skips an opened one), and a broken crate holds nothing.
 Slime landing tiles and every laser cell call `breakProp`, recording a prop's first destruction turn in `destroyed`.
 Potions cannot be destroyed, and repeat hits do not reset a prop's destruction turn.
@@ -104,7 +113,8 @@ Trial layout version 2 restarts unversioned 50×50 attempts in manual staging wi
 Existing version 2 attempts without the additive elemental/beam fields keep their progress and gain a corporeal boss at the original center plus their last center-origin volley.
 The additive `displayHand` preserves visible cards even for manual attempts, while `purchases` holds trial Silver and known training ranks.
 The additive `destroyed` map contains only known crate/torch floor coordinates with valid past turns; old attempts default to an empty map, keeping their progress and adding the new props intact.
-The additive `opened` list keeps only known crates not also in `destroyed`, and is refused in staging and the Umbral Warden's attempt; `food` must be finite and 0 or more.
+The additive `opened` list keeps only known crates not also in `destroyed`, and is refused in staging and the Umbral Warden's attempt; `food` must be finite and 0 or more, and `toPay` keeps only crates in `opened`.
+`manual` must be known cards (none in Without cards), `pressed` one of its slots in `trialHeld`, `luck` whole turns left within its whole, and `elixirs` whole.
 Older attempts infer the displayed hand and start their isolated purchase balance on resume.
 Attempts without a level resume at level 1, retain their saved HP and slimes, and keep a previously fired two-ray flash when its saved beam has no count.
 Legacy four-axis beams normalize to the equivalent eight-heading axis on decode, so migrated attempts round-trip again after saving.
@@ -181,7 +191,8 @@ Beam flashes last 900 ms, while visible cracks and their turn-based glow survive
 `tests/proving-grounds.test.ts` covers topology, entry, timing, slime collisions and deterministic reloads, mode input authority, real card priorities, combat, migration and separation from ordinary runs.
 `tests/trial-session.test.ts` covers the isolated HUD/training Game, real stat purchases, persistence, unsupported rows and protection of the original run.
 `tests/trial-levels.test.ts` covers HP scaling, every beam/spawn breakpoint and cap, ray damage, independent hopping, deterministic reloads, UTC refill, clock rollback and Dev bypass.
-`tests/trial-crates.test.ts` covers opening crates in each arena, their Food through a reload, broken and opened crates, decoding and a CRATE card's plan.
+`tests/trial-crates.test.ts` covers opening crates in each arena, their Food through a reload, paying once after one, CRATE's powers and rewards, broken and opened crates, decoding and a CRATE card's plan.
+`tests/trial-hand.test.ts` covers the Manual hand's copy, a press leading once, the Luck Potion's cost, turns and fatal hit, Recover and Charged Quiver's refusals, and decoding.
 `tests/trial-props.test.ts` checks floor-edge placement, unique prop tiles, every breakable's laser contact, deterministic slime landings (including on the hero), persistence, fresh retries and defensive decoding.
 `node tests/trial-props.mjs` uses the dev server to check 320/1024-pixel edge layouts, actual torch-light loss, beam/slime destruction of both types, reloads and protection of the ordinary Tower run.
 Its review fixtures enable Sprites, matching the current game art instead of silently capturing the older fallback.

@@ -24,7 +24,7 @@ _Avoid_: clear chest, reward chest
 
 **Crate**:
 A pickup on open floor, two to four a floor from floor 6, which opens for Food when stepped on; the only crates on the board (scenery has barrels).
-A Proving Grounds arena's edge crates are crates too, for Food the attempt keeps.
+A Proving Grounds arena's edge crates are crates too: their Food is the attempt's, and what the CRATE card's powers find is the player's to keep.
 _Avoid_: box, barrel
 
 **Food**:
@@ -411,7 +411,7 @@ The **Healer** card's Uncommon power, whose charge, once a run (or once each Hea
 A card that never moves the hero (Archer, Ranger, Healer): its powers work while either hand holds it, it names the hero's class, and inside a run it has a **Tap**.
 
 **Tap**:
-A class card's special effect, set off by tapping the card inside a run, for a cost (an Elixir or a Food): the Healer's Luck Potion, the Ranger's Recover, the Archer's Charged Quiver. It gives the card XP and takes no turn.
+A class card's special effect, set off by tapping the card inside a run (or a Proving Grounds attempt with cards), for a cost (an Elixir or a Food): the Healer's Luck Potion, the Ranger's Recover, the Archer's Charged Quiver. It gives the card XP and takes no turn.
 
 **Luck Potion**:
 The Healer's Tap: for its turns, a hit that would defeat the hero leaves it at 1 HP.
@@ -708,7 +708,7 @@ The cards the player sets up before a run, in priority order, in four slots (fiv
 _Avoid_: loadout (what the character starts a run with)
 
 **Manual hand**:
-A second hand the Manual Hand skill opens, set up on the Deck page beside the Auto hand: one slot, more bought with Gems; never STAIRS, and never a card the Auto hand holds. A run holds its cards as it holds the hand's (their bonuses, badges and trees count), but the hand never plays them by itself: each acts only when the player presses it.
+A second hand the Manual Hand skill opens, set up on the Deck page beside the Auto hand: one slot, more bought with Gems; never STAIRS, and never a card the Auto hand holds. A run holds its cards as it holds the hand's (their bonuses, badges and trees count), but the hand never plays them by itself: each acts only when the player presses it. A Proving Grounds attempt with cards holds it too.
 _Avoid_: second hand, reserve
 
 **Movement speed**:

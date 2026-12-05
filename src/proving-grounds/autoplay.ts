@@ -6,7 +6,7 @@ import {keymasterDoorAt,mimicDamage} from "./keymaster.ts";
 import {umbralCounter} from "./umbral.ts";
 import { crateShut } from "./arena-crates.ts";
 import type { TowerRun } from "../runs.ts";
-import { ARENA_POTIONS, ARENA_SIZE, bossMinionAt, bossPartAt, effectiveBossDef, floorPickupAt, trialFloor, key, trialStep, type TrialState } from "./trial.ts";
+import { ARENA_POTIONS, ARENA_SIZE, bossMinionAt, bossPartAt, effectiveBossDef, floorPickupAt, trialFloor, trialHeld, key, trialStep, type TrialState } from "./trial.ts";
 
 /** Expose the encounter to the normal Tower card planner. Replan each turn
  * because slime targets can move. The ordinary Game/run is never mutated. */
@@ -103,9 +103,30 @@ export function focusTrialCard(s: TrialState, slot: number | null): boolean {
   return true;
 }
 
+/** A Manual hand card pressed (`slot` in the cards held, past the hand's):
+ * it leads the hero to its closest target ahead of the hand, once, as a
+ * run's does, and the hand plays on. Refused in a trial without cards, for
+ * a slot that isn't a Manual card's, and for a card with no path to a
+ * target. */
+export function pressTrialCard(s: TrialState, slot: number): boolean {
+  if (s.mode === "manual" || s.status !== "active") return false;
+  const held = trialHeld(s);
+  if (!Number.isInteger(slot) || slot < s.hand.length || slot >= held.length) return false;
+  if (!planHand(trialPosition(s), held, "tower", slot)?.path.length) return false;
+  s.pressed = slot;
+  s.playing = true;
+  return true;
+}
+
 export function trialPlan(s: TrialState) {
   if (s.mode === "manual" || s.status !== "active") return null;
   const pos = trialPosition(s);
+  // A Manual card pressed leads until it arrives, or can no longer reach a target.
+  if (s.pressed !== undefined) {
+    const pressedPlan = planHand(pos, trialHeld(s), "tower", s.pressed);
+    if (pressedPlan?.path.length) return pressedPlan;
+    delete s.pressed;
+  }
   const focused = s.bossVariant?.focusedCard ?? null;
   if (focused !== null && focused >= 0 && focused < s.hand.length) {
     const focusedPlan = planHand(pos, s.hand, "tower", focused);
@@ -132,5 +153,7 @@ export function autoplayTrial(s: TrialState, plan=trialPlan(s)) {
     return {changed:true,message:"No card can act. Change your equipped hand in the forest, then retry this trial.",fired:false};
   }
   const outcome = trialStep(s,next.dx,next.dy,"cards");
-  return {...outcome,message:outcome.message || `${CARDS[s.hand[plan!.card]].name} leads the way.`};
+  // A Manual card's press ends with the step that reaches its target.
+  if (outcome.changed && plan!.card === s.pressed && plan!.path.length === 1) delete s.pressed;
+  return {...outcome,message:outcome.message || `${CARDS[trialHeld(s)[plan!.card]].name} leads the way.`};
 }

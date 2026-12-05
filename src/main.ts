@@ -303,7 +303,8 @@ function update() {
   const only = provingGrounds.active ? null : lessonTab();
   document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => (b.disabled = !!only && b.dataset.tab !== only));
   holdTabs(!provingGrounds.active && isBoard(tab) && (game.boardLesson === "research" || game.boardLesson === "hire"));
-  renderHud(shown, renderer, overlay, {hand:provingGrounds.displayHand, manual: runTraining.manualOpen});
+  // A trial shows its copied hand, or its Manual hand while the Manual tab is selected.
+  renderHud(shown, renderer, overlay, {hand:runTraining.manualOpen ? undefined : provingGrounds.displayHand, manual: runTraining.manualOpen});
   overlay.flyClaims();
   if (runNotes.open) runNotes.refresh();
   refreshEnemyOddsBox(game);
@@ -463,8 +464,14 @@ function showPage(id: Tab) {
 el("hand").onclick = (e) => {
   const card = (e.target as HTMLElement).closest<HTMLElement>(".hand-card");
   if (!card) return;
+  // In a trial, the same: a class card taps, any other leads (provingGrounds.pressCard).
   if (provingGrounds.active) {
-    if (!provingGrounds.focusCard(Number(card.dataset.handSlot))) flashRed(card);
+    const pressed = provingGrounds.pressCard(Number(card.dataset.handSlot));
+    if (pressed === "tapped") flashWhite(card);
+    else if (pressed !== "lasting" && pressed !== "focused") {
+      flashRed(card);
+      if (pressed) showCardTip(card, pressed);
+    }
     return;
   }
   if (game.run.outside) return;

@@ -12,6 +12,8 @@ import { RUN_GAP_MS } from "../render/board-sounds.ts";
 import { activeBossParts } from "./boss-variants.ts";
 import type { Tile } from "../entities.ts";
 import { FOOD_COLOR } from "../crates.ts";
+import { foodAmount } from "../whole.ts";
+import type { Gain } from "../shown.ts";
 import type { TrialStrike } from "./trial-spells.ts";
 import type { TrialState } from "./trial.ts";
 
@@ -231,7 +233,7 @@ export class TrialFx {
     for (const k of s.consumed) if (!was.consumed.has(k)) this.cue("potion");
     // A crate opened: its Food rises from it, with a run's creak.
     if ((s.opened ?? []).some((k) => !was.opened.has(k))) {
-      this.popups.reward({ x: hero.x, y: hero.y, text: `+${(s.food ?? 0) - was.food} Food`, art: { kit: "ui-food", color: FOOD_COLOR } }, now);
+      this.popups.reward({ x: hero.x, y: hero.y, text: `+${foodAmount((s.food ?? 0) - was.food)} Food`, art: { kit: "ui-food", color: FOOD_COLOR } }, now);
       this.cue("chestCreak");
     }
     const drops = new Map((s.keymaster?.drops ?? []).map((d) => [at(d), d.count]));
@@ -242,6 +244,13 @@ export class TrialFx {
     // The hero's HP: what a round didn't already raise (a bite, a slime, a beam), or a heal.
     if (change < 0 && -change - taken >= 1) this.popups.hit(hero, -change - taken, "enemy", now);
     if (change > 0) this.popups.potionHeal(hero, change, now);
+  }
+
+  /** What the run's own rules paid outside a turn's reading (a crate's Gold,
+   * Gems and finds, a Tap), rising now as a run raises them, with their sounds. */
+  raise(gains: readonly Gain[], cues: readonly Cue[], now: number) {
+    for (const gain of gains) this.popups.reward(gain, now);
+    for (const cue of new Set(cues)) this.cue(cue);
   }
 
   /** Draws what is rising, over the view `left`, `bottom` of `n` tiles `s` wide. */

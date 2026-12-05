@@ -4,7 +4,7 @@ import { forecast } from "../../crit-forecast.ts";
 import type { Enemy, Player, Tile } from "../../entities.ts";
 import { forEachViewTile, type FrameContext } from "../render-frame.ts";
 import { potionRestores, shardStat, type StepRules } from "../../step-effects.ts";
-import { compactAmount, whole, wholeChange } from "../../whole.ts";
+import { compactAmount, foodAmount, whole, wholeChange } from "../../whole.ts";
 import { CRATE_FOOD, FOOD_COLOR } from "../../crates.ts";
 
 // Damage Visual (Tower I's floor 50 goal): each enemy in view wears, in its
@@ -139,13 +139,6 @@ export function itemLabel(t: Tile, x: number, y: number, player: Player, items: 
   if (t.kind === "crate") return { text: foodAmount(items.rules.crateFood ?? CRATE_FOOD), color: FOOD_COLOR };
   return null;
 }
-
-/** A crate's Food for its label: Stockpile adds tenths, so a tenth is kept
- * (rounded down, as every label is), and a whole amount shows as one. */
-export const foodAmount = (n: number) => {
-  const tenths = Math.floor(n * 10 + 1e-6) / 10;
-  return Number.isInteger(tenths) ? compactAmount(tenths) : tenths.toFixed(1);
-};
 
 /** Draws a label in a board's own pixel letters instead of a font, told
  * apart by tone since the board has no colour (Battery saver's). */

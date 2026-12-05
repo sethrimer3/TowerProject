@@ -228,7 +228,7 @@ How some of them work:
 They never move the hero: their powers work while either hand holds them, and they gain 1 XP for each floor completed for the first time in the run.
 The hero's class, shown under the portrait, is the class card the hand holds: Archer first, then Ranger, then Healer.
 
-Inside a run, tapping a class card uses its **Tap**, a special effect with a cost.
+Inside a run, or a [Proving Grounds](proving-grounds.md#your-manual-hand-and-taps) trial with cards, tapping a class card uses its **Tap**, a special effect with a cost.
 The card's details and its pop-up in the run show it on a row of its own, its name in light green and its cost in light red: *Tap: Luck Potion (Cost: 1 Elixir) Survive fatal hits with 1 HP for 20 turns.*
 
 | Card | Tap | Cost | What it does | XP |

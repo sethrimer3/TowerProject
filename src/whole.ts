@@ -51,6 +51,13 @@ export function compactAmount(n: number) {
   const [size, unit] = found, tenths = n < size * 10;
   return `${tenths ? stepsIn(n, size / 10) / 10 : stepsIn(n, size)}${unit}`;
 }
+/** An amount of Food, for a crate's label or what it gave: Stockpile adds
+ * tenths, so a tenth is kept (rounded down, as every label is), and a whole
+ * amount shows as one. */
+export const foodAmount = (n: number) => {
+  const tenths = Math.floor(n * 10 + 1e-6) / 10;
+  return Number.isInteger(tenths) ? compactAmount(tenths) : tenths.toFixed(1);
+};
 /** An amount short enough for the HUD's narrow purse: in full below `from`
  * (10,000), then to three figures in thousands, millions … decillions
  * (12.3K, 456M, 7.89q; see `AMOUNT_UNITS`), and past 999D in scientific

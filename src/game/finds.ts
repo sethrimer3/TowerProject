@@ -14,7 +14,7 @@ import type { Drop, GainArt } from "../shown.ts";
 import { HEART_DOOR_HP, hpCeiling, potionRestores, shardStat, type StepEffect, type StepRules } from "../step-effects.ts";
 import { healUpTo } from "../combat.ts";
 import { researched } from "../progression/archives.ts";
-import { enemyStat, keyCount, wholeChange } from "../whole.ts";
+import { enemyStat, foodAmount, keyCount, wholeChange } from "../whole.ts";
 import type { DeskHost } from "./desk.ts";
 import type { ChestRoll, EquipmentLoot, RunPurse } from "./run-purse.ts";
 import type { CardId } from "../cards/cards.ts";
@@ -172,8 +172,9 @@ export class Finds {
   /** A crate opened at (x, y), its Food already taken: CRATE's XP
    * while either hand holds it, and what its powers add (Treasure Crate's
    * Gold, Ore and Equipment Crate's finds, Gem Crate's Gem), each times
-   * over by Double and Triple Crate, whose multiplier flashes over it. */
-  private crate(x: number, y: number) {
+   * over by Double and Triple Crate, whose multiplier flashes over it.
+   * A Proving Grounds arena's crates pay through it too (`TrialSession`). */
+  crate(x: number, y: number) {
     const host = this.host, tree = host.powerBonus, roll = host.crateRoll(x, y);
     if (host.held.includes("crate")) host.gainCardXp("crate", 1);
     host.gemFinder.crateDrop(x, y, tree.crateGem, roll.times);
@@ -307,7 +308,7 @@ function pickupText(t: Tile, outcome: StepEffect, rules: StepRules) {
     case "potion": return `+${wholeChange(outcome.healed)} HP`;
     case "attack": return `+${enemyStat(shardStat(t, rules))} attack`;
     case "defense": return `+${enemyStat(shardStat(t, rules))} defense`;
-    case "crate": return `+${wholeChange(outcome.food ?? 0)} Food`;
+    case "crate": return `+${foodAmount(outcome.food ?? 0)} Food`;
     default: return null;
   }
 }

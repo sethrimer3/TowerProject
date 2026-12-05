@@ -4,6 +4,7 @@ import {arenaFloor,keymasterArenaFloor,ARENA_POTIONS,ARENA_SIZE,directions,key,s
 import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
 import {openArenaCrate} from "./arena-crates.ts";
+import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
 import {bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
 
@@ -161,13 +162,13 @@ export function keymasterStep(s:TrialState,x:number,y:number) {
   message=openArenaCrate(s)||message;
   s.steps++;
   const due=bossTurn(s,s.elemental);
-  if(s.player.hp===0){s.status="lost";s.playing=false;message="The Keymaster trial ends in defeat. Your Tower progress is safe.";}
+  if(s.player.hp===0 && !spared(s)){s.status="lost";s.playing=false;message="The Keymaster trial ends in defeat. Your Tower progress is safe.";}
   else {
     if(s.steps%KEYMASTER_MOVE_INTERVAL===0) {
       retreatKeymaster(s);
       const fight=pursueMimics(s);if(fight)message=fight;
     }
-    if(s.player.hp===0){s.status="lost";s.playing=false;message="The mimics overwhelm you. Your Tower progress is safe.";}
+    if(s.player.hp===0 && !spared(s)){s.status="lost";s.playing=false;message="The mimics overwhelm you. Your Tower progress is safe.";}
     else {
       if(due(mimicInterval(s.level)))spawnMimic(s);
       if(s.elemental.incorporeal && due(KEYMASTER_REFORM_INTERVAL)) {

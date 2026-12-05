@@ -3,7 +3,7 @@ import { TrialVoyage } from "./trial-voyage.ts";
 import { levelForXp } from "../progression/xp.ts";
 import { showFisherman } from "./fisherman-dialog.ts";
 import type {Game} from "../state.ts";
-import {activeBossParts,BEAM_INTERVAL,beamCount,beamHeadings,effectiveBossRegen,nextBeamAxis,MONOLITH_SHOT_INTERVAL,MONOLITH_SPECIAL_INTERVAL,slimeSpawnInterval,startTrial,trialDamageThisRun,trialDpt,trialStep,type TrialMode,type TrialState} from "../proving-grounds/trial.ts";
+import {activeBossParts,BEAM_INTERVAL,beamCount,beamHeadings,effectiveBossRegen,nextBeamAxis,MONOLITH_SHOT_INTERVAL,MONOLITH_SPECIAL_INTERVAL,slimeSpawnInterval,startTrial,trialDamageThisRun,trialDpt,trialHeld,trialStep,type TrialMode,type TrialState} from "../proving-grounds/trial.ts";
 import {spendTrialKey,trialKeys} from "../proving-grounds/access.ts";
 import {TRIAL_IDS,TRIALS,type TrialId} from "../proving-grounds/catalog.ts";
 import {clearedDifficulty,nextDifficulty,saveTrialDamage,settleTrialVictory} from "../proving-grounds/progression.ts";
@@ -15,7 +15,8 @@ import type {TrainingId} from "../progression/training.ts";
 import {researched} from "../progression/archives.ts";
 import {TrialSession,TRIAL_TRAINING} from "../proving-grounds/session.ts";
 import {TrialRenderer} from "../proving-grounds/render.ts";
-import {focusTrialCard,trialPlan} from "../proving-grounds/autoplay.ts";
+import {focusTrialCard,pressTrialCard,trialPlan} from "../proving-grounds/autoplay.ts";
+import {hasTap,refusalWords} from "../cards/class-taps.ts";
 import {CARDS} from "../cards/cards.ts";
 import {el} from "./dom.ts";
 import {setEndRunLabel} from "./run-menu.ts";
@@ -174,7 +175,7 @@ export class ProvingGroundsDialog {
     if(level===null || (!preview && (levelForXp(this.base.save.xp)<10 || !spendTrialKey(this.base.save,this.base.clock()))))return false;
     const progress=this.base.save.trialAccess.progress[id];
     const turnLimit=researched(this.base.save.archives,"trialTurns");
-    this.base.save.provingGrounds=startTrial(this.base.run.player,mode,this.base.hand,this.base.run.seed,level,id,{multiPart:!!progress?.multiPart,turnLimit,savedBoss:progress?.savedBoss});
+    this.base.save.provingGrounds=startTrial(this.base.run.player,mode,this.base.hand,this.base.run.seed,level,id,{multiPart:!!progress?.multiPart,turnLimit,savedBoss:progress?.savedBoss,manual:this.base.manualHand});
     if(preview)this.base.save.provingGrounds.preview=true;
     this.firedAt=0;this.award=0;this.message="Climb the staircase to enter the trial.";this.save();return true;
   }
@@ -185,6 +186,8 @@ export class ProvingGroundsDialog {
     const s=this.session.state;
     this.message=s.room==="staging"?"Tap the staircase to enter the trial.":s.umbral?"Close loops of steps to claim Ember, then strike the Warden.":s.keymaster?(s.elemental.incorporeal?"The Keymaster is incorporeal and invincible until his next reformation.":"Strike the Keymaster for golden keys. Open the four doors to release red spirits."):s.bossVariant?(s.bossVariant.variant==="magic-tower"?"Engage the Magic Tower one round per turn. Collect popped coins and train stats to outpace its regeneration.":"Inflict as much damage as possible on the Monolith before turns run out. Damage persists across runs."):s.elemental.incorporeal?"The elemental is invincible until its next lasers.":"Tap a tile to move. Tap the corporeal elemental to strike.";
     this.renderer=new TrialRenderer(this.canvas);this.cameraPathKey="";this.cameraPath=[];this.canvas.tabIndex=0;
+    // Crates opened just before a reload are paid now.
+    this.paid(this.session.payCrates());
     this.canvas.setAttribute("aria-label","Proving Grounds. Tap a floor tile to walk to it in manual or combined mode. Tap your tile or press Space to wait.");
     document.documentElement.classList.add("trial-running");document.documentElement.classList.toggle("trial-manual",s.mode==="manual");
     el("board").querySelector("#trial-boss-meter")?.remove();
@@ -211,7 +214,7 @@ export class ProvingGroundsDialog {
       this.apply(turn.outcome);
     }
     const target=this.navigation.target;
-    const pathKey=`${s.room}:${s.status}:${s.steps}:${s.player.x},${s.player.y}:${s.player.hp}:${s.player.attack}:${s.player.defense}:${s.mode}:${s.playing}:${target?.x},${target?.y}:${s.elemental.x},${s.elemental.y}:${s.elemental.incorporeal}:${s.bossVariant?.focusedCard}`;
+    const pathKey=`${s.room}:${s.status}:${s.steps}:${s.player.x},${s.player.y}:${s.player.hp}:${s.player.attack}:${s.player.defense}:${s.mode}:${s.playing}:${target?.x},${target?.y}:${s.elemental.x},${s.elemental.y}:${s.elemental.incorporeal}:${s.bossVariant?.focusedCard}:${s.pressed}`;
     if(pathKey!==this.cameraPathKey) {
       this.cameraPathKey=pathKey;
       this.cameraPath=target?this.navigation.path(s):s.mode!=="manual" && s.playing?trialPlan(s)?.path??[]:[];
@@ -243,6 +246,37 @@ export class ProvingGroundsDialog {
     this.message=s.bossVariant?.focusedCard===null?"Cleared card focus.":`Selected ${CARDS[cardId].name}. Switching target.`;
     this.save();this.changed();return true;
   }
+  /** A hand card pressed in a trial with cards, as a run's (main.ts): a
+   * class card taps (`TrialSession.tap`), a Manual hand card leads the hero
+   * to its target once (`pressTrialCard`), and a hand card switches the
+   * target (`focusCard`). Returns how its card answers: `tapped` (a white
+   * flash), `lasting` or `focused`, else why it was refused ("" for no words). */
+  pressCard(slot:number):"tapped"|"lasting"|"focused"|string {
+    const session=this.session,s=session?.state;
+    if(!session || !s || s.mode==="manual" || s.status!=="active")return "";
+    const id=trialHeld(s)[slot];
+    if(!id)return "";
+    if(hasTap(id)) {
+      const tapped=session.tap(slot);
+      if(tapped==="noArrows")return "No arrows fly in a trial.";
+      if(tapped!=="tapped" && tapped!=="lasting")return refusalWords(id,tapped);
+      this.message=session.game.message;this.paid(session.settle());
+      this.save();this.changed();return tapped;
+    }
+    if(slot<s.hand.length)return this.focusCard(slot)?"focused":"";
+    if(!pressTrialCard(s,slot))return "No open path exists.";
+    this.navigation.clear();session.game.activeCard=slot;
+    if(this.base.save.settings.speed===0)this.base.save.settings.speed=1;
+    this.nextAutoAt=performance.now()+150;this.message=`${CARDS[id].name} leads the way.`;
+    this.save();this.changed();return "focused";
+  }
+  /** What the session paid outside a turn rises on the board: a crate's
+   * line shows in the status. */
+  private paid(paid:{message?:string;gains:Parameters<TrialRenderer["raise"]>[0];cues:Parameters<TrialRenderer["raise"]>[1]}|null) {
+    if(!paid)return;
+    if(paid.message)this.message=paid.message;
+    this.renderer?.raise(paid.gains,paid.cues,performance.now());
+  }
   purchasesChanged(){if(this.session){this.message=this.session.game.message;this.save();this.changed();}}
   private step(dx:number,dy:number) {
     if(!this.session || this.session.state.mode==="cards")return;
@@ -252,6 +286,7 @@ export class ProvingGroundsDialog {
   private apply(outcome:ReturnType<typeof trialStep>) {
     if(!outcome.changed){if(outcome.message){this.message=outcome.message;this.changed();}return;}
     if(outcome.message)this.message=outcome.message;if(outcome.fired)this.firedAt=performance.now();
+    this.paid(this.session?.payCrates()??null);
     this.check();this.save();this.changed();
   }
   decorate() {
@@ -293,7 +328,7 @@ export class ProvingGroundsDialog {
       const id=card.dataset.card as keyof typeof CARDS,slot=Number(card.dataset.handSlot);
       card.setAttribute("aria-disabled",String(manual));card.dataset.tip=`${CARDS[id].name}${manual?" (disabled in manual trials)":" (tap to switch target)"}`;
       if(manual)card.classList.remove("active","focused");
-      else card.classList.toggle("focused",bv?.focusedCard===slot);
+      else card.classList.toggle("focused",bv?.focusedCard===slot || s.pressed===slot);
     });
     Object.assign(this.canvas.dataset,{trialMode:s.mode,trialLevel:String(s.level),trialRoom:s.room,trialSteps:String(s.steps),trialPhase:s.elemental.incorporeal?"incorporeal":"corporeal"});
   }

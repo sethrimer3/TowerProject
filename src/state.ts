@@ -3616,6 +3616,12 @@ export class Game {
       * (this.tileRolls(x, y, CHEST_TRIPLE_SALT, snap(tree.chestTriple + relicAmount(this.save, "chestTriple"))) ? 3 : 1);
     return { multiplier, cells: this.tileRolls(x, y, CHEST_CELLS_SALT, tree.chestCells) };
   }
+  /** The Food the crate at (x, y) holds: `CRATE_FOOD`, more by CRATE's
+   * Stockpile, times over by Double and Triple Crate (`crateRoll`), as a
+   * step onto it pays (step-effects.ts). */
+  crateFoodAt(x: number, y: number) {
+    return snap((this.stepRules.crateFood ?? CRATE_FOOD) * this.crateRoll(x, y).times);
+  }
   /** A crate's own rolls at (x, y), by its tile's fixed numbers: CRATE's
    * Double and Triple Crate (both: six times over), Ore Crate and
    * Equipment Crate. */

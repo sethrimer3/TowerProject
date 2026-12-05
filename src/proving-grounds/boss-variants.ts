@@ -3,6 +3,7 @@ import { tileRandom } from "../random.ts";
 import { ARENA_POTIONS, ARENA_SIZE, ELEMENTAL, arenaFloor, directions, key, same, type Spot } from "./arena.ts";
 import { difficultyMultiplier } from "./catalog.ts";
 import { openArenaCrate } from "./arena-crates.ts";
+import { spared } from "./trial-luck.ts";
 import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
 import { bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
@@ -616,7 +617,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
 
   v.lastRound = round;
 
-  if (s.player.hp === 0) {
+  if (s.player.hp === 0 && !spared(s)) {
     s.status = "lost";
     s.playing = false;
     message = v.variant === "monolith"

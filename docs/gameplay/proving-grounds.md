@@ -25,11 +25,13 @@ Your cards automatically move you to their targets using the same card planner a
 The ordinary HUD play/pause button and speed arrows control autoplay; you cannot steer with keys, taps, swipes or direction buttons.
 While the elemental is incorporeal, cards ignore it and autoplay waits if no other card has a target, keeping the laser countdown moving.
 Otherwise, if no card can act, autoplay pauses; return to the forest to equip a hand suited to the trial, including Stairs and an enemy card, then enter again.
-The encounter copies your stats and uses its own combat rules; normal-run rewards, card activations, badges and supplies do not apply.
+The encounter copies your stats and uses its own combat rules.
+Your cards' powers and Taps work as on a climb (see [Your Manual hand and Taps](#your-manual-hand-and-taps)); badges don't apply, and of your supplies only the Elixirs a Luck Potion spends do.
 Your [Arcana](arcana.md#in-a-trial) do apply, all but Aurum Bloom, and strike the boss, its parts and its minions or summoned enemies.
 
 **Without cards** gives you full movement control and has no card autoplay.
 Your equipped cards stay visible at the bottom with red X overlays, and cannot activate or affect movement.
+Your Manual hand stays behind too.
 Click or tap a floor tile to walk to it along a real route, one tile at a time; click the staircase to enter the chamber, or click the elemental to approach and strike it.
 There are no on-screen movement arrows.
 Click your current tile, press Space, or use **Wait** to spend a turn without moving; arrows and WASD remain keyboard shortcuts.
@@ -39,6 +41,15 @@ Each move, strike or wait advances one turn, and walking into a wall does not.
 A player command overrides the card's planned move; your route takes priority until you arrive or choose another destination, then cards resume.
 Pausing cards still lets you move manually in this mode.
 Every accepted move spends one turn, even when both cards and a player command are available.
+
+### Your Manual hand and Taps
+
+With **Only with cards** or **With both**, your Manual hand comes along, as on a climb.
+Its **Manual** tab shows beside the hand, and its cards act only when you tap them.
+A tapped Manual card leads you to its closest target, ahead of the hand, then waits again.
+Tapping a class card in either hand uses its **Tap**, with the same cost, effect and XP as on a climb.
+The attempt carries your climb's Elixir uses for the Healer's Luck Potion, and the arena's crates give Food for Food Taps.
+A trial has no venom or snares for the Ranger's Recover to clear, and no arrows for the Archer's Charged Quiver to load, so both refuse and keep your Food.
 
 ## Trial keys and levels
 
@@ -77,9 +88,10 @@ Purchased stats, ranks and remaining Silver survive reloads and are discarded on
 The elemental starts at the center of the chamber, dark except for standing torches around the inside edge, glowing enemies and your immediate footing.
 Potions, wooden crates and torches occupy separate floor tiles along the room's edges.
 Torch stands are floor props that you can move through.
-The crates are Food crates, as on a climb's floors: stepping on one opens it for 1 Food, and the crate is gone.
+The crates are Food crates, as on a climb's floors: stepping on one opens it for its Food, and the crate is gone.
 The Food shows after the keys and lasts only for the attempt.
-A CRATE card in your hand heads for the closest crate; its powers add nothing here, since trials pay no rewards.
+A CRATE card in your hand heads for the closest crate, and its powers work as on a climb: Stockpile's Food, Double and Triple Crate, and Treasure, Ore, Equipment and Gem Crate's finds.
+The Gold, ore, Equipment and Gems a crate gives are yours to keep, and opening one gives CRATE its XP.
 Slimes smash crates and torches when they land on them, and beams destroy every crate or torch they cross before striking the wall.
 Broken crates leave splintered boards and hold nothing, and broken torches go out, making that part of the room darker.
 Destruction lasts for the attempt and survives reloads; retrying starts with fresh props.

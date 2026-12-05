@@ -1,5 +1,6 @@
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
 import { openArenaCrate } from "./arena-crates.ts";
+import { spared, tickLuck } from "./trial-luck.ts";
 import { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, arenaFloorFor, floorAt, wallEdge, key, same, directions, type Spot } from "./arena.ts";
 export { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, floorAt, wallEdge, key, type Spot } from "./arena.ts";
 import { newKeymaster, keymasterStep, enterKeymaster, keymasterDoorAt, decodeKeymaster, migrateKeymasterLayout, type KeymasterState } from "./keymaster.ts";
@@ -39,6 +40,13 @@ export type TrialState = {
   level: number;
   mode: TrialMode;
   hand: CardId[];
+  /** The Manual hand the attempt went in with (none in a trial without
+   * cards): its cards act only when pressed, held after the hand's slots
+   * (`trialHeld`). */
+  manual?: CardId[];
+  /** The slot (in `trialHeld`) of the Manual card pressed, leading the hero
+   * to its target ahead of the hand until it arrives. */
+  pressed?: number;
   displayHand?: CardId[];
   purchases?: { silver: number; training: Partial<Record<TrainingId,number>> };
   playing: boolean;
@@ -59,6 +67,12 @@ export type TrialState = {
    * the Food they gave, the attempt's own; absent before the first. */
   opened?: string[];
   food?: number;
+  /** Crates opened that the session hasn't paid yet (`TrialSession.payCrates`). */
+  toPay?: string[];
+  /** HEALER's Luck Potion working (trial-luck.ts): its turns left and in all. */
+  luck?: { left: number; of: number };
+  /** The Elixirs the attempt's Taps spent, of the uses a run carries. */
+  elixirs?: number;
   /** The arcana the attempt holds (trial-spells.ts); none without any. */
   arcana?: TrialArcana;
   /** An attempt only Access to Everything let the player begin (below hero
@@ -66,6 +80,9 @@ export type TrialState = {
    * damage records nothing (progression.ts). Absent for every other. */
   preview?: true;
 };
+/** Every card the attempt holds: the hand's, then the Manual hand's. A
+ * card's slot in it is the one a press names. */
+export const trialHeld = (s: Pick<TrialState, "hand" | "manual">): CardId[] => (s.manual?.length ? [...s.hand, ...s.manual] : s.hand);
 export const trialDamageThisRun = (s: TrialState): number =>
   s.bossVariant ? s.bossVariant.damageThisRun : Math.max(0, s.bossMaxHp - s.bossHp);
 export const trialDpt = (s: TrialState): number =>
@@ -85,14 +102,14 @@ export function startTrial(
   seed = 7391,
   level = 1,
   trialId: TrialId = FIRST_TRIAL,
-  options: { multiPart?: boolean; turnLimit?: number; savedBoss?: SavedBossProgress } = {},
+  options: { multiPart?: boolean; turnLimit?: number; savedBoss?: SavedBossProgress; manual?: readonly CardId[] } = {},
 ): TrialState {
   if(!wholeIn(level,1,MAX_TRIAL_LEVEL))throw new RangeError("Invalid trial level");
   const isVariant = trialId === "magic-tower" || trialId === "monolith";
   const variantInit = isVariant ? newBossVariant(trialId, player, level, options) : null;
   const bossMaxHp = variantInit ? variantInit.bossMaxHp : trialId === "umbral-warden" ? umbralHp(player.attack, level) : Math.ceil(Math.max(240, player.attack * 24)*bossHpFactor(level));
   const bossHp = variantInit ? variantInit.bossHp : bossMaxHp;
-  return { version: 2, trialId, ...(trialId==="keymaster"?{keymaster:newKeymaster()}:{}), ...(variantInit?{bossVariant:variantInit.state}:{}), ...(trialId==="umbral-warden"?{umbral:newUmbral(player.attack,level)}:{}), level, mode, displayHand:[...hand], hand: mode !== "manual" ? [...hand] : [], playing: mode !== "manual", seed: seed >>> 0,
+  return { version: 2, trialId, ...(trialId==="keymaster"?{keymaster:newKeymaster()}:{}), ...(variantInit?{bossVariant:variantInit.state}:{}), ...(trialId==="umbral-warden"?{umbral:newUmbral(player.attack,level)}:{}), level, mode, displayHand:[...hand], hand: mode !== "manual" ? [...hand] : [], ...(mode !== "manual" && options.manual?.length ? { manual: [...options.manual] } : {}), playing: mode !== "manual", seed: seed >>> 0,
     room: "staging", status: "active", player: { x: 4, y: 2, hp: player.maxHp, maxHp: player.maxHp, attack: player.attack, defense: player.defense },
     elemental: {...ELEMENTAL,incorporeal:false,teleport:null}, beam:null,
     bossHp, bossMaxHp, steps: 0, slimes: [], consumed: [], scorches: {}, destroyed: {} };
@@ -145,8 +162,14 @@ function hopSlimes(s: TrialState, hopExisting: boolean, spawn: boolean) {
   return hits;
 }
 
-/** Only the matching input source may spend a turn. Walls cost no turns. */
+/** Only the matching input source may spend a turn. Walls cost no turns.
+ * Each turn taken counts a Luck Potion down. */
 export function trialStep(s: TrialState, dx: number, dy: number, source: TrialInput = "manual"): { changed: boolean; message: string; fired: boolean } {
+  const outcome = turn(s, dx, dy, source);
+  if (outcome.changed) tickLuck(s);
+  return outcome;
+}
+function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { changed: boolean; message: string; fired: boolean } {
   const unchanged = { changed: false, message: "", fired: false };
   if ((source!=="cards" && source!=="manual") || (s.mode!=="hybrid" && s.mode !== source) || (source === "cards" && !s.playing) || s.status !== "active"
     || !Number.isInteger(dx) || !Number.isInteger(dy) || Math.abs(dx) + Math.abs(dy) > 1) return unchanged;
@@ -216,7 +239,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
       message = `The light beam hits you for ${damage} damage!`;
     } else message ||= `${s.beam.count} beam(s) sear the stone. The next volley turns 45° clockwise.`;
   }
-  if (s.player.hp === 0) { s.status = "lost"; s.playing = false; message = "The trial ends in defeat. Your Tower progress is safe."; }
+  if (s.player.hp === 0 && !spared(s)) { s.status = "lost"; s.playing = false; message = "The trial ends in defeat. Your Tower progress is safe."; }
   return { changed: true, message, fired };
 }
 
@@ -317,6 +340,15 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   const opened=[...new Set<string>((raw.opened??[]).filter((k:unknown)=>typeof k==="string" && ARENA_CRATES.some(p=>key(p)===k) && !Object.hasOwn(destroyed,k)))];
   if(opened.length && (raw.room==="staging" || trialId==="umbral-warden"))return;
   if(raw.food!==undefined && !finite(raw.food,1e100))return;
+  // Crates opened but not yet paid: some of those opened.
+  if(raw.toPay!==undefined && !Array.isArray(raw.toPay))return;
+  const toPay=[...new Set<string>((raw.toPay??[]).filter((k:unknown)=>typeof k==="string" && opened.includes(k)))];
+  // The Manual hand: cards, none in a trial without cards; a press names one of its slots.
+  if(raw.manual!==undefined && (!Array.isArray(raw.manual) || raw.manual.length>64 || raw.manual.some((id:unknown)=>typeof id!=="string" || !Object.hasOwn(CARDS,id)) || (raw.mode==="manual" && raw.manual.length)))return;
+  const manual:CardId[]=raw.manual?[...raw.manual]:[];
+  if(raw.pressed!==undefined && !wholeIn(raw.pressed,raw.hand.length,raw.hand.length+manual.length-1))return;
+  if(raw.luck!==undefined && (!isRecord(raw.luck) || !wholeIn(raw.luck.of,1,1e6) || !wholeIn(raw.luck.left,1,raw.luck.of)))return;
+  if(raw.elixirs!==undefined && !wholeIn(raw.elixirs,0,1e6))return;
   const slimes: LightSlime[] = [], occupied = new Set<string>(), ids = new Set<number>();
   if (!Array.isArray(raw.slimes) || raw.slimes.length > MAX_SLIMES || (raw.room === "staging" && raw.slimes.length)) return;
   for (const slime of raw.slimes) {
@@ -335,7 +367,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   const arcana=decodeTrialArcana(raw.arcana);
   const decoded:TrialState = { version:2,trialId:trialId as TrialId,...(raw.preview===true?{preview:true as const}:{}),...(arcana?{arcana}:{}),...(keymaster?{keymaster}:{}),...(bossVariant?{bossVariant}:{}),...(umbral?{umbral}:{}),level,...(displayHand?{displayHand}:{}),...(purchases?{purchases}:{}),elemental,beam,mode:raw.mode,hand:[...raw.hand],playing:raw.playing,seed:raw.seed,
     room: raw.room, status: raw.status, player: { x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,attack:p.attack,defense:p.defense },
-    bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}) };
+    bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}),
+    ...(toPay.length?{toPay}:{}),...(manual.length?{manual}:{}),...(raw.pressed!==undefined && raw.status==="active"?{pressed:raw.pressed}:{}),...(raw.luck?{luck:{left:raw.luck.left,of:raw.luck.of}}:{}),...(raw.elixirs?{elixirs:raw.elixirs}:{}) };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);
   return decoded;
 }

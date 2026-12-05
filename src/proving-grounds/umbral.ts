@@ -2,6 +2,7 @@ import {finite,isRecord,wholeIn} from "../save/decode.ts";
 import {arenaFloor,wallEdge,ARENA_POTIONS,ARENA_SIZE,directions,key,same,type Spot} from "./arena.ts";
 import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss} from "./boss-movement.ts";
+import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
 import {bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
 
@@ -206,7 +207,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
       message||=`The Warden's eyes lock onto your ${axis==="row"?"row":"column"}. Laser in ${LASER_WARNING} turns.`;
     }
   }
-  if(s.player.hp===0){s.status="lost";s.playing=false;u.aim=null;message="The dark swallows you. Your Tower progress is safe.";}
+  if(s.player.hp===0 && !spared(s)){s.status="lost";s.playing=false;u.aim=null;message="The dark swallows you. Your Tower progress is safe.";}
   return {changed:true,message,fired};
 }
 
