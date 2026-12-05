@@ -28,7 +28,7 @@ Bounce Shot, Orbs and the ranged enemies' trade-off wait for what they act on.
 - Enemies: `RoomWorld.foes` (from `run.shrine.applied.foes`) passes every tile, changes included (a Greater Boss is summoned into `run.changes`), through `foeTile`: HP and ATK scaled, boss HP on top, a boss striking first (`fast`), and a Fast enemy striking second (`fast` dropped) with ATK ×2.5.
   `RoomWorld.typicalEnemy`, the HUD's normal enemy, goes through it too (`withBoons`), so the HUD shows the floor's normal enemy as the boons leave it.
   `Game.boonsChanged` sets it on the board and drops the hand's plan.
-- Economy: `RunPurse` (Gold banked, Silver found, kill Silver, Silver / Floor, Interest's rate); the Gold multipliers' Shrine Boons line (`GoldContext.shrine`, from `Game.goldContext` and `RunPurse`); Free Up Chance (`rollFreeTraining`'s `boonChance`); Max Play Speed (`Game.maxSpeed`, scaled by SBB, so it may be fractional).
+- Economy: `RunPurse` (Gold banked, Silver found, kill Silver, Silver / Floor, Interest's rate); the Gold multipliers' Shrine Boons line (`GoldContext.shrine`, from `Game.goldContext` and `RunPurse`); Free Up Chance (`rollFreeTraining`'s `boonChance`); Max Play Speed (`Game.maxSpeed`, scaled by SBB, so it may be fractional; a pick that raises it carries a hand set at the old top speed to the new one, `ShrineDesk.pick` calling `Game.maxSpeedRose`).
 
 **The run's picks.**
 A pick (and the offer's draws) is kept in the run (`ShrineDesk.share`), and `sync` rescales its hero, as Training bought mid-run is.

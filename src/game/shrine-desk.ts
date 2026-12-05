@@ -8,11 +8,14 @@ import type { ArcanumId } from "../arcana/arcana.ts";
 import type { DeskHost } from "./desk.ts";
 
 /** What the Shrine desk needs from the game beyond any desk's: the mode,
- * and word that the run's boons changed its enemies or hero, so the board
- * reads them afresh and the hand plans again. */
+ * word that the run's boons changed its enemies or hero, so the board
+ * reads them afresh and the hand plans again, and the fastest speed the
+ * run's arrows reach, with word when a pick raised it. */
 export interface ShrineHost extends DeskHost {
   readonly mode: Mode;
+  readonly maxSpeed: number;
   boonsChanged(): void;
+  maxSpeedRose(was: number): void;
 }
 
 /** The Shrines' commands (shrines.ts): a Tower run's boons earned, offered
@@ -105,8 +108,10 @@ export class ShrineDesk {
     const offer = this.offer();
     if (!offer.includes(id)) return false;
     const now = this.run.shrine!, arcana = boon(id).kind === "spell" ? [...this.arcana, now.lending!] : now.arcana;
+    const speed = this.host.maxSpeed;
     this.share(this.kept({ ...now, picked: [...now.picked, id], offer: undefined, lending: undefined, ...(arcana ? { arcana } : {}) }));
     this.sync();
+    if (this.host.maxSpeed > speed) this.host.maxSpeedRose(speed);
     this.autoPick();
     return true;
   }

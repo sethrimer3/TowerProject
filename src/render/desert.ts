@@ -1,4 +1,4 @@
-import { DESERT_PIECES, desertWeather, type DesertPiece } from "../desert.ts";
+import { DESERT_PIECES, type DesertPiece } from "../desert.ts";
 import { BLACKSMITH, ENTRANCE_Y, MAUSOLEUM, onPath, OUTSIDE_SIZE, OutsideWorld, roadsOf, TOURNAMENT_HALL, type Weather } from "../outside.ts";
 import { tileRandom } from "../random.ts";
 import { drawKit, kitImage, spriteRevision } from "../sprites/kit.ts";
@@ -34,7 +34,8 @@ export const DESERT_SUN: Record<"sunny" | "evening" | "cloudy", { shadow: [numbe
   evening: { shadow: [1.45, .18], dunes: 6, light: [-.99, -.12], slope: .13, lit: .12, depth: 1 },
   cloudy: { shadow: null, dunes: 0, light: [-.86, -.52], slope: .2, lit: .22, depth: 0 },
 };
-const sunOf = (weather: Weather) => DESERT_SUN[weather === "evening" ? "evening" : weather === "cloudy" ? "cloudy" : "sunny"];
+/** A night casts no long shadows, as cloud doesn't. */
+const sunOf = (weather: Weather) => DESERT_SUN[weather === "evening" ? "evening" : weather === "sunny" ? "sunny" : "cloudy"];
 
 type Pixels = { width: number; height: number; data: Uint8ClampedArray };
 /** Something drawn standing in the desert, in board pixels. */
@@ -159,21 +160,21 @@ export class DesertScene {
   }
 
   /** Keeps the plan and the baked ground in step with the world. */
-  private follow(world: OutsideWorld) {
-    const key = [world.seed, world.entranceX, world.blacksmith, world.hall, world.prevRoad, world.nextRoad, world.mausoleum, spriteRevision()].join(":");
+  private follow(world: OutsideWorld, weather: Weather) {
+    const key = [weather, world.seed, world.entranceX, world.blacksmith, world.hall, world.prevRoad, world.nextRoad, world.mausoleum, spriteRevision()].join(":");
     if (key === this.key && this.complete) return;
     const fresh = key !== this.key;
     this.key = key;
     if (fresh) { this.plan = planDesert(world); this.prints.clear(world.seed); }
-    this.complete = this.bake(world);
+    this.complete = this.bake(world, weather);
   }
 
   /** Paints the whole ground at one native pixel an art pixel. */
-  private bake(world: OutsideWorld) {
+  private bake(world: OutsideWorld, weather: Weather) {
     if (typeof document === "undefined") return false;
     const sand = this.read("desert-sand"), road = this.read("desert-road");
     if (!sand || !road) return false;
-    const sun = sunOf(desertWeather(world.seed)), seed = world.seed, roads = roadsOf(world);
+    const sun = sunOf(weather), seed = world.seed, roads = roadsOf(world);
     // Every shadow cast by what stands, as ramp steps down.
     const shade = new Uint8Array(W * H);
     let casters = true;
@@ -218,8 +219,8 @@ export class DesertScene {
   }
 
   /** One ground tile for the renderer's ground cache. */
-  drawGround(c: CanvasRenderingContext2D, world: OutsideWorld, x: number, y: number) {
-    this.follow(world);
+  drawGround(c: CanvasRenderingContext2D, world: OutsideWorld, weather: Weather, x: number, y: number) {
+    this.follow(world, weather);
     const sx = (x - LEFT) * 24, sy = (TOP - 1 - y) * 24;
     if (!this.ground || sx < 0 || sy < 0 || sx + 24 > W || sy + 24 > H) return drawKit(c, "desert-sand", -((x % 4 + 4) % 4) * 24, -((-y % 4 + 4) % 4) * 24, 96, 96);
     c.save();
@@ -231,8 +232,8 @@ export class DesertScene {
 
   /** The flat scatter and footprints, then whatever stands behind the hero
    * (`back`) or in front of it (`front`), in board pixels. */
-  draw(f: FrameContext, world: OutsideWorld, layer: "back" | "front") {
-    this.follow(world);
+  draw(f: FrameContext, world: OutsideWorld, weather: Weather, layer: "back" | "front") {
+    this.follow(world, weather);
     const c = f.c;
     c.save();
     c.translate(-f.left * f.s, (f.n - OUTSIDE_SIZE + f.bottom) * f.s);

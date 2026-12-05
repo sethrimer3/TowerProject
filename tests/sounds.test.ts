@@ -177,6 +177,11 @@ test("outside the wind blows with Weather sounds on, and the chimes ring on a wi
   // A calm evening plays its own ambience in place of the wind.
   assert.deepEqual(surroundingLevels(forest({ weather: "evening" })), { evening: 1 });
   assert.deepEqual(surroundingLevels(forest({ weather: "evening", weatherSound: false })), {});
+  // A night has the evening's crickets: a calm one in place of the wind,
+  // a windy one under the wind and chimes, and none sing in the rain.
+  assert.deepEqual(surroundingLevels(forest({ weather: "night" })), { evening: 1 });
+  assert.deepEqual(surroundingLevels(forest({ weather: "windyNight" })), { evening: 1, windForest: 1, windChimes: 1 });
+  assert.deepEqual(surroundingLevels(forest({ weather: "rainyNight" })), { windForest: 1 });
 });
 
 test("the Blacksmith is louder the nearer the hero stands, and silent far off", () => {

@@ -265,6 +265,9 @@ function pageSounds() {
   const now = performance.now();
   for (const cue of new Set(game.cues.splice(0).filter((c) => ANYWHERE_CUES.has(c.cue) && now - c.at <= CUE_STALE_MS).map((c) => c.cue))) play(cue);
 }
+/** Whether the last update found the hero outside, so the one after a run
+ * begins can close the menu. */
+let wasOutside = !!game.run.outside;
 function update() {
   wakeFrames();
   provingGrounds.check();
@@ -281,6 +284,9 @@ function update() {
     height: game.run.height, seed: game.run.seed, x: game.run.player.x, y: game.run.player.y });
   // Walking in through the entrance, the board's notes and buttons step aside for the view closing in.
   el("board").classList.toggle("walking-in", !!game.walkIn);
+  // The menu folds away as the hero walks in (or the run begins at once), so the run starts with it closed.
+  if (game.walkIn || (wasOutside && !game.run.outside)) closeRunMenu(game.save.settings.reduceMotion);
+  wasOutside = !!game.run.outside;
   // Inside a run the tabs give way to an empty row, kept for the hand.
   document.querySelector("nav")!.classList.toggle("in-run", !shown.run.outside);
   // The Deck tutorials keep the player on its page until they reorder the

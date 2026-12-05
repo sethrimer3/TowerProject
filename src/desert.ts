@@ -1,5 +1,5 @@
 import type { Mode } from "./entities.ts";
-import { ENTRANCE_Y, OutsideWorld, weatherForRoll, type Weather } from "./outside.ts";
+import { ENTRANCE_Y, nightForRoll, OutsideWorld, outsideWeather, type Weather } from "./outside.ts";
 import { tileRandom } from "./random.ts";
 import { biomeTier } from "./biomes.ts";
 
@@ -55,14 +55,16 @@ const pieceAt = (x: number, y: number) =>
   DESERT_PIECES.some(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h && !(p.id === "desert-gate" && x === p.x + 1));
 
 /** The desert's weather, from the same roll as a forest's: no rain ever
- * falls there. Sunny 55%, a long evening 30%, and cloud 15%. */
-export const desertWeather = (seed: number): Weather => {
+ * falls there. Sunny 55%, a long evening 30%, and cloud 15%; at night, a
+ * calm night or a windy one. */
+export const desertWeather = (seed: number, night = false): Weather => {
   const roll = tileRandom(81, 37, seed);
+  if (night) return nightForRoll(roll, false);
   return roll < 0.55 ? "sunny" : roll < 0.85 ? "evening" : "cloudy";
 };
-/** A clearing's weather, or the desert's. */
-export const weatherOutside = (seed: number, desert: boolean): Weather =>
-  desert ? desertWeather(seed) : weatherForRoll(tileRandom(81, 37, seed));
+/** A clearing's weather, or the desert's, a night's at night (`nightHour`). */
+export const weatherOutside = (seed: number, desert: boolean, night = false): Weather =>
+  desert ? desertWeather(seed, night) : outsideWeather(seed, night);
 
 /** Tower II's outside: the Sunken Sands, open sand round the sandstone
  * tower, with ruins, dunes and a few hardy plants where a forest has its

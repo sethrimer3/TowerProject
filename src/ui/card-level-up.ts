@@ -17,8 +17,9 @@ type Playing = { card: CardId; inHand: boolean; layer: HTMLElement; at: number }
  * over a card in view in the hand, a golden glow with the training point
  * icon at its centre, which rises and fades; for a card out of view, a
  * ghost of it at 75% transparency, a golden glow behind it, floating over
- * the board's top left with the same icon. Run each board frame, so they
- * wait while a page covers the board. */
+ * the board's top left with the same icon. A caption names the card and
+ * its new level, above the card in the hand or under the ghost. Run each
+ * board frame, so they wait while a page covers the board. */
 export class CardLevelUps {
   private playing: Playing | null = null;
 
@@ -42,9 +43,10 @@ export class CardLevelUps {
     const layer = document.createElement("div");
     // Reduce motion (`html.reduce-motion`) keeps the icon from rising.
     layer.className = `card-level-up ${inHand ? "in-hand" : "ghost"}`;
-    layer.setAttribute("aria-hidden", "true");
+    layer.setAttribute("role", "status");
     const ghost = inHand ? "" : `<div class="card-level-up-ghost">${cardArt(next.card, CARDS[next.card].name)}</div>`;
-    layer.innerHTML = `<div class="card-level-up-glow"></div>${ghost}<div class="card-level-up-icon">${pointsIcon()}</div>`;
+    const caption = `<div class="card-level-up-text"><b>${CARDS[next.card].name}</b><small>LEVEL ${next.level}</small></div>`;
+    layer.innerHTML = `<div class="card-level-up-glow"></div>${ghost}<div class="card-level-up-icon">${pointsIcon()}</div>${caption}`;
     el("board").append(layer);
     this.playing = { card: next.card, inHand, layer, at: now };
     play("cardLevelUp");

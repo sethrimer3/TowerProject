@@ -4,7 +4,7 @@ import { boardFont } from "../sprites/font.ts";
 import { FISHERMAN, LakeWorld } from "../lakeside.ts";
 import { drawLakeGround, drawLakeObjects } from "./lakeside.ts";
 import { DesertScene } from "./desert.ts";
-import { DesertWorld, weatherOutside } from "../desert.ts";
+import { DesertWorld } from "../desert.ts";
 import { forestArrivalPose } from "../forest-arrival.ts";
 import { drawBoardMark } from "../sprites/board-marks.ts";
 import { CHUNK, DOOR_OPEN_MS, TOWER_HEIGHT, VIEWPORT_TILES } from "../config.ts";
@@ -14,7 +14,7 @@ import type { Tile, Torch } from "../entities.ts";
 import { TIER_BONUS_TENTHS, tierNumeral } from "../tiers.ts";
 import { LEAGUE_INFO } from "../tournament/leagues.ts";
 import { factorText } from "../economy/gold-multipliers.ts";
-import { BLACKSMITH, drawBlacksmith, drawEntrance, drawMausoleum, drawTournamentHall, ENTRANCE_ZOOM_MS, OutsideWorld, OUTSIDE_SIZE, outsideWeather, roadsOf } from "../outside.ts";
+import { BLACKSMITH, drawBlacksmith, drawEntrance, drawMausoleum, drawNightLights, drawTournamentHall, ENTRANCE_ZOOM_MS, isNight, OutsideWorld, OUTSIDE_SIZE, roadsOf } from "../outside.ts";
 import { DecorLayer, type DecorFrame, type MirroredSprites } from "./decor/decor-render.ts";
 import { torchShadowCaster } from "./entity-lighting.ts";
 import { OutsideGrass } from "./decor/outside-grass.ts";
@@ -388,11 +388,11 @@ export class Renderer {
       const world = this.game.world;
       this.desert.prints.walk(world, f.playerX, f.playerY, f.now);
       this.drawEachContents(f, f.c);
-      this.desert.draw(f, world, "back");
+      this.desert.draw(f, world, this.game.weather, "back");
       this.drawForestEntrance(f);
       this.drawRoute(f);
       this.drawHeroOutside(f, true);
-      this.desert.draw(f, world, "front");
+      this.desert.draw(f, world, this.game.weather, "front");
       this.drawWeather(f);
       return;
     }
@@ -724,7 +724,7 @@ export class Renderer {
     // Walls run on through closed arched doors, so each door opened repaints the stone round it.
     for (const d of g.doorsOpening) if (d.at > this.lastDoorOpened) { this.lastDoorOpened = d.at; this.doorsOpened++; }
     const groundKey = [
-      this.worldIds.get(g.world), g.run.seed, g.mode, g.run.height, g.run.outside ? 1 : 0, g.world.floor, anyWorld.milestone ?? 0, g.environments.goldenFloor ?? 0,
+      this.worldIds.get(g.world), g.run.seed, g.mode, g.run.height, g.run.outside ? 1 : 0, g.world.floor, anyWorld.milestone ?? 0, g.environments.goldenFloor ?? 0, g.world instanceof DesertWorld ? g.weather : "",
       // Without sprite art, floor under items is drawn differently, so edits matter.
       f.look.styledSprites ? `kit:${spriteRevision()}` : "", archedDoorsInWalls(f.look) ? `doors:${this.doorsOpened}` : "",
       ...(f.look.styledSprites && towerTileset(f.look.mode, f.look.tier) ? [`tower:${f.look.tier}`] : []),
@@ -732,7 +732,7 @@ export class Renderer {
     this.groundKey = groundKey;
     this.groundCache.draw(f.c, f, f.dpr, groundKey, f.now, CACHE_COLUMNS,
       (ctx, x, y) => g.world instanceof LakeWorld ? drawLakeGround(ctx, x, y)
-        : g.world instanceof DesertWorld ? this.desert.drawGround(ctx, g.world, x, y)
+        : g.world instanceof DesertWorld ? this.desert.drawGround(ctx, g.world, g.weather, x, y)
         : this.tile(ctx, f, g.world.tile(x, y), x, y, 0));
   }
   /** Decor over the stone (so pools and crates hide the bricks beneath
@@ -830,7 +830,7 @@ export class Renderer {
   private drawForestGrass(f: FrameContext, layer: "back" | "front") {
     // A biome's own small plants stand in for the forest's grass.
     if (this.game.atLake || this.game.inDesert || f.look.biome) return;
-    this.grass.draw(f.c, f, this.game.world, this.game.run.seed, MODES[this.game.mode].entranceX, outsideWeather(this.game.run.seed), f.now, f.dt,
+    this.grass.draw(f.c, f, this.game.world, this.game.run.seed, MODES[this.game.mode].entranceX, this.game.weather, f.now, f.dt,
       this.playerX, this.playerY, f.look.reduceMotion, layer);
   }
   /** The hero between the forest grass behind it and the blades at its feet. */
@@ -888,20 +888,29 @@ export class Renderer {
     const place = g.inDivineRoom ? "divine" : !(w instanceof OutsideWorld) ? "inside" : w instanceof LakeWorld ? "lake" : "forest";
     const forge = place === "forest" && (w as OutsideWorld).blacksmith ? { x: (w as OutsideWorld).entranceX + BLACKSMITH.dx + 1, y: BLACKSMITH.y + 1 } : undefined;
     return {
-      place, weather: weatherOutside(g.run.seed, g.inDesert), weatherSound: g.save.settings.weatherSound, hero: { x: p.x, y: p.y },
+      place, weather: g.weather, weatherSound: g.save.settings.weatherSound, hero: { x: p.x, y: p.y },
       ...(forge ? { blacksmith: forge } : {}),
       ...(place === "lake" ? { fisherman: FISHERMAN } : {}),
       ...(place === "divine" ? { relic: DIVINE_CHEST } : {}),
     };
   }
   private drawWeather(f: FrameContext) {
-    const g = this.game;
-    this.weather.draw(f.c, f.width, g.run.seed, { weather: weatherOutside(g.run.seed, g.inDesert), dt: f.dt, reduceMotion: g.save.settings.reduceMotion,
+    const g = this.game, weather = g.weather;
+    this.weather.draw(f.c, f.width, g.run.seed, { weather, dt: f.dt, reduceMotion: g.save.settings.reduceMotion,
       active: !g.paused && !g.fallen && !document.hidden, sound: g.save.settings.weatherSound }, seconds => {
         if (!(g.world instanceof OutsideWorld) || g.atLake || g.inDesert) return;
         const visible = g.walkIn?.stage !== "gone" && (!g.forestArrival || forestArrivalPose(g.forestArrival, f.now, g.forestArrivalWalkMs).visible);
-        this.cloudShadows.draw(f, g.world, this.decorOn, !!f.look.styledSprites && forestSpritesReady(), seconds, visible);
+        this.cloudShadows.draw(f, g.world, weather, this.decorOn, !!f.look.styledSprites && forestSpritesReady(), seconds, visible);
       });
+    if (isNight(weather) && g.world instanceof OutsideWorld && !(g.world instanceof LakeWorld)) {
+      // The clearing's fires shine as by day over the night's dark.
+      const c = f.c;
+      c.save();
+      c.translate(-f.left * f.s, (f.n - OUTSIDE_SIZE + f.bottom) * f.s);
+      c.scale(f.s / 24, f.s / 24);
+      drawNightLights(c, g.world, f.now, g.save.settings.spriteAnimations && !f.look.reduceMotion, f.look.reduceMotion);
+      c.restore();
+    }
   }
   /** A white glow fading behind the hero just after it reaches a new floor,
    * drawn in its tile space. */

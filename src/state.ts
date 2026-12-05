@@ -1,5 +1,5 @@
 import { giftAmount, giftFactor } from "./economy/gift-effects.ts";
-import { DesertWorld, DESERT_TIER } from "./desert.ts";
+import { DesertWorld, DESERT_TIER, weatherOutside } from "./desert.ts";
 import { outsideArt, towerBiome } from "./biomes.ts";
 import { LakeWorld, FISHERMAN_DIALOGUE, onDock } from "./lakeside.ts";
 import { CHAMPION_XP, championValue, extraStellarFloor, isChampion } from "./shop/champion.ts";
@@ -63,7 +63,7 @@ import { chestKindAt, litTorches, type Board } from "./board.ts";
 import { COMBO_LIMIT, COMBO_PERCENT, COMBO_TURNS, critAgainst, critMultiplier, guaranteedCrits, healUpTo, instakill, landsSuperCrit, shockedAttack, squaredUp, taggedDamage, strikesFirst, type CritRule, type Wings } from "./combat.ts";
 import { smites, type Smitten } from "./angel.ts";
 import { HEART_DOOR_HP, hpCeiling, isLethal, resolveStep, type StepBlocked, type StepEffect, type StepRules, shardStat } from "./step-effects.ts";
-import { ENTRANCE_Y, ENTRANCE_ZOOM_MS, OUTSIDE_START_Y, OutsideWorld } from "./outside.ts";
+import { ENTRANCE_Y, ENTRANCE_ZOOM_MS, nightHour, OUTSIDE_START_Y, OutsideWorld } from "./outside.ts";
 import { FOREST_ARRIVAL_PAUSE_MS, FOREST_ARRIVAL_WALK_MS, type ForestArrival } from "./forest-arrival.ts";
 import { AREA_BURST_MS, AreaLedger, chestReward, clearedInspiration, type AreaReward } from "./tower/area-ledger.ts";
 import { TowerClimb } from "./tower/climb.ts";
@@ -250,6 +250,9 @@ export class Game {
   /** Whether the hero is out in the Sunken Sands, Tower II's desert. */
   get inDesert() { return this.mode === "tower" && !!this.run.outside && !this.atLake && outsideArt(towerBiome(this.slice.tier)) === "desert"; }
   get atLake() { return this.mode === "tower" && !!this.run.outside && this.run.forestArea === "lake"; }
+  /** The outside's weather now: its seed's, and from 10 pm to 6 am local
+   * time (`nightHour`, by the game's clock) a night's. */
+  get weather() { return weatherOutside(this.run.seed, this.inDesert, nightHour(this.clock())); }
   /** The Delve's cave entrance, entered from its forest: a tournament run
    * asked for (`enter`, which waits on the server, so `main.ts` begins it),
    * or a Ticket wanted first (`ticket`). Taken by whoever acts on it. */
@@ -1842,6 +1845,11 @@ export class Game {
    * level, with the boons' Max Play Speed, never past `MAX_MOVE_RATE`. */
   get maxSpeed() {
     return Math.min(MAX_MOVE_RATE, researched(this.save.archives, "moveSpeed") + this.save.upgrades.speedUp + (this.boons?.playSpeed ?? 0));
+  }
+  /** A boon raised `maxSpeed` from `was`: a hand set at the top speed
+   * (`settings.speed` at or past `was`) takes the new one at once. */
+  maxSpeedRose(was: number) {
+    if (this.save.settings.speed >= was) this.save.settings.speed = this.maxSpeed;
   }
   /** What the Tower run's boons change now, or null (none picked, or the
    * Delve). */

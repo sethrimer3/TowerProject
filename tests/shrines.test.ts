@@ -238,6 +238,21 @@ test("Max Play Speed raises the most the arrows reach, by the Standard Boon Bonu
   assert.equal(g.maxSpeed, before + 1.25);
 });
 
+test("Max Play Speed carries a hand set at the top speed up to the new one, and leaves a slower hand be", () => {
+  const top = climbing(200);
+  top.save.settings.speed = top.maxSpeed;
+  const before = top.stepsPerSecond;
+  (top.run as TowerRun).shrine = { picked: [], rolls: 0, offer: ["playSpeed", "gold"] };
+  assert.ok(top.shrine.pick("playSpeed"));
+  assert.equal(top.stepsPerSecond, before + 1);
+  assert.equal(top.stepsPerSecond, top.maxSpeed);
+  const slow = climbing(200);
+  slow.save.settings.speed = slow.maxSpeed - 1;
+  (slow.run as TowerRun).shrine = { picked: [], rolls: 0, offer: ["playSpeed", "gold"] };
+  assert.ok(slow.shrine.pick("playSpeed"));
+  assert.equal(slow.stepsPerSecond, slow.maxSpeed - 2);
+});
+
 test("Auto Pick takes boons as they are earned", () => {
   const g = climbing(600, { autoPickBoons: 1 });
   g.shrine.setAutoPick(true);

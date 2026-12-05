@@ -26,6 +26,10 @@ Soft shafts of sunlight shine through the moving cloud gaps, with fainter rays d
 They descend steeply with softly fading edges and low opacity so the pixel art remains clear.
 Weather preserves the artwork's colors: passing shadows darken locally and sunlight follows the shafts, without a full-screen gray or yellow filter.
 The one exception is a calm evening, when a warm sunset glow of gold and rose lies over the clearing and the lake.
+From 10 pm to 6 am on your own clock it is always night outside, as a hint of the hour.
+The whole scene dims under a silvery moonlight, still clear enough to find your way.
+The Blacksmith's forge and the Mausoleum's sconces burn as bright as by day against the dark.
+A night is calm, windy or rainy, as days are.
 Reduce motion keeps the cloud shadows still too.
 World pickups and chests have thin gold pixel outlines, the hero and staircase sprites have blue outlines, and doors have black outlines.
 Square doors uses tile-filling rectangular doors with the same key and HP requirements as before.
@@ -68,6 +72,7 @@ The first time you travel there from Tower I, you see the caravan's journey: for
 A tap skips it, and it never plays again.
 Its ground has rolling dunes: by day they cast short shadows down and to the right, and on an evening the low sun throws long shadows east from every ruin and the tower.
 It never rains there; the weather is sunny, a long evening, or cloudy, when nothing casts a shadow.
+Its nights are calm or windy.
 Towers III to IX each stand in their own land, gentlest first: a prairie, a savanna, a bamboo forest, rocky ruins, mountains, a swamp and a jungle.
 Each keeps the forest's paths and buildings, with its own ground, plants and landmarks in place of the trees.
 Your hero leaves footprints on the sand, though not on the old road; the wind fills each one in over about a minute.

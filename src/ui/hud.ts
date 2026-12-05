@@ -10,7 +10,6 @@ import { PROVISION_KEY_FLOORS, USED_PROVISIONS, provisionBoost } from "../econom
 import { reviewDue } from "../review-prompt.ts";
 import { provisionsOpen, researchOpen } from "../progression/loadout.ts";
 import { arcanaOpen } from "../arcana/arcana.ts";
-import { weatherOutside } from "../desert.ts";
 import { tierNumeral, tierRewardText } from "../tiers.ts";
 import { MODES, milestones } from "../modes.ts";
 import { batteryCardIconUrl } from "../render/boards/battery-board.ts";
@@ -340,12 +339,13 @@ export function boardTitle(game: Pick<Game, "mode" | "run">) {
 export function renderBoardHeading(game: Game, overlay: BoardOverlay) {
   el("board").dataset.outside = String(!!game.run.outside);
   el("board").dataset.heading = headingKey(game);
+  headingWeather = game.run.outside ? game.weather : "";
   el("board").classList.toggle("mode-tower", game.mode === "tower");
   const words = MODES[game.mode].words, tiers = tierLine(game);
   text("board-title", boardTitle(game));
   if (game.run.outside) {
-    const labels = { cloudy: "CLOUDY", sunny: "SUNNY", evening: "EVENING", rain: "RAINING", storm: "THUNDERSTORM" };
-    text("board-subtitle", game.atLake ? `QUIET LAKE · ${labels[weatherOutside(game.run.seed, false)]}` : tiers ?? `FOREST CLEARING · ${labels[weatherOutside(game.run.seed, game.inDesert)]}`);
+    const labels = { cloudy: "CLOUDY", sunny: "SUNNY", evening: "EVENING", rain: "RAINING", storm: "THUNDERSTORM", night: "NIGHT", windyNight: "WINDY NIGHT", rainyNight: "RAINY NIGHT" };
+    text("board-subtitle", game.atLake ? `QUIET LAKE · ${labels[game.weather]}` : tiers ?? `FOREST CLEARING · ${labels[game.weather]}`);
     // The sign down the path stands where this hint would, and a lesson's
     // note says what to do next instead.
     el("inspect").textContent = game.atLake ? "Walk onto the dock to speak to the fisherman." : game.canSwapForest || game.boardLesson ? "" : words.begin;
@@ -546,7 +546,9 @@ export function renderHandMore() {
 }
 
 /** True when the heading still shows the other side of the forest entrance. */
-export const boardHeadingStale = (game: Game) => el("board").dataset.heading !== headingKey(game);
+/** The weather the heading last named outside, so it turns as night falls or ends. */
+let headingWeather = "";
+export const boardHeadingStale = (game: Game) => el("board").dataset.heading !== headingKey(game) || (!!game.run.outside && game.weather !== headingWeather);
 
 /** The key colours the run of this seed has held, for the HUD's key row. */
 let keysSeen: { run: number | null; colors: Set<string> } = { run: null, colors: new Set() };

@@ -1,4 +1,4 @@
-import { outsideWeather, type Weather } from "../outside.ts";
+import { isNight, outsideWeather, type Weather } from "../outside.ts";
 import { tileRandom } from "../random.ts";
 import { runningAudio, soundOn } from "../sound.ts";
 import { oneShot } from "../sound-files.ts";
@@ -98,7 +98,8 @@ type Sky = { c: CanvasRenderingContext2D; size: number; seed: number; elapsed: n
 function paintWeather(sky: Sky, weather: Weather, lightning: number | null) {
   sky.c.save();
   if (weather === "evening") paintSunset(sky);
-  if (weather === "rain" || weather === "storm") paintRain(sky, weather === "storm");
+  if (isNight(weather)) paintNight(sky);
+  if (weather === "rain" || weather === "storm" || weather === "rainyNight") paintRain(sky, weather === "storm");
   if (lightning !== null) paintLightning(sky, lightning);
   sky.c.restore();
 }
@@ -118,6 +119,26 @@ function paintSunset({ c, size }: Sky) {
   dusk.addColorStop(0, "rgba(255,214,170,0.16)");
   dusk.addColorStop(1, "rgba(112,84,150,0.24)");
   c.fillStyle = dusk; c.fillRect(0, 0, size, size);
+  c.globalCompositeOperation = "source-over";
+}
+
+/** A night over the clearing: the whole scene dimmed toward a cool blue,
+ * still light enough that every path and tree reads, under a silvery
+ * moonlight falling from the top right. The lamps are lit again over it
+ * (`drawNightLights`). */
+function paintNight({ c, size }: Sky) {
+  c.globalCompositeOperation = "multiply";
+  c.fillStyle = "rgb(128,140,184)";
+  c.fillRect(0, 0, size, size);
+  c.globalCompositeOperation = "screen";
+  c.fillStyle = "rgba(70,84,118,0.1)";
+  c.fillRect(0, 0, size, size);
+  const moon = c.createRadialGradient(size * 0.85, 0, 0, size * 0.85, 0, size * 1.1);
+  moon.addColorStop(0, "rgba(206,220,244,0.26)");
+  moon.addColorStop(0.5, "rgba(170,186,222,0.1)");
+  moon.addColorStop(1, "rgba(150,168,210,0)");
+  c.fillStyle = moon;
+  c.fillRect(0, 0, size, size);
   c.globalCompositeOperation = "source-over";
 }
 

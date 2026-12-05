@@ -44,15 +44,19 @@ export const DOCK_FLOOR = 0.15;
 export const RELIC_REACH = 10;
 export const RELIC_FLOOR = 0.2;
 /** The weather whose wind is strong enough to ring the chimes. */
-const WINDY: ReadonlySet<Weather> = new Set(["cloudy", "storm"]);
+const WINDY: ReadonlySet<Weather> = new Set(["cloudy", "storm", "windyNight"]);
+/** The weather the crickets sing in: an evening and a dry night. */
+const CRICKETS: ReadonlySet<Weather> = new Set(["evening", "night", "windyNight"]);
+/** The weather calm enough that no wind blows: an evening and a calm night. */
+const CALM: ReadonlySet<Weather> = new Set(["evening", "night"]);
 
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 /** 1 at `d` 0, down to 0 at `reach` and beyond. */
 const near = (d: number, reach: number) => Math.max(0, 1 - d / reach);
 
 /** The beds the board plays where the hero stands: outside, the wind (and
- * the chimes on a windy day, or on an evening its own ambience in place of
- * the wind) while Weather sounds is on; in the clearing,
+ * the chimes on a windy day or night, and on an evening or a dry night the
+ * crickets, in place of the wind when it's calm) while Weather sounds is on; in the clearing,
  * the Blacksmith's forge, louder the nearer; at the lake, the dock's water,
  * louder nearer the fisherman, and the meditative music; in the builders'
  * room, only the Divine Relic's hum, louder nearer its chest. Inside, nothing. */
@@ -61,9 +65,9 @@ export function surroundingLevels(s: Surroundings): Levels {
   if (s.place === "divine") return s.relic ? { divineRelic: RELIC_FLOOR + (1 - RELIC_FLOOR) * near(distance(s.hero, s.relic), RELIC_REACH) } : {};
   const levels: Levels = {};
   if (s.weatherSound) {
-    // A calm evening plays its own ambience in place of the wind.
-    if (s.weather === "evening") levels.evening = 1;
-    else levels.windForest = 1;
+    // An evening or a dry night plays the crickets, a calm one in place of the wind.
+    if (CRICKETS.has(s.weather)) levels.evening = 1;
+    if (!CALM.has(s.weather)) levels.windForest = 1;
     if (WINDY.has(s.weather)) levels.windChimes = 1;
   }
   if (s.place === "forest" && s.blacksmith) {

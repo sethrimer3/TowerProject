@@ -42,6 +42,8 @@ Below the group, the Gem bank's **Notification chime when the Gem bank is full**
 
 - Outside, the wind blows through the trees, and on a cloudy or stormy day wind chimes ring with it.
   On an evening, the evening's own calm ambience plays in place of the wind.
+  The crickets sing at night too: alone on a calm night, under the wind and chimes on a windy one.
+  A rainy night has only the wind.
 - In a storm, thunder rolls a few seconds after each distant flash.
 - In the forest clearing, the Blacksmith works at his forge, louder the closer the hero stands.
 - At the lake, soft meditative music plays, and water laps at the shore, louder the closer the hero is to the fisherman.

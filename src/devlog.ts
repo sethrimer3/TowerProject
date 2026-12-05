@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "Night falls outside from 10 pm to 6 am, a speed boon applies at top speed, and card level-ups name the card." },
   { date: "2026-12-04", text: "A hand points at the speed arrow again when top speed rises, and Training and Archives help reads in sections." },
   { date: "2026-12-04", text: "Tap a Training or Research notice to dismiss it, and locked Gear tabs read ???." },
   { date: "2026-12-04", text: "The Codex's Story gains a Cards chapter once Auto-Climb is unlocked." },

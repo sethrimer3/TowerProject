@@ -4,6 +4,33 @@ export const BLACKSMITH_FIRE_MS = 170;
 export const BLACKSMITH_WIND_MS = 7200;
 export const BLACKSMITH_SMOKE_MS = 7800;
 
+/** Where the forge's fire shows in the Blacksmith's window, in its 48-pixel art. */
+const FIRE = { x: 24, y: 29, size: 6 } as const;
+
+/** The forge's fire alone, as `drawBlacksmithMotion` draws it (at night,
+ * lit again over the dark with a warm glow round the window). */
+export function drawBlacksmithFire(c: CanvasRenderingContext2D, x: number, y: number, now: number, animate: boolean) {
+  const fire = kitImage("blacksmith-fire");
+  c.save();
+  c.translate(x, y);
+  c.scale(1.5, 1.5);
+  const cx = FIRE.x + FIRE.size / 2, cy = FIRE.y + FIRE.size / 2;
+  c.globalCompositeOperation = "lighter";
+  const glow = c.createRadialGradient(cx, cy, 0, cx, cy, 16);
+  glow.addColorStop(0, "rgba(255,170,70,0.5)");
+  glow.addColorStop(0.45, "rgba(255,120,40,0.18)");
+  glow.addColorStop(1, "rgba(255,110,30,0)");
+  c.fillStyle = glow;
+  c.fillRect(cx - 16, cy - 16, 32, 32);
+  c.globalCompositeOperation = "source-over";
+  if (fire) {
+    c.imageSmoothingEnabled = false;
+    const frame = animate ? Math.floor(now / BLACKSMITH_FIRE_MS) % 4 : 0;
+    c.drawImage(fire, frame * FIRE.size, 0, FIRE.size, FIRE.size, FIRE.x, FIRE.y, FIRE.size, FIRE.size);
+  }
+  c.restore();
+}
+
 /** Draw only native texels: the sign's top stays hung while lower rows sway. */
 export function drawBlacksmithMotion(c: CanvasRenderingContext2D, x: number, y: number, now: number) {
   const base = kitImage("blacksmith-base"), sign = kitImage("blacksmith-sign");
@@ -25,7 +52,7 @@ export function drawBlacksmithMotion(c: CanvasRenderingContext2D, x: number, y: 
   c.globalAlpha = alpha;
   c.drawImage(base, 0, 0, 48, 48);
   const frame = Math.floor(now / BLACKSMITH_FIRE_MS) % 4;
-  c.drawImage(fire, frame * 6, 0, 6, 6, 24, 29, 6, 6);
+  c.drawImage(fire, frame * FIRE.size, 0, FIRE.size, FIRE.size, FIRE.x, FIRE.y, FIRE.size, FIRE.size);
   const wind = Math.sin(now / BLACKSMITH_WIND_MS * Math.PI * 2) * 1.5;
   for (let row = 0; row < 13; row++) {
     const offset = Math.round(wind * row / 12);

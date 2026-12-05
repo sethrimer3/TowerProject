@@ -7,7 +7,7 @@ import { tileRandom } from "./random.ts";
 import { MODES } from "./modes.ts";
 import { drawKit } from "./sprites/kit.ts";
 import { drawForestLandmark, drawForestSprite } from "./sprites/forest.ts";
-import { drawBlacksmithMotion } from "./sprites/blacksmith.ts";
+import { drawBlacksmithFire, drawBlacksmithMotion } from "./sprites/blacksmith.ts";
 import type { BiomeId } from "./biomes.ts";
 import { biomeArt, drawBiomeGround } from "./sprites/biome-art.ts";
 
@@ -21,13 +21,28 @@ export const ENTRANCE_ZOOM_MS = 1000;
 /** The row a run's hero starts the forest on: the crossroads partway up
  * the path, where it widens (`onPath`). */
 export const OUTSIDE_START_Y = 7;
-export type Weather = "cloudy" | "sunny" | "evening" | "rain" | "storm";
+export type Weather = "cloudy" | "sunny" | "evening" | "rain" | "storm" | "night" | "windyNight" | "rainyNight";
 /** A run's weather from its roll: cloudy 40%, sunny 20%, a calm evening
  * 10% (its sunset carved from what was sunny), rain 20% and a storm 10%. */
 export function weatherForRoll(roll: number): Weather {
   return roll < 0.4 ? "cloudy" : roll < 0.6 ? "sunny" : roll < 0.7 ? "evening" : roll < 0.9 ? "rain" : "storm";
 }
-export const outsideWeather = (seed: number) => weatherForRoll(tileRandom(81, 37, seed));
+/** A night's weather from the same roll: calm 60%, windy 25% and rain 15%
+ * (windy in its place where no rain falls, `rain` false). */
+export function nightForRoll(roll: number, rain = true): Weather {
+  return roll < 0.6 ? "night" : roll < 0.85 || !rain ? "windyNight" : "rainyNight";
+}
+/** The weathers of a night, which dim the whole scene under moonlight. */
+const NIGHTS: ReadonlySet<Weather> = new Set(["night", "windyNight", "rainyNight"]);
+export const isNight = (weather: Weather) => NIGHTS.has(weather);
+/** Whether `ms` falls between 10 pm and 6 am local time, when the outside
+ * always shows a night's weather. */
+export function nightHour(ms: number) {
+  const hour = new Date(ms).getHours();
+  return hour >= 22 || hour < 6;
+}
+/** A clearing's weather from its seed, a night's at night. */
+export const outsideWeather = (seed: number, night = false) => (night ? nightForRoll : weatherForRoll)(tileRandom(81, 37, seed));
 /** A tile of the forest clearing: its cell, the run seed, and the entrance
  * column the dirt path runs along. */
 export type ForestSpot = { x: number; y: number; seed: number; center: number; roads?: Roads; biome?: BiomeId };
@@ -220,19 +235,48 @@ let mausoleumLight: BakedLight | null = null;
 export function drawMausoleum(c: CanvasRenderingContext2D, center: number, now: number, still: boolean) {
   const x = (center + MAUSOLEUM.dx) * 24, y = (OUTSIDE_SIZE - MAUSOLEUM.y - MAUSOLEUM.height) * 24;
   drawKit(c, "forest-mausoleum", x, y, 72, 72);
-  const sconces = [18, 54];
+  const sconces = [18, 54] as const;
   mausoleumLight ??= bakeBlueTorchLight(0, 0, 2.8, () => false);
   if (mausoleumLight) {
     const half = mausoleumLight.field.tiles * 12;
     for (const column of sconces)
       paintBlueTorchPool(c, mausoleumLight, x + column - half, y + 37 - half, { x: column, y }, now, still, .33);
   }
-  for (const column of sconces) {
+  drawMausoleumSconces(c, x, y, now, still);
+}
+
+/** The Mausoleum's two blue sconces, its top left at (`x`, `y`). */
+function drawMausoleumSconces(c: CanvasRenderingContext2D, x: number, y: number, now: number, still: boolean) {
+  for (const column of [18, 54]) {
     c.save();
     c.translate(x + column - 9, y + 30);
     c.scale(0.75, 0.75);
     paintLitTorch(c, column, y, now, still, "blue");
     c.restore();
+  }
+}
+
+/** At night, the clearing's fires lit again over the dark, as bright as by
+ * day: the Blacksmith's forge in its window and the Mausoleum's sconces,
+ * each with a glow round it. In the clearing's art pixels, as the
+ * buildings are drawn. */
+export function drawNightLights(c: CanvasRenderingContext2D, world: OutsideWorld, now: number, animate: boolean, still: boolean) {
+  const center = world.entranceX;
+  if (world.blacksmith)
+    drawBlacksmithFire(c, (center + BLACKSMITH.dx) * 24, (OUTSIDE_SIZE - BLACKSMITH.y - BLACKSMITH.height) * 24, now, animate);
+  if (world.mausoleum) {
+    const x = (center + MAUSOLEUM.dx) * 24, y = (OUTSIDE_SIZE - MAUSOLEUM.y - MAUSOLEUM.height) * 24;
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (const column of [18, 54]) {
+      const glow = c.createRadialGradient(x + column, y + 34, 0, x + column, y + 34, 20);
+      glow.addColorStop(0, "rgba(110,170,255,0.32)");
+      glow.addColorStop(1, "rgba(80,140,255,0)");
+      c.fillStyle = glow;
+      c.fillRect(x + column - 20, y + 14, 40, 40);
+    }
+    c.restore();
+    drawMausoleumSconces(c, x, y, now, still);
   }
 }
 

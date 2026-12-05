@@ -1,4 +1,4 @@
-import { BLACKSMITH, TOURNAMENT_HALL, ENTRANCE_Y, OUTSIDE_SIZE, OutsideWorld, outsideWeather, type Weather } from "../outside.ts";
+import { BLACKSMITH, TOURNAMENT_HALL, ENTRANCE_Y, OUTSIDE_SIZE, OutsideWorld, type Weather } from "../outside.ts";
 import { tileRandom } from "../random.ts";
 import { kitImage, spriteRevision } from "../sprites/kit.ts";
 import { FOREST_LANDMARKS } from "../sprites/forest.ts";
@@ -11,12 +11,13 @@ const CELL = 4, RESOLUTION = 96, FIELD = 128, PERIOD = 768;
 export const CLOUD_LIGHT = { direction: { x: 1, y: 3 }, elevationScale: .25, driftX: 3, driftY: 1.1 } as const;
 /** Opacity is a final cap, independent of the number of feather layers. */
 export const GOD_RAY_STYLE = {
-  opacity: { sunny: .16, cloudy: .13, evening: .1, rain: .045, storm: .02 } satisfies Record<Weather, number>,
+  opacity: { sunny: .16, cloudy: .13, evening: .1, rain: .045, storm: .02, night: 0, windyNight: 0, rainyNight: 0 } satisfies Record<Weather, number>,
   layers: 8, outerWidth: 2.8, blurRadius: 2, blurPasses: 2,
 } as const;
 const SUN_X = CLOUD_LIGHT.direction.x * CLOUD_LIGHT.elevationScale;
 const SUN_Y = CLOUD_LIGHT.direction.y * CLOUD_LIGHT.elevationScale;
-const STRENGTH: Record<Weather, number> = { sunny: .19, cloudy: .29, evening: .17, rain: .22, storm: .27 };
+/** A night's clouds pass faintly across the moonlight. */
+const STRENGTH: Record<Weather, number> = { sunny: .19, cloudy: .29, evening: .17, rain: .22, storm: .27, night: .08, windyNight: .12, rainyNight: .1 };
 const smooth = (v: number) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
 const wrap = (v: number, size: number) => ((v % size) + size) % size;
 
@@ -134,7 +135,7 @@ export class CloudShadows {
     this.silhouettes.set(id, result);
     return result;
   }
-  draw(f: FrameContext, world: OutsideWorld, decoration: boolean, foliage: boolean, seconds: number, heroVisible: boolean) {
+  draw(f: FrameContext, world: OutsideWorld, weather: Weather, decoration: boolean, foliage: boolean, seconds: number, heroVisible: boolean) {
     const key = [world.seed, world.mode, world.width, world.entranceX, world.blacksmith, world.hall, world.prevRoad, world.nextRoad, world.mausoleum, world.biome, decoration, foliage, spriteRevision()].join(":");
     if (key !== this.key) {
       this.key = key; this.frameKey = ""; this.silhouettes.clear();
@@ -156,7 +157,7 @@ export class CloudShadows {
         if (open) stamp(sprite, (world.entranceX + shape.dx) * 24, (1 - shape.y - shape.height) * 24, shape.width * 24, shape.height * 24, 0, 42);
     }
     const hero = heroVisible && f.look.styledSprites ? this.silhouette(`hero-${f.heroFacing.dx ? f.heroFacing.dx > 0 ? "right" : "left" : f.heroFacing.dy > 0 ? "up" : "down"}`) : null;
-    const frameKey = [Math.floor(seconds * 15), f.left, f.bottom, f.n, f.playerX, f.playerY, heroVisible, f.heroFacing.dx, f.heroFacing.dy, !!hero].join(":");
+    const frameKey = [weather, Math.floor(seconds * 15), f.left, f.bottom, f.n, f.playerX, f.playerY, heroVisible, f.heroFacing.dx, f.heroFacing.dy, !!hero].join(":");
     const canvas = this.canvas ??= document.createElement("canvas");
     const rayCanvas = this.rayCanvas ??= document.createElement("canvas");
     if (!this.image) {
@@ -166,8 +167,8 @@ export class CloudShadows {
     }
     if (frameKey !== this.frameKey) {
       this.frameKey = frameKey;
-      const data = this.image.data, step = f.n * 24 / RESOLUTION, strength = STRENGTH[outsideWeather(world.seed)] * 255;
-      const rays = this.rayImage!.data, rayStrength = GOD_RAY_STYLE.opacity[outsideWeather(world.seed)] * 255;
+      const data = this.image.data, step = f.n * 24 / RESOLUTION, strength = STRENGTH[weather] * 255;
+      const rays = this.rayImage!.data, rayStrength = GOD_RAY_STYLE.opacity[weather] * 255;
       const cloudTime = Math.floor(seconds * 15) / 15;
       const hx = f.playerX * 24, hy = -f.playerY * 24;
       for (let y = 0; y < RESOLUTION; y++) for (let x = 0; x < RESOLUTION; x++) {

@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../src/state.ts";
 import { defaults, decode } from "../src/save/save.ts";
-import { OutsideWorld, ENTRANCE_Y, ENTRANCE_ZOOM_MS, OUTSIDE_SIZE, OUTSIDE_START_Y, weatherForRoll, outsideWeather, onPath, roadsOf, BLACKSMITH, TOURNAMENT_HALL } from "../src/outside.ts";
+import { OutsideWorld, ENTRANCE_Y, ENTRANCE_ZOOM_MS, OUTSIDE_SIZE, OUTSIDE_START_Y, weatherForRoll, outsideWeather, nightForRoll, nightHour, isNight, onPath, roadsOf, BLACKSMITH, TOURNAMENT_HALL } from "../src/outside.ts";
 import { lightningOpacity } from "../src/render/weather.ts";
+import { weatherOutside } from "../src/desert.ts";
 import { chooseStep } from "../src/automation.ts";
 import { TOWER_UNLOCK_FLOOR } from "../src/goals.ts";
 
@@ -94,6 +95,39 @@ for (const mode of ["tower", "delve"] as const) {
     else assert.equal(g.run.outside, false);
   });
 }
+
+test("night falls from 10 pm to 6 am local time, calm 60%, windy 25% and rainy 15%, and never rains in the desert", () => {
+  const at = (hour: number, minute = 0) => new Date(2026, 11, 4, hour, minute).getTime();
+  assert.equal(nightHour(at(21, 59)), false);
+  assert.equal(nightHour(at(22)), true);
+  assert.equal(nightHour(at(0)), true);
+  assert.equal(nightHour(at(5, 59)), true);
+  assert.equal(nightHour(at(6)), false);
+  assert.equal(nightHour(at(12)), false);
+  const counts: Record<string, number> = {}, desert: Record<string, number> = {};
+  for (let i = 0; i < 1000; i++) {
+    const w = nightForRoll((i + 0.5) / 1000), d = nightForRoll((i + 0.5) / 1000, false);
+    counts[w] = (counts[w] ?? 0) + 1;
+    desert[d] = (desert[d] ?? 0) + 1;
+  }
+  assert.deepEqual(counts, { night: 600, windyNight: 250, rainyNight: 150 });
+  assert.deepEqual(desert, { night: 600, windyNight: 400 });
+  for (let seed = 0; seed < 200; seed++) {
+    assert.ok(isNight(outsideWeather(seed, true)));
+    assert.ok(!isNight(outsideWeather(seed)));
+    assert.notEqual(weatherOutside(seed, true, true), "rainyNight");
+    assert.ok(isNight(weatherOutside(seed, true, true)));
+  }
+});
+
+test("the forest shows a night's weather while the game's clock reads night, and its own by day", () => {
+  const g = new Game(defaults());
+  g.newRun({ outside: true, seed: 12 });
+  g.clock = () => new Date(2026, 11, 4, 23, 30).getTime();
+  assert.equal(g.weather, outsideWeather(12, true));
+  g.clock = () => new Date(2026, 11, 4, 14, 0).getTime();
+  assert.equal(g.weather, outsideWeather(12));
+});
 
 test("weather uses exact 40/20/10/20/10 intervals; lightning is slow and faint", () => {
   const counts = { cloudy: 0, sunny: 0, evening: 0, rain: 0, storm: 0 };
