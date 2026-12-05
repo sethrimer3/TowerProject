@@ -130,7 +130,8 @@ Reaching floor 4 of a climb while Enemy is owned and **Auto-Climb** isn't, the h
 The climb stays paused until you tap the note, which dismisses it for good (ending the climb does too).
 In the first run inside after **Auto-Climb** is bought, a note says Auto-Climb moves the hero for you: it heads for the target of the first card in your hand with an open path to it, and pressing a card goes for that card's target first; the hand plays on under it, and tapping the note or pressing a card dismisses it.
 Once the **Archives** skill is bought, in the Tower's forest a note says research is unlocked and to press the **Research** tab, a hand pointing at it and a red dot on it; until you open the Research page, nothing else in the forest can be pressed.
-On the Research page a hand then points at its **Archives** tab, over a note: pay the archivist Gold to research permanent upgrades, and Gems rush research and hire more archivists to research more at once.
+On the Research page a hand then points at its **Archives** tab, and nothing else on the screen can be pressed until you press it.
+The Archives tab then shows a note: pay the archivist Gold to research permanent upgrades, and Gems rush research and hire more archivists to research more at once.
 Until that note is tapped, which ends the lesson, the other tabs can't be pressed.
 The first time training points can be spent, in the forest a note says that after levelling up you can spend points to increase your stats, a hand pointing at the **Research** tab.
 On its Training tab a note says *Spend training points to upgrade your stats.*, with a hand on each training-points button you can press, until you tap the note, which ends the lesson.

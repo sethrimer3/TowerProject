@@ -7,7 +7,7 @@ They don't come along to the Proving Grounds.
 
 ## Hatching and growing
 
-The Carnival screen's **Familiars** tab, after the Store, has a row for each familiar.
+The Carnival screen's **Menagerie** tab, after the Store, has a row for each familiar.
 Press a row's name for what it does, and each stat now and after its next upgrade.
 
 - **Hatch** costs 150, 300, 600, 900 and 1,200 Medals, by how many you already have, whichever egg you choose.

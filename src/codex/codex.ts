@@ -343,10 +343,22 @@ export const STORY_TOURNAMENT: readonly string[] = [
   "However, power and rewards bestowed by the Upper Houses would be ample, for those whose preparation, skill, and might matched their courage.",
 ];
 
+/** The Story's Starlit Carnival chapter, told once the Carnival is unlocked. */
+export const STORY_CARNIVAL: readonly string[] = [
+  "Now that the adventurer was feeling established, they visited the travelling Starlit Carnival.",
+  "Commencing a new event each fortnight, a troupe of street performers, vendors, and fortune tellers attracted huge throngs.",
+  "Hopeful entrants participated in challenges for special prizes. Rare and special equipment from far off corners of the land was presented for sale.",
+  "Strongmen and tightrope walkers impressed with feats of strength and agility. Jugglers, mimes, and mystics played to the crowd.",
+  "Musicians and illusionists mesmerized with lilting tunes and flashy images. Firebreathers and showy magicians drew oohs and aahs.",
+  "But what drew the adventurer most to the Carnival was the mysterious menagerie, exhibiting dangerous and exotic beasts.",
+  "If they could earn some merit, they might be able to claim a brand new hatchling as their own.",
+];
+
 /** The Story's chapters in order, each with whether it is told: the Intro
  * once the first Tower climb has ended (`tutorials.chamber`), Cards once the
  * Auto-Climb skill is owned, Training once the Trainers skill is owned, the Archives once the Archives skill is,
- * the Tournament once it is unlocked, Tower II once it has been entered
+ * the Tournament once it is unlocked, the Starlit Carnival once its goal
+ * (Tower I, floor 70) unlocks it, Tower II once it has been entered
  * (`tutorials.towerTwo`, or a floor climbed there), the Blacksmith once
  * Equipment is unlocked, and the Catacombs once they open. */
 function storyChapters(src: CodexSource): [boolean, CodexSection][] {
@@ -358,6 +370,7 @@ function storyChapters(src: CodexSource): [boolean, CodexSection][] {
     [s.upgrades.trainers > 0, chapter("training", "Training", STORY_TRAINING)],
     [s.upgrades.archives > 0, chapter("archives", "Archives", STORY_ARCHIVES)],
     [src.tournament, chapter("tournament", "Delve", STORY_TOURNAMENT)],
+    [goalUnlocked(s, "events"), chapter("carnival", "Starlit Carnival", STORY_CARNIVAL)],
     [s.tutorials.towerTwo || towerBest(s, 2) > 0, chapter("towerTwo", "Tower II", STORY_TOWER_TWO)],
     [s.equipment.unlocked, chapter("blacksmith", "Blacksmith", STORY_BLACKSMITH)],
     [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],

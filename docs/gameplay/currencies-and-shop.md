@@ -14,7 +14,8 @@ Inside a run a tap on the currencies switches Gold and Silver to the rates the r
 **Arcanite** buys and upgrades [Arcana](arcana.md).
 The pages that spend currencies (Upgrades, Research, Deck, Gear, Missions and the Carnival) show a single row at their top: Gold, Gems and Arcanite, each its icon and amount (amounts over 9,999 shortened), and a down chevron.
 The chevron opens a list of every currency held, a row each with its icon, name and amount (shortened the same way), which scrolls or swipes, and closes with the X at its top right: Gold, Gems, Rubies, Arcanite, Medals, VIP Points, Silver, Training Points, Inspiration and Breakthrough, then at the bottom Lore, Delve Tickets and the Equipment upgrade materials, each listed once what earns it is open.
-The Upgrades page's Inspiration and Breakthrough tree headings also show the points held, and the Carnival page's banner the Medals held, beside the time the Carnival has left.
+The Upgrades page's Inspiration and Breakthrough tree headings also show the points held, and the Carnival page's banner (*Starlit Carnival* over the event's name, stars twinkling at its sides) the Medals held, beside the time the Carnival has left.
+Its tabs are **Challenges** (the missions and the relic track), the **Store** and the **Menagerie** (the familiars).
 Gold prices on buy buttons read in full up to 99,999 and shortened from 100,000 (123K, 4.56M); Silver prices on a run's training cards, and trainers' Gold prices on the Training page, are shortened from 10,000 (12.3K).
 Shortened amounts, wherever they appear, use K (thousand), M (million), B (billion), T (trillion), q (quadrillion), Q (quintillion), s (sextillion), S (septillion), O (octillion), N (nonillion) and D (decillion), always rounded down; past 999D they read as a power of ten.
 

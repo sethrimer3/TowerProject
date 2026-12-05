@@ -5495,6 +5495,18 @@ html.reduce-motion .rise-pop { animation-name: rise-pop-still; }
 .event-banner { position: relative; display: grid; justify-items: center; margin: 4px 40px 12px; padding: 14px 12px 10px; border: 1px solid #6b4a8a; border-radius: 10px; background: radial-gradient(circle at 50% 0%, #4a2a5e, #1a1424 70%); overflow: hidden; }
 .event-banner-art { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0.16; pointer-events: none; }
 .event-banner-icon { width: 120px; height: 120px; }
+/* Stars twinkling on each side of the Starlit Carnival's banner
+   (events-page.ts BANNER_STARS), each at its own place and moment. */
+.carnival-stars { position: absolute; inset: 0; pointer-events: none; }
+.carnival-star { position: absolute; left: var(--x); top: var(--y); width: 12px; height: 12px; translate: -50% -50%; opacity: 0.2; animation: carnival-twinkle 3.4s ease-in-out var(--d) infinite; }
+.carnival-star:nth-child(3n + 2) { width: 9px; height: 9px; }
+.carnival-star .ui-control-icon { display: block; width: 100%; height: 100%; }
+@keyframes carnival-twinkle {
+  0%, 100% { opacity: 0.2; scale: 0.6; rotate: 0deg; }
+  45% { opacity: 1; scale: 1.1; rotate: 20deg; filter: drop-shadow(0 0 4px #ffe9a8); }
+  60% { opacity: 0.5; scale: 0.85; }
+}
+html.reduce-motion .carnival-star { animation: none; opacity: 0.7; }
 /* Room at the title's sides, so a theme's frame round it (the sprite kit's
    banner) clears the event's name. */
 .event-banner .page-title { position: relative; max-width: 100%; box-sizing: border-box; margin: 0; padding-inline: 20px; text-align: center; }

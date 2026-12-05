@@ -99,12 +99,14 @@ export class ResearchPage {
     // Once trainers work, Training's subtitle also counts them at work.
     const trainers = this.ctx.game.training.hired ? ` · ${save.trainingJobs.length}/${trainingSlots(save)} TRAINING` : "";
     const trainingDot = this.tab !== "training" && this.ctx.game.notices.waiting("training") ? ` class="notify"` : "";
-    // While the Archives lesson waits, the tutorials' hand points up at the Archives tab until it shows.
-    const pointer = this.ctx.game.archivesLesson && this.tab !== "archives"
+    // While the Archives lesson waits, the tutorials' hand points up at the Archives tab until it shows,
+    // and the tab is all there is to press (`holdLesson`).
+    const leads = this.ctx.game.archivesLesson && this.tab !== "archives" && !this.ctx.game.training.mustHire;
+    const pointer = leads
       ? `<span class="research-pointer${save.settings.reduceMotion ? " still" : ""}" aria-hidden="true">${POINTER_SVG}</span>` : "";
     return `<div class="tree-tabs page-tabs" role="group" aria-label="Research">` +
       `<button data-research-tab="training" aria-pressed="${this.tab === "training"}"${trainingDot}><span>${pointsIcon("ui-sprite")}</span>Training<small>${trainingPoints(save).left} POINTS${trainers}</small></button>` +
-      `<button data-research-tab="archives" aria-pressed="${this.tab === "archives"}"><span>${uiSprite("log")}</span>Archives<small>${busy}/${save.archives.slots.length} RESEARCHING</small>${pointer}</button></div>`;
+      `<button data-research-tab="archives" aria-pressed="${this.tab === "archives"}"${leads ? " data-lesson-hold" : ""}><span>${uiSprite("log")}</span>Archives<small>${busy}/${save.archives.slots.length} RESEARCHING</small>${pointer}</button></div>`;
   }
 
   private bindTabs() {

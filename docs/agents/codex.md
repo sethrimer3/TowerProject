@@ -24,7 +24,7 @@ Links name a `CodexTarget`; `main.ts`'s `followCodex` opens the page on what it 
 A link to a page only the forest opens (Deck, Upgrades, Gear, Goals, Relics, Shrine Boons) is disabled inside a climb, with a note.
 
 The Story category (`story` in codex.ts) tells the tale a chapter a section: a section's `prose` (its paragraphs) draws as a collapsible passage instead of entries (`codex-story`, `.codex-prose`).
-`storyChapters` lists the chapters in order, each with whether it is told; any chapter told opens the tab, and Access to Everything tells them all.
+`storyChapters` lists the chapters in order, each with whether it is told (the Starlit Carnival's by `goalUnlocked(save, "events")`); any chapter told opens the tab, and Access to Everything tells them all.
 Its Intro (`STORY_INTRO`) is told once the first Tower climb has ended (`tutorials.chamber`), its Cards chapter (`STORY_CARDS`) once the Auto-Climb skill is owned (`upgrades.autoClimb`), its Training chapter (`STORY_TRAINING`) once the Trainers skill is owned, and its Archives chapter (`STORY_ARCHIVES`) once the Archives skill is.
 Its Tower II chapter (`STORY_TOWER_TWO`) is told once Tower II has been entered (`tutorials.towerTwo`, set by `Game.enterFromOutside` for a run in tier 2 or above that isn't a preview, or a floor completed there).
 Its Blacksmith chapter (`STORY_BLACKSMITH`) is told once Equipment is unlocked (`equipment.unlocked`), its Tournament chapter (`STORY_TOURNAMENT`) once the Tournament is (`CodexSource.tournament`), and its Catacombs chapter (`STORY_CATACOMBS`), last, once the Catacombs open (`catacombsOpen`).

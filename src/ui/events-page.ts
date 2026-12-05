@@ -26,8 +26,12 @@ import { eventBoostPerks } from "./event-boost-offer.ts";
 import { EVENT_BOOST_TRAINING } from "../shop/entitlements.ts";
 import { play } from "../sound.ts";
 
-/** The Carnival screen's tabs: the Carnival's missions and relics, its Store, and Familiars. */
-const TAB_NAMES = { missions: "Missions", store: "Store", familiars: "Familiars" } as const;
+/** The Carnival screen's tabs: the Carnival's missions and relics (Challenges), its Store, and Familiars (the Menagerie). */
+const TAB_NAMES = { missions: "Challenges", store: "Store", familiars: "Menagerie" } as const;
+/** Twinkling stars on each side of the banner: each one's place across and
+ * down the banner (%), and when it first twinkles (s). */
+const BANNER_STARS = ([[6, 20, 0], [12, 52, 1.1], [5, 82, 2.3], [94, 18, 0.6], [88, 50, 1.7], [95, 80, 2.8]] as const)
+  .map(([x, y, d]) => `<span class="carnival-star" style="--x:${x}%;--y:${y}%;--d:${d}s">${controlIcon("star", "")}</span>`).join("");
 type EventsTab = keyof typeof TAB_NAMES;
 const TABS = Object.keys(TAB_NAMES) as EventsTab[];
 /** A Store item as its button's `data-store` holds it. */
@@ -120,7 +124,8 @@ export class EventsPage {
     el("events").innerHTML =
       `<button class="missions-close" id="events-close" aria-label="Close" title="Close">${controlIcon("close")}</button>` +
       `<header class="event-banner"><span class="event-banner-art" aria-hidden="true">${eventIcon("event-icon event-banner-icon")}</span>` +
-      `<div class="page-title"><small>CARNIVAL</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
+      `<span class="carnival-stars" aria-hidden="true">${BANNER_STARS}</span>` +
+      `<div class="page-title"><small>STARLIT CARNIVAL</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
       `<div class="tree-tabs page-tabs event-tabs" role="group" aria-label="Carnival tabs">${TABS.map((t) => `<button data-event-tab="${t}" aria-pressed="${this.tab === t}">${TAB_NAMES[t]}</button>`).join("")}</div>` +
       (this.tab === "store" ? this.storeHtml() : this.tab === "familiars" ? this.familiars.html() :
         this.track(info.milestones) +

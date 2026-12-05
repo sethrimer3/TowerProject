@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "A Starlit Carnival story chapter; its Challenges and Menagerie tabs, twinkling stars; the Archives tab lesson holds." },
   { date: "2026-12-04", text: "The Delve forest gets a To Tower button and a cave Enter icon; ready Goals glow, and damage notes show examples." },
   { date: "2026-12-04", text: "A level-up's ghost card shows clearer, the boost table more see-through, and the run summary shows Gold icons." },
   { date: "2026-12-04", text: "A page opened from the menu in a climb fills the screen, the hand and Training bar hidden behind it." },

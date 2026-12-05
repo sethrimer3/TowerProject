@@ -1,7 +1,7 @@
 // The Archives lesson: once the Archives skill is owned, the Tower forest's
 // note and hand at the Research tab, its dot, every other control held; on
 // the Research page the hand at the Archives tab, and once that tab shows,
-// the note that a press dismisses, the other tabs held until then; and
+// the note that a press dismisses, everything but that tab held until then; and
 // save/reload, at phone and desktop widths.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
@@ -53,12 +53,16 @@ try {
     const hand = await archivesTab.locator(".research-pointer").boundingBox(), tabBox = await archivesTab.boundingBox();
     assert.ok(hand && hand.width > 10 && hand.y >= tabBox.y + tabBox.height - 4, "the hand shows, under the tab");
     assert.ok(await page.locator('nav [data-tab="upgrades"]').isDisabled(), "the other tabs stay held");
+    assert.ok(await page.locator('[data-research-tab="training"]').evaluate((e) => !!e.closest("[inert]")), "the Training tab is held");
+    assert.ok(await page.locator("#research .tree-tabs + *").evaluate((e) => !!e.closest("[inert]")), "and the page below the tabs");
+    assert.equal(await archivesTab.evaluate((e) => !!e.closest("[inert]")), false, "only the Archives tab takes a press");
     await page.waitForTimeout(1000);
     await page.screenshot({ path: `test-results/archives-lesson/${name}-research.png` });
     // The Archives tab takes the hand away and shows the note.
     await archivesTab.click();
     assert.equal(await page.locator(".research-pointer").count(), 0);
     assert.equal(await note.count(), 1);
+    assert.equal(await page.locator('[data-research-tab="training"]').evaluate((e) => !!e.closest("[inert]")), false, "the hold ends with the tab");
     assert.match(await note.innerText(), /Pay the archivist Gold to research permanent upgrades\. Gems rush research and hire additional archivists to do more research at once\./);
     await page.screenshot({ path: `test-results/archives-lesson/${name}-archives.png` });
     // Pressing the note ends the lesson.

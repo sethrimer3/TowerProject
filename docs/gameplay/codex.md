@@ -20,6 +20,7 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
   Its **Cards** chapter, how the Stairs, Door, Key and Enemy cards open the tower to the adventurer, follows the Intro once the Auto-Climb skill is owned.
   Its **Training** chapter, the adventurer hiring a trainer with the family's help, joins it once the Trainers skill is owned, and its **Archives** chapter, the adventurer's first look at the Royal Archives, once the Archives skill is; the adventurer's thoughts are in italics.
   Its **Delve** chapter, the Royal Delve's descent into the caves, joins once the Delve is unlocked.
+  Its **Starlit Carnival** chapter, the travelling Carnival and its menagerie of beasts, joins once the Carnival goal (Tower I, floor 70) unlocks it.
   Its **Tower II** chapter, the scroll found on floor 100 and the caravan to the Deep Sands, joins once you first enter Tower II.
   Its **Blacksmith** chapter, the blacksmith in the Tower's shadow, joins once Equipment is unlocked.
   Its **Catacombs** chapter, the mausoleum and the spells of spiritual warding, comes last and joins once the Catacombs open.
