@@ -9,6 +9,8 @@ import type { KeyColor } from "../entities.ts";
 import { CARD_RARITY_NAMES, rarityRank } from "../cards/rarity.ts";
 import { snap } from "../exact.ts";
 import { cellIcon, foodIcon, gemIcon, goldenGemIcon, rubyIcon, stellarGemIcon, itemSprite, uiSprite, type UiSprite } from "./dom.ts";
+import { kitIcon } from "../sprites/kit.ts";
+import { barIcon, materialIcon } from "./equipment-icons.ts";
 
 
 /** One entry for each key colour's own stats (`ColorKeyStat`), `each`
@@ -241,6 +243,13 @@ const STAT_TEXT: Record<PowerStat, (n: string) => string> = {
   gemChance: (n) => `${n}% chance of a Gem of its own on each new floor, in a side room where there is one; missed, it is gone`,
   bossGem: (n) => `${n}% chance a boss or Greater Boss drops a Gem`,
   gemXp: (n) => `+${n}% card XP from each Gem collected`,
+  scarabBoost: (n) => `+${n}% Golden Scarab Effect, multiplying its research`,
+  scarabSpawn: (n) => `${n}% less time between Golden Scarabs`,
+  scarabDouble: (n) => `${n}% chance a Golden Scarab comes with one more`,
+  scarabTriple: (n) => `${n}% chance a Golden Scarab comes with two more`,
+  scarabOre: (n) => `${n}% chance a scarab also drops 5 of a random elemental ore`,
+  scarabBar: (n) => `${n}% chance a scarab also drops a random elemental bar`,
+  stellarScarab: (n) => `${n}% chance a Stellar Scarab appears instead, dropping a Stellar Gem too`,
   floorRuby: (n) => `${n}% chance each new floor pays the Rubies a boss of its tower drops`,
   bossRubies: (n) => `+${n} Rubies from each boss and Greater Boss (a fraction is the chance of one more)`,
   levelSkipBoost: (n) => `+${n}% Enemy HP and Combat Level Skip chance, each up to 80%`,
@@ -308,6 +317,8 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
   shotAttack: ["Shot ATK", "+%"], bossShotAttack: ["Shot ATK vs bosses", "+%"], shotSpeed: ["Attack Speed", "+%"], shotRange: ["Attack Range", "+%"], chargeShot: ["Charged Shot", "+%"],
   gemBank: ["Gem rewards banked", "+"], gemBankSpeed: ["Seconds off the Gem cooldown", "+"], adGems: ["Gems a reward", "+"], goldenGem: ["Golden Gem chance", "%"], stellarGem: ["Stellar Gem chance", "%"],
   chestGem: ["Gem in a chest chance", "%"], gemChance: ["Gem a floor chance", "%"], bossGem: ["Boss Gem chance", "%"], gemXp: ["Card XP a Gem", "+%"],
+  scarabBoost: ["Golden Scarab Effect", "+%"], scarabSpawn: ["Scarab cooldown", "−%"], scarabDouble: ["Double Chance", "%"], scarabTriple: ["Triple Chance", "%"],
+  scarabOre: ["Ore drop chance", "%"], scarabBar: ["Bar drop chance", "%"], stellarScarab: ["Stellar Scarab chance", "%"],
   floorRuby: ["Ruby chance a floor", "%"], bossRubies: ["Rubies a boss", "+"], levelSkipBoost: ["Enemy Level Skip chance", "+%"],
   torchGold: ["Gold a torch", "+"], torchSilver: ["Silver a torch", "+"], yellowToWood: ["Gold Door to Wooden Door chance", "%"],
 };
@@ -315,6 +326,7 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
 /** Each stat's icon on its node. */
 const ui = (name: UiSprite) => () => uiSprite(name);
 const silver = () => uiSprite("gold", "ui-sprite silver-sprite");
+const scarab = () => kitIcon("scarab", "", "ui-sprite");
 const STAT_ICONS: Record<PowerStat, () => string> = {
   floorGold: ui("gold"), floorSilver: silver, goldBonus: ui("gold"), silverBonus: silver,
   freeOffense: ui("attack"), freeDefense: ui("defense"), freeUtility: ui("arrow-up"), freeOffenseChance: ui("attack"), freeDefenseChance: ui("defense"), freeUtilityChance: ui("arrow-up"),
@@ -356,6 +368,8 @@ const STAT_ICONS: Record<PowerStat, () => string> = {
   shotAttack: ui("attack"), bossShotAttack: ui("attack"), shotSpeed: ui("arrow-right"), shotRange: ui("arrow-right"), chargeShot: ui("attack"),
   gemBank: () => gemIcon("ui-sprite"), gemBankSpeed: ui("arrow-up"), adGems: () => gemIcon("ui-sprite"), goldenGem: () => goldenGemIcon("ui-sprite"), stellarGem: () => stellarGemIcon("ui-sprite"),
   chestGem: () => itemSprite("chest_treasure"), gemChance: () => gemIcon("ui-sprite"), bossGem: ui("attack"), gemXp: ui("inspiration"),
+  scarabBoost: scarab, scarabSpawn: ui("arrow-up"), scarabDouble: scarab, scarabTriple: scarab,
+  scarabOre: () => materialIcon("fire", "ui-sprite"), scarabBar: () => barIcon("fire", "ui-sprite"), stellarScarab: () => stellarGemIcon("ui-sprite"),
   floorRuby: () => rubyIcon("ui-sprite"), bossRubies: () => rubyIcon("ui-sprite"), levelSkipBoost: ui("arrow-up"),
   torchGold: ui("gold"), torchSilver: silver, yellowToWood: () => itemSprite("key_yellow"),
 };

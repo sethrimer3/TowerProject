@@ -363,6 +363,21 @@ export const BATTERY_ART = {
     ".#........#.",
     ".##########.",
   ),
+  /** SCARAB's card: a beetle seen from above, legs out. */
+  scarab: art(
+    "............",
+    ".#........#.",
+    "..#.####.#..",
+    "...######...",
+    "..##.##.##..",
+    ".###.##.###.",
+    "..##.##.##..",
+    ".###.##.###.",
+    "..##.##.##..",
+    "...#.##.#...",
+    "..#..##..#..",
+    "............",
+  ),
   gem: art(
     "............",
     "............",
@@ -788,6 +803,7 @@ const CARD_ICONS: Record<string, CardIcon> = {
   archer: { art: BATTERY_ART.bow },
   angelWings: { art: BATTERY_ART.wings },
   gem: { art: BATTERY_ART.gem },
+  scarab: { art: BATTERY_ART.scarab },
 };
 
 /** Whether a card has a battery saver icon of its own. */

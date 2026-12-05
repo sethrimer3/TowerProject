@@ -10,7 +10,7 @@ import { snap } from "../src/exact.ts";
 
 /** A Tower run inside, its hero wearing the Bloodprice Blade (+8% ATK,
  * −10% max HP), with `attack` ranks of ATK trained and Silver to spend. */
-function armed(attack = 200) {
+function armed(attack = 100) {
   const save = defaults();
   save.upgrades.onTheJob = 1;
   save.training.attack = attack;

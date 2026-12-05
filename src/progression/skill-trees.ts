@@ -80,6 +80,9 @@ export const TREES: SkillTree[] = [
     { id: "arcanaResearch", icon: "✧", x: 50, y: 349, requires: ["thorns"] },
     { id: "limitBreaks", icon: "⇑", x: 70, y: 349, requires: ["arcanaResearch"] },
     { id: "cardTorch", icon: "☼", x: 50, y: 376, requires: ["arcanaResearch"] },
+    // Reveal Catacombs left of Torch, after it, hidden until Tower VI's
+    // floor 20 Goal (Catacombs) is claimed.
+    { id: "catacombs", icon: "✝", x: 30, y: 376, requires: ["cardTorch"], revealGoal: "catacombs" },
     // The Shield path splits off Torch to the right, revealed by Aether Shield
     // (in the Breakthrough tree): Shield, with Shield Thorns under it, then
     // Regrow Shield to its right, with Shield Regen under that.
@@ -142,11 +145,8 @@ export const TREES: SkillTree[] = [
     { id: "redSiphon", icon: "⚿", x: 30, y: 484, requires: ["blueSiphon"] },
     { id: "keyLessBadges", icon: "⚿", x: 30, y: 502, requires: ["redSiphon"] },
     { id: "keyAtLeastBadges", icon: "⚿", x: 30, y: 520, requires: ["keyLessBadges"] },
-    // Reveal Catacombs at the foot of the middle column, hidden until Tower
-    // VI's floor 20 Goal (Catacombs) is claimed.
-    { id: "catacombs", icon: "✝", x: 50, y: 520, requires: [], revealGoal: "catacombs" },
   ] },
-  { id: "breakthrough", name: "Breakthrough", currency: "breakthrough", gate: "breakthrough", description: "Earn a Breakthrough point for each Tower Goal you claim.", height: 538, unlocks: true, nodes: [
+  { id: "breakthrough", name: "Breakthrough", currency: "breakthrough", gate: "breakthrough", description: "Earn a Breakthrough point for each Tower Goal you claim.", height: 562, unlocks: true, nodes: [
     // Quest for Knowledge first: it reveals the Inspiration tree's Archives
     // and everything under them (but Pocket Money's and Greater Heal's sides,
     // which Path to Wealth and Physician reveal, and the paths More Wealth
@@ -169,33 +169,37 @@ export const TREES: SkillTree[] = [
     { id: "dashRegen", icon: "⇶", x: 90, y: 111, requires: ["endRush"] },
     { id: "dashBadge", icon: "◪", x: 90, y: 137, requires: ["dashRegen", "cardBadges"] },
     // Golden Floors under More Wealth (under Path to Wealth), then two ways
-    // down from it: Esoteric Training down and left, with Aether Shield
-    // (what reveals the Inspiration tree's Shield path), Phoenix Spark and
-    // Echoes of Time (its charges) straight under it, and Offline Gold
-    // straight down, with Gem Card under it and Golden Scarab Research
-    // under that, above Ricochet Shock Research.
+    // down from it: Advanced Training down and left, with Esoteric Training,
+    // Aether Shield (what reveals the Inspiration tree's Shield path),
+    // Phoenix Spark, Echoes of Time (its charges) and Card Ascension -
+    // Legendary straight under it, one a row, and Offline Gold
+    // straight down, with Gem Card under it, Golden Scarab Research under
+    // that and Scarab Card under that, above Ricochet Shock Research; the two
+    // Scarab skills stay hidden until Gem Card is owned.
     { id: "moreWealth", icon: "¤", x: 30, y: 85, requires: ["pathToWealth"] },
     { id: "goldenFloors", icon: "¤", x: 30, y: 111, requires: ["moreWealth"] },
     { id: "offlineGold", icon: "¤", x: 30, y: 137, requires: ["goldenFloors"] },
     { id: "gemCard", icon: "◆", x: 30, y: 163, requires: ["offlineGold"] },
-    { id: "goldenScarab", icon: "✶", x: 30, y: 189, requires: ["gemCard"] },
-    { id: "esotericTraining", icon: "⇑", x: 10, y: 137, requires: ["goldenFloors"] },
-    { id: "aetherShield", icon: "◯", x: 10, y: 163, requires: ["esotericTraining"] },
-    { id: "phoenixSpark", icon: "✦", x: 10, y: 189, requires: ["aetherShield"] },
-    { id: "undos", icon: "↺", x: 10, y: 213, requires: ["phoenixSpark"] },
-    // Card Ascension - Legendary under Echoes of Time, then the run's charges
-    // under it, clear of Phantasm Research: Ignore, with
+    { id: "goldenScarab", icon: "✶", x: 30, y: 189, requires: ["gemCard"], reveal: "gemCard" },
+    { id: "scarabCard", icon: "✶", x: 30, y: 213, requires: ["goldenScarab"], reveal: "gemCard" },
+    { id: "advancedTraining", icon: "⇑", x: 10, y: 137, requires: ["goldenFloors"] },
+    { id: "esotericTraining", icon: "⇑", x: 10, y: 163, requires: ["advancedTraining"] },
+    { id: "aetherShield", icon: "◯", x: 10, y: 189, requires: ["esotericTraining"] },
+    { id: "phoenixSpark", icon: "✦", x: 10, y: 213, requires: ["aetherShield"] },
+    { id: "undos", icon: "↺", x: 10, y: 237, requires: ["phoenixSpark"] },
+    // The run's charges under Card Ascension - Legendary, a row clear of it
+    // and of Phantasm Research: Ignore, with
     // Target to its right, each with the skill that regains it below.
-    { id: "ascendLegendary", icon: "⇧", x: 10, y: 249, requires: ["undos"] },
-    { id: "ignore", icon: "⊘", x: 10, y: 285, requires: ["ascendLegendary"] },
-    { id: "target", icon: "⌖", x: 30, y: 285, requires: ["ignore"] },
-    { id: "ignoreMore", icon: "⊘", x: 10, y: 309, requires: ["ignore"] },
-    { id: "targetMore", icon: "⌖", x: 30, y: 309, requires: ["target"] },
+    { id: "ascendLegendary", icon: "⇧", x: 10, y: 261, requires: ["undos"] },
+    { id: "ignore", icon: "⊘", x: 10, y: 309, requires: ["ascendLegendary"] },
+    { id: "target", icon: "⌖", x: 30, y: 309, requires: ["ignore"] },
+    { id: "ignoreMore", icon: "⊘", x: 10, y: 333, requires: ["ignore"] },
+    { id: "targetMore", icon: "⌖", x: 30, y: 333, requires: ["target"] },
     // Overheal, Life (which reveals Revive and the Angel skills, with
     // Auto-Train to its right) and Enemy
     // Level Skips (which reveals its two skills under Floor Skip Reward) under
     // Physician; Badges stand right of Enemy Level Skips, after it, Training
-    // Respec under Badges with Arcana Respec to its right, and Key Mastery
+    // Respec two rows under Badges with Arcana Respec to its right, and Key Mastery
     // under Training Respec. Beast Mastery splits off right of Key Mastery,
     // Card Mastery straight under it, with Manual Hand, the second hand,
     // right of Card Mastery. Card, Beast and Door Mastery reveal the
@@ -208,12 +212,12 @@ export const TREES: SkillTree[] = [
     { id: "cardBadges", icon: "◪", x: 70, y: 137, requires: ["enemyLevelSkips"] },
     // Card Ascension - Epic under Enemy Level Skips, after it.
     { id: "ascendEpic", icon: "⇧", x: 50, y: 163, requires: ["enemyLevelSkips"] },
-    { id: "trainingRespec", icon: "↺", x: 70, y: 163, requires: ["cardBadges"] },
-    { id: "arcanaRespec", icon: "✧", x: 90, y: 163, requires: ["trainingRespec"] },
-    { id: "keyMastery", icon: "⚿", x: 70, y: 189, requires: ["trainingRespec"] },
-    { id: "beastMastery", icon: "☠", x: 90, y: 189, requires: ["keyMastery"] },
-    { id: "cardMastery", icon: "▤", x: 70, y: 213, requires: ["keyMastery"] },
-    { id: "manualHand", icon: "⇄", x: 90, y: 213, requires: ["cardMastery"] },
+    { id: "trainingRespec", icon: "↺", x: 70, y: 189, requires: ["cardBadges"] },
+    { id: "arcanaRespec", icon: "✧", x: 90, y: 189, requires: ["trainingRespec"] },
+    { id: "keyMastery", icon: "⚿", x: 70, y: 213, requires: ["trainingRespec"] },
+    { id: "beastMastery", icon: "☠", x: 90, y: 213, requires: ["keyMastery"] },
+    { id: "cardMastery", icon: "▤", x: 70, y: 237, requires: ["keyMastery"] },
+    { id: "manualHand", icon: "⇄", x: 90, y: 237, requires: ["cardMastery"] },
     // Door Mastery left of Key Mastery, after it, which reveals the
     // Inspiration tree's door path under Torch. Extra Trainer down and left
     // of Key Mastery, with Ricochet Shock Research to its left after it.
@@ -226,39 +230,39 @@ export const TREES: SkillTree[] = [
     // right of it and Extra Voidwell right of that. All the Arcana's research
     // after Extra Trainer stays hidden until the Inspiration tree's Arcana
     // Research is owned.
-    { id: "doorMastery", icon: "⚿", x: 50, y: 189, requires: ["keyMastery"] },
-    { id: "extraTrainer", icon: "⚔", x: 50, y: 213, requires: ["keyMastery"] },
-    { id: "ricochetShockResearch", icon: "↯", x: 30, y: 213, requires: ["extraTrainer"], reveal: "arcanaResearch" },
-    { id: "lifespringResearch", icon: "✚", x: 50, y: 237, requires: ["extraTrainer"], reveal: "arcanaResearch" },
-    { id: "thunderboltResearch", icon: "↯", x: 30, y: 237, requires: ["extraTrainer"], reveal: "arcanaResearch" },
-    { id: "necroticFrostResearch", icon: "❄", x: 70, y: 237, requires: ["extraTrainer"], reveal: "arcanaResearch" },
-    { id: "timeDilationResearch", icon: "⧗", x: 90, y: 237, requires: ["necroticFrostResearch"] },
-    { id: "phantasmResearch", icon: "☁", x: 30, y: 261, requires: ["lifespringResearch"] },
-    { id: "overseerZapResearch", icon: "↯", x: 70, y: 261, requires: ["lifespringResearch"] },
-    { id: "overseerGoldResearch", icon: "¤", x: 90, y: 261, requires: ["overseerZapResearch"] },
-    { id: "aurumBloomResearch", icon: "¤", x: 50, y: 261, requires: ["lifespringResearch"] },
-    { id: "voidwellResearch", icon: "◎", x: 70, y: 285, requires: ["aurumBloomResearch"] },
-    { id: "extraVoidwellResearch", icon: "◎", x: 90, y: 285, requires: ["voidwellResearch"] },
+    { id: "doorMastery", icon: "⚿", x: 50, y: 213, requires: ["keyMastery"] },
+    { id: "extraTrainer", icon: "⚔", x: 50, y: 237, requires: ["keyMastery"] },
+    { id: "ricochetShockResearch", icon: "↯", x: 30, y: 237, requires: ["extraTrainer"], reveal: "arcanaResearch" },
+    { id: "lifespringResearch", icon: "✚", x: 50, y: 261, requires: ["extraTrainer"], reveal: "arcanaResearch" },
+    { id: "thunderboltResearch", icon: "↯", x: 30, y: 261, requires: ["extraTrainer"], reveal: "arcanaResearch" },
+    { id: "necroticFrostResearch", icon: "❄", x: 70, y: 261, requires: ["extraTrainer"], reveal: "arcanaResearch" },
+    { id: "timeDilationResearch", icon: "⧗", x: 90, y: 261, requires: ["necroticFrostResearch"] },
+    { id: "phantasmResearch", icon: "☁", x: 30, y: 285, requires: ["lifespringResearch"] },
+    { id: "overseerZapResearch", icon: "↯", x: 70, y: 285, requires: ["lifespringResearch"] },
+    { id: "overseerGoldResearch", icon: "¤", x: 90, y: 285, requires: ["overseerZapResearch"] },
+    { id: "aurumBloomResearch", icon: "¤", x: 50, y: 285, requires: ["lifespringResearch"] },
+    { id: "voidwellResearch", icon: "◎", x: 70, y: 309, requires: ["aurumBloomResearch"] },
+    { id: "extraVoidwellResearch", icon: "◎", x: 90, y: 309, requires: ["voidwellResearch"] },
     // Limit Break 1 to 10 straight down under Aurum Bloom Research, a row
     // clear of it, each requiring the one before, Enemy Level Skip Limit
     // Break split off right of the first, and Shield Limit Break off the
     // second, all hidden until the Inspiration tree's Limit Break is owned.
-    { id: "limitBreak1", icon: "⇑", x: 50, y: 309, requires: ["aurumBloomResearch"], reveal: "limitBreaks" },
-    { id: "enemyLevelSkipLimitBreak", icon: "⇑", x: 70, y: 309, requires: ["limitBreak1"], reveal: "enemyLevelSkips" },
-    { id: "limitBreak2", icon: "⇑", x: 50, y: 333, requires: ["limitBreak1"] },
-    { id: "shieldLimitBreak", icon: "⇑", x: 70, y: 333, requires: ["limitBreak2"], reveal: "aetherShield" },
-    { id: "limitBreak3", icon: "⇑", x: 50, y: 357, requires: ["limitBreak2"] },
+    { id: "limitBreak1", icon: "⇑", x: 50, y: 333, requires: ["aurumBloomResearch"], reveal: "limitBreaks" },
+    { id: "enemyLevelSkipLimitBreak", icon: "⇑", x: 70, y: 333, requires: ["limitBreak1"], reveal: "enemyLevelSkips" },
+    { id: "limitBreak2", icon: "⇑", x: 50, y: 357, requires: ["limitBreak1"] },
+    { id: "shieldLimitBreak", icon: "⇑", x: 70, y: 357, requires: ["limitBreak2"], reveal: "aetherShield" },
+    { id: "limitBreak3", icon: "⇑", x: 50, y: 381, requires: ["limitBreak2"] },
     // Card Ascension - Mythic right of Limit Break 3, after it.
-    { id: "ascendMythic", icon: "⇧", x: 70, y: 357, requires: ["limitBreak3"] },
-    { id: "limitBreak4", icon: "⇑", x: 50, y: 381, requires: ["limitBreak3"] },
+    { id: "ascendMythic", icon: "⇧", x: 70, y: 381, requires: ["limitBreak3"] },
+    { id: "limitBreak4", icon: "⇑", x: 50, y: 405, requires: ["limitBreak3"] },
     // Charge Shot Limit Break right of Limit Break 4, after it.
-    { id: "chargeShotLimitBreak", icon: "⇑", x: 70, y: 381, requires: ["limitBreak4"] },
-    { id: "limitBreak5", icon: "⇑", x: 50, y: 405, requires: ["limitBreak4"] },
-    { id: "limitBreak6", icon: "⇑", x: 50, y: 429, requires: ["limitBreak5"] },
-    { id: "limitBreak7", icon: "⇑", x: 50, y: 453, requires: ["limitBreak6"] },
-    { id: "limitBreak8", icon: "⇑", x: 50, y: 477, requires: ["limitBreak7"] },
-    { id: "limitBreak9", icon: "⇑", x: 50, y: 501, requires: ["limitBreak8"] },
-    { id: "limitBreak10", icon: "⇑", x: 50, y: 525, requires: ["limitBreak9"] },
+    { id: "chargeShotLimitBreak", icon: "⇑", x: 70, y: 405, requires: ["limitBreak4"] },
+    { id: "limitBreak5", icon: "⇑", x: 50, y: 429, requires: ["limitBreak4"] },
+    { id: "limitBreak6", icon: "⇑", x: 50, y: 453, requires: ["limitBreak5"] },
+    { id: "limitBreak7", icon: "⇑", x: 50, y: 477, requires: ["limitBreak6"] },
+    { id: "limitBreak8", icon: "⇑", x: 50, y: 501, requires: ["limitBreak7"] },
+    { id: "limitBreak9", icon: "⇑", x: 50, y: 525, requires: ["limitBreak8"] },
+    { id: "limitBreak10", icon: "⇑", x: 50, y: 549, requires: ["limitBreak9"] },
   ] },
   { id: "wayfinding", name: "Wayfinding", currency: "breakthrough", gate: null, description: "Teach Delve Automove to explore, compare routes and preserve resources.", nodes: [
     { id: "aiMemory", icon: "◇", x: 50, y: 20, requires: [] },

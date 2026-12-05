@@ -14,7 +14,8 @@ Greater Heal and the skills under it stay hidden until the Breakthrough skill **
 The five **Card Ascension** skills let cards ascend to each rarity (see [Ascending](hand-and-cards.md#ascending)).
 Below Free Training, **Interest**, with **Max Interest** and **Mug** either side under it (10 Inspiration each), and Chest and Floor Skip Reward under them, wait besides on **More Wealth** (1 Breakthrough, under Path to Wealth).
 **Golden Floors** (3 Breakthrough, under More Wealth) opens the [Golden Floor](environments.md#golden-floor) research.
-**Esoteric Training** (2 Breakthrough, down and left of Golden Floors) raises how far ATK, DEF, Max HP, Regen and Shroud train from 500 levels to 1,000 (see [Training](training.md)).
+**Advanced Training** (2 Breakthrough, down and left of Golden Floors) raises how far ATK, DEF, Max HP, Regen and Shroud train from 150 levels to 500.
+**Esoteric Training** (3 Breakthrough, straight under it) raises it from 500 to 1,000 (see [Training](training.md)).
 Under it stand **Aether Shield** (see [Aether Shield](aether-shield.md)), then **Phoenix Spark** and **Echoes of time** (see [Phoenix Spark](runs.md#phoenix-spark)).
 **Offline Gold** (2 Breakthrough, straight under Golden Floors, after it) pays Gold for time away and opens its research (see [Offline Gold](currencies-and-shop.md#offline-gold)).
 **Thorns** stands below Buy Quantity, then **Arcana Research** (20 Inspiration), which reveals the Arcana's research in the Breakthrough tree, with **Limit Break** (20 Inspiration) to its right, which reveals the Breakthrough tree's Limit Breaks, and **Torch** (20 Inspiration) below them, a row below Floor Skip Reward.

@@ -80,7 +80,7 @@ const v3 = () => ({
       ] },
     ],
     equipped: { tower: { weapon: "e1", armor: "missing" }, delve: { weapon: "e1", shield: "e2" } },
-    materials: { ...defaultEquipment().materials, whetstone: 12, amber: 3 },
+    materials: { ...defaultEquipment().materials, fire: 12, amber: 3 },
     pity: { ...defaultEquipment().pity, shield: 41 },
   },
 });
@@ -356,4 +356,15 @@ test("a save keeps its provisions", () => {
   const provisions = { heal: 40, guard: 3, edge: 7, yellowKey: 2, bomb: 1 };
   for (const version of [3, 4]) assert.deepEqual(decode(JSON.stringify({ version, provisions })).provisions, provisions);
   assert.equal(defaults().version, 4);
+});
+
+test("a save's ores under the ids they had before the elements are read as Fire, Earth, Air and Water", () => {
+  const raw: any = defaults();
+  raw.equipment.materials = { whetstone: 7, rivets: 3, padding: 2, hobnails: 1 };
+  raw.equipment.bars = { whetstone: 4, hobnails: 5 };
+  raw.equipment.forge = { level: 1, queue: [{ ore: "rivets" }], auto: ["padding"] };
+  const e = decode(JSON.stringify(raw)).equipment;
+  assert.deepEqual(e.materials, { air: 2, earth: 3, fire: 7, water: 1 });
+  assert.deepEqual([e.bars.fire, e.bars.water], [4, 5]);
+  assert.deepEqual([e.forge.queue.map((o) => o.ore), e.forge.auto], [["earth"], ["air"]]);
 });

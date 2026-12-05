@@ -304,9 +304,11 @@ test("a gear change reaches a run still outside, which starts at its new full HP
   assert.deepEqual([g.run.player.attack, g.run.player.maxHp, g.run.player.hp], [10.101, 101, 101], "+1% ATK raised 1% by the plate's efficiency, and the plate's +1% max HP");
 });
 
-test("ATK, DEF, Max HP, Regen and Shroud train to 500 levels, 1,000 with Esoteric Training, and each Limit Break owned raises that by 500, Shroud's but by the first eight", () => {
+test("ATK, DEF, Max HP, Regen and Shroud train to 150 levels, 500 with Advanced Training, 1,000 with Esoteric Training too, and each Limit Break owned raises that by 500, Shroud's but by the first eight", () => {
   const save = defaults();
   const caps = () => (["attack", "defense", "hp", "regen", "shroud"] as const).map((id) => trainingCap(TRAINING.find((t) => t.id === id)!, save.upgrades));
+  assert.deepEqual(caps(), [150, 150, 150, 150, 150]);
+  save.upgrades.advancedTraining = 1;
   assert.deepEqual(caps(), [500, 500, 500, 500, 500]);
   save.upgrades.esotericTraining = 1;
   assert.deepEqual(caps(), [1000, 1000, 1000, 1000, 1000]);
@@ -320,11 +322,15 @@ test("ATK, DEF, Max HP, Regen and Shroud train to 500 levels, 1,000 with Esoteri
 
 test("a rank can't be trained past the cap, and a saved rank above it is kept until Limit Breaks raise the cap to it", () => {
   const save = defaults();
-  save.training.attack = 499;
+  save.training.attack = 149;
+  assert.equal(trainingFull(save, "attack"), false);
+  save.training.attack = 150;
+  assert.equal(trainingFull(save, "attack"), true, "150 without Advanced Training");
+  assert.equal(trainingBulk(save, "attack", "max").count, 0);
+  save.upgrades.advancedTraining = 1;
   assert.equal(trainingFull(save, "attack"), false);
   save.training.attack = 500;
   assert.equal(trainingFull(save, "attack"), true, "500 without Esoteric Training or a Limit Break");
-  assert.equal(trainingBulk(save, "attack", "max").count, 0);
   save.upgrades.esotericTraining = 1;
   assert.equal(trainingFull(save, "attack"), false);
   save.training.attack = 1000;

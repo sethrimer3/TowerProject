@@ -36,6 +36,8 @@ export interface HandHost {
   readonly overheal: number;
   /** The Gems lying on the hero's floor: GEM's targets. */
   readonly gemFinder: { readonly gems: readonly { x: number; y: number }[] };
+  /** The Golden Scarabs lying on the hero's floor: SCARAB's targets. */
+  readonly scarabFinder: { readonly scarabs: readonly { x: number; y: number }[] };
 }
 
 /** What the hand's cards may do now (the hand rules): their badges' rules
@@ -72,6 +74,10 @@ export class HandRules implements HandAt {
   /** The tiles Gems lie on, GEM's targets (`HandAt.gems`). */
   get gems(): ReadonlySet<string> {
     return new Set(this.host.gemFinder.gems.map((g) => point(g.x, g.y)));
+  }
+  /** The tiles Golden Scarabs lie on, SCARAB's targets (`HandAt.scarabs`). */
+  get scarabs(): ReadonlySet<string> {
+    return new Set(this.host.scarabFinder.scarabs.map((s) => point(s.x, s.y)));
   }
   /** For each card of the hand, whether it is linked to the next (Card
    * Groups): the run's links, or in the forest the saved ones. */

@@ -189,10 +189,21 @@ export type PowerStat =
    * treasure chest holds a Gem (Gems in Chests), each floor new to the run
    * has one of its own (Gem Chance) and a boss or Greater Boss drops one
    * (Boss Gem Drop); and percent more GEM card XP from each Gem (Gem XP). */
-  | GemStat;
+  | GemStat
+  /** SCARAB's, all flat (`ScarabStat`). */
+  | ScarabStat;
 /** The GEM card's stats (`PowerStat`'s last line). */
 export const GEM_STATS = ["gemBank", "gemBankSpeed", "adGems", "goldenGem", "stellarGem", "chestGem", "gemChance", "bossGem", "gemXp"] as const;
 export type GemStat = (typeof GEM_STATS)[number];
+/** The SCARAB card's stats, all flat: percent more Golden Scarab Effect
+ * (Effect, multiplying the research's), percent off the scarabs' cooldown
+ * (Spawn Rate), the percent chances a scarab appearing brings one more
+ * (Double Chance) and two more (Triple Chance), each its own roll, that a
+ * scarab claimed also drops 5 of an elemental ore (Ore Drop) and an
+ * elemental bar (Bar Drop), and that a scarab appearing is a Stellar
+ * Scarab (Stellar Scarab). */
+export const SCARAB_STATS = ["scarabBoost", "scarabSpawn", "scarabDouble", "scarabTriple", "scarabOre", "scarabBar", "stellarScarab"] as const;
+export type ScarabStat = (typeof SCARAB_STATS)[number];
 
 /** What a key colour's own stats (GOLD, BLUE and RED KEY's trees) raise,
  * for keys of that colour only, each named `${colour}${part}`: Key Heal and
@@ -303,7 +314,7 @@ export const FLAT_STATS: ReadonlySet<PowerStat> = new Set<PowerStat>(["floorHeal
   "doorSilver", "doorHeal", "skeletonKey", "lockPick", "secretKnock", "doorChest", "yellowLockHeal", "yellowTransmute", "woodTransmute", "heartLockPick", "heartShroud", "druidKey", ...doorLockStats(["Silver", "Chest", "Knock"]), "keyChest", "keyHeal", "keyOverheal", "keySilver", "doubleKey", "masterKey", "surpriseAttack", "foeAttackCut", "stealOverheal", "parry", "reviveChance",
   "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle", "bossCells", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
   "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
-  ...smeltStats(["SmeltGold", "SmeltHeal", "SmeltSilver", "SmeltFree", "SmeltMaster"]), "keySmelter", ...foeCardStats(FLAT_FOE_PARTS), ...GEM_STATS.filter((s) => s !== "gemXp")]);
+  ...smeltStats(["SmeltGold", "SmeltHeal", "SmeltSilver", "SmeltFree", "SmeltMaster"]), "keySmelter", ...foeCardStats(FLAT_FOE_PARTS), ...GEM_STATS.filter((s) => s !== "gemXp"), ...SCARAB_STATS]);
 
 /** One of a card's powers: the rarity whose levels raise it, its name, and
  * the stats each of those levels raises. A `base` power rises with every
@@ -541,6 +552,15 @@ export const CARD_POWERS: Partial<Record<CardId, readonly CardPower[]>> = {
     p("legendary", "Gem in a chest chance", { chestGem: 0.5 }),
     p("mythic", "Stellar Gem chance", { stellarGem: 2 }),
   ],
+  scarab: [
+    p("base", "Effect", { scarabBoost: 0.5 }),
+    p("common", "Spawn Rate", { scarabSpawn: 1 }),
+    p("uncommon", "Double Chance", { scarabDouble: 1 }),
+    p("rare", "Triple Chance", { scarabTriple: 1 }),
+    p("epic", "Ore Drop", { scarabOre: 1 }),
+    p("legendary", "Bar Drop", { scarabBar: 1 }),
+    p("mythic", "Stellar Scarab", { stellarScarab: 0.5 }),
+  ],
 };
 
 /** Card `card`'s powers (none for a card without any yet). */
@@ -582,7 +602,7 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
     ...colorKeyStats(COLOR_KEY_PARTS), ...tradeStats(TRADE_PARTS), ...smeltStats(SMELT_PARTS), "keySmelter", ...foeCardStats(FOE_PARTS), "maxHp", "foeAttack", "foeDefense", "foeGold", "foeSilver", "critChance", "critFactor", "killXp", "surpriseAttack", "foeAttackCut", "stealOverheal", "moreEnemies", "attackShard", "defenseShard", "attackShardGold", "defenseShardGold",
     "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle",
     "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
-    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...GEM_STATS].map((s) => [s, 0]),
+    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
 )) as PowerBonus;
 /** What the powers of the cards at `levels` (a run's `handLevels`) give, added up. */
 export function powerBonus(levels: CardLevels | undefined): PowerBonus {

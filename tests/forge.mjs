@@ -27,7 +27,7 @@ try {
     const s=defaults();s.equipment.unlocked=true;s.equipment.seen=true;s.gold=10000;s.upgrades.elixirProvision=1;
     Object.keys(s.tutorials).forEach(k=>s.tutorials[k]=true);
     Object.assign(s.settings,{transition:"instant",weatherSound:false});
-    Object.assign(s.equipment.materials,{whetstone:1234,hobnails:25,padding:5,rivets:0});
+    Object.assign(s.equipment.materials,{fire:1234,water:25,air:5,earth:0});
     s.catacombs.ingots.brass=5;
     const g=new Game(s);g.newRun({outside:true,seed:7});
     sessionStorage.setItem("forgeFixture",JSON.stringify(g.save));
@@ -43,25 +43,25 @@ try {
   await expect(page.locator(".forge-row")).toHaveCount(4);
   await expect(page.locator(".forge-slot")).toHaveCount(20);
   await expect(page.locator(".forge-timer")).toHaveText("Idle - No active jobs");
-  await expect(page.locator('[data-forge-add="rivets"]')).toHaveClass(/dim/);
-  await expect(page.locator('[data-forge-add="whetstone"]')).not.toHaveClass(/dim/);
-  await page.locator('[data-forge-add="whetstone"]').click();
-  await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText("1/20");
-  await expect(page.locator('[data-forge-ore="whetstone"]')).toHaveText("1.22K");
-  await expect(page.locator(".forge-slot.working.ore-whetstone")).toHaveCount(1);
+  await expect(page.locator('[data-forge-add="earth"]')).toHaveClass(/dim/);
+  await expect(page.locator('[data-forge-add="fire"]')).not.toHaveClass(/dim/);
+  await page.locator('[data-forge-add="fire"]').click();
+  await expect(page.locator('[data-forge-count="fire"]')).toHaveText("1/20");
+  await expect(page.locator('[data-forge-ore="fire"]')).toHaveText("1.22K");
+  await expect(page.locator(".forge-slot.working.ore-fire")).toHaveCount(1);
   await expect(page.locator(".forge-timer")).toHaveText(/^(600\.0|599\.\d)s$/);
   // Max takes what the ore pays for: Water's 25 ore make two orders.
-  await page.locator('[data-forge-max="hobnails"]').click();
-  await expect(page.locator('[data-forge-count="hobnails"]')).toHaveText("2/20");
-  await expect(page.locator('[data-forge-add="hobnails"]')).toHaveClass(/dim/);
+  await page.locator('[data-forge-max="water"]').click();
+  await expect(page.locator('[data-forge-count="water"]')).toHaveText("2/20");
+  await expect(page.locator('[data-forge-add="water"]')).toHaveClass(/dim/);
   // Held, +1 keeps queuing, three a second.
-  const add=page.locator('[data-forge-add="whetstone"]'), box=await add.boundingBox();
+  const add=page.locator('[data-forge-add="fire"]'), box=await add.boundingBox();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
   await page.waitForTimeout(1100);await page.mouse.up();
-  const held=Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]);
+  const held=Number((await page.locator('[data-forge-count="fire"]').textContent()).split("/")[0]);
   assert.ok(held>=4&&held<=6,`a held +1 queued ${held - 1} more`);
   await page.waitForTimeout(500);
-  assert.equal(Number((await page.locator('[data-forge-count="whetstone"]').textContent()).split("/")[0]),held,"letting go stops it");
+  assert.equal(Number((await page.locator('[data-forge-count="fire"]').textContent()).split("/")[0]),held,"letting go stops it");
   await expect(page.locator(".forge-upgrades")).toContainText("Visit the Catacombs to unlock upgrades");
   await expect(page.locator(".forge-ingots")).toHaveCount(0);
   // The Forge's level: Upgrade costs 1 Brass Ingot, then 2; each level adds a
@@ -90,9 +90,9 @@ try {
   assert.equal(saved.level,3,"the level is saved");
   // 600 seconds on, the three workers' bars are banked, sparkling, and the next orders start.
   await page.clock.setFixedTime(new Date(FIXED_TIME.getTime()+600_000));
-  await expect(page.locator('[data-forge-bar="whetstone"]')).toHaveText("1");
+  await expect(page.locator('[data-forge-bar="fire"]')).toHaveText("1");
   await expect(page.locator(".forge-sparkle")).toHaveCount(2); // Fire and Water, smelting side by side
-  await expect(page.locator('[data-forge-count="whetstone"]')).toHaveText(`${held-1}/20`);
+  await expect(page.locator('[data-forge-count="fire"]')).toHaveText(`${held-1}/20`);
   await expect(page.locator('[data-forge-work="0"] .forge-timer')).toHaveText("600.0s");
   // Reopened as if the order in the furnace began an hour ago: what smelted
   // meanwhile shows on its own (no Offline Gold owed), by element.

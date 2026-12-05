@@ -111,7 +111,7 @@ function renderCodexArt(root: HTMLElement, back: () => void) {
     ...["Venomous", "Ensnaring", "Assassin"].map(name =>
       [`${name} variants`, art.filter(id => id.startsWith(`combat-${name.toLowerCase()}-body-`))] as const),
     ["Catacomb ingots", art.filter(id => id.startsWith("catacomb-ingot-"))],
-    ["Forge", ["whetstone", "hobnails", "padding", "rivets"].flatMap(id => [`equip-${id}`, `equip-bar-${id}`])],
+    ["Forge", ["fire", "water", "air", "earth"].flatMap(id => [`equip-${id}`, `equip-bar-${id}`])],
     ...["Prairie", "Savanna", "Bamboo Forest", "Rocky Ruins", "Mountains", "Swamp", "Jungle"].map(name =>
       [name, art.filter(id => id.startsWith(`biome-${name.toLowerCase().replaceAll(" ", "-")}-`))] as const),
   ] as const;

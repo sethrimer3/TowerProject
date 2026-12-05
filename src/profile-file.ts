@@ -43,7 +43,7 @@ export function exportProfile(save: Save, now: number): string {
     delve: slice(save.delve),
     // A Gem or Golden Scarab lying on a floor, and how far the runs have gone, are the runs'.
     gemDrop: { ...save.gemDrop, out: null, reached: { tower: null, delve: null } },
-    scarab: { ...save.scarab, out: null, reached: { tower: null, delve: null } },
+    scarab: { ...save.scarab, out: null, more: [], reached: { tower: null, delve: null } },
     // The Catacomb run under way is a run: the file keeps the rest.
     catacombs: { ...save.catacombs, run: null },
   };

@@ -150,7 +150,7 @@ test("a tree taller than its view places its nodes on a taller map", () => {
   assert.equal(treeHeight(inspiration), 552);
   assert.ok(inspiration.nodes.every((n) => n.y > 0 && n.y < treeHeight(inspiration)), "every node on the map");
   assert.equal(mapNodes(inspiration).find((n) => n.id === "recovery")!.y, (232 * 100) / 552);
-  assert.equal(treeHeight(TREES.find((t) => t.id === "breakthrough")!), 538);
+  assert.equal(treeHeight(TREES.find((t) => t.id === "breakthrough")!), 562);
   assert.ok(TREES.slice(2).every((t) => treeHeight(t) === 100 && mapNodes(t).every((n, i) => n.y === t.nodes[i].y)), "other trees fit one view");
 });
 test("Movement Speed research lets the run's arrows go one step a second faster a level", () => {
@@ -239,19 +239,19 @@ test("Bombs (5 Inspiration) stands left of Critical Prediction in the Inspiratio
   save.upgrades.bombs = 1;
   assert.ok(provisionOpen(save, "bomb"));
 });
-test("Golden Floors (3 Breakthrough) under More Wealth, then Esoteric Training (2) down and left with Aether Shield, Phoenix Spark and Echoes of time straight under it, Offline Gold (2) down and right with Gem Card (2) under it; Manual Hand (1) after Card Mastery; Key Mastery (1) under Badges reveals Find Gold Key and Key Efficiency, now in the Inspiration tree (10 each), and Card and Beast Mastery split off it", () => {
+test("Golden Floors (3 Breakthrough) under More Wealth, then Advanced Training (2) down and left with Esoteric Training (3), Aether Shield, Phoenix Spark and Echoes of time straight under it, Offline Gold (2) down and right with Gem Card (2) under it; Manual Hand (1) after Card Mastery; Key Mastery (1) under Badges reveals Find Gold Key and Key Efficiency, now in the Inspiration tree (10 each), and Card and Beast Mastery split off it", () => {
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!;
   const at = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
-  assert.deepEqual(["goldenFloors", "esotericTraining", "aetherShield", "phoenixSpark", "undos"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[30, 111, ["moreWealth"]], [10, 137, ["goldenFloors"]], [10, 163, ["esotericTraining"]], [10, 189, ["aetherShield"]], [10, 213, ["phoenixSpark"]]], "Golden Floors under More Wealth, Esoteric Training down and left of it, Aether Shield, Phoenix Spark and Echoes of time straight under that");
+  assert.deepEqual(["goldenFloors", "advancedTraining", "esotericTraining", "aetherShield", "phoenixSpark", "undos"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[30, 111, ["moreWealth"]], [10, 137, ["goldenFloors"]], [10, 163, ["advancedTraining"]], [10, 189, ["esotericTraining"]], [10, 213, ["aetherShield"]], [10, 237, ["phoenixSpark"]]], "Golden Floors under More Wealth, Advanced Training down and left of it, Esoteric Training, Aether Shield, Phoenix Spark and Echoes of time straight under that");
   assert.deepEqual([at("cardMastery").x, at("cardMastery").y], [at("keyMastery").x, at("keyMastery").y + 24], "Card Mastery directly below Key Mastery");
   assert.deepEqual([at("manualHand").x, at("manualHand").y, at("manualHand").requires], [at("cardMastery").x + 20, at("cardMastery").y, ["cardMastery"]], "Manual Hand right of and after Card Mastery");
-  assert.deepEqual([at("offlineGold").x, at("offlineGold").y, at("offlineGold").requires], [30, 137, ["goldenFloors"]], "Offline Gold splits off down and right of Golden Floors, beside Esoteric Training");
+  assert.deepEqual([at("offlineGold").x, at("offlineGold").y, at("offlineGold").requires], [30, 137, ["goldenFloors"]], "Offline Gold splits off down and right of Golden Floors, beside Advanced Training");
   assert.deepEqual([at("gemCard").x, at("gemCard").y, at("gemCard").requires], [30, 163, ["offlineGold"]], "Gem Card under Offline Gold");
   assert.deepEqual(upgradeCards("gemCard"), ["gem"], "Gem Card adds the GEM card to the deck");
   assert.deepEqual([at("moreWealth").x, at("moreWealth").y, at("moreWealth").requires], [30, 85, ["pathToWealth"]], "More Wealth under Path to Wealth");
   assert.deepEqual([at("overheal").x, at("overheal").y, at("overheal").requires], [50, 85, ["physician"]], "Overheal between Physician and Life");
   assert.deepEqual([at("life").x, at("life").y, at("life").requires], [50, 111, ["overheal"]], "Life under Overheal");
-  assert.deepEqual([at("keyMastery").x, at("keyMastery").y, at("keyMastery").requires], [at("cardBadges").x, at("cardBadges").y + 52, ["trainingRespec"]], "Key Mastery two rows under Badges, after Training Respec");
+  assert.deepEqual([at("keyMastery").x, at("keyMastery").y, at("keyMastery").requires], [at("cardBadges").x, at("cardBadges").y + 76, ["trainingRespec"]], "Key Mastery three rows under Badges, after Training Respec");
   assert.ok(["cardMastery", "beastMastery"].every((id) => at(id).y >= at("keyMastery").y && at(id).requires.join() === "keyMastery"), "the Masteries split off Key Mastery");
   assert.deepEqual([at("beastMastery").x, at("beastMastery").y], [at("keyMastery").x + 20, at("keyMastery").y], "Beast Mastery right of Key Mastery");
   assert.deepEqual([at("cardBadges").x, at("cardBadges").y, at("cardBadges").requires], [70, at("enemyLevelSkips").y, ["enemyLevelSkips"]], "Badges right of Enemy Level Skips, after it");
@@ -277,13 +277,13 @@ test("Golden Floors (3 Breakthrough) under More Wealth, then Esoteric Training (
   assert.ok(skillHidden("cardWoodenDoor", upgrades));
   upgrades.doorMastery = 1;
   for (const id of ["cardWoodenDoor", "cardYellowDoor", "heartDoorResilience", "cardHeartDoor"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Door Mastery`);
-  assert.deepEqual([at("doorMastery").x, at("doorMastery").y, at("doorMastery").requires], [50, 189, ["keyMastery"]], "Door Mastery left of Key Mastery, after it");
+  assert.deepEqual([at("doorMastery").x, at("doorMastery").y, at("doorMastery").requires], [50, 213, ["keyMastery"]], "Door Mastery left of Key Mastery, after it");
   assert.equal(UPGRADES.find((u) => u.id === "doorMastery")!.currency, "breakthrough");
 });
 test("Extra Trainer stands under Key Mastery, Lifespring Research below it, and adds a training slot", () => {
   const at = (id: string) => TREES.find((t) => t.id === "breakthrough")!.nodes.find((n) => n.id === id)!;
-  assert.deepEqual([at("extraTrainer").x, at("extraTrainer").y, at("extraTrainer").requires], [50, 213, ["keyMastery"]]);
-  assert.deepEqual([at("lifespringResearch").x, at("lifespringResearch").y, at("lifespringResearch").requires], [50, 237, ["extraTrainer"]], "Lifespring Research below it, after it");
+  assert.deepEqual([at("extraTrainer").x, at("extraTrainer").y, at("extraTrainer").requires], [50, 237, ["keyMastery"]]);
+  assert.deepEqual([at("lifespringResearch").x, at("lifespringResearch").y, at("lifespringResearch").requires], [50, 261, ["extraTrainer"]], "Lifespring Research below it, after it");
   assert.equal(UPGRADES.find((u) => u.id === "extraTrainer")!.currency, "breakthrough");
   const save = defaults();
   assert.equal(trainingSlots(save), 0);
@@ -430,24 +430,24 @@ test("the Arcana's research (5 Breakthrough each) stands under Extra Trainer: Li
   const where = (id: string) => [at(id).x, at(id).y, at(id).requires];
   assert.deepEqual(
     ["lifespringResearch", "overseerZapResearch", "overseerGoldResearch", "aurumBloomResearch", "voidwellResearch", "extraVoidwellResearch"].map(where),
-    [[50, 237, ["extraTrainer"]], [70, 261, ["lifespringResearch"]], [90, 261, ["overseerZapResearch"]], [50, 261, ["lifespringResearch"]], [70, 285, ["aurumBloomResearch"]], [90, 285, ["voidwellResearch"]]]);
+    [[50, 261, ["extraTrainer"]], [70, 285, ["lifespringResearch"]], [90, 285, ["overseerZapResearch"]], [50, 285, ["lifespringResearch"]], [70, 309, ["aurumBloomResearch"]], [90, 309, ["voidwellResearch"]]]);
   for (const id of ["lifespringResearch", "overseerZapResearch", "overseerGoldResearch", "aurumBloomResearch", "voidwellResearch", "extraVoidwellResearch"] as const) {
     const row = UPGRADES.find((u) => u.id === id)!;
     assert.deepEqual([row.currency, row.max], ["breakthrough", 1], id);
   }
   assert.ok(["overseerGoldResearch", "extraVoidwellResearch"].every((id) => !nodes.some((n) => n.requires.includes(id as UpgradeId))), "the second Overseer and Voidwell nodes are leaves");
   assert.equal(UPGRADES.find((u) => u.id === "overseerGoldResearch")!.name, "Overseer Gold Bonus");
-  assert.deepEqual(["ignore", "target", "ignoreMore", "targetMore"].map(where), [[10, 285, ["ascendLegendary"]], [30, 285, ["ignore"]], [10, 309, ["ignore"]], [30, 309, ["target"]]]);
-  assert.deepEqual([where("enemyLevelSkipLimitBreak"), where("shieldLimitBreak")], [[70, 309, ["limitBreak1"]], [70, 333, ["limitBreak2"]]]);
+  assert.deepEqual(["ignore", "target", "ignoreMore", "targetMore"].map(where), [[10, 309, ["ascendLegendary"]], [30, 309, ["ignore"]], [10, 333, ["ignore"]], [30, 333, ["target"]]]);
+  assert.deepEqual([where("enemyLevelSkipLimitBreak"), where("shieldLimitBreak")], [[70, 333, ["limitBreak1"]], [70, 357, ["limitBreak2"]]]);
   const spots = nodes.map((n) => `${n.x},${n.y}`);
   assert.equal(new Set(spots).size, spots.length, "no two nodes share a spot");
 });
 
-test("Training Respec (2 Breakthrough) under Badges, Arcana Respec (3) right of it after it, and Key Mastery under Training Respec", () => {
+test("Training Respec (2 Breakthrough) two rows under Badges, Arcana Respec (3) right of it after it, and Key Mastery under Training Respec", () => {
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!;
   const at = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
   assert.deepEqual(["trainingRespec", "arcanaRespec", "keyMastery"].map((id) => [at(id).x, at(id).y, at(id).requires]),
-    [[70, 163, ["cardBadges"]], [90, 163, ["trainingRespec"]], [70, 189, ["trainingRespec"]]]);
+    [[70, 189, ["cardBadges"]], [90, 189, ["trainingRespec"]], [70, 213, ["trainingRespec"]]]);
   for (const id of ["trainingRespec", "arcanaRespec"] as const) assert.deepEqual([UPGRADES.find((u) => u.id === id)!.currency, UPGRADES.find((u) => u.id === id)!.max], ["breakthrough", 1], id);
 });
 
@@ -456,7 +456,7 @@ test("the Card Ascension skills: Uncommon left of Path to Wealth, Rare under it,
   const at = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
   const where = (id: string) => [at(id).x, at(id).y, at(id).requires];
   assert.deepEqual(["ascendUncommon", "ascendRare", "ascendEpic", "ascendLegendary", "ascendMythic"].map(where),
-    [[10, 58, ["moveSpeed"]], [10, 85, ["ascendUncommon"]], [50, 163, ["enemyLevelSkips"]], [10, 249, ["undos"]], [70, 357, ["limitBreak3"]]]);
+    [[10, 58, ["moveSpeed"]], [10, 85, ["ascendUncommon"]], [50, 163, ["enemyLevelSkips"]], [10, 261, ["undos"]], [70, 381, ["limitBreak3"]]]);
   assert.deepEqual(["ascendUncommon", "ascendRare", "ascendEpic", "ascendLegendary", "ascendMythic"].map((id) => UPGRADES.find((u) => u.id === id)!.currency),
     ["breakthrough", "breakthrough", "breakthrough", "breakthrough", "breakthrough"]);
   assert.ok(["pathToWealth", "moreWealth", "goldenFloors"].every((id) => at(id).x === at("offlineGold").x), "the wealth path above Offline Gold");
@@ -464,8 +464,12 @@ test("the Card Ascension skills: Uncommon left of Path to Wealth, Rare under it,
   assert.equal(new Set(spots).size, spots.length, "no two nodes share a spot");
 });
 
-test("Reveal Catacombs (40 Inspiration) shows only once Tower VI's floor 20 Goal, Catacombs, is claimed", () => {
+test("Reveal Catacombs (40 Inspiration), left of Torch after it, shows only once Tower VI's floor 20 Goal, Catacombs, is claimed", () => {
   const save = defaults();
+  const node = TREES.find((t) => t.id === "inspiration")!.nodes.find((n) => n.id === "catacombs")!;
+  assert.deepEqual([node.x, node.y, node.requires], [30, 376, ["cardTorch"]]);
+  // Torch and the skills that reveal the path down to it are owned.
+  Object.assign(save.upgrades, { cardTorch: 1, questForKnowledge: 1, trainers: 1 });
   assert.deepEqual(unlockAt("catacombs"), { tower: 6, floor: 20 });
   const u = UPGRADES.find((u) => u.id === "catacombs")!;
   assert.deepEqual([u.name, u.base, u.max, u.currency], ["Reveal Catacombs", 40, 1, "inspiration"]);

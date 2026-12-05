@@ -732,18 +732,18 @@
       "width": 24,
       "height": 24
     },
-    "equip-whetstone": {
-      "file": "equip-whetstone.png",
+    "equip-fire": {
+      "file": "equip-fire.png",
       "width": 24,
       "height": 24
     },
-    "equip-rivets": {
-      "file": "equip-rivets.png",
+    "equip-earth": {
+      "file": "equip-earth.png",
       "width": 24,
       "height": 24
     },
-    "equip-padding": {
-      "file": "equip-padding.png",
+    "equip-air": {
+      "file": "equip-air.png",
       "width": 24,
       "height": 24
     },
@@ -752,8 +752,8 @@
       "width": 24,
       "height": 24
     },
-    "equip-hobnails": {
-      "file": "equip-hobnails.png",
+    "equip-water": {
+      "file": "equip-water.png",
       "width": 24,
       "height": 24
     },
@@ -5013,23 +5013,23 @@
       "width": 96,
       "height": 24
     },
-    "equip-bar-whetstone": {
-      "file": "equip-bar-whetstone.png",
+    "equip-bar-fire": {
+      "file": "equip-bar-fire.png",
       "width": 24,
       "height": 24
     },
-    "equip-bar-hobnails": {
-      "file": "equip-bar-hobnails.png",
+    "equip-bar-water": {
+      "file": "equip-bar-water.png",
       "width": 24,
       "height": 24
     },
-    "equip-bar-padding": {
-      "file": "equip-bar-padding.png",
+    "equip-bar-air": {
+      "file": "equip-bar-air.png",
       "width": 24,
       "height": 24
     },
-    "equip-bar-rivets": {
-      "file": "equip-bar-rivets.png",
+    "equip-bar-earth": {
+      "file": "equip-bar-earth.png",
       "width": 24,
       "height": 24
     },
@@ -5532,6 +5532,11 @@
     },
     "card-crate": {
       "file": "card-crate.png",
+      "width": 48,
+      "height": 64
+    },
+    "card-scarab": {
+      "file": "card-scarab.png",
       "width": 48,
       "height": 64
     }

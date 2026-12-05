@@ -84,7 +84,7 @@ test("the notes come grouped under headings, and copy as text", () => {
   const g = corridor();
   g.run.changes["15,1"] = { kind: "key", color: "blue" };
   walk(g, 2);
-  g.save.delve.runFinds.materials.whetstone = 2;
+  g.save.delve.runFinds.materials.fire = 2;
   const sections = notesSections(g.save, g.mode, g.run, g.run.notes!.startedAt + 3_725_000);
   assert.deepEqual(sections.map((s) => s.title), ["Run", "Exploration", "Combat", "Keys obtained", "Doors opened", "Currency", "Materials", "Other loot"]);
   const rows = Object.fromEntries(sections.flatMap((s) => s.rows));

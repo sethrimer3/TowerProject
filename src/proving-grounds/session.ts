@@ -69,7 +69,7 @@ export class TrialSession {
     }
     game.save.gemDrop={...this.base.save.gemDrop};game.save.goldBoostUntil=this.base.save.goldBoostUntil;
     // The boosts running count in a trial too; no Golden Scarab turns up in one.
-    game.save.boosts=this.base.save.boosts;game.save.scarab={...this.base.save.scarab,out:null,readyAt:Number.MAX_SAFE_INTEGER};
+    game.save.boosts=this.base.save.boosts;game.save.scarab={...this.base.save.scarab,out:null,more:[],readyAt:Number.MAX_SAFE_INTEGER};
     for(const key of ["gold","gems","arcanite","medals"] as const) game.save[key]=this.base.save[key];
   }
   capture() {

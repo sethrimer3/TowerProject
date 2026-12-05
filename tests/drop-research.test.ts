@@ -49,9 +49,9 @@ test("Daily Mission Materials: 50 levels of +1, 1.2M Gold and 1d 9h 19m to 352.9
 test("each level of Daily Mission Materials adds one material to every daily mission", () => {
   const save = defaults();
   save.tower.tiersOpen = 4;
-  assert.equal(missionReward(save, "rivets").materials, MISSION_MATERIALS[3]);
+  assert.equal(missionReward(save, "earth").materials, MISSION_MATERIALS[3]);
   save.archives.levels.missionMaterials = 50;
-  assert.deepEqual(missionReward(save, "rivets"), { gems: 3, gold: 30_000, material: "rivets", materials: MISSION_MATERIALS[3] + 50 });
+  assert.deepEqual(missionReward(save, "earth"), { gems: 3, gold: 30_000, material: "earth", materials: MISSION_MATERIALS[3] + 50 });
 });
 
 test("Common Drop Chance gives bosses alone a separate roll for a Common Standard piece", () => {

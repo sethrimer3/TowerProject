@@ -194,10 +194,10 @@ const glyph = (color: string, light: string, shade: string, symbol: string[]) =>
 };
 
 const MATERIAL_ROWS: Record<EquipMaterialId, string[]> = {
-  whetstone: glyph("r", "a", "h", ["......", "..++..", ".+++r.", ".+rrr.", "..rr..", "......"]),
-  hobnails: glyph("u", "c", "z", ["......", ".+++u.", ".+uuu.", ".+uuu.", ".uuuu.", "......"]),
-  padding: glyph("g", "y", "b", ["......", "..++..", "..++..", ".++gg.", ".+ggg.", "......"]),
-  rivets: glyph("e", "i", "f", ["......", "..++..", ".++ee.", ".+eee.", "..ee..", "......"]),
+  fire: glyph("r", "a", "h", ["......", "..++..", ".+++r.", ".+rrr.", "..rr..", "......"]),
+  water: glyph("u", "c", "z", ["......", ".+++u.", ".+uuu.", ".+uuu.", ".uuuu.", "......"]),
+  air: glyph("g", "y", "b", ["......", "..++..", "..++..", ".++gg.", ".+ggg.", "......"]),
+  earth: glyph("e", "i", "f", ["......", "..++..", ".++ee.", ".+eee.", "..ee..", "......"]),
 };
 
 /** `rows` with each letter of `map` swapped for its colour letter. */
@@ -272,10 +272,10 @@ const ingot = (top: string, face: string, shade: string, stamp: string[]) => {
 };
 
 const BAR_ROWS: Record<`bar-${EquipMaterialId}`, string[]> = {
-  "bar-whetstone": ingot("a", "r", "h", [".+..", "+s+.", ".s.."]),
-  "bar-hobnails": ingot("c", "u", "z", ["+++.", "+s+.", "sss."]),
-  "bar-padding": ingot("y", "g", "b", [".+..", ".++.", "ssss"]),
-  "bar-rivets": ingot("i", "e", "f", [".++.", "+ss+", ".ss."]),
+  "bar-fire": ingot("a", "r", "h", [".+..", "+s+.", ".s.."]),
+  "bar-water": ingot("c", "u", "z", ["+++.", "+s+.", "sss."]),
+  "bar-air": ingot("y", "g", "b", [".+..", ".++.", "ssss"]),
+  "bar-earth": ingot("i", "e", "f", [".++.", "+ss+", ".ss."]),
 };
 
 export const equipmentIconPalette = (id: string) =>

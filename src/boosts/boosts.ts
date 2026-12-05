@@ -5,6 +5,8 @@ import { EVENT_BOOST_TRAINING, trainingRate, type EntitlementId } from "../shop/
 import { isRecord } from "../save/decode.ts";
 import { BOOST_IDS, BOOST_MS, BOOSTS, scaledBoost, type BoostId } from "./catalog.ts";
 import { doneAfter, rateAt, workBetween, type Pace, type RateWindow } from "./pace.ts";
+import { scarabCardBonus, type ScarabCardSave } from "../cards/scarab-card.ts";
+import { snap } from "../exact.ts";
 
 /** The boosts running: when each ends (wall clock ms). Kept with the
  * profile, not a run, so a boost runs on between runs and while the game
@@ -30,24 +32,35 @@ export const boostLeft = (save: Pick<BoostOwner, "boosts">, id: BoostId, now: nu
 /** Whether boost `id` runs at `now`. */
 export const boostOn = (save: Pick<BoostOwner, "boosts">, id: BoostId, now: number) => boostLeft(save, id, now) > 0;
 
-/** What boost `id` gives now, with the Golden Scarab Effect research the
- * Archives hold: its factor (×1.5 and up) or the steps or tiles it adds. */
-export const boostStrength = (save: Pick<BoostOwner, "archives">, id: BoostId) => scaledBoost(id, researched(save.archives, "scarabEffect"));
+/** What the SCARAB card's powers read: its level and the hands, absent
+ * from a bare owner (no card then). */
+type ScarabCardOwner = Partial<ScarabCardSave>;
+
+/** Golden Scarab Effect's percent: the research the Archives hold,
+ * multiplied by SCARAB's Effect while either hand holds the card. */
+export const scarabEffect = (save: Pick<BoostOwner, "archives"> & ScarabCardOwner) =>
+  snap((researched(save.archives, "scarabEffect") * (100 + scarabCardBonus(save).scarabBoost)) / 100);
+
+/** What boost `id` gives now, with Golden Scarab Effect
+ * (`scarabEffect`): its factor (×1.5 and up) or the steps or tiles it adds. */
+export const boostStrength = (save: Pick<BoostOwner, "archives"> & ScarabCardOwner, id: BoostId) => scaledBoost(id, scarabEffect(save));
 
 /** Boost `id`'s factor at `now`: its strength while it runs, else 1. For
  * the boosts that are factors (all but Game Speed and End Rush). */
-export const boostFactor = (save: Pick<BoostOwner, "boosts" | "archives">, id: BoostId, now: number) => (boostOn(save, id, now) ? boostStrength(save, id) : 1);
+export const boostFactor = (save: Pick<BoostOwner, "boosts" | "archives"> & ScarabCardOwner, id: BoostId, now: number) => (boostOn(save, id, now) ? boostStrength(save, id) : 1);
 
 /** What boost `id` adds at `now`: its strength while it runs, else 0. For
  * Game Speed and End Rush. */
-export const boostPlus = (save: Pick<BoostOwner, "boosts" | "archives">, id: BoostId, now: number) => (boostOn(save, id, now) ? boostStrength(save, id) : 0);
+export const boostPlus = (save: Pick<BoostOwner, "boosts" | "archives"> & ScarabCardOwner, id: BoostId, now: number) => (boostOn(save, id, now) ? boostStrength(save, id) : 0);
 
 /** How long one Golden Scarab's boost lasts, with Golden Scarab Duration. */
 export const boostDuration = (save: Pick<BoostOwner, "archives">) => Math.round((BOOST_MS * researched(save.archives, "scarabDuration")) / 100);
 
 /** How long after a Golden Scarab is claimed before the next can appear,
- * with Golden Scarab Cooldown. */
-export const scarabCooldown = (save: Pick<BoostOwner, "archives">) => researched(save.archives, "scarabCooldown") * 1000;
+ * with Golden Scarab Cooldown, SCARAB's Spawn Rate taking its percent off
+ * while either hand holds the card. */
+export const scarabCooldown = (save: Pick<BoostOwner, "archives"> & ScarabCardOwner) =>
+  Math.round(researched(save.archives, "scarabCooldown") * 10 * Math.max(0, 100 - scarabCardBonus(save).scarabSpawn));
 
 /** Whether a Golden Scarab may give boost `id` now: what it speeds up is
  * open (research once the Archives are, training once a trainer is hired,

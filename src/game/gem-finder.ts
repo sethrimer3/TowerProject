@@ -215,6 +215,12 @@ export class GemFinder {
     return gems;
   }
 
+  /** Pays a Gem of `kind` found at (x, y) apart from the floor's Gems (a
+   * Stellar Scarab's Stellar Gem): the whole Gems paid. */
+  award(kind: GemKind, x: number, y: number) {
+    return this.pay(kind, x, y, 1);
+  }
+
   /** Collects the Gem at (x, y) on the board, tapped from anywhere: the
    * Gems it paid, or null when none lies there. */
   collectAt(x: number, y: number) {

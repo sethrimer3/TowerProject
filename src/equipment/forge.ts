@@ -6,7 +6,7 @@
 // the game's ForgeDesk wraps them with the clock.
 import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
-import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
+import { EQUIP_MATERIAL_IDS, elementOf, type EquipMaterialId } from "./catalog.ts";
 
 /** One smelting order: the ore it was paid in, and when it began smelting
  * (wall clock ms), absent while it waits its turn. */
@@ -36,9 +36,9 @@ export const forgeStats = (level = 1): ForgeStats => ({ ...FORGE_BASE, workers: 
 
 /** The Forge's rows, in the order the screen shows them, each element's
  * name, its bar's name and the colour its orders glow in the queue. */
-export const FORGE_ORES: readonly EquipMaterialId[] = ["whetstone", "hobnails", "padding", "rivets"];
-export const ELEMENT_NAMES: Record<EquipMaterialId, string> = { whetstone: "Fire", hobnails: "Water", padding: "Air", rivets: "Earth" };
-export const BAR_NAMES: Record<EquipMaterialId, string> = { whetstone: "Fire Bar", hobnails: "Water Bar", padding: "Air Bar", rivets: "Earth Bar" };
+export const FORGE_ORES: readonly EquipMaterialId[] = ["fire", "water", "air", "earth"];
+export const ELEMENT_NAMES: Record<EquipMaterialId, string> = { fire: "Fire", water: "Water", air: "Air", earth: "Earth" };
+export const BAR_NAMES: Record<EquipMaterialId, string> = { fire: "Fire Bar", water: "Water Bar", air: "Air Bar", earth: "Earth Bar" };
 
 /** What the Forge needs of the Equipment save. */
 export type ForgeHeld = { materials: Record<EquipMaterialId, number>; bars: Record<EquipMaterialId, number>; forge: ForgeSave };
@@ -134,13 +134,13 @@ export function decodeForge(raw: unknown): ForgeSave {
   if (!isRecord(raw)) return f;
   if (wholeIn(raw.level, 1, FORGE_MAX_LEVEL)) f.level = raw.level;
   const stats = forgeStats(f.level);
-  const ore = (v: unknown): v is EquipMaterialId => EQUIP_MATERIAL_IDS.includes(v as EquipMaterialId);
   if (Array.isArray(raw.queue))
     for (const o of raw.queue.slice(0, stats.slots)) {
-      if (!isRecord(o) || !ore(o.ore)) continue;
+      const ore = isRecord(o) ? elementOf(o.ore) : undefined;
+      if (!isRecord(o) || !ore) continue;
       const working = f.queue.length < stats.workers;
-      f.queue.push({ ore: o.ore, ...(working && wholeIn(o.startedAt, 0, Number.MAX_SAFE_INTEGER) ? { startedAt: o.startedAt } : {}) });
+      f.queue.push({ ore, ...(working && wholeIn(o.startedAt, 0, Number.MAX_SAFE_INTEGER) ? { startedAt: o.startedAt } : {}) });
     }
-  if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).includes(o));
+  if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).some((a) => elementOf(a) === o));
   return f;
 }

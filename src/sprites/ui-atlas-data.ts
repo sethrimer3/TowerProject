@@ -2112,25 +2112,25 @@ export const UI_ATLAS = {
       "x": 590,
       "y": 474
     },
-    "assets/style/equip-bar-hobnails.png": {
+    "assets/style/equip-bar-water.png": {
       "width": 24,
       "height": 24,
       "x": 618,
       "y": 474
     },
-    "assets/style/equip-bar-padding.png": {
+    "assets/style/equip-bar-air.png": {
       "width": 24,
       "height": 24,
       "x": 646,
       "y": 474
     },
-    "assets/style/equip-bar-rivets.png": {
+    "assets/style/equip-bar-earth.png": {
       "width": 24,
       "height": 24,
       "x": 674,
       "y": 474
     },
-    "assets/style/equip-bar-whetstone.png": {
+    "assets/style/equip-bar-fire.png": {
       "width": 24,
       "height": 24,
       "x": 702,
@@ -2244,7 +2244,7 @@ export const UI_ATLAS = {
       "x": 198,
       "y": 502
     },
-    "assets/style/equip-hobnails.png": {
+    "assets/style/equip-water.png": {
       "width": 24,
       "height": 24,
       "x": 226,
@@ -2322,7 +2322,7 @@ export const UI_ATLAS = {
       "x": 562,
       "y": 502
     },
-    "assets/style/equip-padding.png": {
+    "assets/style/equip-air.png": {
       "width": 24,
       "height": 24,
       "x": 590,
@@ -2376,7 +2376,7 @@ export const UI_ATLAS = {
       "x": 814,
       "y": 502
     },
-    "assets/style/equip-rivets.png": {
+    "assets/style/equip-earth.png": {
       "width": 24,
       "height": 24,
       "x": 842,
@@ -2430,7 +2430,7 @@ export const UI_ATLAS = {
       "x": 58,
       "y": 530
     },
-    "assets/style/equip-whetstone.png": {
+    "assets/style/equip-fire.png": {
       "width": 24,
       "height": 24,
       "x": 86,

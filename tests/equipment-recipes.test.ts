@@ -34,21 +34,21 @@ test("starting acquisition pools contain exactly the five plus-shaped categories
 
 test("crafting pays bars of every input atomically, supports full and free inventories, and never spends ore or Gems", () => {
   const g = game(), e = g.save.equipment;
-  stock(g, CRAFT_BARS); e.bars.hobnails--;
+  stock(g, CRAFT_BARS); e.bars.water--;
   const before = structuredClone(e);
   assert.equal(g.equipment.craft("steelCuirass"), "bars"); assert.deepEqual(e, before);
-  e.bars.hobnails++;
+  e.bars.water++;
   const item = g.equipment.craft("scaleMail");
   assert.ok(typeof item !== "string"); assert.equal(item.def, "scaleMail", "any of a category's Standard pieces is crafted");
   assert.equal(g.equipment.craft("raptorBlade"), "locked", "never a Unique");
   assert.ok(Object.values(e.bars).every(n => n === 0)); assert.equal(g.save.gems, 0);
   assert.ok(Object.values(e.materials).every(n => n === CRAFT_BARS), "no ore spent");
   const cape = addItem(e, "woolCloak", "common")!;
-  assert.deepEqual(materialsOf("cape"), ["rivets", "hobnails"], "a Cape joins the Shield and the Boots");
+  assert.deepEqual(materialsOf("cape"), ["earth", "water"], "a Cape joins the Shield and the Boots");
   stock(g, CRAFT_BARS);
   assert.ok(typeof g.equipment.craft("woolCloak") !== "string");
-  assert.equal(e.bars.rivets, 0); assert.equal(e.bars.hobnails, 0);
-  assert.equal(e.bars.whetstone, CRAFT_BARS); assert.equal(e.bars.padding, CRAFT_BARS);
+  assert.equal(e.bars.earth, 0); assert.equal(e.bars.water, 0);
+  assert.equal(e.bars.fire, CRAFT_BARS); assert.equal(e.bars.air, CRAFT_BARS);
   assert.equal(cape.level, 0);
   g.save.settings.devMode = true; g.save.settings.freePurchases = true;
   for (const m of EQUIP_MATERIAL_IDS) e.bars[m] = 0;
@@ -61,18 +61,18 @@ test("crafting pays bars of every input atomically, supports full and free inven
 test("multi-resource leveling, Refine and Improve refuse missing inputs without partial payment", () => {
   const g = game(), e = g.save.equipment, purse = { gold: 1e7 };
   const plate = addItem(e, "steelCuirass", "uncommon")!;
-  stock(g); e.bars.padding = 0;
+  stock(g); e.bars.air = 0;
   const before = structuredClone(e), gold = purse.gold;
   assert.equal(levelUp(e, purse, plate.id, 1, false), "bars");
   assert.deepEqual(e, before); assert.equal(purse.gold, gold);
-  e.bars.padding = 10000;
+  e.bars.air = 10000;
   const cost = levelCost(plate)!;
   assert.equal(levelUp(e, purse, plate.id, 1, false), 1);
   for (const m of EQUIP_MATERIAL_IDS) assert.equal(e.bars[m], 10000 - cost.bars, "leveling pays bars of every input");
   for (const m of EQUIP_MATERIAL_IDS) assert.equal(e.materials[m], 10000, "and no ore");
   assert.equal(plate.spent!.bars, 4 * cost.bars);
   firstRoll(e, plate.id, 0, () => .2); takeCandidate(e, plate.id, 0, 0);
-  e.bars.whetstone = 0;
+  e.bars.fire = 0;
   const held = structuredClone(e), paid = purse.gold;
   assert.equal(refine(e, purse, plate.id, 0, false, () => .2), "bars");
   assert.deepEqual(e, held); assert.equal(purse.gold, paid);
@@ -83,7 +83,7 @@ test("multi-resource leveling, Refine and Improve refuse missing inputs without 
 
 test("old materials convert without losing units; owned future categories and loadouts survive reloading", () => {
   const old = { unlocked: true, items: [{ id: "e1", def: "woolCloak", rarity: "common", level: 4 }],
-    materials: { whetstone: 3, rivets: 4, padding: 5, hobnails: 6, silk: 7, leather: 9, buckles: 11, moonstone: 13, amber: 15 },
+    materials: { fire: 3, earth: 4, air: 5, water: 6, silk: 7, leather: 9, buckles: 11, moonstone: 13, amber: 15 },
     equipped: { tower: { cape: "e1" }, delve: {} } };
   const e = decodeEquipment(old);
   assert.equal(Object.values(e.materials).reduce((a, b) => a + b), 73);

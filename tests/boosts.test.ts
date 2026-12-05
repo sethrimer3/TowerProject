@@ -150,13 +150,13 @@ test("Research Speed: research under way keeps its share done, and research star
 test("in a run, the first Golden Scarab waits out a cooldown, then lies out of the way and gives a boost when touched", () => {
   const g = arena();
   g.move(1, 0);
-  assert.equal(g.scarabFinder.scarab, null, "none on a new profile's first floor");
+  assert.equal(g.scarabFinder.scarabs[0] ?? null, null, "none on a new profile's first floor");
   assert.equal(g.save.scarab.readyAt, NOW + SCARAB_COOLDOWN_SECONDS * 1000);
   // Once ready, the next new floor has one.
   g.save.scarab.readyAt = 1;
   g.save.scarab.reached.tower = null;
   g.move(0, 1);
-  const s = g.scarabFinder.scarab!;
+  const s = g.scarabFinder.scarabs[0]!;
   assert.ok(s, "one on the new floor");
   assert.equal(g.world.tile(s.x, s.y).kind, "floor");
   assert.ok(!g.gemFinder.gems.some((gem) => gem.x === s.x && gem.y === s.y), "never on a Gem");
@@ -166,7 +166,7 @@ test("in a run, the first Golden Scarab waits out a cooldown, then lies out of t
   assert.equal(claim.ms, BOOST_MS);
   assert.equal(g.save.boosts[claim.id], NOW + BOOST_MS);
   assert.deepEqual(g.scarabFinder.claims, [claim], "queued for the drop animation");
-  assert.equal(g.scarabFinder.scarab, null);
+  assert.equal(g.scarabFinder.scarabs[0] ?? null, null);
   assert.equal(g.save.scarab.readyAt, NOW + SCARAB_COOLDOWN_SECONDS * 1000, "the cooldown starts again");
   assert.ok(g.scarabFinder.sparkle);
   assert.equal(g.scarabFinder.collectAt(s.x, s.y), null, "only once");

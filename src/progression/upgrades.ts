@@ -52,7 +52,8 @@ export const UPGRADES = [
   { id: "aurumBloomResearch", name: "Aurum Bloom Research", description: "Open Aurum Bloom Bonus and Aurum Bloom Chance research", base: 5, max: 1, currency: "breakthrough" },
   { id: "voidwellResearch", name: "Voidwell Research", description: "Open Voidwell Damage and Voidwell Gold Bonus research", base: 5, max: 1, currency: "breakthrough" },
   { id: "extraVoidwellResearch", name: "Extra Voidwell", description: "Open Extra Voidwell research: Voidwell opens a second vortex opposite the first", base: 5, max: 1, currency: "breakthrough" },
-  { id: "esotericTraining", name: "Esoteric Training", description: "Raise the most training levels of ATK, DEF, Max HP, Regen and Shroud by 500", base: 2, max: 1, currency: "breakthrough" },
+  { id: "advancedTraining", name: "Advanced Training", description: "Raise the most training levels of ATK, DEF, Max HP, Regen and Shroud by 350, to 500", base: 2, max: 1, currency: "breakthrough" },
+  { id: "esotericTraining", name: "Esoteric Training", description: "Raise the most training levels of ATK, DEF, Max HP, Regen and Shroud by 500", base: 3, max: 1, currency: "breakthrough" },
   {
     id: "undos",
     name: "Echoes of time",
@@ -197,6 +198,7 @@ export const UPGRADES = [
     currency: "breakthrough",
   },
   { id: "gemCard", name: "Gem Card", description: "Add the GEM card to your deck", card: "gem", base: 2, max: 1, currency: "breakthrough" },
+  { id: "scarabCard", name: "Scarab Card", description: "Add the SCARAB card to your deck", card: "scarab", base: 5, max: 1, currency: "breakthrough" },
   { id: "goldenScarab", name: "Golden Scarab Research", description: "Open Golden Scarab research: stronger, longer and more frequent boosts", base: 2, max: 1, currency: "breakthrough" },
   {
     id: "cardMastery",

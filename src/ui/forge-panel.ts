@@ -14,7 +14,7 @@ import { barIcon, materialIcon } from "./equipment-icons.ts";
 const HOLD_PER_SECOND = 3;
 /** The rows top to bottom: Air and Earth first, roughly as the Equip
  * loadout lays them out. */
-const ROW_ORDER: readonly EquipMaterialId[] = ["padding", "rivets", "whetstone", "hobnails"];
+const ROW_ORDER: readonly EquipMaterialId[] = ["air", "earth", "fire", "water"];
 /** How long a new bar's sparkle plays (ms). */
 const SPARKLE_MS = 500;
 /** The most rows of workers before they split into another column. */

@@ -111,7 +111,7 @@ test("a row reaches no higher in a run than its most on the Training tab, or the
   assert.equal(g.run.percentPotions, 2000, "the run's potions at once");
   assert.equal((g.world as RoomWorld).percentPotions, 2000, "on the floor stood on too");
   for (const id of LIMIT_BREAKS) g.save.upgrades[id] = 1;
-  g.save.upgrades.esotericTraining = 1;
+  g.save.upgrades.advancedTraining = g.save.upgrades.esotericTraining = 1;
   g.save.training.hp = 5999;
   assert.ok(g.trainInRun("hp"));
   assert.equal(g.trainInRun("hp"), false, "6,000 is Max HP's most, with every Limit Break");

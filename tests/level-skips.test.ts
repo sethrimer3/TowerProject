@@ -83,6 +83,7 @@ test("trainers train past 350 once the Limit Break is owned, and past a Limit Br
   save.upgrades.enemyLevelSkipLimitBreak = 1;
   assert.equal(g.training.batch("enemyHpSkip", 1).count, 1);
   save.training.attack = 500;
+  save.upgrades.advancedTraining = 1;
   assert.equal(g.training.batch("attack", 1).count, 0);
   save.upgrades.esotericTraining = 1;
   assert.equal(g.training.batch("attack", 1).count, 1);

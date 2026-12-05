@@ -19,7 +19,7 @@ Interest is multiplied after Max Interest stops it, so a Golden Floor can pay mo
 The multiplier counts once for each find, whatever else raises it, and the All Gold Bonuses box shows it as the Golden Floor line while the hero stands on one.
 A Golden Floor that is also a Treasure Floor makes its many chests worth all the more.
 
-**Golden Floors** (3 Breakthrough, under More Wealth, above Esoteric Training) opens two Archives projects:
+**Golden Floors** (3 Breakthrough, under More Wealth, above Advanced Training) opens two Archives projects:
 - **Golden Floor Chance**: +0.5% chance each floor is a Golden Floor a level, for 60 levels, up to 30%. A climb keeps the chance it went inside with, so a level done mid-climb counts from the next.
 - **Golden Floor Multiplier**: ×2 at first, +×0.1 a level, for 80 levels, up to ×10. A level done mid-climb counts at once.
 

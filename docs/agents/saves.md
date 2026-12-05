@@ -85,6 +85,7 @@ Older profile files may still contain the removed section, which imports ignore 
 Equipment stores `categories` alongside its four base material balances.
 `decodeEquipment` always opens the five starter types and retains valid explicit unlocks and owned categories, preserving legacy loadouts without inventing future gates.
 Legacy Leather, Silk, Buckles, Moonstone and Amber balances split into their two recipe inputs, assigning any odd remainder to the first input and capping safely; subsequent saves omit the obsolete keys.
+The four ores are saved under their elements' ids (`fire`, `earth`, `air`, `water`); `elementOf` reads the ids they had before (balances, bars, the Forge's orders and Auto, missions) until those saves are retired.
 Saved missions using a removed material keep their progress and reward amount, converted by `baseMaterial` to a base resource.
 A piece saves its rarity, Stars (Ancestral only), level from 0 and its substat slots; decoding keeps Stars only on Ancestral pieces, clamps the level to the piece's cap, keeps a slot for each level opened, and drops a substat its category's pool no longer holds (its Refinement kept), clamping its rarity between the substat's lowest and the piece's.
 A run already in progress keeps the equipment stats it started with until a change to what is worn shifts it by the difference (`changeLoadout`); nothing converts it.

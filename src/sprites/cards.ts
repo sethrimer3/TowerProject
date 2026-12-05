@@ -45,4 +45,5 @@ export const CARD_SPRITE_LAYERS = {
   archer: [subject("archer")],
   angelWings: [subject("combat-wing"), mark("heart")],
   gem: [subject("gem")],
+  scarab: [subject("scarab")],
 } satisfies Record<CardId, CardSpriteLayer[]>;

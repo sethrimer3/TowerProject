@@ -12,30 +12,29 @@ export type CategoryId = "weapon" | "shield" | "chestplate" | "helmet" | "gloves
 export const CATEGORY_IDS: readonly CategoryId[] = ["weapon", "shield", "chestplate", "helmet", "gloves", "boots", "cape", "belt", "amulet"];
 export const STARTER_CATEGORIES: readonly CategoryId[] = ["helmet", "shield", "chestplate", "weapon", "boots"];
 
-/** Four base resources, one for each element; recipes refer to these instead
- * of separate currencies. Players see Fire, Earth, Air and Water Ore; the ids
- * keep the names they had before the elements. */
-export type EquipMaterialId = "whetstone" | "rivets" | "padding" | "hobnails";
-export const EQUIP_MATERIAL_IDS: readonly EquipMaterialId[] = ["padding", "rivets", "whetstone", "hobnails"];
+/** Four base resources, one for each element: Fire, Earth, Air and Water
+ * Ore. Recipes refer to these instead of separate currencies. */
+export type EquipMaterialId = "fire" | "earth" | "air" | "water";
+export const EQUIP_MATERIAL_IDS: readonly EquipMaterialId[] = ["air", "earth", "fire", "water"];
 export type CategoryDef = { name: string; plural: string; role: string; materials: readonly EquipMaterialId[] };
 export const CATEGORIES: Record<CategoryId, CategoryDef> = {
-  weapon: { name: "Sword", plural: "Swords", role: "Offense: ATK, crits and the Archer's shots", materials: ["whetstone"] },
-  shield: { name: "Shield", plural: "Shields", role: "Defense: DEF, max HP, healing and the Aether Shield", materials: ["rivets"] },
-  chestplate: { name: "Chestplate", plural: "Chestplates", role: "Efficiency: max HP, the other pieces' main effects, speed and drops", materials: ["rivets", "padding", "whetstone", "hobnails"] },
-  helmet: { name: "Helmet", plural: "Helmets", role: "Arcana: Arcanum Damage and every arcanum's attributes", materials: ["padding"] },
-  boots: { name: "Boots", plural: "Boots", role: "Utility: Gold, Silver, keys, Free Upgrades and Level Skips", materials: ["hobnails"] },
+  weapon: { name: "Sword", plural: "Swords", role: "Offense: ATK, crits and the Archer's shots", materials: ["fire"] },
+  shield: { name: "Shield", plural: "Shields", role: "Defense: DEF, max HP, healing and the Aether Shield", materials: ["earth"] },
+  chestplate: { name: "Chestplate", plural: "Chestplates", role: "Efficiency: max HP, the other pieces' main effects, speed and drops", materials: ["earth", "air", "fire", "water"] },
+  helmet: { name: "Helmet", plural: "Helmets", role: "Arcana: Arcanum Damage and every arcanum's attributes", materials: ["air"] },
+  boots: { name: "Boots", plural: "Boots", role: "Utility: Gold, Silver, keys, Free Upgrades and Level Skips", materials: ["water"] },
   // The future corners: each between two starting pieces, levelled with both their materials.
-  gloves: { name: "Gloves", plural: "Gloves", role: "Offense and Utility", materials: ["whetstone", "hobnails"] },
-  belt: { name: "Belt", plural: "Belts", role: "Offense and Arcana", materials: ["whetstone", "padding"] },
-  cape: { name: "Cape", plural: "Capes", role: "Defense and Utility", materials: ["rivets", "hobnails"] },
-  amulet: { name: "Amulet", plural: "Amulets", role: "Defense and Arcana", materials: ["rivets", "padding"] },
+  gloves: { name: "Gloves", plural: "Gloves", role: "Offense and Utility", materials: ["fire", "water"] },
+  belt: { name: "Belt", plural: "Belts", role: "Offense and Arcana", materials: ["fire", "air"] },
+  cape: { name: "Cape", plural: "Capes", role: "Defense and Utility", materials: ["earth", "water"] },
+  amulet: { name: "Amulet", plural: "Amulets", role: "Defense and Arcana", materials: ["earth", "air"] },
 };
 export type EquipMaterialDef = { name: string; category: CategoryId; description: string };
 export const EQUIP_MATERIALS: Record<EquipMaterialId, EquipMaterialDef> = {
-  whetstone: { name: "Fire Ore", category: "weapon", description: "Tempers swords and forms part of combined recipes." },
-  rivets: { name: "Earth Ore", category: "shield", description: "Strengthens shields and forms part of combined recipes." },
-  padding: { name: "Air Ore", category: "helmet", description: "Lightens helmets and forms part of combined recipes." },
-  hobnails: { name: "Water Ore", category: "boots", description: "Quickens boots and forms part of combined recipes." },
+  fire: { name: "Fire Ore", category: "weapon", description: "Tempers swords and forms part of combined recipes." },
+  earth: { name: "Earth Ore", category: "shield", description: "Strengthens shields and forms part of combined recipes." },
+  air: { name: "Air Ore", category: "helmet", description: "Lightens helmets and forms part of combined recipes." },
+  water: { name: "Water Ore", category: "boots", description: "Quickens boots and forms part of combined recipes." },
 };
 export const materialsOf = (category: CategoryId) => CATEGORIES[category].materials;
 /** Salvage returns the recipe's primary base resource. */
@@ -47,10 +46,19 @@ export function spendMaterials(held: Record<EquipMaterialId, number>, category: 
   for (const m of materialsOf(category)) held[m] -= amount;
 }
 
+/** A saved ore id, read under its element's name.
+ * TODO: remove the old ids when saves from before the elemental ids are retired. */
+export function elementOf(id: unknown): EquipMaterialId | undefined {
+  if (EQUIP_MATERIAL_IDS.includes(id as EquipMaterialId)) return id as EquipMaterialId;
+  const old: Record<string, EquipMaterialId> = { whetstone: "fire", rivets: "earth", padding: "air", hobnails: "water" };
+  return typeof id === "string" && Object.hasOwn(old, id) ? old[id] : undefined;
+}
+
 /** Old mission rewards keep their amount, paying an equivalent base resource. */
 export function baseMaterial(id: unknown): EquipMaterialId | undefined {
-  if (EQUIP_MATERIAL_IDS.includes(id as EquipMaterialId)) return id as EquipMaterialId;
-  const legacy: Record<string, EquipMaterialId> = { leather: "whetstone", silk: "padding", buckles: "hobnails", moonstone: "whetstone", amber: "hobnails" };
+  const known = elementOf(id);
+  if (known) return known;
+  const legacy: Record<string, EquipMaterialId> = { leather: "fire", silk: "air", buckles: "water", moonstone: "fire", amber: "water" };
   return typeof id === "string" && Object.hasOwn(legacy, id) ? legacy[id] : undefined;
 }
 

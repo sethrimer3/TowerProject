@@ -35,6 +35,8 @@ test("buying Reveal Catacombs raises the Mausoleum; tapping it enters the forest
   save.goals.claimed[6] = [20];
   save.tower.inspiration = 40;
   save.tower.tiersOpen = 3;
+  // Reveal Catacombs follows Torch.
+  Object.assign(save.upgrades, { cardTorch: 1, questForKnowledge: 1, trainers: 1 });
   const g = new Game(save);
   g.newRun({ outside: true, seed: 7 });
   assert.equal(g.atMausoleum(door.x, door.y), false);

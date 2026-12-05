@@ -1,5 +1,5 @@
 // Esoteric Training and Esoteric Research (docs/agents/progression.md): the
-// 1,000-level Training rows start at 500, and the Archives projects of 100
+// 1,000-level Training rows start at 150, 500 with Advanced Training, and the Archives projects of 100
 // or 150 levels 50 short, until the skill and the Goal open the rest.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,8 +12,10 @@ import { UPGRADES } from "../src/progression/upgrades.ts";
 const LONG_ROWS = ["attack", "defense", "hp", "regen", "shroud"] as const;
 const row = (id: string) => TRAINING.find((t) => t.id === id)!;
 
-test("ATK, DEF, Max HP, Regen and Shroud train to 500 until Esoteric Training raises them 500 more, under the Limit Breaks", () => {
+test("ATK, DEF, Max HP, Regen and Shroud train to 150, 500 with Advanced Training and 1,000 with Esoteric Training, under the Limit Breaks", () => {
   const save = defaults();
+  assert.deepEqual(LONG_ROWS.map((id) => trainingCap(row(id), save.upgrades)), [150, 150, 150, 150, 150]);
+  save.upgrades.advancedTraining = 1;
   assert.deepEqual(LONG_ROWS.map((id) => trainingCap(row(id), save.upgrades)), [500, 500, 500, 500, 500]);
   save.upgrades.esotericTraining = 1;
   assert.deepEqual(LONG_ROWS.map((id) => trainingCap(row(id), save.upgrades)), [1000, 1000, 1000, 1000, 1000]);
@@ -22,7 +24,9 @@ test("ATK, DEF, Max HP, Regen and Shroud train to 500 until Esoteric Training ra
   assert.deepEqual(LONG_ROWS.map((id) => trainingCeiling(row(id))), [6000, 6000, 6000, 6000, 5000], "the most a saved rank may hold is as before");
   assert.equal(trainingCap(row("parry"), defaults().upgrades), 100, "no other row moves");
   const skill = UPGRADES.find((u) => u.id === "esotericTraining")!;
-  assert.deepEqual([skill.name, skill.base, skill.max, skill.currency], ["Esoteric Training", 2, 1, "breakthrough"]);
+  assert.deepEqual([skill.name, skill.base, skill.max, skill.currency], ["Esoteric Training", 3, 1, "breakthrough"]);
+  const advanced = UPGRADES.find((u) => u.id === "advancedTraining")!;
+  assert.deepEqual([advanced.name, advanced.base, advanced.max, advanced.currency], ["Advanced Training", 2, 1, "breakthrough"]);
 });
 
 test("Tower VI's floor 150 Goal is Esoteric Research, which opens the last 50 levels of every 100- or 150-level project", () => {

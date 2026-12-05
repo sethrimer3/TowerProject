@@ -358,8 +358,8 @@ export class Renderer {
     for (const gem of this.game.gemFinder.gems) drawGem(f, gem.x, gem.y, gem.kind);
     if (sparkle) drawGemSparkle(f, sparkle.x, sparkle.y, f.now - sparkle.at, sparkle.kind);
     // A Golden Scarab likewise, and the sparkle it vanishes in when claimed.
-    const scarab = this.game.scarabFinder.scarab, claimed = this.game.scarabFinder.sparkle;
-    if (scarab) drawScarab(f, scarab.x, scarab.y);
+    const claimed = this.game.scarabFinder.sparkle;
+    for (const scarab of this.game.scarabFinder.scarabs) drawScarab(f, scarab.x, scarab.y, !!scarab.stellar);
     if (claimed) drawScarabSparkle(f, claimed.x, claimed.y, f.now - claimed.at);
     // A Stellar Floor's stars pass over all that stands on it, under what rises off it.
     if (!this.game.run.outside && this.game.environments.stellarFloor) drawStellarStars(f, (x, y) => this.game.stellarAt(x, y));

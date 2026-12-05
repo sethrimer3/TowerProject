@@ -505,6 +505,10 @@ _Avoid_: level bonus, XP boost
 A find that turns up on a floor every 15 minutes of real time (less with Golden Scarab Cooldown research), out of the hero's way; claimed by walking onto it or tapping it, it starts a boost.
 _Avoid_: beetle, bug
 
+**Stellar Scarab**:
+A rarer Golden Scarab (the SCARAB card's Stellar Scarab chance) that also drops a Stellar Gem when claimed.
+_Avoid_: star scarab, lootbug
+
 **Boost**:
 A temporary speed-up of progress, never of the hero's strength: a Golden Scarab's (Gold, XP, Card XP, Research Speed, Training Speed, Game Speed, End Rush, Equipment Drops, Gem Bank Refill, Rubies, Lore), shown with the Level-up Boost and the Gold ad's in the boost table. More of a boost running adds its time. Research Speed, Training Speed and Gem Bank Refill count down in real time; the rest are run boosts.
 _Avoid_: buff, power-up

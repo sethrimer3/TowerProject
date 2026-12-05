@@ -106,7 +106,7 @@ const TWINKLE_MS = 1600;
 /** A Stellar Gem's twinkles: small stars round it, each swelling and
  * fading on a cycle of its own;
  * held half-lit with motion reduced. */
-function drawTwinkles(c: CanvasRenderingContext2D, time: number, still: boolean) {
+export function drawTwinkles(c: CanvasRenderingContext2D, time: number, still: boolean) {
   for (const [x, y, phase] of TWINKLES) {
     const t = still ? 0.5 : (time / TWINKLE_MS + phase) % 1, glow = Math.sin(Math.PI * t);
     star(c, x, y, 0.6 + 1.6 * glow, 0.35 + 0.65 * glow);

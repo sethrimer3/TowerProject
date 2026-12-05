@@ -209,8 +209,8 @@ try {
             item("e5", "zenithGuard", "rare", 1, { locked: true }), item("e6", "steelCuirass", "common", 3), item("e7", "equilibriumTether", "uncommon", 1),
           ],
           equipped: { tower: { weapon: "e1", shield: "e5" }, delve: {} },
-          materials: { ...s.equipment.materials, whetstone: 40, rivets: 12, amber: 3 },
-          bars: { ...s.equipment.bars, whetstone: 4, rivets: 2 },
+          materials: { ...s.equipment.materials, fire: 40, earth: 12, amber: 3 },
+          bars: { ...s.equipment.bars, fire: 4, earth: 2 },
           pity: { ...s.equipment.pity, shield: 117 },
           nextId: 8,
         });
@@ -253,8 +253,8 @@ try {
         s.missions.list = [
           { id: 1, type: "bosses", progress: 3, material: "silk" },
           { id: 2, type: "floors", progress: 4, material: "amber" },
-          { id: 3, type: "basic", progress: 31, material: "rivets" },
-          { id: 4, type: "potions", progress: 0, material: "whetstone" },
+          { id: 3, type: "basic", progress: 31, material: "earth" },
+          { id: 4, type: "potions", progress: 0, material: "fire" },
         ];
         s.missions.nextId = 5;
         s.missions.period = Math.floor(now / (8 * 3_600_000));

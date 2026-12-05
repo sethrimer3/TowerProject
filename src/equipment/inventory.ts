@@ -6,7 +6,7 @@
 import type { Mode } from "../entities.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { snap } from "../exact.ts";
-import { CATEGORIES, CATEGORY_IDS, EQUIP_MATERIAL_IDS, itemDef, materialOf, hasMaterials, spendMaterials, STARTER_CATEGORIES, type CategoryId, type EquipMaterialId } from "./catalog.ts";
+import { CATEGORIES, CATEGORY_IDS, EQUIP_MATERIAL_IDS, elementOf, itemDef, materialOf, hasMaterials, spendMaterials, STARTER_CATEGORIES, type CategoryId, type EquipMaterialId } from "./catalog.ts";
 import {
   EFFECT_CANDIDATES, EQUIP_RARITIES, EQUIPMENT_CAPACITY, openSlots, PITY, RARITY_TIERS, rarityRank, REFINE_CHOICE_EVERY, STANDARD_TOP, STARS,
   SUBSTAT_SLOT_LEVELS, substatCap, UNIQUE_SALVAGE, upgradeBars, upgradeGold, WELCOME_TICKETS, type EquipRarity,
@@ -460,14 +460,17 @@ export function decodeEquipment(raw: unknown): EquipmentSave {
       if (item && categoryOf(item) === c) e.equipped[mode][c] = item.id;
     }
   }
-  for (const m of EQUIP_MATERIAL_IDS) if (isRecord(raw.materials) && wholeIn(raw.materials[m], 0, Number.MAX_SAFE_INTEGER)) e.materials[m] = raw.materials[m];
-  for (const m of EQUIP_MATERIAL_IDS) if (isRecord(raw.bars) && wholeIn(raw.bars[m], 0, Number.MAX_SAFE_INTEGER)) e.bars[m] = raw.bars[m];
+  for (const [from, to] of [[raw.materials, e.materials], [raw.bars, e.bars]] as const)
+    if (isRecord(from)) for (const [k, v] of Object.entries(from)) {
+      const m = elementOf(k);
+      if (m && wholeIn(v, 0, Number.MAX_SAFE_INTEGER)) to[m] = v;
+    }
   e.forge = decodeForge(raw.forge);
   // TODO: remove this conversion when nine-material saves are retired.
   // Split old balances without losing a unit; the next save contains only four.
   const legacy: Record<string, readonly EquipMaterialId[]> = {
-    leather: ["padding", "whetstone"], silk: ["rivets", "padding"],
-    buckles: ["rivets", "hobnails"], moonstone: ["whetstone", "padding"], amber: ["whetstone", "hobnails"],
+    leather: ["air", "fire"], silk: ["earth", "air"],
+    buckles: ["earth", "water"], moonstone: ["fire", "air"], amber: ["fire", "water"],
   };
   if (isRecord(raw.materials)) for (const [old, inputs] of Object.entries(legacy)) {
     const amount = raw.materials[old];

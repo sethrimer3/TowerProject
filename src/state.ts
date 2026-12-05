@@ -2889,7 +2889,7 @@ export class Game {
     if (this.mode !== "tower" || !(world instanceof RoomWorld)) return;
     const run = this.towerRun;
     if (!callsGreaterBoss(world, run.summoned)) return;
-    const at = greaterBossSpot(world, [run.player, ...this.gemFinder.gems, ...(this.scarabFinder.scarab ? [this.scarabFinder.scarab] : [])]);
+    const at = greaterBossSpot(world, [run.player, ...this.gemFinder.gems, ...this.scarabFinder.scarabs]);
     if (!at) return;
     run.summoned = [...(run.summoned ?? []), world.room];
     this.spawnEnemy(at, greaterBoss(world));

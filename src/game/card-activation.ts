@@ -69,8 +69,8 @@ export class CardActivation {
   activate(card: number, key: string) {
     const { held, run } = this.host, id = held[card];
     if (!id || !this.host.playing) return;
-    // GEM gains its XP from the Gems collected instead (GemFinder), CRATE from the crates opened (Finds).
-    if (id !== "gem" && id !== "crate") this.host.gainCardXp(id, 1);
+    // GEM gains its XP from the Gems collected instead (GemFinder), CRATE from the crates opened (Finds), SCARAB from the scarabs claimed (ScarabFinder).
+    if (id !== "gem" && id !== "crate" && id !== "scarab") this.host.gainCardXp(id, 1);
     // HEAL's tree: each potion it reaches boosts max HP for the run, as the
     // Max HP badge does.
     const boost = id === "heal" ? powerBonus(run.handLevels).potionMaxHp : 0;

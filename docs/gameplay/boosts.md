@@ -56,3 +56,27 @@ A claimed scarab's boost drops from its tile into its row, showing its icon, its
 - **Golden Scarab Cooldown** (90 levels): each level 2 seconds off the time between scarabs, down to 12 minutes.
 
 Their prices follow Offline Gold Multiplier's and Offline Gold Duration's.
+
+## The Scarab card
+
+**Scarab Card** (5 Breakthrough, under Golden Scarab Research) adds the **SCARAB** card to your deck.
+Golden Scarab Research and Scarab Card show once Gem Card is owned.
+In a run, SCARAB heads for the closest Golden Scarab on the floor.
+It gains 1 XP from each scarab you claim while it is in your hand.
+Its upgrades count while it is in either hand, in the forest too:
+
+| Rarity | Upgrade | Each level |
+|---|---|---|
+| Base | Effect | +0.5% to Golden Scarab Effect, multiplying the research's |
+| Common | Spawn Rate | 1% less time between scarabs |
+| Uncommon | Double Chance | +1% chance a scarab comes with one more beside it |
+| Rare | Triple Chance | +1% chance a scarab comes with two more beside it, rolled apart from Double Chance |
+| Epic | Ore Drop | +1% chance a claimed scarab also drops 5 of a random elemental ore |
+| Legendary | Bar Drop | +1% chance a claimed scarab also drops a random elemental bar |
+| Mythic | Stellar Scarab | +0.5% chance a Stellar Scarab appears instead of a Golden Scarab |
+
+Each scarab beside another is claimed on its own and gives its own boost.
+Claiming any of them starts the time to the next scarab again.
+Those left behind are missed with their floor.
+A **Stellar Scarab** glows starlight blue and twinkles.
+Claimed, it gives a boost like a Golden Scarab and drops a Stellar Gem too, worth 25 Gems.
