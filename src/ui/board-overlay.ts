@@ -328,27 +328,38 @@ export class BoardOverlay {
   /** Keeps the boost table (`boost-table.ts`) off the stairs: it stays in
    * its top corner of the board until the stairs lie under it, then moves to
    * the other top corner (`right`), unless they would lie under that one
-   * too; run each board frame. */
+   * too. The stairs never move on a floor, so it looks once a floor: called
+   * each board frame, it does nothing until a new floor is entered (once the
+   * table shows there, since a hidden table has no size). */
   placeBoostTable() {
-    const box = el("boost-table");
-    if (box.hidden) return;
+    const box = el("boost-table"), floor = this.boardKey();
+    if (box.hidden || floor === this.boostFloor) return;
+    this.boostFloor = floor;
+    const stairs = this.stairs();
+    if (!stairs) return;
     const right = box.classList.contains("right");
-    if (this.stairsUnder(box, right) && !this.stairsUnder(box, !right)) box.classList.toggle("right", !right);
+    if (this.covers(box, right, stairs) && !this.covers(box, !right, stairs)) box.classList.toggle("right", !right);
   }
 
-  /** Whether a stairs tile shows under the boost table in its left or right
-   * top corner (its CSS inset is 6px). */
-  private stairsUnder(box: HTMLElement, right: boolean) {
-    if (this.game.run.outside) return false;
-    const r = this.renderer, n = r.density, top = r.bottom + n - 1,
-      { left: x0, top: y0, s, frameRect } = this.tileRect(r.left, top);
-    if (!s) return false;
+  /** The floor the boost table was last placed for (`boardKey`). */
+  private boostFloor = "";
+
+  /** The floor's one stairs tile, among the tiles the board shows, if any. */
+  private stairs() {
+    if (this.game.run.outside) return null;
+    const r = this.renderer, n = r.density;
+    for (let x = r.left; x < r.left + n; x++)
+      for (let y = r.bottom; y < r.bottom + n; y++)
+        if (this.game.world.tile(x, y).kind === "stairs") return { x, y };
+    return null;
+  }
+
+  /** Whether the boost table in its left or right top corner (its CSS inset
+   * is 6px) lies over the tile `at`. */
+  private covers(box: HTMLElement, right: boolean, at: { x: number; y: number }) {
+    const { left, top, s, frameRect } = this.tileRect(at.x, at.y);
     const w = box.offsetWidth, h = box.offsetHeight, x = right ? frameRect.width - 6 - w : 6, y = 6;
-    const col = (px: number) => Math.floor((px - x0) / s), row = (py: number) => Math.floor((py - y0) / s);
-    for (let c = Math.max(0, col(x)); c <= Math.min(n - 1, col(x + w - 1)); c++)
-      for (let k = Math.max(0, row(y)); k <= Math.min(n - 1, row(y + h - 1)); k++)
-        if (this.game.world.tile(r.left + c, top - k).kind === "stairs") return true;
-    return false;
+    return left < x + w && left + s > x && top < y + h && top + s > y;
   }
 
   private tileRect(x: number, y: number) {

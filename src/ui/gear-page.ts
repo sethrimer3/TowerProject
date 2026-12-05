@@ -78,7 +78,7 @@ export class GearPage {
     const unlock = unlockAt("equipment");
     const lockHint = (t: GearTab) => t === "equipment" || t === "forge" ? `Claim Tower ${tierNumeral(unlock.tower)}'s floor ${unlock.floor} Goal to open ${TAB_NAMES[t]}` : "Locked";
     el("gear").innerHTML = `<div class="tree-tabs page-tabs gear-tabs" role="group" aria-label="Gear tabs">
-      ${tabs.map((t) => `<button data-geartab="${t}" aria-pressed="${this.tab === t}"${t === "arcana" && this.ctx.game.notices.waiting("arcana") ? ` class="notify"` : ""} ${this.open(t) ? "" : `disabled title="${lockHint(t)}"`}><span>${TAB_ICONS[t]()}</span>${TAB_NAMES[t]}</button>`).join("")}
+      ${tabs.map((t) => `<button data-geartab="${t}" aria-pressed="${this.tab === t}"${t === "arcana" && this.ctx.game.notices.waiting("arcana") ? ` class="notify"` : ""} ${this.open(t) ? "" : `disabled title="${lockHint(t)}"`}><span>${TAB_ICONS[t]()}</span>${this.open(t) ? TAB_NAMES[t] : "???"}</button>`).join("")}
     </div>
     ${body}`;
     this.bind();

@@ -4431,13 +4431,15 @@ dialog.dismiss-anywhere { cursor: pointer; }
   color: #cbd0d8;
   box-shadow: 0 10px 40px #000b;
   text-align: center;
-  pointer-events: none;
+  cursor: pointer;
   transform: translateX(-50%);
   transition: transform 0.45s ease-in;
 }
-.research-toast.leaving { transform: translate(-50%, calc(-100% - 24px)); }
+.research-toast.leaving { transform: translate(-50%, calc(-100% - 24px)); pointer-events: none; }
 .research-toast b { display: block; color: #e9d4ac; font-size: 15px; letter-spacing: 1px; }
 .research-toast span { display: block; margin-top: 4px; font-size: 12px; color: #99a8bd; }
+/* The small X in its top-right corner: a tap anywhere on the box dismisses it. */
+.research-toast .toast-close { position: absolute; top: 4px; right: 8px; margin: 0; font-size: 12px; line-height: 1; opacity: 0.7; }
 .currency.gem-currency { color: #8fe3ff; }
 .currency.arcanite-currency { color: #8dffb8; }
 .currency.silver-currency { color: #d6dde6; }

@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "Tap a Training or Research notice to dismiss it, and locked Gear tabs read ???." },
   { date: "2026-12-04", text: "The Codex's Story gains a Cards chapter once Auto-Climb is unlocked." },
   { date: "2026-12-04", text: "The boost countdowns move to the board's other top corner when the stairs lie under them." },
   { date: "2026-12-04", text: "A Shop pack shows each of its rewards in turn, and the Codex says how to unlock training several ranks at once." },

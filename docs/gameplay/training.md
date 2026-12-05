@@ -93,6 +93,7 @@ A stat a trainer is training moves up under the trainer count, in the order they
 While it trains, a box with a looping arrow before its name sets it to **auto-continue**: while ticked, each rank its trainer finishes starts the next at once, as long as the Gold is there, ranks finished while the game was closed included.
 A row a trainer is training puts its auto-continue box, its name and its levels (*Lv 0 → 10 / 1,000*) on a line of their own, and under it a batch's speedup (*×3*, large), its values, its countdown (as wide as its time needs, on one line), the points, and the Gem button in the reset's place: it has no reset while it trains, and its time to go shows only on the countdown.
 Each rank a trainer finishes, whatever page shows or while the game was closed, announces "Training Complete!" at the top of the screen and counts at once, a run inside included.
+Tap the notice, or the small X in its corner, to dismiss it.
 
 ## The training boost
 

@@ -17,7 +17,8 @@ const SHOWN_MS = 4000, LEAVE_MS = 450;
  * else, "Research Complete!" (or "Training Complete!") over the project
  * or stat and its level, shown for four seconds and then sliding up out of
  * sight. Levels completed together (such as those finished while the game
- * was closed) wait their turn in order. With Reduce motion on, each box
+ * was closed) wait their turn in order. A tap on the box (its small X in
+ * the top-right corner hints at it) sends it away at once. With Reduce motion on, each box
  * leaves without sliding. */
 export class ResearchToasts {
   private queue: Toast[] = [];
@@ -37,18 +38,24 @@ export class ResearchToasts {
     const box = document.createElement("div");
     box.className = "research-toast";
     box.setAttribute("role", "status");
-    box.innerHTML = `<b>${record.title}</b><span>${record.text}</span>`;
+    box.innerHTML = `<b>${record.title}</b><span>${record.text}</span><span class="toast-close" aria-hidden="true">×</span>`;
+    box.title = "Tap to dismiss";
     // Outside #app, and in the browser's top layer where it has one, so it
     // shows over open dialogs too.
     box.setAttribute("popover", "manual");
     document.body.append(box);
     if ("showPopover" in box) box.showPopover();
-    setTimeout(() => {
+    const leave = () => {
+      if (box.classList.contains("leaving")) return;
+      clearTimeout(timer);
       box.classList.add("leaving");
       setTimeout(() => {
         box.remove();
         this.next();
       }, this.reduceMotion() ? 0 : LEAVE_MS);
-    }, SHOWN_MS);
+    };
+    const timer = setTimeout(leave, SHOWN_MS);
+    // A tap dismisses it at once; it goes no further.
+    box.addEventListener("click", (e) => { e.stopPropagation(); leave(); });
   }
 }
