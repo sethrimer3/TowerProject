@@ -663,6 +663,11 @@ export function renderVitals(game: Game) {
   const skeletonKeys = p.skeletonKeys ?? 0;
   text("skeleton", skeletonKeys);
   el("skeleton-key").hidden = skeletonKeys < 1;
+  // Food, after the keys, once the run holds some; the row closes up so all four fit on a phone.
+  const food = p.food ?? 0;
+  text("food", keyCount(food));
+  el("food-stat").hidden = food <= 0;
+  el("food-stat").parentElement!.classList.toggle("with-food", food > 0);
 }
 
 /** The last heal the HP bar has filled up to. */

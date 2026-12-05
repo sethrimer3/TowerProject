@@ -235,6 +235,20 @@ export const BATTERY_ART = {
     "............",
     "............",
   ),
+  crate: art(
+    "............",
+    "............",
+    ".##########.",
+    ".##......##.",
+    ".#.#....#.#.",
+    ".#..#..#..#.",
+    ".#...##...#.",
+    ".#...##...#.",
+    ".#..#..#..#.",
+    ".#.#....#.#.",
+    ".##########.",
+    "............",
+  ),
   chest: art(
     "............",
     "............",
@@ -529,6 +543,9 @@ const painted = contentsFrom({
     if (t.chest) drawArt(c, MARKS.star, 9, 0);
     if (t.chest === "equipment") drawArt(c, MARKS.star, 0, 0);
   },
+  crate(c) {
+    drawArt(c, BATTERY_ART.crate);
+  },
   stairs(c) {
     drawArt(c, BATTERY_ART.stairs);
   },
@@ -766,6 +783,7 @@ const CARD_ICONS: Record<string, CardIcon> = {
   nonBossEnemy: { art: BATTERY_ART.strong, mark: MARKS.cross },
   flyingEnemy: { art: BATTERY_ART.bat },
   chest: { art: BATTERY_ART.chest },
+  crate: { art: BATTERY_ART.crate },
   torch: { art: BATTERY_ART.torch },
   archer: { art: BATTERY_ART.bow },
   angelWings: { art: BATTERY_ART.wings },
@@ -824,6 +842,7 @@ export const BATTERY_ICONS = {
   blue: art(".#####.", ".#...#.", ".#...#.", ".#####.", "...#...", "...##..", "...##.."),
   caution: art("...r...", "..rrr..", "..r.r..", ".rr.rr.", ".rrrrr.", "rrr.rrr", "rrrrrrr"),
   red: art("...#...", "..#.#..", ".#...#.", "..#.#..", "...#...", "...##..", "...##.."),
+  food: art("....#..", "...#...", ".##.##.", "#######", "#######", ".#####.", "..#.#.."),
   back: art(".......", "..#....", ".##....", "#######", ".##....", "..#....", "......."),
   gem: art("..###..", ".#...#.", "#######", "#.#.#.#", ".#...#.", "..#.#..", "...#..."),
   gold: art("..###..", ".##.##.", "###.###", "###.###", "###.###", ".##.##.", "..###.."),

@@ -219,6 +219,16 @@ const GEM_SPRITE = scanlined([
   "...GGGG...",
   "....GG....",
 ], "G");
+/** A crate: a slatted box, braced corner to corner. */
+const CRATE_SPRITE = scanlined([
+  "CCCCCCCCCC",
+  "C.C....C.C",
+  "C..C..C..C",
+  "C...CC...C",
+  "C..C..C..C",
+  "C.C....C.C",
+  "CCCCCCCCCC",
+], "C");
 /** A Wooden Door: three planks, nailed. */
 const PLANKS_SPRITE = scanlined([
   "PPPPPPPPPPPP",
@@ -352,6 +362,9 @@ const paintArcadeContents = contentsFrom({
   },
   treasure(c) {
     sprite(c, GEM_SPRITE, shaded({ G: ARCADE.cyan, H: ARCADE.white }), 1.8);
+  },
+  crate(c) {
+    sprite(c, CRATE_SPRITE, shaded({ C: ARCADE.cork }), 1.6);
   },
   stairs(c) {
     sprite(c, LADDER_SPRITE, { C: ARCADE.cyan }, 2);

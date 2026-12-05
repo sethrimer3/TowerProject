@@ -134,6 +134,9 @@ const paintTerminalContents = contentsFrom({
   treasure(c) {
     glyph(c, "*", TERMINAL.green);
   },
+  crate(c) {
+    glyph(c, "#", TERMINAL.green);
+  },
   stairs(c) {
     glyph(c, "<", TERMINAL.green, 26);
   },

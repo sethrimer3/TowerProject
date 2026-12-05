@@ -137,6 +137,9 @@ const paintEmberContents = contentsFrom({
   treasure(c) {
     glyph(c, "*", EMBER.pupil, 24, 12, 14, 8, EMBER.amber);
   },
+  crate(c) {
+    glyph(c, "#", EMBER.amber, 22, 12, 13, 6);
+  },
   stairs(c) {
     glyph(c, "<", EMBER.cream, 26, 12, 12.5, 8, EMBER.amber);
   },

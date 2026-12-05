@@ -167,7 +167,7 @@ function paintKitContents(c: CanvasRenderingContext2D, t: Tile, outline: boolean
   const id = t.kind === "key" ? `key-${t.color ?? "yellow"}`
     : t.kind === "potion" ? `potion-${potionShade(t)}`
     : t.kind === "attack" ? "sword" : t.kind === "defense" ? "shield"
-    : t.kind === "stairs" ? "stairs" : t.kind === "oneway" ? "arrow-up" : t.kind === "treasure" ? "chest-wood"
+    : t.kind === "stairs" ? "stairs" : t.kind === "oneway" ? "arrow-up" : t.kind === "treasure" ? "chest-wood" : t.kind === "crate" ? "crate"
     : t.kind === "reward" ? `chest-${t.tier === "gold" ? "gold" : "silver"}`
     : t.kind === "openedChest" ? "chest-open" : null;
   if (id) {

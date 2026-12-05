@@ -259,10 +259,15 @@ export function arrowDamage(player: Player, enemy: Enemy, applications = 0, fact
 /** What an arrow's ATK is multiplied by before any critical hit: ATK / m
  * (`perTile`, hundred-thousandths of ×1 a tile) times the Euclidean distance
  * to its target (`d2`, squared, in tiles, as it is the tick the arrow
- * fires), and Charged Shot (`percent` a turn for the
- * `waited` turns the ready arrow held), each multiplying the other. */
-export const arrowBoost = (perTile: number, d2: number, percent: number, waited: number) =>
-  snap((1 + (perTile * Math.sqrt(d2)) / 100_000) * (1 + (percent * waited) / 100));
+ * fires), and Charged Shot (`charge`, the percent `chargedShot` gives),
+ * each multiplying the other. */
+export const arrowBoost = (perTile: number, d2: number, charge: number) =>
+  snap((1 + (perTile * Math.sqrt(d2)) / 100_000) * (1 + charge / 100));
+
+/** The percent Charged Shot adds to an arrow's ATK: `percent` a turn for the
+ * `waited` turns the ready arrow held, up to what keeps its factor at `cap`
+ * (×3, more with Charge Shot Limit). */
+export const chargedShot = (percent: number, waited: number, cap: number) => Math.min(snap(percent * waited), snap((cap - 1) * 100));
 
 /** The Ranged and Archer state a run keeps: the turns taken inside (each shot's rolls are fixed by it), the
  * Archer's charge, the turns its ready arrow has waited unfired (`waited`,

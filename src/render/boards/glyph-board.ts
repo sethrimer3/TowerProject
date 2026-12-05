@@ -131,6 +131,9 @@ const paintGlyphContents = contentsFrom({
   treasure(c) {
     glyph(c, "*", GLYPH.yellow, 24, 12, 14, 10);
   },
+  crate(c) {
+    glyph(c, "#", GLYPH.orange, 22, 12, 13, 8);
+  },
   stairs(c) {
     glyph(c, "<", GLYPH.cyan, 26, 12, 12.5, 10);
   },

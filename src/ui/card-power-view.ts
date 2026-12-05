@@ -8,7 +8,7 @@ import { KEY_NAMES, type DoorKind } from "../doors.ts";
 import type { KeyColor } from "../entities.ts";
 import { CARD_RARITY_NAMES, rarityRank } from "../cards/rarity.ts";
 import { snap } from "../exact.ts";
-import { cellIcon, gemIcon, goldenGemIcon, rubyIcon, stellarGemIcon, itemSprite, uiSprite, type UiSprite } from "./dom.ts";
+import { cellIcon, foodIcon, gemIcon, goldenGemIcon, rubyIcon, stellarGemIcon, itemSprite, uiSprite, type UiSprite } from "./dom.ts";
 
 
 /** One entry for each key colour's own stats (`ColorKeyStat`), `each`
@@ -219,6 +219,13 @@ const STAT_TEXT: Record<PowerStat, (n: string) => string> = {
   chestDouble: (n) => `${n}% chance a treasure chest pays twice over`,
   chestTriple: (n) => `${n}% chance a treasure chest pays three times over`,
   supplyChance: (n) => `+${n}% Supply Chest chance`,
+  crateFood: (n) => `+${n} Food in each crate`,
+  crateGold: (n) => `Each crate holds ${n} treasure chest${n === "1" ? "'s" : "s'"} worth of Gold`,
+  crateSupply: (n) => `${n}% chance a crate also holds upgrade materials`,
+  crateEquipment: (n) => `${n}% chance a crate also holds a Standard piece`,
+  crateGem: (n) => `${n}% chance a crate also holds a Gem`,
+  crateDouble: (n) => `${n}% chance a crate pays twice over`,
+  crateTriple: (n) => `${n}% chance a crate pays three times over`,
   equipmentChance: (n) => `+${n}% Equipment Chest chance`,
   shotAttack: (n) => `+${n}% Shot ATK`,
   bossShotAttack: (n) => `+${n}% Shot ATK against bosses and Greater Bosses`,
@@ -295,6 +302,8 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
   takedown: ["Boss Takedown", "%"], tangle: ["Boss Tangle", "%"], greaterTakedown: ["Greater Boss Takedown", "%"], greaterTangle: ["Greater Boss Tangle", "%"],
   bossAttack: ["ATK vs Greater Bosses", "+%"], bossDefense: ["DEF vs Greater Bosses", "+%"], bossShroud: ["Shroud vs Greater Bosses", "+%"], bossGold: ["Greater Boss Gold", "+%"], bossCells: ["Greater Boss Lore", "+"],
   chestGold: ["Chest Gold", "+%"], chestSilver: ["Silver per chest", "+"], chestCells: ["Chest Lore chance", "%"], supplyChance: ["Supply Chest chance", "+%"], equipmentChance: ["Equipment Chest chance", "+%"],
+  crateFood: ["Food per crate", "+"], crateGold: ["Chests of Gold per crate", "+"], crateSupply: ["Ore Crate chance", "%"], crateEquipment: ["Equipment Crate chance", "%"],
+  crateGem: ["Gem Crate chance", "%"], crateDouble: ["Double Crate chance", "%"], crateTriple: ["Triple Crate chance", "%"],
   treasureFloor: ["Treasure Floor chance", "%"], rarityUp: ["Rarity Up chance", "%"], chestDouble: ["Double chance", "%"], chestTriple: ["Triple chance", "%"],
   shotAttack: ["Shot ATK", "+%"], bossShotAttack: ["Shot ATK vs bosses", "+%"], shotSpeed: ["Attack Speed", "+%"], shotRange: ["Attack Range", "+%"], chargeShot: ["Charged Shot", "+%"],
   gemBank: ["Gem rewards banked", "+"], gemBankSpeed: ["Seconds off the Gem cooldown", "+"], adGems: ["Gems a reward", "+"], goldenGem: ["Golden Gem chance", "%"], stellarGem: ["Stellar Gem chance", "%"],
@@ -342,6 +351,8 @@ const STAT_ICONS: Record<PowerStat, () => string> = {
   chestGold: () => itemSprite("chest_treasure"), supplyChance: () => itemSprite("chest_silver"), equipmentChance: () => itemSprite("chest_gold"),
   chestSilver: silver, chestCells: () => cellIcon(), treasureFloor: () => itemSprite("chest_treasure"), rarityUp: () => itemSprite("chest_gold"),
   chestDouble: () => itemSprite("chest_treasure_open"), chestTriple: () => itemSprite("chest_treasure_open"),
+  crateFood: () => foodIcon("ui-sprite"), crateGold: ui("gold"), crateSupply: () => itemSprite("crate"), crateEquipment: () => itemSprite("crate"),
+  crateGem: () => gemIcon("ui-sprite"), crateDouble: () => itemSprite("crate"), crateTriple: () => itemSprite("crate"),
   shotAttack: ui("attack"), bossShotAttack: ui("attack"), shotSpeed: ui("arrow-right"), shotRange: ui("arrow-right"), chargeShot: ui("attack"),
   gemBank: () => gemIcon("ui-sprite"), gemBankSpeed: ui("arrow-up"), adGems: () => gemIcon("ui-sprite"), goldenGem: () => goldenGemIcon("ui-sprite"), stellarGem: () => stellarGemIcon("ui-sprite"),
   chestGem: () => itemSprite("chest_treasure"), gemChance: () => gemIcon("ui-sprite"), bossGem: ui("attack"), gemXp: ui("inspiration"),

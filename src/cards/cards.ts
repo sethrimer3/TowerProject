@@ -62,6 +62,7 @@ export const CARDS = {
   keySiphon: { name: "GK Siphon", text: "Trade Max HP training levels for a gold key. The first use takes 1 level and each use after takes 1 more (2, then 3…)." },
   yellowDoor: { name: "Gold Door", text: "Move toward the closest gold door you can open.", bonus: { door: { kind: "yellow", percent: DOOR_CARD_DISCOUNT } } },
   heartDoor: { name: "Heart Door", text: "Move toward the closest Heart Door.", bonus: { door: { kind: "heart", percent: DOOR_CARD_DISCOUNT } } },
+  crate: { name: "Crate", text: "Move toward the closest crate and open it." },
   bossEnemy: { name: "Boss Enemy", text: "Move toward the closest boss enemy.", bonus: FOE },
   nonBossEnemy: { name: "Non-Boss Enemy", text: "Move toward the closest non-boss enemy.", bonus: FOE },
   chest: { name: "Chest", text: "Move toward the closest closed treasure chest.", bonus: { chest: { supply: 1.5, equipment: 0.5 } } },
@@ -373,7 +374,7 @@ const tollScale = (at: HandAt, tile: Tile, rules?: CardRules) => snap((rules?.sc
 /** Tiles a card's path may cross on the way to its target, taking what
  * lies there: open floor and every item. Walls, doors, monsters and stairs
  * block it, though any of them can be the target itself. */
-const CROSSABLE = new Set<Tile["kind"]>(["floor", "openedChest", "oneway", "key", "potion", "attack", "defense", "treasure", "reward"]);
+const CROSSABLE = new Set<Tile["kind"]>(["floor", "openedChest", "oneway", "key", "potion", "attack", "defense", "treasure", "crate", "reward"]);
 /** The most tiles a search walks: far more than a Tower floor or a Delve
  * area (at most 30 by 170) holds, so it only ever stops a search that
  * would otherwise run on up an endless board. */
@@ -443,6 +444,7 @@ const WANTS: Record<CardId, (t: Tile, at: HandAt, rules: CardRules | undefined, 
   yellowDoor: (t, at, rules, r) => t.kind === "door" && isYellowDoor(t) && paysRun(at, r, rules),
   // A Heart Door, or a keyed door that drains HP too while its keys are held.
   heartDoor: (t, at, rules, r) => t.kind === "door" && drainsHp(doorRule(t)) && paysRun(at, r, rules),
+  crate: (t) => t.kind === "crate",
   bossEnemy: fightable(["boss", "greaterBoss"]),
   nonBossEnemy: fightable(["weak", "normal", "strong", "elite"]),
   // Planned apart (`flyerPlan`): it stops once a Flying enemy is in reach.

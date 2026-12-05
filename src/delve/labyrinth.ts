@@ -1,4 +1,5 @@
 import { point, type Point, type Tile, type KeyColor } from '../entities.ts';
+import { CRATE_FIRST_FLOOR, placeCrates } from '../crates.ts';
 import type { Fork, Gate, LaneStep } from '../tower/types.ts';
 import { isRanked, type RankedStrength } from '../enemies/schedule.ts';
 import { dealProfiles, drawStrength, extraEnemies, profilesOn, rankStrengths, sharesOn } from '../enemies/stage.ts';
@@ -153,6 +154,7 @@ export function region(seed: number, area: number, tier = 1): Region {
   placeWoodenDoors(lab, board);
   supplyKeys(lab, board);
   const enemyCount = placeEnemies(lab, board);
+  placeAreaCrates(lab, board);
   const { nodes, edges, exit, start, nodeAt } = lab, { cells, metadata, gate } = board;
   const result: Region = { area, nodes, edges, cells, metadata, gate, entry: entrance(seed, area), exit, start, ...rowSpan(cells), nodeAt, enemyCount, ...(doorQuota ? { doorQuota } : {}) };
   cache.set(key, result);
@@ -918,10 +920,7 @@ function placeEnemies(lab: Lab, board: Board): Region['enemyCount'] {
   let n = 0;
   const salt = lab.seed ^ Math.imul(lab.area + 1, 0x45d9f3b), rng = () => tileRandom(n++, 92, salt);
   const stage: Lab = { ...lab, rng };
-  const off = new Set<string>(), entry = entrance(lab.seed, lab.area), boss = { x: board.gate.x, y: board.gate.y - 2 };
-  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) off.add(point(entry.x + dx, entry.y + dy));
-  for (const c of [board.gate, boss]) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) off.add(point(c.x + dx, c.y + dy));
-  const lanes = new Set(lab.nodes.flatMap(node => (node.lanes ?? []).flat().map(p => point(p.x, p.y))));
+  const { off, lanes } = keptClear(lab, board);
   // Each tile by its equivalent floor, in the board's order.
   const floors = Array.from({ length: 10 }, () => ({ enemies: [] as { key: string; asked: RankedStrength }[], open: [] as string[] }));
   for (const [key, t] of board.cells) {
@@ -954,6 +953,36 @@ function placeEnemies(lab: Lab, board: Board): Region['enemyCount'] {
     });
   });
   return count;
+}
+
+/** The tiles the late stages leave alone: the way in and beside it, near
+ * the milestone gate and its boss (`off`), and fork lanes (`lanes`). */
+function keptClear(lab: Lab, board: Board) {
+  const off = new Set<string>(), entry = entrance(lab.seed, lab.area), boss = { x: board.gate.x, y: board.gate.y - 2 };
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) off.add(point(entry.x + dx, entry.y + dy));
+  for (const c of [board.gate, boss]) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) off.add(point(c.x + dx, c.y + dy));
+  const lanes = new Set(lab.nodes.flatMap(node => (node.lanes ?? []).flat().map(p => point(p.x, p.y))));
+  return { off, lanes };
+}
+
+/** The crate stage, after the enemy stage, on its own stream: each of the
+ * area's ten equivalent floors from `CRATE_FIRST_FLOOR` on gets its crates
+ * on its own plain floor tiles, kept clear of what the enemy stage avoids. */
+function placeAreaCrates(lab: Lab, board: Board) {
+  let n = 0;
+  const salt = lab.seed ^ Math.imul(lab.area + 1, 0x2c1b3c6d), rng = () => tileRandom(n++, 93, salt);
+  const { off, lanes } = keptClear(lab, board), open = Array.from({ length: 10 }, () => [] as string[]);
+  for (const [key, t] of board.cells) {
+    const depth = board.metadata.get(key)!.depth, i = floorOf(depth) - lab.area * 10;
+    if (open[i] && t.kind === 'floor' && !off.has(key) && !lanes.has(key)) open[i].push(key);
+  }
+  open.forEach((keys, i) => {
+    if (lab.area * 10 + i < CRATE_FIRST_FLOOR) return;
+    placeCrates(board.cells, keys, rng, (key, tile) => {
+      const [x, y] = key.split(',').map(Number);
+      board.put({ x, y }, tile, board.metadata.get(key)!.depth);
+    });
+  });
 }
 
 function rowSpan(cells: Map<string, Tile>) {

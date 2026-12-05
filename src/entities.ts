@@ -11,6 +11,7 @@ export type Kind =
   | "defense"
   | "reward"
   | "treasure"
+  | "crate"
   | "openedChest"
   | "stairs"
   | "oneway";
@@ -310,6 +311,9 @@ export type Player = {
   /** Optional secret inventory counters stay absent from legacy saves until
    * the corresponding item has actually been found. */
   skeletonKeys?: number;
+  /** Food: taken from crates, kept like keys for the run only; absent
+   * until the run's first crate. Fractions build up (CRATE's Stockpile). */
+  food?: number;
 };
 export type Mode = "tower" | "delve";
 export const point = (x: number, y: number) => `${x},${y}`;

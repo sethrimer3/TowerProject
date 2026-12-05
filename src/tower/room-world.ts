@@ -53,7 +53,7 @@ import { guardedTile, holdsShield, placeShield, walkDistances, type Shield } fro
 // and adds standard enemies in front of one alone in its bubble.
 // v26 gives Tower I's floor 1 a free key and a door it opens, and floor 2 a
 // way to the stairs without a fight (Wooden Doors in its enemies' place).
-export const TOWER_LAYOUT_VERSION = 26;
+export const TOWER_LAYOUT_VERSION = 27;
 
 /** A self-contained 17x17 Tower floor. Generation is strategy-first (see
  * src/tower/index.ts): an abstract graph of gates, keys and rewards is

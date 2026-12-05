@@ -193,6 +193,14 @@ const paintDesktopContents = contentsFrom({
     c.fillStyle = DESKTOP.light;
     c.fillRect(8.5, 7.5, 2, 1.5);
   },
+  crate(c) {
+    raised(c, 5, 5, 14, 14);
+    c.beginPath();
+    c.moveTo(6.5, 6.5); c.lineTo(17.5, 17.5); c.moveTo(17.5, 6.5); c.lineTo(6.5, 17.5);
+    c.lineWidth = 1.2;
+    c.strokeStyle = DESKTOP.olive;
+    c.stroke();
+  },
   stairs(c) {
     shape(c, () => {
       c.moveTo(3, 21); c.lineTo(3, 16); c.lineTo(8, 16); c.lineTo(8, 11); c.lineTo(13, 11); c.lineTo(13, 6); c.lineTo(21, 6); c.lineTo(21, 21); c.closePath();

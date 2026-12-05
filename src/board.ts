@@ -75,7 +75,7 @@ export type Board = {
 /** Tiles the hero takes something from by stepping on them: every pickup
  * and treasure chest. An area reward chest isn't one: it is meant to be
  * opened on the way past. */
-const OBTAINABLE = new Set<Kind>(["key", "potion", "attack", "defense", "treasure"]);
+const OBTAINABLE = new Set<Kind>(["key", "potion", "attack", "defense", "treasure", "crate"]);
 /** The tiles of `board` holding a lit torch, which a step onto puts out. */
 export const litTorches = (board: Board): ReadonlySet<string> =>
   board.litTorches?.() ?? new Set((board.torches ?? []).filter((t) => t.active).map((t) => point(t.x, t.y)));

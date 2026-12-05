@@ -7,7 +7,7 @@ import { TowerClimb } from "./tower/climb.ts";
 
 const DIRS = [[1,0], [-1,0], [0,1], [0,-1]];
 /** Tiles the player can always step onto and take. */
-const PICKUPS = new Set<Tile["kind"]>(["potion", "attack", "defense", "key", "treasure", "reward"]);
+const PICKUPS = new Set<Tile["kind"]>(["potion", "attack", "defense", "key", "treasure", "crate", "reward"]);
 
 /** Conservative deadlock check of the Tower floor the run stands on, read
  * through the climb, as the same board play shows. The climb never goes

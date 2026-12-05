@@ -135,6 +135,9 @@ Attack Range and Attack Speed join Offense training from Tower III's floors 20 a
 **ATK / m** joins it from floor 50: each arrow's ATK is multiplied by 1 plus its value for every meter (tile) to its target, counted straight across (diagonals included), so a monster too well armored for an arrow up close may still be hurt, and shot, from further off.
 Training shows it as that multiplier a meter: ×1.010/m for the first rank.
 **Charged Shot** opens in the Archives from floor 60: each turn that ends with a ready arrow still waiting adds its percent (1% a level) to the next arrow's ATK, and that arrow flies in a blue glow and its number rises with a gold outline, a faint one while the charge is under 50%; the charge starts over once it fires.
+Charged Shot multiplies an arrow's ATK by ×3 at most: once it would go past that, more turns waiting add nothing.
+The Breakthrough skill **Charge Shot Limit Break** (5 Breakthrough, right of Limit Break 4, after it) opens the Archives' **Charge Shot Limit** research, which raises that cap by ×0.2 a level, for 35 levels, to ×10.
+Its Gold starts at 250,000 and doubles about every level, and its time runs from about 4 hours to about 290 days a level.
 ATK / m, Charged Shot and a critical hit multiply one another.
 A Super Critical hit multiplies that critical hit again, and its number rises with a "!" after it.
 **Armor Break** wears the enemy's DEF down with each hit, in a fight or from an arrow: the hit takes its share of the enemy's original DEF off first, then does its damage, and it does so even if that damage is 0, so with any rank no enemy with DEF is out of reach (a long fight may still be lethal, and the prediction says so).

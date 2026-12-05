@@ -1,4 +1,5 @@
 import { giftAmount, giftFactor } from "./economy/gift-effects.ts";
+import { CRATE_FOOD } from "./crates.ts";
 import { DesertWorld, DESERT_TIER, weatherOutside } from "./desert.ts";
 import { outsideArt, towerBiome } from "./biomes.ts";
 import { LakeWorld, FISHERMAN_DIALOGUE, onDock } from "./lakeside.ts";
@@ -230,13 +231,14 @@ const PERMANENT_TILES = new Set<Tile["kind"]>(["floor", "stairs", "oneway", "ope
  * ENEMY's Surprise Attack and FAST ENEMY's First Strike an enemy. */
 const POTION_TWICE_SALT = 0x907ce, SECRET_KNOCK_SALT = 0x3a57e, DOOR_CHEST_SALT = 0xd00c4, DOOR_CHEST_KIND_SALT = 0xd0c4d, DOUBLE_KEY_SALT = 0xd0b1e, MASTER_KEY_SALT = 0x3a5e7,
   KEY_CHEST_SALT = 0x6c4e5, KEY_CHEST_KIND_SALT = 0x6c4d1, SURPRISE_SALT = 0x5a7c1, FIRST_STRIKE_SALT = 0xf1257, POWER_STRIKE_SALT = 0x907e5,
-  CHEST_DOUBLE_SALT = 0xc4e02, CHEST_TRIPLE_SALT = 0xc4e03, CHEST_CELLS_SALT = 0xc4ec1, DRUID_KEY_SALT = 0xd401d;
+  CHEST_DOUBLE_SALT = 0xc4e02, CHEST_TRIPLE_SALT = 0xc4e03, CHEST_CELLS_SALT = 0xc4ec1, DRUID_KEY_SALT = 0xd401d,
+  CRATE_DOUBLE_SALT = 0xc7a02, CRATE_TRIPLE_SALT = 0xc7a03, CRATE_SUPPLY_SALT = 0xc7a5e, CRATE_EQUIPMENT_SALT = 0xc7ae9;
 /** What each key colour's own Master Key (GOLD, BLUE and RED KEY's trees) rolls a key of it by. */
 const COLOR_MASTER_KEY_SALT: Record<KeyColor, number> = { yellow: 0x7e113, blue: 0xb1a57, red: 0x7ea57 };
 /** Each key colour as its Master Key's message names it. */
 const KEY_WORDS: Record<KeyColor, string> = { yellow: "Gold", blue: "Blue", red: "Red" };
 /** The targets a Dash may end on, a tile of it left: items to take. */
-const DASH_ONTO = new Set<Tile["kind"]>(["key", "potion", "attack", "defense", "treasure", "reward"]);
+const DASH_ONTO = new Set<Tile["kind"]>(["key", "potion", "attack", "defense", "treasure", "crate", "reward"]);
 /** The walk in's stage (see `Game.walkIn`): on the steps, in the arch
  * (`x`, `y`, the tile above them), or gone inside since `since`. */
 export type WalkIn = { x: number; y: number; stage: "steps" | "arch" | "gone"; since: number; then: () => void };
@@ -2011,7 +2013,7 @@ export class Game {
       ...Object.fromEntries(KEY_ORDER.flatMap((color) => (["KeyHeal", "KeyOverheal"] as const).flatMap((part) => (keyStat(tree, color, part) ? [[`${color}${part}`, keyStat(tree, color, part)]] : [])))),
       shardAttack: researched(this.save.archives, "shardAttackPercent") * boonFactor(this.run, "attack") * powerFactor(tree, "attackShard"),
       shardDefense: researched(this.save.archives, "shardDefensePercent") * powerFactor(tree, "defenseShard"),
-      ...(tree.potionHeal ? { potionCard: tree.potionHeal } : {}),
+      ...(tree.potionHeal ? { potionCard: tree.potionHeal } : {}), ...(tree.crateFood ? { crateFood: snap(CRATE_FOOD + tree.crateFood) } : {}),
       ...(worn.victoryHeal ? { victoryHeal: worn.victoryHeal } : {}), ...(crit ? { crit } : {}) };
   }
   /** How far potions, the smelt cards and badge heals may heal above max HP now,
@@ -2923,6 +2925,7 @@ export class Game {
     p.attack = next.attack;
     p.defense = next.defense;
     if (next.shield !== undefined) p.shield = next.shield;
+    if (next.food !== undefined) p.food = next.food;
     Object.assign(p.keys, next.keys);
   }
   /** Marks the Tower area as no longer mastered; the Delve has no areas. */
@@ -3513,6 +3516,14 @@ export class Game {
       * (this.tileRolls(x, y, CHEST_TRIPLE_SALT, snap(tree.chestTriple + relicAmount(this.save, "chestTriple"))) ? 3 : 1);
     return { multiplier, cells: this.tileRolls(x, y, CHEST_CELLS_SALT, tree.chestCells) };
   }
+  /** A crate's own rolls at (x, y), by its tile's fixed numbers: CRATE's
+   * Double and Triple Crate (both: six times over), Ore Crate and
+   * Equipment Crate. */
+  crateRoll(x: number, y: number) {
+    const tree = this.powerBonus;
+    const times = (this.tileRolls(x, y, CRATE_DOUBLE_SALT, tree.crateDouble) ? 2 : 1) * (this.tileRolls(x, y, CRATE_TRIPLE_SALT, tree.crateTriple) ? 3 : 1);
+    return { times, supply: this.tileRolls(x, y, CRATE_SUPPLY_SALT, tree.crateSupply), equipment: this.tileRolls(x, y, CRATE_EQUIPMENT_SALT, tree.crateEquipment) };
+  }
   /** What the door `t` just opened at (x, y) may leave: DOOR's Door Chest
    * an opened treasure chest where it stood, paid as a treasure chest is (a
    * Supply or Equipment Chest at the run's odds), the door cards' chances
@@ -3560,6 +3571,11 @@ export class Game {
     // The key's colour's own Locksmith adds to KEY's, one roll.
     if (t.kind === "key" && this.tileRolls(x, y, DOUBLE_KEY_SALT, snap(tree.doubleKey + keyStat(tree, t.color!, "DoubleKey")))) return { doubleKey: true };
     if (t.kind === "potion" && this.tileRolls(x, y, POTION_TWICE_SALT, relicAmount(this.save, "potionDouble"))) return { potionTwice: true };
+    // CRATE's Double and Triple Crate multiply its Food too.
+    if (t.kind === "crate") {
+      const { times } = this.crateRoll(x, y);
+      return times > 1 ? { crateTimes: times } : null;
+    }
     return null;
   }
   /** KEY's Master Key: the key just picked up at (x, y) may open every door
@@ -4095,7 +4111,7 @@ export class Game {
 type FightEnd = { enemy: Enemy; damage: number; at: { x: number; y: number }; revived: number; scale?: number; instakill?: boolean; crits?: number; openers?: string[] };
 
 /** How Skip's message names what vanished, by tile kind. */
-const SKIPPED_NAMES: Partial<Record<Tile["kind"], string>> = { door: "The door", key: "The key", potion: "The potion", attack: "The ATK shard", defense: "The DEF shard", treasure: "The chest", reward: "The chest" };
+const SKIPPED_NAMES: Partial<Record<Tile["kind"], string>> = { door: "The door", key: "The key", potion: "The potion", attack: "The ATK shard", defense: "The DEF shard", treasure: "The chest", crate: "The crate", reward: "The chest" };
 
 /** The sound of stepping onto `t`, if it is a pickup, a chest or a door: a
  * door by the keys it takes (one, two, or three and more). */
@@ -4105,7 +4121,7 @@ export function pickupCue(t: Tile): GameCue | null {
     case "defense": return "defenseShard";
     case "potion": return "potion";
     case "key": return "key";
-    case "treasure": return "chestCreak";
+    case "treasure": case "crate": return "chestCreak";
     case "door": {
       const rule = doorRule(t), keys = rule.type === "keys" && rule.mode === "all" ? rule.keys.length : 1;
       return keys >= 3 ? "door3" : keys === 2 ? "door2" : "door1";

@@ -202,7 +202,7 @@ const BOARD_SCENES: Record<string, () => BoardScene> = {
     return { g };
   },
   decorCrates: () => ({
-    ...decorScene({ brightness: 60 }, (d) => d.crates.length >= 3),
+    ...decorScene({ brightness: 60 }, (d) => d.crates.length >= 2),
     check: (decor) => decor.broken.size === 1 && decor.particles.some((p) => p.kind === "splinter"),
   }),
   decorPool: () => ({

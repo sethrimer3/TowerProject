@@ -19,7 +19,7 @@ import { critRule } from "./progression/loadout.ts";
 import { foeAttack } from "./cards/foe-cards.ts";
 import { trainedAmount } from "./progression/training.ts";
 import { researched } from "./progression/archives.ts";
-import { archerClock, archerState, archerTick, arrowBoost, arrowDamage, arrowRange, charged, enemiesWithin, FOE_REACH, within as inRange, foeGain, foeOn, foeShotCost, foeTickGain, held, reachTicks, shoots, shotDamage, spent, TURN_TICKS, type InReach, type Volleys } from "./enemies/ranged.ts";
+import { archerClock, archerState, archerTick, arrowBoost, arrowDamage, arrowRange, charged, chargedShot, enemiesWithin, FOE_REACH, within as inRange, foeGain, foeOn, foeShotCost, foeTickGain, held, reachTicks, shoots, shotDamage, spent, TURN_TICKS, type InReach, type Volleys } from "./enemies/ranged.ts";
 import { beamFactor, inBeams, type Beams } from "./arcana/overseer.ts";
 import { boltTargets, ZAP_SALT } from "./arcana/arcana.ts";
 import { fieldHit } from "./arcana/lifespring.ts";
@@ -336,7 +336,8 @@ function heroAt(w: Walk, tick: number, wrap: number) {
  * arrow is ready it shoots the closest enemy within its range (`inReach`,
  * as it stands that tick) that an arrow can hurt, from where the hero
  * stands then (`at`), its ATK raised by ATK / m for the distance and by
- * Charged Shot for the turns it waited (`arrowBoost`; the trees' Charge
+ * Charged Shot for the turns it waited, up to its cap (`chargedShot`, Charge
+ * Shot Limit raising the cap; the trees' Charge
  * Shot raising its percent, theirs against the enemy aimed at), and by the
  * hand's Shot ATK, and its boss bonus when it aims at a boss. A multishot fires
  * the same charge at up to Multishot Targets of the closest enemies it can
@@ -348,7 +349,7 @@ function heroAt(w: Walk, tick: number, wrap: number) {
  * arrow's boost by where its target and the hero stand the tick it fires
  * (`beam`), so they too decide what it can hurt. `end` keeps the clock. */
 function arrows(turn: VolleyTurn, p: Player, v: Volleys, shots: Shot[], kills: VolleyKill[], beam: (x: number, y: number, tick: number) => number, inReach: (tick: number) => InReach[], at: (tick: number) => { x: number; y: number }) {
-  const { ranks } = turn, perTile = trainedAmount(ranks, "attackPerTile"), percent = (researched(ranks.archives, "chargedShotPercent") * (100 + (ranks.gear?.chargedShot ?? 0))) / 100;
+  const { ranks } = turn, perTile = trainedAmount(ranks, "attackPerTile"), percent = (researched(ranks.archives, "chargedShotPercent") * (100 + (ranks.gear?.chargedShot ?? 0))) / 100, cap = researched(ranks.archives, "chargedShotCap") / 10;
   const shotAtk = turn.handShot?.attack ?? 0, bossAtk = turn.handShot?.boss ?? 0, base = trainedAmount(ranks, "attackSpeed");
   const speed = turn.handShot?.speed ? snap(base * (1 + turn.handShot.speed / 100)) : base;
   const charge = turn.handShot?.charge ?? 0, foeCharge = turn.handShot?.foeCharge;
@@ -358,7 +359,7 @@ function arrows(turn: VolleyTurn, p: Player, v: Volleys, shots: Shot[], kills: V
     return more ? snap((percent * (100 + more)) / 100) : percent;
   };
   const boost = (e: InReach, tick: number) => {
-    const raised = arrowBoost(perTile, e.d2, charging(e), v.waited ?? 0), factor = beam(e.x, e.y, tick) * (turn.attackAt?.(e.x, e.y) ?? 1);
+    const raised = arrowBoost(perTile, e.d2, chargedShot(charging(e), v.waited ?? 0, cap)), factor = beam(e.x, e.y, tick) * (turn.attackAt?.(e.x, e.y) ?? 1);
     return factor === 1 ? raised : snap(raised * factor);
   };
   // The cards' Shot ATK adds to the enemy cards' ATK, one factor for the hand.
@@ -387,7 +388,7 @@ function arrows(turn: VolleyTurn, p: Player, v: Volleys, shots: Shot[], kills: V
       // A ricochet may have struck this target since it was aimed at.
       const t = turn.ricochet ? inPlace(turn.board, aimed) : aimed;
       if (!t) continue;
-      const kill = arrow(turn, p, from, tick, t, crit, shot, boost(t, tick), cards(t), snap(charging(t) * (v.waited ?? 0)), shots);
+      const kill = arrow(turn, p, from, tick, t, crit, shot, boost(t, tick), cards(t), chargedShot(charging(t), v.waited ?? 0, cap), shots);
       if (kill) kills.push(kill);
       ricochet(turn, p, t, tick, shot, shots, kills, beam);
     }

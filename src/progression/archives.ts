@@ -121,6 +121,8 @@ export const RESEARCH_TARGETS = {
   snareDurationCut: { name: "Snare Duration", base: 0, shown: cut },
   /** The percent a turn the Archer's ready arrow waits unfired adds to its next arrow's ATK, from 0. */
   chargedShotPercent: { name: "Charge / Turn", base: 0, shown: (v: number) => `+${v}%` },
+  /** The most Charged Shot multiplies an arrow's ATK by, in tenths, from 30 (×3). */
+  chargedShotCap: { name: "Charge Cap", base: 30, shown: (n: number) => `×${n / 10}` },
   /** The percent of the max HP a run starts with that the hero has, from 100. */
   maxHpPercent: { name: "Max HP", base: 100, shown: percent },
   /** The percent of the shroud a run starts with that the hero has, from 100. */
@@ -743,6 +745,22 @@ const dashLevels = (target: ResearchTarget) => Array.from({ length: 25 }, (_, i)
   effect: { target, op: "add", value: 1 },
 }));
 
+/** Charge Shot Limit: +0.2 to Charged Shot's cap a level, for 35 levels
+ * (×3 to ×10). Gold is Dash's a thousand times over (250,000 × n × 2^(n−1):
+ * 250,000 at level 1, 1.3 billion at 10, 105 trillion at 25, 150
+ * quadrillion at 35). Time is three times Dash's in all (2,092 days), spread
+ * as Dash Regen's is, level n weighing n × 1.12^(n−1) (about 4.25 hours at
+ * level 1 and 293 days at 35). */
+const chargeShotLimitLevels = (): ResearchLevel[] => {
+  const n = 35, dash = dashLevels("dashTiles"), hoursTotal = 3 * dash.reduce((a, l) => a + l.hours, 0);
+  const weights = Array.from({ length: n }, (_, i) => (i + 1) * intPow(1.12, i)), sum = weights.reduce((a, b) => a + b, 0);
+  return weights.map((w, i): ResearchLevel => ({
+    gold: 1000 * 250 * (i + 1) * intPow(2, i),
+    hours: (hoursTotal * w) / sum,
+    effect: { target: "chargedShotCap", op: "add", value: 2 },
+  }));
+};
+
 /** A boosting provision's research (the Vanguard Banner's and Aegis
  * charm's Multiplier, +10 points a level for 28 levels, and Duration, +10
  * turns a level for 25): Dash's Gold (250 × n × 2^(n−1)), its time growing
@@ -997,6 +1015,13 @@ export const RESEARCH = {
     categories: ["offense"],
     requires: [{ upgrade: "archives" }, { goalUnlock: "chargedShot" }],
     levels: chargedShotLevels(),
+  },
+  chargeShotLimit: {
+    name: "Charge Shot Limit",
+    description: "Raise the most Charged Shot can multiply an arrow's ATK.",
+    categories: ["offense"],
+    requires: [{ upgrade: "archives" }, { upgrade: "chargeShotLimitBreak" }],
+    levels: chargeShotLimitLevels(),
   },
   shardAttack: {
     name: "Shard ATK",

@@ -27,6 +27,7 @@ export const CARD_BRIEFS: Record<CardId, string> = {
   redSiphon: "Turn ATK training into Red Keys.",
   yellowDoor: "Open Gold Doors, for less.",
   heartDoor: "Pass Heart Doors, for less HP.",
+  crate: "Open crates for Food and more.",
   woodenDoor: "Open Wooden Doors, for less.",
   bossEnemy: "Hunt bosses, hitting harder and earning more Gold.",
   nonBossEnemy: "Fight ordinary enemies, hitting harder and earning more.",

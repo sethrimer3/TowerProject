@@ -278,6 +278,10 @@ const contents = contentsFrom({
       c.moveTo(5, 10); c.lineTo(19, 10); c.moveTo(9, 10); c.lineTo(12, 20); c.lineTo(15, 10);
     }, "transparent", 1.1);
   },
+  crate(c) {
+    shape(c, () => c.rect(5, 5, 14, 14), SYSTEM.paper);
+    shape(c, () => { c.moveTo(5, 5); c.lineTo(19, 19); c.moveTo(19, 5); c.lineTo(5, 19); }, "transparent", 1.1);
+  },
   stairs(c) {
     shape(c, () => {
       c.moveTo(3, 21); c.lineTo(3, 16); c.lineTo(8, 16); c.lineTo(8, 11); c.lineTo(13, 11); c.lineTo(13, 6); c.lineTo(21, 6); c.lineTo(21, 21); c.closePath();

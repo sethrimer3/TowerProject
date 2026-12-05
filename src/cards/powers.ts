@@ -156,6 +156,12 @@ export type PowerStat =
   | "rarityUp"
   /** Flat: the percent chance a treasure chest's rewards are doubled (Double), and tripled (Triple). */
   | "chestDouble" | "chestTriple"
+  /** Flat (CRATE): Food more in each crate (Stockpile), treasure chests'
+   * worth of Gold in each (Treasure Crate), the percent chances a crate also
+   * holds upgrade materials (Ore Crate), a Standard piece (Equipment Crate)
+   * and a Gem (Gem Crate), and that it pays twice (Double Crate) and three
+   * times over (Triple Crate), both rolling: six times. */
+  | "crateFood" | "crateGold" | "crateSupply" | "crateEquipment" | "crateGem" | "crateDouble" | "crateTriple"
   /** The Archer's arrows: Shot ATK, added to the cards' (and, against a
    * boss or Greater Boss, to their boss bonus), Attack Speed, added to the
    * cards' (Shot Speed), Attack Range (Range, the arrows' only), and
@@ -295,7 +301,7 @@ export function foeStats(bonus: PowerBonus, part: FoePart): Partial<Record<FoeTr
 /** The stats added as they are, not as percents of a factor. */
 export const FLAT_STATS: ReadonlySet<PowerStat> = new Set<PowerStat>(["floorHeal", "overhealMax", "stairSkip", "potionMaxHp", "potionSilver", "freeOffenseChance", "freeDefenseChance", "freeUtilityChance",
   "doorSilver", "doorHeal", "skeletonKey", "lockPick", "secretKnock", "doorChest", "yellowLockHeal", "yellowTransmute", "woodTransmute", "heartLockPick", "heartShroud", "druidKey", ...doorLockStats(["Silver", "Chest", "Knock"]), "keyChest", "keyHeal", "keyOverheal", "keySilver", "doubleKey", "masterKey", "surpriseAttack", "foeAttackCut", "stealOverheal", "parry", "reviveChance",
-  "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle", "bossCells", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "chestDouble", "chestTriple",
+  "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle", "bossCells", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
   "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
   ...smeltStats(["SmeltGold", "SmeltHeal", "SmeltSilver", "SmeltFree", "SmeltMaster"]), "keySmelter", ...foeCardStats(FLAT_FOE_PARTS), ...GEM_STATS.filter((s) => s !== "gemXp")]);
 
@@ -517,6 +523,15 @@ export const CARD_POWERS: Partial<Record<CardId, readonly CardPower[]>> = {
     p("legendary", "Treasure Floor chance", { treasureFloor: 0.3 }),
     p("mythic", "Rarity Up chance", { rarityUp: 0.5 }),
   ],
+  crate: [
+    p("base", "Stockpile", { crateFood: 0.1 }),
+    p("common", "Treasure Crate", { crateGold: 1 }),
+    p("uncommon", "Ore Crate", { crateSupply: 0.2 }),
+    p("rare", "Equipment Crate", { crateEquipment: 0.1 }),
+    p("epic", "Gem Crate", { crateGem: 1 }),
+    p("legendary", "Double Crate", { crateDouble: 3 }),
+    p("mythic", "Triple Crate", { crateTriple: 2 }),
+  ],
   gem: [
     p("base", "Seconds off the Gem cooldown", { gemBankSpeed: 3 }),
     p("common", "Gem Card XP", { gemXp: 110 }),
@@ -566,7 +581,7 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
     "doorCost", "doorGold", "doorSilver", "doorHeal", "skeletonKey", "lockPick", "secretKnock", "doorChest", ...doorLockStats(DOOR_LOCK_PARTS), "yellowLockHeal", "yellowTransmute", "woodTransmute", "heartLockCost", "heartLockPick", "heartShroud", "woodKeyCost", "woodDurability", "druidKey", "keyChest", "keyFind", "keyGold", "keyHeal", "keyOverheal", "keySilver", "plainDoorCost", "heartDoorCost", "doubleKey", "masterKey",
     ...colorKeyStats(COLOR_KEY_PARTS), ...tradeStats(TRADE_PARTS), ...smeltStats(SMELT_PARTS), "keySmelter", ...foeCardStats(FOE_PARTS), "maxHp", "foeAttack", "foeDefense", "foeGold", "foeSilver", "critChance", "critFactor", "killXp", "surpriseAttack", "foeAttackCut", "stealOverheal", "moreEnemies", "attackShard", "defenseShard", "attackShardGold", "defenseShardGold",
     "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle",
-    "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "chestDouble", "chestTriple",
+    "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
     "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...GEM_STATS].map((s) => [s, 0]),
 )) as PowerBonus;
 /** What the powers of the cards at `levels` (a run's `handLevels`) give, added up. */

@@ -573,6 +573,16 @@ h1 span {
 .skeleton-key[hidden] {
   display: none;
 }
+/* Food (crates' apples) after the keys: the row closes up so the four fit. */
+.food-stat {
+  color: #e8a7a2;
+}
+.food-stat[hidden] {
+  display: none;
+}
+.keys.with-food:not(#_) {
+  gap: 8px;
+}
 .yellow {
   color: #eac16b;
 }
@@ -2381,6 +2391,8 @@ dialog p.help-gap { margin-top: 26px; }
   }
   .actions .mini-action small { white-space: nowrap; letter-spacing: 0; }
   .keys { flex-wrap: wrap; }
+  .keys.with-food:not(#_) { gap: 4px; flex-wrap: nowrap; }
+  .keys.with-food b { margin-left: 2px; }
   .mini-action .mini-icon {
     font-size: 11px;
   }
@@ -6384,7 +6396,7 @@ html.catacombs :is(#auto, #auto-speed, #enter-run, #section-pick, #stuck-end-run
   #hand, nav .hand-more, #run-drills, #training-bar, #drill-tip, #shield-readout, #shroud-stat, #combo-stat, #shrine-bar, #wings-ready, #overheal,
   #run-earned, #best-reward, .silver-stat, #gold-bonus, nav button[data-tab], #inspect-box, #route-box, #tile-highlight, #free-training-box, #boost-table,
   #tier-prev, #tier-next, #forest-sign, #review-prompt, #gem-ad, #gold-ad,
-  #focus-stat, #ignore-stat, #target-stat, #bomb-stat, #heal-stat, #edge-stat, #guard-stat, #yellowKey-stat, #spark-stat, #skeleton-key) { display: none !important; }
+  #focus-stat, #ignore-stat, #target-stat, #bomb-stat, #heal-stat, #edge-stat, #guard-stat, #yellowKey-stat, #spark-stat, #skeleton-key, #food-stat) { display: none !important; }
 html.catacombs .keys { visibility: hidden; }
 /* Switch Back: yellow where End Climb is red, an arrow back over its name. */
 .mini-action.switch-back { color: #ffe08a; border-color: #d9b45a; background: #2a2210; }

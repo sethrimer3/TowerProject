@@ -124,6 +124,8 @@ export const TREES: SkillTree[] = [
     { id: "cardYellowDoor", icon: "⚿", x: 50, y: 466, requires: ["cardWoodenDoor"] },
     { id: "heartDoorResilience", icon: "♥", x: 50, y: 484, requires: ["cardYellowDoor"] },
     { id: "cardHeartDoor", icon: "♥", x: 50, y: 502, requires: ["heartDoorResilience"] },
+    // Crate down to the right, after Heart Door.
+    { id: "cardCrate", icon: "▣", x: 70, y: 520, requires: ["cardHeartDoor"] },
     // Down to the left: Find Gold Key and Key Efficiency (Key Mastery), then
     // (Card Mastery) GK Siphon, BK Siphon, with Smelt Gold Key, then GK -> BK, Smelt Blue
     // Key, BK -> RK and Smelt Red Key, down its left, and RK Siphon,
@@ -249,6 +251,8 @@ export const TREES: SkillTree[] = [
     // Card Ascension - Mythic right of Limit Break 3, after it.
     { id: "ascendMythic", icon: "⇧", x: 70, y: 357, requires: ["limitBreak3"] },
     { id: "limitBreak4", icon: "⇑", x: 50, y: 381, requires: ["limitBreak3"] },
+    // Charge Shot Limit Break right of Limit Break 4, after it.
+    { id: "chargeShotLimitBreak", icon: "⇑", x: 70, y: 381, requires: ["limitBreak4"] },
     { id: "limitBreak5", icon: "⇑", x: 50, y: 405, requires: ["limitBreak4"] },
     { id: "limitBreak6", icon: "⇑", x: 50, y: 429, requires: ["limitBreak5"] },
     { id: "limitBreak7", icon: "⇑", x: 50, y: 453, requires: ["limitBreak6"] },

@@ -9,7 +9,7 @@ import { spriteRevision } from "../sprites/kit.ts";
 import { contentsAt, forEachViewTile, tileOrigin, toTileSpace, type FrameContext } from "./render-frame.ts";
 
 /** Tile kinds that stand up off the floor and so cast torch shadows. */
-const SHADOW_CASTERS = new Set<Tile["kind"]>(["key", "potion", "attack", "defense", "reward", "treasure", "enemy"]);
+const SHADOW_CASTERS = new Set<Tile["kind"]>(["key", "potion", "attack", "defense", "reward", "treasure", "crate", "enemy"]);
 type SpriteDir = "e" | "w" | "n" | "s";
 const SPRITE_DIRS: { key: SpriteDir; dx: number; dy: number }[] = [
   { key: "e", dx: 1, dy: 0 }, { key: "w", dx: -1, dy: 0 }, { key: "n", dx: 0, dy: -1 }, { key: "s", dx: 0, dy: 1 },

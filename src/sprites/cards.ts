@@ -27,6 +27,7 @@ export const CARD_SPRITE_LAYERS = {
   keySiphon: trade("heart", "key-yellow"),
   yellowDoor: [subject("door-steel"), mark("key-yellow")],
   heartDoor: [subject("door-wood"), mark("heart")],
+  crate: [subject("crate"), mark("ui-food")],
   bossEnemy: [subject("demon")],
   nonBossEnemy: trio("slime", "goblin", "orc"),
   chest: [subject("chest-gold")],

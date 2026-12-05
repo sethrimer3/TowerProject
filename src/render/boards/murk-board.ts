@@ -364,6 +364,11 @@ const contents = contentsFrom({
     stroke(c, [[16.5, 6], [16.5, 10]], 147, MURK.bone, 0.9);
     stroke(c, [[14.5, 8], [18.5, 8]], 148, MURK.bone, 0.9);
   },
+  crate(c) {
+    shape(c, () => blobPath(c, 12, 13, 7.5, 7, 171, 0.03), MURK.rust, 1.4);
+    stroke(c, [[6, 10.5], [18, 10.5]], 172, MURK.ink, 0.9);
+    stroke(c, [[6, 15.5], [18, 15.5]], 173, MURK.ink, 0.9);
+  },
   stairs(c) {
     // Steps going up to the right, drawn as one zigzag line, the space
     // under them filled slate, a pale line on each step's tread.

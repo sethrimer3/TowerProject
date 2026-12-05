@@ -7,6 +7,7 @@ import type { XY } from "./grid.ts";
 import { analyzeFloor, formatFloorSummary, type FloorAnalysis } from "./analyzer.ts";
 import { embed, ENTRY, type Embedding } from "./embedder.ts";
 import { placeEnemies } from "./enemy-stage.ts";
+import { CRATE_FIRST_FLOOR, placeCrates } from "../crates.ts";
 import { fixIntroFloor } from "./intro-floors.ts";
 import { GraphBuilder } from "./graph-builder.ts";
 import { generateStrategicGraph } from "./strategic-graph.ts";
@@ -108,6 +109,13 @@ export function generateTowerFloor(seed: number, room: number, tier = 1): TowerF
         const loot = rollUnguardedLoot(rng, colors, (color, r) => keepsKey(color, room, tier, r));
         if (loot) cells.set(k, loot);
       }
+    // Crates last, on a stream of their own: never the way in, the tile
+    // just inside, beside the stairs or in a fork's lane.
+    if (room >= CRATE_FIRST_FLOOR) {
+      const off = new Set([point(TOWER_START_X, 0), point(...ENTRY), point(...insideStairs(embedding.stairs)),
+        ...embedding.doorways.filter((d) => d.lane !== undefined).map((d) => point(d.x, d.y))]);
+      placeCrates(cells, [...cells].filter(([k, t]) => t.kind === "floor" && !off.has(k)).map(([k]) => k), random((derived ^ 0x5bd1e995) >>> 0));
+    }
     if (geometryProblems(cells).length) continue;
     return { cells, embedding };
   }

@@ -164,6 +164,14 @@ const contents = (p: BarePalette) => contentsFrom({
   treasure(c) {
     circle(c, 3.5, p.gold);
   },
+  crate(c) {
+    square(c, 5, p.wood);
+    c.strokeStyle = p.ink;
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(7.5, 7.5); c.lineTo(16.5, 16.5); c.moveTo(16.5, 7.5); c.lineTo(7.5, 16.5);
+    c.stroke();
+  },
   stairs(c) {
     c.fillStyle = p.ink;
     for (const y of [6, 11, 16]) c.fillRect(6, y, 12, 2);

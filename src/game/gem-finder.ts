@@ -49,7 +49,7 @@ const GEM_SALT = 0x6e3a1;
  * sequence of its own: a floor's Gem Chance and where its Gem lies, a
  * boss's drop, a chest's Gem, and whether a Gem is golden, and a golden
  * one stellar (each by where the Gem comes from). */
-const CHANCE_SALT = 0x6c4a7, CHANCE_SPOT_SALT = 0x6c5b0, BOSS_SALT = 0xb055e, CHEST_SALT = 0xc4e57, GOLDEN_SALT = 0x901de, STELLAR_SALT = 0x57e11;
+const CHANCE_SALT = 0x6c4a7, CHANCE_SPOT_SALT = 0x6c5b0, BOSS_SALT = 0xb055e, CHEST_SALT = 0xc4e57, CRATE_SALT = 0xc4a7e, GOLDEN_SALT = 0x901de, STELLAR_SALT = 0x57e11;
 /** Salts telling apart where a Gem comes from, for its golden and stellar rolls. */
 const FROM_SALT = { timer: 0x1, chance: 0x2, boss: 0x3, chest: 0x4 } as const;
 type GemFrom = keyof typeof FROM_SALT;
@@ -176,6 +176,16 @@ export class GemFinder {
     if (!chance || !this.host.playing || !this.firstRoll(`${MODES[mode].lootKey(run as never, x, y)}:gemchest`)) return;
     if (random(run.seed ^ CHEST_SALT ^ floorPart(this.floor) ^ tilePart(x, y))() * 100 >= chance) return;
     this.pay(this.kindOf("chest", x, y), x, y, 1);
+  }
+
+  /** CRATE's Gem Crate: the crate opened at (x, y) may hold a Gem, `chance`
+   * percent by its tile's fixed number, paid `times` over (Double and
+   * Triple Crate); once per crate. */
+  crateDrop(x: number, y: number, chance: number, times: number) {
+    const { run, mode } = this.host;
+    if (!chance || !this.host.playing || !this.firstRoll(`${MODES[mode].lootKey(run as never, x, y)}:gemcrate`)) return;
+    if (random(run.seed ^ CRATE_SALT ^ floorPart(this.floor) ^ tilePart(x, y))() * 100 >= chance) return;
+    this.pay(this.kindOf("chest", x, y), x, y, times);
   }
 
   /** Takes the Gem lying out at `gem`: the cooldown's starts the wait for

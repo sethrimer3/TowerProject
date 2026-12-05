@@ -406,7 +406,10 @@ function cratesRolled(src: DecorSource, x: number, y: number, corner: boolean) {
   return tileRandom(x * 3 + 5, y * 5 - 3, src.seed ^ 0xc4a7) < chance;
 }
 
-/** Crates stacked against the walls of tile (x, y), or none. */
+/** The barrels standing against the walls of tile (x, y), or none. The
+ * clutter is still planned as crates and barrels, so every draw stays where
+ * it was, but only its barrels are kept: a crate on the board is always one
+ * the hero can open (src/crates.ts), never scenery. */
 function cratesFor(src: DecorSource, x: number, y: number, rng: () => number): Crate[] {
   const sides = wallSides(src, x, y);
   if (!crateSpot(src, x, y, sides)) return [];
@@ -418,7 +421,7 @@ function cratesFor(src: DecorSource, x: number, y: number, rng: () => number): C
   for (let slot = 0; slot < Math.min(2, count); slot++) out.push(floorCrate(sides, slot, rng));
   // A third box sits on top of the first.
   if (count > 2 && out[0].kind === "crate") out.push(stackedCrate(out[0], rng));
-  return out.map(fitInTile);
+  return out.filter((c) => c.kind === "barrel").map(fitInTile);
 }
 
 /** A crate or barrel standing in `slot` along the wall(s). */

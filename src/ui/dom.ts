@@ -31,6 +31,9 @@ export const cardArt = (id: CardId, alt: string) =>
 const UI_KIT: Record<UiSprite, string> = { tower: "tower", delve: "cave", gear: "helmet", upgrades: "shard", settings: "cog", health: "heart", attack: "sword", defense: "shield", undo: "undo", automove: "boots", revive: "ui-revive", log: "book", inspiration: INSPIRATION_SPRITE, breakthrough: BREAKTHROUGH_SPRITE, gold: "gold", "arrow-up": "arrow-up", "arrow-down": "arrow-down", "arrow-left": "arrow-left", "arrow-right": "arrow-right" };
 export const uiSprite = (name: UiSprite, className = "ui-sprite") =>
   pngIcon(name === "gold" && className.includes("silver-sprite") ? "silver" : UI_KIT[name], className);
+/** An apple: Food, taken from crates and kept for the run. */
+export const foodIcon = (className = "food-icon") =>
+  kitIcon("ui-food", "", className);
 /** A golden arrow pointing up: training points, earned each level. */
 export const pointsIcon = (className = "points-icon") =>
   kitIcon("arrow-up", "", className);
@@ -144,7 +147,7 @@ const SKILL_UI_SPRITES: Partial<Record<UpgradeId, UiSprite>> = {
   revive: "revive", life: "health", overheal: "health", spareChange: "gold", loot: "gold", floorSkipReward: "gold", mug: "gold", legacy: "tower", quality: "tower",
   wisdomFocus: "settings", wisdomMemory: "undo", wisdomSight: "upgrades",
   renownBanner: "tower", renownOath: "defense", renownCrown: "gear", armorBreak: "defense",
-  enemyLevelSkipLimitBreak: "arrow-up", shieldLimitBreak: "arrow-up", limitBreaks: "arrow-up",
+  enemyLevelSkipLimitBreak: "arrow-up", shieldLimitBreak: "arrow-up", chargeShotLimitBreak: "arrow-up", limitBreaks: "arrow-up",
   aetherShield: "defense", heroShield: "defense", shieldThorns: "defense", regrowShield: "defense", shieldRegen: "health",
   ...Object.fromEntries(LIMIT_BREAKS.map((id) => [id, "arrow-up"])),
 };
@@ -152,7 +155,7 @@ const SKILL_UI_SPRITES: Partial<Record<UpgradeId, UiSprite>> = {
 const SKILL_SILVER = new Set<UpgradeId>(["wealthy", "wishingWell", "onTheJob", "pocketMoney", "interest", "maxInterest"]);
 /** Skills about the hand show a card face. */
 const SKILL_CARDS: Partial<Record<UpgradeId, CardId>> = { cardDoorKey: "door", cardEnemy: "monster", combatStance: "stairs", cardHeal: "heal", cardAtkUp: "atkUp", cardDefUp: "defUp", cardYellowKey: "yellowKey", cardBlueKey: "blueKey", keySiphon: "keySiphon",
-  cardYellowDoor: "yellowDoor", cardHeartDoor: "heartDoor",
+  cardYellowDoor: "yellowDoor", cardHeartDoor: "heartDoor", cardCrate: "crate",
   cardBossEnemy: "bossEnemy", cardNonBossEnemy: "nonBossEnemy", cardChest: "chest", blueSiphon: "blueSiphon", blueTrader: "blueTrader", keyToHp: "keyToHp", smeltBlue: "smeltBlue", redTrader: "redTrader", smeltRed: "smeltRed",
   cardRedKey: "redKey", redSiphon: "redSiphon", cardTorch: "torch", cardWoodenDoor: "woodenDoor", heartDoorResilience: "heartDoor",
   angelWings: "angelWings" };

@@ -373,6 +373,14 @@ const contents = contentsFrom({
     }, DOODLE.yellow, 1.6);
     spray(c, 19, 5, 2.4, 8, 140, DOODLE.orange);
   },
+  crate(c) {
+    shape(c, () => c.rect(5, 6, 14, 13), DOODLE.brown);
+    c.beginPath();
+    c.moveTo(5, 10.5); c.lineTo(19, 10.5); c.moveTo(5, 14.5); c.lineTo(19, 14.5);
+    c.lineWidth = 1;
+    c.strokeStyle = DOODLE.ink;
+    c.stroke();
+  },
   stairs(c) {
     // Steps going up to the right, drawn as one zigzag line, the space
     // under them filled grey.

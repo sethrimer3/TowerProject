@@ -22,6 +22,18 @@ _Avoid_: silver clear, cleared floor
 A chest set in front of the hero on the first floor of the next area for each area reward just earned: gold for mastered, silver for cleared. The reward is already paid; opening it only shows it.
 _Avoid_: clear chest, reward chest
 
+**Crate**:
+A pickup on open floor, two to four a floor from floor 6, which opens for Food when stepped on; the only crates on the board (scenery has barrels).
+_Avoid_: box, barrel
+
+**Food**:
+A run currency taken from crates and kept like keys, gone when the run ends.
+_Avoid_: rations, supplies
+
+**Charge cap**:
+The most Charged Shot multiplies an arrow's ATK by: ×3, raised by Charge Shot Limit research to ×10.
+_Avoid_: charge limit, max charge
+
 **Area ledger**:
 The lifetime record, by tower, of the areas mastered and cleared, so each pays exactly once however the run is revived, reloaded or replaced.
 _Avoid_: tower log, reward log

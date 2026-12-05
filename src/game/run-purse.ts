@@ -428,6 +428,22 @@ export class RunPurse {
     return { gold, kind, equipment: pieces[0] ?? null, more: pieces.slice(1), cells: roll.cells ? this.cells(1) : 0 };
   }
 
+  /** What a crate at (x, y) holds besides its Food, once per crate, or null
+   * when it was already paid: CRATE's Treasure Crate pays `chests` treasure
+   * chests' worth of Gold for the floor (their average, raised by Gold
+   * Bonus), and Ore and Equipment Crate (`supply`, `equipment`, rolled by
+   * the game) add a Supply Chest's materials and an Equipment Chest's
+   * piece once Equipment is open, all `times` over (Double and Triple Crate). */
+  crate(x: number, y: number, chests: number, supply: boolean, equipment: boolean, times: number): { gold: number; pieces: EquipmentLoot[] } | null {
+    if (!chests && !supply && !equipment) return null;
+    if (!this.loot(`${this.lootKey(x, y)}:crate`)) return null;
+    const rules = this.rules, floor = rules.equivalentFloor(rules.progressAt(this.run, y));
+    const gold = chests ? this.gold(snap(this.bonused(snap(averageGold(floor) * chests)) * times), this.payAt(x, y)) : 0;
+    const open = this.save.equipment.unlocked;
+    const pieces = [...(open && supply ? [this.chestEquipment("supply", times)] : []), ...(open && equipment ? Array.from({ length: times }, () => this.chestEquipment("equipment")) : [])];
+    return { gold, pieces };
+  }
+
   /** What a Supply or Equipment Chest adds: upgrade materials, more in
    * each tower after the first (`times` as many), or a Standard piece kept
    * (or salvaged), a rarity higher by CHEST's Rarity Up chance. */

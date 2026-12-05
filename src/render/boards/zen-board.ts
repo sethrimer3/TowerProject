@@ -300,6 +300,13 @@ const contents = (p: ZenPalette) => contentsFrom({
     dot(c, 12, 12, 4.5, p.gold);
     dot(c, 10.5, 10.5, 1.3, p.paper);
   },
+  crate(c) {
+    c.fillStyle = p.ink;
+    c.fillRect(6.5, 6.5, 11, 11);
+    c.fillStyle = p.paper;
+    c.fillRect(8, 8, 8, 8);
+    stroke(c, p.ink, 1.2, 8, 12, 16, 12);
+  },
   stairs(c) {
     // Stepping stones, smaller as they climb.
     for (const [y, w] of [[18, 14], [12.5, 10], [7, 6]]) {

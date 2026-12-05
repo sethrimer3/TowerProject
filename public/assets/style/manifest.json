@@ -5524,6 +5524,16 @@
       "file": "delve-enemy-defenseHeavy-greaterBoss-venomous.png",
       "width": 24,
       "height": 24
+    },
+    "ui-food": {
+      "file": "ui-food.png",
+      "width": 24,
+      "height": 24
+    },
+    "card-crate": {
+      "file": "card-crate.png",
+      "width": 48,
+      "height": 64
     }
   }
 }

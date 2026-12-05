@@ -401,6 +401,7 @@ function currencies(src: CodexSource): CodexCategory {
     row(true, "gold", "Gold", "Earned everywhere. Pays for training, research and upgrades.", s.gold),
     row(true, "gems", "Gems", "Premium currency. Used to purchase equipment and rush upgrades.", s.gems),
     row(true, "silver", "Silver", "Found in a climb and spent only inside it, on climb training.", src.inside ? src.silver : undefined),
+    shownIf(src, true, { id: "food", icon: { kind: "kit", id: "ui-food" }, name: "Food", brief: "Found in crates. Kept like keys, and gone when the climb ends." }),
     row(true, "training", "Training Points", "Earned as your hero levels up. Buy Training ranks.", trainingPoints(s).left),
     row(true, "inspiration", "Inspiration", "Earned by beating your best climb. Unlocks Inspiration skills.", s.tower.inspiration),
     row(s.upgrades.breakthrough > 0, "breakthrough", "Breakthrough", "One for each Goal reward claimed. Unlocks Breakthrough skills.", s.breakthrough),
@@ -446,6 +447,7 @@ function elements(src: CodexSource): CodexCategory {
     e(true, "attack", { kind: "item", id: "upgrade_attack" }, "ATK Shards", "Raise your ATK for the rest of the climb."),
     e(true, "defense", { kind: "item", id: "upgrade_defense" }, "DEF Shards", "Raise your DEF for the rest of the climb."),
     e(true, "chest", { kind: "item", id: "chest_treasure" }, "Treasure Chests", "Hold Gold, and sometimes supplies or equipment."),
+    e(true, "crate", { kind: "item", id: "crate" }, "Crates", "Step on one to open it for Food. The CRATE card adds more to each."),
     e(true, "torch", { kind: "kit", id: "torch" }, "Torches", torches),
     e(true, "gem", { kind: "currency", id: "gems" }, "Gems", "Sometimes they appear on the floor. Tap to collect them quickly, before the hero moves on."),
     // Known once the first has been claimed (its boost picked).

@@ -1,4 +1,5 @@
 import { snap } from "./exact.ts";
+import { CRATE_FOOD } from "./crates.ts";
 import { atWorst, critAgainst, healUpTo, predict, type CombatPrediction, type CritRule } from "./combat.ts";
 import { doorCost, doorDiscount, doorKeyScale, doorRule, drainsHp, goldLocked, keyNeed, woodToll, type DoorDiscounts } from "./doors.ts";
 import type { Player, Tile, KeyColor } from "./entities.ts";
@@ -46,6 +47,8 @@ export type StepEffect = {
   scale?: number;
   /** Doors only: DOOR's Secret Knock opened it for nothing. */
   free?: true;
+  /** Crates only: the Food it held. */
+  food?: number;
 };
 export type StepOutcome = StepBlocked | StepEffect;
 
@@ -118,6 +121,12 @@ export type StepRules = {
   /** The key picked up is two (KEY's Locksmith, which `Game` rolls as
    * Secret Knock is). */
   doubleKey?: true;
+  /** The Food each crate opened holds, `CRATE_FOOD` when absent (CRATE's
+   * Stockpile adds to it). */
+  crateFood?: number;
+  /** How many times over the crate opened pays (CRATE's Double and Triple
+   * Crate, which `Game` rolls for the step it takes), 1 when absent. */
+  crateTimes?: number;
   /** The percent more a key of each colour picked up is worth, from the
    * key cards the run's hand holds (`handBonus`), none when absent. */
   keyFind?: Partial<Record<KeyColor, number>>;
@@ -248,6 +257,10 @@ export function resolveStep(player: Player, tile: Tile, rules: StepRules = BASE_
       break;
     case "defense":
       next.defense = snap(next.defense + scaled(shardStat(tile, rules)) * (rules.yields?.defense ?? 1));
+      break;
+    case "crate":
+      effect.food = snap((rules.crateFood ?? CRATE_FOOD) * (rules.crateTimes ?? 1));
+      next.food = snap((next.food ?? 0) + effect.food);
       break;
   }
   // Regen comes after the step's fight, door or pickup.

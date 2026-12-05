@@ -195,6 +195,7 @@ const validPlayer = (p: any, width: number) =>
   (p.pierce === undefined || (finite(p.pierce) && p.pierce >= 0 && p.pierce <= 100)) &&
   (p.stealOverheal === undefined || (finite(p.stealOverheal) && p.stealOverheal >= 0)) &&
   (p.doorShroud === undefined || (finite(p.doorShroud) && p.doorShroud >= 0)) &&
+  (p.food === undefined || (finite(p.food) && p.food >= 0)) &&
   [p.reviveOverheal, p.bossAttackCut, p.shroudGuard].every((n) => n === undefined || (finite(n) && n >= 0 && n <= 100)) &&
   (p.powerStrike === undefined || p.powerStrike === true) &&
   [p.takedown, p.tangle].every((cuts) => cuts === undefined || (isRecord(cuts) && Object.entries(cuts).every(([k, n]) => (k === "boss" || k === "greaterBoss") && finite(n) && n >= 0))) &&

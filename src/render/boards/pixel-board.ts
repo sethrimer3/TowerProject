@@ -409,6 +409,18 @@ const SHIELD: Sprite = [
   "....oMMo....",
   ".....oo.....",
 ];
+const CRATE: Sprite = [
+  "oooooooooooo",
+  "oWWWWWWWWWWo",
+  "oWwoWWWWowWo",
+  "oWwwoWWowwWo",
+  "oWwwwoowwwWo",
+  "oWwwwoowwwWo",
+  "oWwwoWWowwWo",
+  "oWwoWWWWowWo",
+  "oWWWWWWWWWWo",
+  "oooooooooooo",
+];
 const CHEST: Sprite = [
   "..oooooooooo..",
   ".oWWWWWWWWWWo.",
@@ -541,6 +553,7 @@ const HERO = { side: art(HERO_SIDE, HERO_COLORS), front: art(HERO_FRONT, HERO_CO
 const HEART_ART = art(HEART, { o: PIXEL.out, R: PIXEL.red, H: PIXEL.redLight, r: PIXEL.redDark });
 const SWORD_ART = art(SWORD, { o: PIXEL.out, W: PIXEL.steel, w: PIXEL.steelDark, Y: PIXEL.gold, B: PIXEL.wood });
 const SHIELD_ART = art(SHIELD, { o: PIXEL.out, M: PIXEL.steel, F: PIXEL.blue, f: PIXEL.blueDark, Y: PIXEL.gold });
+const CRATE_ART = art(CRATE, { o: PIXEL.out, W: PIXEL.woodLight, w: PIXEL.wood });
 const CHEST_ART = art(CHEST, { o: PIXEL.out, W: PIXEL.woodLight, w: PIXEL.wood, Y: PIXEL.gold });
 const OPENED_ART = art(OPENED_CHEST, { o: PIXEL.out, W: PIXEL.woodLight, w: PIXEL.wood, Y: PIXEL.goldDark, k: PIXEL.deep });
 const COINS_ART = art(COINS, { o: PIXEL.out, Y: PIXEL.gold, H: PIXEL.goldLight, y: PIXEL.goldDark });
@@ -664,6 +677,9 @@ const paintPixelContents = contentsFrom({
   },
   treasure(c) {
     draw(c, COINS_ART, 1.4, 12, 13);
+  },
+  crate(c) {
+    draw(c, CRATE_ART, 1.4, 12, 13);
   },
   stairs(c) {
     draw(c, STAIRS_ART, 1.5);

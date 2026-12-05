@@ -2,7 +2,7 @@ import type { Game } from "../state.ts";
 import { batteryIconUrl, type BatteryIcon } from "../render/boards/battery-board.ts";
 
 /** Battery saver's stats: in place of the HUD (hidden while Battery saver is
- * on), a short centred row of HP, ATK, DEF, the keys held and the floor, each
+ * on), a short centred row of HP, ATK, DEF, the keys and Food held and the floor, each
  * a small white pixel icon and its value, then the Gold, Silver (while the
  * HUD shows it) and Gems held, with Back first, which turns
  * Battery saver off (`onBatteryExit`; Settings never leaves it), then the
@@ -58,6 +58,8 @@ export function renderBatteryHud(game: Game) {
   const outside = !!game.run.outside;
   const stats = [stat("heart", textOf("hp"), "HP"), stat("sword", textOf("attack"), "ATK"), stat("shield", textOf("defense"), "DEF")];
   for (const key of ["yellow", "blue", "red"] as const) if (shown(key)) stats.push(stat(key, textOf(key), `${key === "yellow" ? "Gold" : key === "blue" ? "Blue" : "Red"} keys`));
+  // Food after the keys, once the run holds some.
+  if (shown("food")) stats.push(stat("food", textOf("food"), "Food"));
   if (!outside) stats.push(stat("stairs", textOf("height"), "Floor"));
   // The currencies wrap to a line of their own together, never one alone.
   const purse = [stat("gold", textOf("gold"), "Gold")];

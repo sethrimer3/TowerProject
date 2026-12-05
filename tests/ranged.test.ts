@@ -6,7 +6,7 @@ import { defaults } from "../src/save/save.ts";
 import { ENEMY_GOLD, RANGED_GOLD } from "../src/economy/kill-pay.ts";
 import { TRAINING, trainedAmount } from "../src/progression/training.ts";
 import { fastShare } from "../src/enemies/fast.ts";
-import { TURN_TICKS, archerTurn, type ArcherClock, ARROW_COST, arrowBoost, arrowDamage, charged, enemiesWithin, FOE_GAIN, foeRange, foeShotCost, held, rangedShare, ready, shotDamage, spent, within, wounded } from "../src/enemies/ranged.ts";
+import { TURN_TICKS, archerTurn, type ArcherClock, ARROW_COST, arrowBoost, arrowDamage, charged, chargedShot, enemiesWithin, FOE_GAIN, foeRange, foeShotCost, held, rangedShare, ready, shotDamage, spent, within, wounded } from "../src/enemies/ranged.ts";
 import { enemyTitle } from "../src/enemies/scaling.ts";
 import { tierCells, tierGold } from "../src/tiers.ts";
 import { generateTowerRoom, RoomWorld } from "../src/tower/room-world.ts";
@@ -298,10 +298,10 @@ test("ATK / m: 0.01 a tile for the first rank, each later rank 0.00004 less, 1.2
 });
 
 test("an arrow's ATK is multiplied by ATK / m for the distance, Charged Shot for the turns waited, each on the others, and a critical hit on what gets past DEF", () => {
-  assert.equal(arrowBoost(0, 9, 0, 0), 1);
-  assert.equal(arrowBoost(1000, 9, 0, 0), 1.03, "3 tiles at 0.01 a tile");
-  assert.equal(arrowBoost(1000, 5, 0, 0), snap(1 + Math.sqrt(5) / 100), "Euclidean: a knight's move is √5 away");
-  assert.equal(arrowBoost(1000, 9, 10, 2), snap(1.03 * 1.2));
+  assert.equal(arrowBoost(0, 9, 0), 1);
+  assert.equal(arrowBoost(1000, 9, 0), 1.03, "3 tiles at 0.01 a tile");
+  assert.equal(arrowBoost(1000, 5, 0), snap(1 + Math.sqrt(5) / 100), "Euclidean: a knight's move is √5 away");
+  assert.equal(arrowBoost(1000, 9, chargedShot(10, 2, 3)), snap(1.03 * 1.2));
   assert.equal(arrowDamage(hero({ attack: 100 }), { ...brute, defense: 20 }, 1, 2, 1.5), 260, "(100 × 1.5 − 20) × 2");
 });
 
@@ -331,6 +331,36 @@ test("Charged Shot: each turn the ready arrow waits unfired adds its percent to 
   assert.equal(plain.run.volleys?.waited, undefined);
   assert.ok(plain.move(1, 0));
   assert.deepEqual(plain.volley?.shots.map((s) => [s.damage, s.charge]), [[1000, undefined]]);
+});
+
+test("Charged Shot multiplies an arrow's ATK by ×3 at most, more with each level of Charge Shot Limit, up to ×10", () => {
+  assert.equal(chargedShot(10, 15, 3), 150);
+  assert.equal(chargedShot(10, 25, 3), 200, "past ×3 the wait adds nothing");
+  assert.equal(chargedShot(10, 25, 3.2), 220);
+  const g = archer(arena({ "7,0": { ...brute, hp: 9000 } }, { attack: 1000 }));
+  g.save.archives.levels.chargedShot = 100;
+  for (let i = 0; i < 3; i++) assert.ok(g.move(1, 0));
+  assert.equal(g.run.volleys?.waited, 3);
+  assert.ok(g.move(1, 0));
+  // Three turns at 100% would be ×4; the cap holds it at ×3.
+  assert.deepEqual(g.volley?.shots.map((s) => [s.damage, s.charge]), [[3000, 200]]);
+  const raised = archer(arena({ "7,0": { ...brute, hp: 9000 } }, { attack: 1000 }));
+  raised.save.archives.levels.chargedShot = 100;
+  raised.save.archives.levels.chargeShotLimit = 5;
+  for (let i = 0; i < 4; i++) assert.ok(raised.move(1, 0));
+  assert.deepEqual(raised.volley?.shots.map((s) => [s.damage, s.charge]), [[4000, 300]], "five levels: ×4");
+});
+
+test("Charge Shot Limit: 35 levels of +0.2 to the cap (×3 to ×10), opened by Charge Shot Limit Break off Limit Break 4, at a thousand times Dash's Gold and three times its time", () => {
+  const def = RESEARCH.chargeShotLimit, dash = RESEARCH.dash.levels;
+  assert.equal(def.levels.length, 35);
+  assert.ok(def.levels.every((l) => l.effect.target === "chargedShotCap" && l.effect.op === "add" && l.effect.value === 2));
+  assert.equal(30 + def.levels.reduce((sum, l) => sum + l.effect.value, 0), 100, "×10 at the last level");
+  assert.deepEqual(def.levels.slice(0, 25).map((l) => l.gold), dash.map((l) => 1000 * l.gold));
+  const hours = (ls: readonly { hours: number }[]) => ls.reduce((sum, l) => sum + l.hours, 0);
+  assert.ok(Math.abs(hours(def.levels) - 3 * hours(dash)) < 1e-6);
+  assert.ok(def.levels.every((l, i) => i === 0 || l.hours > def.levels[i - 1]!.hours));
+  assert.ok(def.requires.some((r) => "upgrade" in r && r.upgrade === "chargeShotLimitBreak"));
 });
 
 test("Charged Shot research: +1% a turn a level for 100 levels, opened by Tower III's floor 60, on Critical Factor's hours at ten times its Gold", () => {

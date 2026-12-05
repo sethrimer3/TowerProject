@@ -17,6 +17,9 @@ import { researched } from "../progression/archives.ts";
 import { enemyStat, keyCount, wholeChange } from "../whole.ts";
 import type { DeskHost } from "./desk.ts";
 import type { ChestRoll, EquipmentLoot, RunPurse } from "./run-purse.ts";
+import type { CardId } from "../cards/cards.ts";
+/** A crate's own rolls (`Game.crateRoll`): how many times over it pays, and whether it holds materials and a piece. */
+export type CrateRoll = { times: number; supply: boolean; equipment: boolean };
 
 /** What the run's finds read from the game and report back to it: the
  * purse they are paid through, the step rules a shard's stat is read by,
@@ -41,6 +44,11 @@ export interface FindsHost extends DeskHost {
   falconGold(at: { x: number; y: number }): number;
   /** A treasure chest's own rolls at (x, y): CHEST's Double and Triple, TORCH's Chest Lore. */
   chestRoll(x: number, y: number): ChestRoll;
+  /** A crate's own rolls at (x, y): Double and Triple Crate's times over, Ore and Equipment Crate. */
+  crateRoll(x: number, y: number): CrateRoll;
+  /** The cards both hands hold. */
+  readonly held: readonly CardId[];
+  gainCardXp(id: CardId, xp: number): void;
   readonly missions: { record(type: MissionType, amount?: number, key?: string): void };
   readonly events: { record(type: EventMissionType, amount?: number, key?: string): void };
   gain(x: number, y: number, text: string, art?: GainArt | null, drop?: Drop, kind?: "door"): void;
@@ -48,9 +56,11 @@ export interface FindsHost extends DeskHost {
   /** Records a heal of `n` HP, already applied, rising at `at` (where the hero stands, unless given). */
   recordHeal(n: number, at?: { x: number; y: number }): void;
   /** The GEM card's Gems from a boss's kill and a chest's opening. */
-  readonly gemFinder: { bossDrop(enemy: Enemy, at: { x: number; y: number }, killKey: string): void; chestDrop(x: number, y: number): void };
+  readonly gemFinder: { bossDrop(enemy: Enemy, at: { x: number; y: number }, killKey: string): void; chestDrop(x: number, y: number): void; crateDrop(x: number, y: number, chance: number, times: number): void };
 }
 
+/** The colour a Food gain is written in: the apple's. */
+const FOOD_COLOR = "#d68a86";
 /** The percent potion Boss Potion Drop gives. */
 const BOSS_POTION: Tile = { kind: "potion", color: "red" };
 
@@ -135,7 +145,8 @@ export class Finds {
     if (text) {
       // A potion raises no sprite, only its heal, a blue +N over the hero
       // (`recordHeal`), so it never covers what rises with it.
-      if (t.kind !== "potion") this.host.gain(x, y, text, { tile: { ...t } });
+      if (t.kind === "crate") this.host.gain(x, y, text, { kit: "ui-food", color: FOOD_COLOR });
+      else if (t.kind !== "potion") this.host.gain(x, y, text, { tile: { ...t } });
       // A key card held pays its Gold on top of the key's own, and KEY's
       // tree raises it; ATK UP's and DEF UP's trees raise a shard's.
       const tree = this.host.powerBonus;
@@ -157,6 +168,27 @@ export class Finds {
       this.host.message = text;
     }
     if (t.kind === "treasure") this.treasure(x, y, t.chest ?? "plain");
+    if (t.kind === "crate") this.crate(x, y);
+  }
+  /** A crate opened at (x, y), its Food already taken: CRATE's XP
+   * while either hand holds it, and what its powers add (Treasure Crate's
+   * Gold, Ore and Equipment Crate's finds, Gem Crate's Gem), each times
+   * over by Double and Triple Crate, whose multiplier flashes over it. */
+  private crate(x: number, y: number) {
+    const host = this.host, tree = host.powerBonus, roll = host.crateRoll(x, y);
+    if (host.held.includes("crate")) host.gainCardXp("crate", 1);
+    host.gemFinder.crateDrop(x, y, tree.crateGem, roll.times);
+    const loot = host.purse.crate(x, y, tree.crateGold, roll.supply, roll.equipment, roll.times);
+    if (roll.times > 1) host.gain(x, y, `×${roll.times}`, { multiplier: roll.times }, true);
+    if (!loot) return;
+    const found = loot.pieces.flatMap(equipmentGains);
+    for (const piece of loot.pieces) {
+      if (piece.item || piece.salvaged) host.events.record("equipment", 1, this.missionKey({ x, y }));
+      if (piece.item) host.save[host.mode].runFinds.equipment++;
+    }
+    this.drops({ x, y }, [...(loot.gold ? [{ text: `+${wholeChange(loot.gold)} Gold`, art: { coin: "gold" as const } }] : []), ...found]);
+    const more = [...(loot.gold ? [`+${wholeChange(loot.gold)} Gold`] : []), ...found.map((g) => g.text)];
+    if (more.length) host.message = [host.message, ...more].filter(Boolean).join(" · ");
   }
   /** Gold Bonus's Gold for taking `t` (a torch when null) off the floor at
    * `at`, or opening it (a door), `more` added to its Pickup Gold and the
@@ -276,6 +308,7 @@ function pickupText(t: Tile, outcome: StepEffect, rules: StepRules) {
     case "potion": return `+${wholeChange(outcome.healed)} HP`;
     case "attack": return `+${enemyStat(shardStat(t, rules))} attack`;
     case "defense": return `+${enemyStat(shardStat(t, rules))} defense`;
+    case "crate": return `+${wholeChange(outcome.food ?? 0)} Food`;
     default: return null;
   }
 }

@@ -53,7 +53,7 @@ html.battery :is(img, .sprite-icon, svg, canvas):not(#world, .battery-card, .bat
 /* The board's chunky pixels stay hard as the browser fits its canvas. */
 html.battery #world { image-rendering: pixelated; }
 /* Keys: the HUD names them by their shapes on the board, colour gone. */
-html.battery .keys :is(.yellow, .blue, .red):not(#_) { color: var(--bat-ink); }
+html.battery .keys :is(.yellow, .blue, .red, .food-stat):not(#_) { color: var(--bat-ink); }
 
 /* The hand: each card a black face with a thin line, its white pixel icon
    and its name under it. */

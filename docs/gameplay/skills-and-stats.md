@@ -132,4 +132,5 @@ They stay hidden until **Arcana Research** (20 Inspiration, between Thorns and T
 **Aurum Bloom Research** (below Lifespring Research, after it) opens the two Aurum Bloom projects.
 **Voidwell Research** (down and right of Aurum Bloom Research, after it) opens Voidwell Damage and Voidwell Gold Bonus, and **Extra Voidwell** (right of Voidwell Research, after it) Extra Voidwell research.
 **Limit Break 1** comes after Aurum Bloom Research, a row below it.
-Limit Break 1 to 10, with Enemy Level Skip Limit Break and Shield Limit Break, stay hidden until **Limit Break** (20 Inspiration, right of Arcana Research in the Inspiration tree, after it) is bought.
+**Charge Shot Limit Break** (5 Breakthrough, right of Limit Break 4, after it) opens Charge Shot Limit research, which raises Charged Shot's cap ([Fights](fights.md)).
+Limit Break 1 to 10, with Enemy Level Skip Limit Break, Shield Limit Break and Charge Shot Limit Break, stay hidden until **Limit Break** (20 Inspiration, right of Arcana Research in the Inspiration tree, after it) is bought.

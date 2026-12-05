@@ -36,7 +36,9 @@ The shared extension lives in `public/assets/style/`, with its native dimensions
 It includes currencies, pickups, controls, four hero directions, every named enemy, forest structures, Equipment, materials and card faces.
 Card names remain live text over the PNG backgrounds.
 The card face supplies the only frame on occupied Deck cards, filling its button without an extra button skin or hand-slot frame; empty and purchasable slots keep the inset slot PNG.
-All 29 card faces have distinct compositions: door requirements, enemy groups and source-to-destination trades remain recognizable without baked lettering.
+All 30 card faces have distinct compositions: door requirements, enemy groups and source-to-destination trades remain recognizable without baked lettering.
+CRATE's face (`card-crate.png`, a crate with Food's apple) is composed in Node by `tools/compose-card-face.mjs <id>`, which needs no ImageMagick: it starts from CHEST's shipped face, clears the frame's inside to its slate and draws the card's layers (`CARD_SPRITE_LAYERS`) by nearest neighbour.
+Food's apple (`ui-food.png`, 24 pixels in the shared palette: the wine ramp lit from the upper left, a brown stem and a green leaf) is drawn by `tools/prepare-food-icon.mjs`.
 The [badge atlas](../../assets/game-sprites/badges.png) adds one 24-pixel symbol for each of the 22 badges, a level star and an exchange mark used on trade cards.
 Badge tokens use reusable 24 × 24 PNG frames for common, rare and epic rarity; the same symbols appear in the Deck, card marks, hand, details, drag ghosts and draw reveals.
 Levels and gate signs stay live text over the sprites, and a missing symbol keeps its original glyph.

@@ -166,7 +166,7 @@ export function collectedGem(drop: GemDrop, now: number, often = 1) {
 }
 
 /** Tiles a hero can walk through to reach the Gem's tile. */
-const CROSSABLE = new Set<Tile["kind"]>(["floor", "openedChest", "oneway", "key", "potion", "attack", "defense", "treasure", "reward"]);
+const CROSSABLE = new Set<Tile["kind"]>(["floor", "openedChest", "oneway", "key", "potion", "attack", "defense", "treasure", "crate", "reward"]);
 /** Tiles the hand's cards head for, where their paths end. */
 const TARGETS = new Set<Tile["kind"]>(["key", "potion", "attack", "defense", "treasure", "reward", "door", "enemy", "stairs"]);
 const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;

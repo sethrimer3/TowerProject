@@ -323,6 +323,11 @@ const contents = contentsFrom({
     noGlow(c);
     fill(c, () => c.arc(12, 12, 1.8, 0, Math.PI * 2), "#fffbe8");
   },
+  crate(c) {
+    // A cargo crate: a plate box with a brace.
+    fill(c, () => c.rect(5, 5, 14, 14), ORBIT.crate);
+    stroke(c, () => { c.rect(5.5, 5.5, 13, 13); c.moveTo(6, 6); c.lineTo(18, 18); c.moveTo(18, 6); c.lineTo(6, 18); }, "#6a4420", 1.2);
+  },
   stairs(c) {
     // A lift pad: a ring of light on the deck under a beam and an arrow
     // pointing up.

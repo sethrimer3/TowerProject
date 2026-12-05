@@ -69,7 +69,7 @@ test("the decor corpus exercises every feature", () => {
     if (d.sand?.includes(3)) seen.add("drift");
     for (const p of d.props ?? []) seen.add(p.kind);
   });
-  const want = ["moss", "water", "thicket", "drip", "glints", "flowers", "vines", "crate", "barrel", "stacked", "tuft", "fern", "sprout", "mushrooms", "pebbles", "web",
+  const want = ["moss", "water", "thicket", "drip", "glints", "flowers", "vines", "barrel", "tuft", "fern", "sprout", "mushrooms", "pebbles", "web",
     "drift", "rubble", "shards", "urn", "scrub", "skull", "bone"];
   assert.deepEqual(want.filter((f) => !seen.has(f)), []);
 });

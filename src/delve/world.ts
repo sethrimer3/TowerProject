@@ -49,7 +49,7 @@ import { DELVE_ENEMY_NAMES, enemyTier } from "../enemies/scaling.ts";
 // v27 gives a share of the fourth delve's equivalent floors and up a
 // Shielded enemy, and adds standard enemies in front of one alone in its bubble.
 // v28 puts a corridor guard's reward in a nook beside it.
-export const LAYOUT_VERSION = 28;
+export const LAYOUT_VERSION = 29;
 
 /** The one 20-row chunk `index` of tier `tier`'s labyrinth, as generated. */
 export function generate(seed: number, index: number, tier = 1): Map<string, Tile> {

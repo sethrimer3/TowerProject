@@ -47,6 +47,8 @@ const WHIP: Sprite = ["....XXX.", "...XX.XX", "...XX.XX", "...XX...", "...XX..."
 const TABLET: Sprite = ["........", "........", "..XXXX..", "..XXXX..", "..XXXX..", "..XXXX..", "........", "........"];
 const GEM: Sprite = ["...X....", "..XXX...", ".XXXXX..", "XXXXXXX.", ".XXXXX..", "..XXX...", "...X....", "........"];
 const LETTER_C: Sprite = ["..XXXX..", ".XX..XX.", "XX......", "XX......", "XX......", ".XX..XX.", "..XXXX..", "........"];
+/** A crate: a box braced corner to corner. */
+const CRATE: Sprite = ["XXXXXXX.", "XX...XX.", "X.X.X.X.", "X..X..X.", "X.X.X.X.", "XX...XX.", "XXXXXXX.", "........"];
 const NUGGET: Sprite = ["...XX...", "XX.XX.XX", "..XXXX..", "XXX..XXX", "XXX..XXX", "..XXXX..", "XX.XX.XX", "...XX..."];
 const KEY: Sprite = ["..XXX...", ".XX.XX..", "........", "..XXX...", "...XX...", "...XX...", "..XXXX..", "........"];
 const DOOR: Sprite = ["........", "........", ".XX.XX..", "X..X..X.", "X..X..X.", ".XX.XX..", "........", "........"];
@@ -174,6 +176,9 @@ const paintKrozContents = contentsFrom({
   },
   treasure(c) {
     char(c, NUGGET, KROZ.yellow);
+  },
+  crate(c) {
+    char(c, CRATE, KROZ.brown);
   },
   stairs(c) {
     char(c, STAIRS, KROZ.black, KROZ.white);

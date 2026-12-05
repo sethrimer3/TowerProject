@@ -137,6 +137,9 @@ export const paintNeonContents = contentsFrom({
   treasure(c) {
     path(c, () => { c.moveTo(12, 4); c.lineTo(19, 10); c.lineTo(12, 20); c.lineTo(5, 10); c.closePath(); c.moveTo(5, 10); c.lineTo(19, 10); c.moveTo(9, 10); c.lineTo(12, 20); c.lineTo(15, 10); }, NEON.chest);
   },
+  crate(c) {
+    path(c, () => { c.rect(5, 5, 14, 14); c.moveTo(5, 5); c.lineTo(19, 19); c.moveTo(19, 5); c.lineTo(5, 19); }, NEON.torch);
+  },
   stairs(c) {
     path(c, () => {
       c.moveTo(4, 20); c.lineTo(4, 16); c.lineTo(9, 16); c.lineTo(9, 11); c.lineTo(14, 11); c.lineTo(14, 6); c.lineTo(20, 6); c.lineTo(20, 20); c.closePath();
