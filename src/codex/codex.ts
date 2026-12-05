@@ -280,6 +280,15 @@ export const STORY_INTRO: readonly string[] = [
 /** The adventurer's own thoughts, in italics as the Story always sets them. */
 const thought = (text: string) => `<em>${text}</em>`;
 
+/** The Story's Cards chapter, told once the Auto-Climb skill is owned. */
+export const STORY_CARDS: readonly string[] = [
+  "The adventurer felt the magic of the tower and the cards were somehow interconnected.",
+  "They knew that a Stairs card is required to enter a tower, otherwise they would end up searching all around the base of the tower and never find a way in.",
+  "Similarly, they had now experienced how possession of a Door card is required to locate the inner doors. Without it, they had looked around the inside of the tower in vain, not finding access to any rooms.",
+  "A Key card is required to find keys to open doors, and an Enemy card reveals monsters guarding the tower chambers.",
+  "The adventurer wondered what other cards existed, that could help them in their climb.",
+];
+
 /** The Story's Training chapter, told once the Trainers skill is owned. */
 export const STORY_TRAINING: readonly string[] = [
   "Grateful to have family support, the adventurer scraped together some money to hire a personal trainer. Now it's time to try using the Chrono Anchor for more than just climbing.",
@@ -333,8 +342,8 @@ export const STORY_TOURNAMENT: readonly string[] = [
 ];
 
 /** The Story's chapters in order, each with whether it is told: the Intro
- * once the first Tower climb has ended (`tutorials.chamber`), Training once
- * the Trainers skill is owned, the Archives once the Archives skill is,
+ * once the first Tower climb has ended (`tutorials.chamber`), Cards once the
+ * Auto-Climb skill is owned, Training once the Trainers skill is owned, the Archives once the Archives skill is,
  * the Tournament once it is unlocked, Tower II once it has been entered
  * (`tutorials.towerTwo`, or a floor climbed there), the Blacksmith once
  * Equipment is unlocked, and the Catacombs once they open. */
@@ -343,6 +352,7 @@ function storyChapters(src: CodexSource): [boolean, CodexSection][] {
   const chapter = (id: string, title: string, prose: readonly string[]): CodexSection => ({ id, title, entries: [], prose });
   return [
     [s.tutorials.chamber, chapter("intro", "Intro", STORY_INTRO)],
+    [s.upgrades.autoClimb > 0, chapter("cards", "Cards", STORY_CARDS)],
     [s.upgrades.trainers > 0, chapter("training", "Training", STORY_TRAINING)],
     [s.upgrades.archives > 0, chapter("archives", "Archives", STORY_ARCHIVES)],
     [src.tournament, chapter("tournament", "Delve", STORY_TOURNAMENT)],

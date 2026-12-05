@@ -301,6 +301,9 @@ test("the Story tells Training once Trainers is owned and the Archives once the 
   const save = defaults();
   save.tutorials.chamber = true;
   assert.deepEqual(ids(save), ["intro"]);
+  save.upgrades.autoClimb = 1;
+  assert.deepEqual(ids(save), ["intro", "cards"]);
+  save.upgrades.autoClimb = 0;
   save.upgrades.trainers = 1;
   assert.deepEqual(ids(save), ["intro", "training"]);
   save.upgrades.archives = 1;
@@ -328,8 +331,8 @@ test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament
   }
   const all = source({ tournament: true });
   all.save.tutorials.chamber = all.save.tutorials.towerTwo = all.save.equipment.unlocked = true;
-  Object.assign(all.save.upgrades, { trainers: 1, archives: 1, catacombs: 1 });
-  assert.deepEqual(ids(all), ["intro", "training", "archives", "tournament", "towerTwo", "blacksmith", "catacombs"]);
+  Object.assign(all.save.upgrades, { autoClimb: 1, trainers: 1, archives: 1, catacombs: 1 });
+  assert.deepEqual(ids(all), ["intro", "cards", "training", "archives", "tournament", "towerTwo", "blacksmith", "catacombs"]);
   assert.ok(story(all).sections.find((s) => s.id === "blacksmith")!.prose!.some((p) => p.includes("show me the gold")));
 });
 
