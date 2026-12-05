@@ -16,7 +16,7 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
 - **General**: the game's big ideas (the Tower, its floors, cards and ascension, keys and doors, Goals, new towers, the Delve, the Proving Grounds, Missions, the Carnival, Relics, the Shop), Free Daily Gems, with a button to that offer in the Shop, and How to progress, a list of tips for when you're stuck.
 - **Hints**: tips revealed as the game opens up, each collapsed to its name, with a red dot until you first expand it; the tab wears a dot whenever a new hint joins.
   **Checkpoint Clears** joins once Tower II is open, and **Checkpoint Mastery** once Unlock Warp is claimed.
-- **Story**: the tale so far, a chapter a collapsible section, opened once the first climb has ended: its **Intro** tells of the towers and dungeons, the young adventurer delving to raise their family out of debt, and the Chrono Anchor.
+- **Story**: the tale so far, a chapter a collapsible section, opened once the first climb has ended: its **Intro** tells of the towers and dungeons, the young adventurer delving to improve their family fortunes, and the Chrono Anchor.
   Its **Cards** chapter, how the Stairs, Door, Key and Enemy cards open the tower to the adventurer, follows the Intro once the Auto-Climb skill is owned.
   Its **Training** chapter, the adventurer hiring a trainer with the family's help, joins it once the Trainers skill is owned, and its **Archives** chapter, the adventurer's first look at the Royal Archives, once the Archives skill is; the adventurer's thoughts are in italics.
   Its **Delve** chapter, the Royal Delve's descent into the caves, joins once the Delve is unlocked.
