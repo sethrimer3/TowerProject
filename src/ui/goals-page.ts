@@ -14,7 +14,7 @@ import { el, eventIcon, gemIcon, goldIcon, medalIcon, arcaniteIcon, relicIcon, v
 import { RELICS } from "../economy/relics.ts";
 import { showRelic } from "./relic-pop.ts";
 import { flyToPurse } from "./flourish.ts";
-import { goalRewardShown, offerShown, revealReward } from "./reward-reveal.ts";
+import { goalRewardShown, offerShown, revealReward, revealRewards } from "./reward-reveal.ts";
 import { tiersReachable } from "../access.ts";
 import { play } from "../sound.ts";
 
@@ -445,8 +445,7 @@ export class GoalsPage {
       this.message = `Premium Pass ${pass.n} unlocked!`;
       this.ctx.update();
       this.render();
-      const shown = offerShown(offer(pass.id)!);
-      if (shown) revealReward(shown, game.save.settings.reduceMotion);
+      revealRewards(offerShown(offer(pass.id)!), game.save.settings.reduceMotion);
     } finally {
       this.busy = false;
     }

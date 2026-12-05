@@ -10,7 +10,7 @@ import { askForGems } from "./dialogs.ts";
 import { materialIcon } from "./equipment-icons.ts";
 import { currencyAmount, holdAmount } from "./hud.ts";
 import { flyToPurse, type Flight } from "./flourish.ts";
-import { giftsShown, revealReward, type RewardShown } from "./reward-reveal.ts";
+import { giftsShown, revealRewards, type RewardShown } from "./reward-reveal.ts";
 import { play } from "../sound.ts";
 
 /** A countdown on the page: *2d 5h*, *7h 12m*, *12m*. */
@@ -195,9 +195,6 @@ export class MissionsPage {
   private claimed(...shown: RewardShown[]) {
     this.ctx.update();
     this.render();
-    const next = (i: number) => {
-      if (shown[i]) revealReward(shown[i]!, this.ctx.game.save.settings.reduceMotion, () => next(i + 1), i + 1 < shown.length ? () => {} : undefined);
-    };
-    next(0);
+    revealRewards(shown, this.ctx.game.save.settings.reduceMotion);
   }
 }

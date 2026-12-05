@@ -55,26 +55,35 @@ function currencyShown(currency: CurrencyId, amount: number, kicker: string): Re
   return { icon: CURRENCY_ICONS[currency](), amount: `+${amount.toLocaleString("en-US")}`, kicker, name, permanent: false };
 }
 
-/** What a Shop offer just bought or claimed shows, or null for one that
- * grants nothing. A bundle shows its first currency, the rest written under
- * its name. A permanent unlock wears its Gold multiplier on the coin, or a
+/** Reveals each of `shown` in turn, the next once the one before is pressed
+ * away; Skip, on each but the last, passes over the rest. `onDone` runs after
+ * the last, or at once when there are none. */
+export function revealRewards(shown: readonly RewardShown[], reduceMotion: boolean, onDone?: () => void) {
+  const next = (i: number) => {
+    const r = shown[i];
+    if (!r) return void onDone?.();
+    revealReward(r, reduceMotion, () => next(i + 1), i + 1 < shown.length ? () => onDone?.() : undefined);
+  };
+  next(0);
+}
+
+/** What a Shop offer just bought or claimed shows, one reveal for each thing
+ * it grants, shown in turn (`revealRewards`): a perk or the Event booster
+ * first, then each currency in the offer's order. None for one that grants
+ * nothing. A permanent unlock wears its Gold multiplier on the coin, or a
  * star when it has none. */
-export function offerShown(o: ShopOffer): RewardShown | null {
+export function offerShown(o: ShopOffer): RewardShown[] {
   // A free offer shows no kicker: its "Tap to claim" already says it.
   const item = o.item, kicker = o.price.kind === "free" ? "" : "PURCHASED";
-  if (!item) return null;
-  if (item.kind === "currency") return currencyShown(item.currency, item.amount * o.quantity, kicker);
-  if (item.kind === "bundle") {
-    const [[first, n], ...rest] = bundleAmounts(item.amounts);
-    const more = rest.map(([c, m]) => `+${(m * o.quantity).toLocaleString("en-US")} ${CURRENCIES[c].name}`).join(" · ");
-    return { ...currencyShown(first, n * o.quantity, kicker), name: CURRENCIES[first].name, text: more || undefined };
-  }
-  if (item.kind === "eventBoost")
-    return { icon: medalIcon(), amount: "×2", kicker: "PURCHASED", name: o.name, text: [...o.effects, ...bundleAmounts(item.amounts).map(([c, n]) => `+${(n * o.quantity).toLocaleString("en-US")} ${CURRENCIES[c].name}`)].join(" · "), permanent: true };
+  if (!item) return [];
+  if (item.kind === "currency") return [currencyShown(item.currency, item.amount * o.quantity, kicker)];
+  const currencies = bundleAmounts(item.amounts).map(([c, n]) => currencyShown(c, n * o.quantity, kicker));
+  if (item.kind === "bundle") return currencies;
+  const text = o.effects.join(" · ") || undefined;
+  if (item.kind === "eventBoost") return [{ icon: medalIcon(), amount: "×2", kicker: "PURCHASED", name: o.name, text, permanent: true }, ...currencies];
   const factor = ENTITLEMENTS[item.id].goldFactor, relic = ENTITLEMENTS[item.id].relic;
   const icon = factor > 1 ? goldIcon() : relic && RELICS[relic] ? relicIcon(RELICS[relic]!) : controlIcon("star", "★", "reward-reveal-star");
-  const gained = bundleAmounts(item.amounts).map(([c, n]) => `+${(n * o.quantity).toLocaleString("en-US")} ${CURRENCIES[c].name}`);
-  return { icon, amount: factor > 1 ? `×${factor}` : undefined, kicker: "UNLOCKED FOR GOOD", name: o.name, text: [...o.effects, ...gained].join(" · "), permanent: true };
+  return [{ icon, amount: factor > 1 ? `×${factor}` : undefined, kicker: "UNLOCKED FOR GOOD", name: o.name, text, permanent: true }, ...currencies];
 }
 
 /** What a Goals reward just claimed shows: only currency, since unlocks and

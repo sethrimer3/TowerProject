@@ -14,7 +14,7 @@ import { stubServer, type ShopServer } from "../shop/server.ts";
 import { availableAgain, priceText, refusal, soldOut, timesBought, type Refusal } from "../shop/transactions.ts";
 import type { AppContext } from "./app.ts";
 import { el, gemIcon, giftIcon, goldIcon, pointsIcon, medalIcon, arcaniteIcon, relicIcon, vipIcon } from "./dom.ts";
-import { giftsShown, offerShown, revealReward } from "./reward-reveal.ts";
+import { giftsShown, offerShown, revealRewards } from "./reward-reveal.ts";
 import { giftsSince } from "../economy/gifts.ts";
 import { play } from "../sound.ts";
 
@@ -323,12 +323,11 @@ export class ShopPage {
       this.say(refused ? REFUSALS[refused] : `${o.name}: ${o.price.kind === "free" ? "claimed" : "purchased"}!`);
       this.ctx.update();
       // The gifts it gave, if any, show together after the offer's own reveal.
-      const reward = refused ? null : offerShown(o), reduce = this.ctx.game.save.settings.reduceMotion;
+      const rewards = refused ? [] : offerShown(o);
       const gifts = refused ? null : giftsShown(giftsSince(before, this.ctx.game.save.gifts.owned), "PURCHASED");
-      const third = gifts ? () => revealReward(gifts, reduce, after) : after;
-      if (reward) revealReward(reward, reduce, third);
-      else if (gifts) third?.();
-      shown = !!(reward || gifts);
+      if (gifts) rewards.push(gifts);
+      if (rewards.length) revealRewards(rewards, this.ctx.game.save.settings.reduceMotion, after);
+      shown = rewards.length > 0;
       return this.message;
     } finally {
       this.busy = false;

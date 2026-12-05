@@ -94,7 +94,7 @@ try {
     const { revealReward, offerShown } = await import("/src/ui/reward-reveal.ts");
     const { OFFERS } = await import("/src/shop/offers.ts"); const { ENTITLEMENTS } = await import("/src/shop/entitlements.ts");
     const offer = OFFERS.find(o => o.item?.kind === "entitlement" && ENTITLEMENTS[o.item.id].goldFactor === 1);
-    revealReward(offerShown(offer), true);
+    revealReward(offerShown(offer)[0], true);
   });
   await ready(".reward-reveal");
   assert.ok(await page.locator(".reward-reveal-star .sprite-replacement").isVisible());

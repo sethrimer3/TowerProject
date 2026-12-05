@@ -11,7 +11,7 @@ import { askForGems } from "./dialogs.ts";
 import { flyToPurse } from "./flourish.ts";
 import { currencyAmount } from "./hud.ts";
 import { heldAmount } from "./currencies-dialog.ts";
-import { offerShown, revealReward } from "./reward-reveal.ts";
+import { offerShown, revealRewards } from "./reward-reveal.ts";
 import { CURRENCY_ROWS, EPIPHANY_OFFERS, THEME_MEDALS, storeCurrency, storeRelics, type CurrencyOffer, type EpiphanyOffer, type StoreItem } from "../events/store.ts";
 import { BONUS_TRACKS } from "../events/music.ts";
 import { BAR_NAMES } from "../equipment/forge.ts";
@@ -368,8 +368,7 @@ export class EventsPage {
       bought?.();
       this.ctx.update();
       this.render();
-      const shown = offerShown(o);
-      if (shown) revealReward(shown, game.save.settings.reduceMotion);
+      revealRewards(offerShown(o), game.save.settings.reduceMotion);
     } finally {
       this.busy = false;
     }

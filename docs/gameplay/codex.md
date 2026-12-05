@@ -29,7 +29,7 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
 - **Card Deck**: every card in your deck with a line on what it's for; expand one for its level, XP, the XP to its next level and its powers, up to the next rarity's only, so higher ones stay a surprise (every rarity's with Access to Everything). A card ready to ascend is marked, with a button showing its Rubies and Gems that opens it on the Deck page.
 - **Card Badges**: each badge owned with its level, copies toward the next level and what it does now and at the next level, then those still to draw.
 - **Inspiration** and **Breakthrough**: every skill in the tree, grouped as Owned, Available (its price after its name), Locked (what reaching it costs after its name, it and every skill above it) and Hidden.
-- **Training**: how Training works (free training points from levels and weekly missions, training with Gold, training several ranks at once, rushing with Gems, auto-continue, stopping), then each Training row open to you, by group, each with its rank and what that adds (*Rank 3 (+33)*).
+- **Training**: how Training works (free training points from levels and weekly missions, training with Gold, training several ranks at once (*Unlock by accessing the Archives.* until the Archives offer Buy Quantity research), rushing with Gems, auto-continue, stopping), then each Training row open to you, by group, each with its rank and what that adds (*Rank 3 (+33)*).
 - **Arcana**: each arcanum you've been offered, owned or been lent by a Shrine boon; an owned one shows its attributes' levels and values.
 - **Equipment**: the Unique pieces you've found, by category.
 - **Familiars**: the five familiars, shown once the Carnival is open, each hatched one with its levels.

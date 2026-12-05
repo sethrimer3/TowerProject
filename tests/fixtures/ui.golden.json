@@ -78,8 +78,8 @@
   "rich.goals.inactiveWarp": "b5390453940b0d2d",
   "rich.goals.warp": "aac4489278c46085",
   "rich.deck.tutorial": "9641e1009ea1e98a",
-  "rich.deck.praise": "2177e1b1a904ba7e",
-  "rich.deck.remove": "01c2fe49eab4587c",
+  "rich.deck.praise": "f54cf44ee128375c",
+  "rich.deck.remove": "248af5db1af5266b",
   "rich.deck.removePraise": "23f04d11897da8ff",
   "rich.deck.addNote": "29b7c6b4db39f063",
   "rich.deck": "8cb5c2f47f64c90b",
@@ -276,6 +276,6 @@
   "codex.general": "b4035287a14015b5",
   "codex.cards": "ffbadf6e489c7e86",
   "codex.enemies": "be47aed65b365385",
-  "codex.training": "49a9ff6d28fec647",
-  "codex.closed": "16a6fea919648909"
+  "codex.training": "7681498cb8ae20f3",
+  "codex.closed": "1bc05764e1bfdc11"
 }

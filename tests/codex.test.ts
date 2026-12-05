@@ -182,6 +182,16 @@ test("currencies, Training and research show their one stat after the name, with
     if (["currencies", "inspiration", "breakthrough", "archives", "training"].includes(e.category)) assert.equal(e.facts, undefined, `${e.category}/${e.id}`);
 });
 
+test("Training's batch entry says how to unlock it until the Archives offer Buy Quantity research", () => {
+  const save = defaults();
+  const brief = () => entry(source({ save }), "training", "batch").brief;
+  assert.equal(brief(), "Unlock by accessing the Archives.");
+  save.upgrades.archives = 1;
+  assert.equal(brief(), "Unlock by accessing the Archives.", "the Archives open, but not the research");
+  save.upgrades.buyQuantity = 1;
+  assert.match(brief(), /several ranks together/);
+});
+
 test("research boosts read as what the levels add, or what they open", () => {
   const boost = (id: ResearchId, level: number) => {
     const save = defaults();

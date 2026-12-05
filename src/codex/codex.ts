@@ -562,6 +562,10 @@ const ARCHIVES_HOW: CodexEntry[] = [
   { id: "cells", icon: { kind: "currency", id: "cells" }, name: "Speed Ups", brief: "Spend Lore, dropped by Greater Bosses, to make research go faster." },
 ];
 
+/** Whether the Archives offer Buy Quantity research yet, which is what lets
+ * Training batch ranks. */
+const batchesOpen = (s: Save) => seesAll(s) || (s.upgrades.archives > 0 && status(s, "buyQuantity") !== "locked");
+
 /** An entry's rank, with what it adds once there is one. */
 const rankText = (rank: number, boost: () => string) => (rank ? `Rank ${n(rank)} (${boost()})` : "Rank 0");
 
@@ -577,7 +581,7 @@ function training(src: CodexSource): CodexCategory {
     id: "training", name: "Training", icon: { kind: "kit", id: "hourglass" }, open: LATER_OPENS.training(src),
     summary: "Pay gold to spend time training. Permanently increase your hero's power level when starting a climb.",
     links: [anywhereLink("Training", { page: "research", tab: "training" })],
-    sections: [{ id: "how", title: "How it works", entries: TRAINING_HOW }, ...sections],
+    sections: [{ id: "how", title: "How it works", entries: TRAINING_HOW.map((e) => e.id === "batch" && !batchesOpen(s) ? { ...e, brief: "Unlock by accessing the Archives." } : e) }, ...sections],
   };
 }
 

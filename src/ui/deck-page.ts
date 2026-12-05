@@ -226,7 +226,7 @@ export class DeckPage {
     const tip = lesson === "order"
       ? `<div class="deck-tip" role="status"><b>Order your hand</b><p>In a climb, your hand tries playing its cards from left to right, and the first card that can act moves you. Drag STAIRS to another slot to change the order it's chosen in.</p></div>`
       : lesson === "remove"
-        ? `<div class="deck-tip" role="status"><b>Choose your cards</b><p>You can take cards out of your hand, and your climbs will stop heading for their targets. Tap the X on ${CARDS[this.removeTarget!].name.toUpperCase()} to return it to your deck.</p></div>`
+        ? `<div class="deck-tip" role="status"><b>Choose your cards</b><p>You can take cards out of your hand, and the adventurer will stop targeting those elements. Tap the X on ${CARDS[this.removeTarget!].name.toUpperCase()} to return it to your deck.</p></div>`
         : "";
     // A lesson waiting on the player needs the hand in view.
     const collapsed = this.handCollapsed && !this.waitsOnPlayer;
