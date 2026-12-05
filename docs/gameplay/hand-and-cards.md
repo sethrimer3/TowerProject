@@ -83,6 +83,7 @@ Before Auto-Climb, while the hero waits for you to tap a card, it says **WAITING
 The ‹ and › arrows either side of the speed (a press anywhere on its side of the row counts) slow and speed the hero a step a second at a time, from 0 to 3 (4 with Movement Speed +1, up to 10 with research, and boons and equipment may add more, up to 15; › closes at the most allowed): slowing to 0 pauses the hand, and playing it again starts at 1.
 An arrow a tap can't move turns grey and a little see-through, as › does at the fastest speed.
 A new hero walks at 2; once Door & Key is owned, ten steps into a Tower run's first floor the game pauses once, a pointing hand under ›, until the player speeds up to 3, then plays on (a hero already at 3 never sees it).
+Whenever the top speed rises for good afterwards (Movement Speed +1 or a Movement Speed research level, not a boon), the hand points at › again in the next run, without pausing, until › is pressed.
 The forest's Automove keeps the speed last set in a run, but never walks slower than 3.
 The cards sit in the row under the board.
 They keep their size however many the hand holds; a hand wider than the screen scrolls sideways, swiped or wheel-scrolled, with a small arrow at each side it can scroll further to (none at an end it has reached).

@@ -116,3 +116,33 @@ test("one lesson at a time: the Key and Door lesson waits while the speed lesson
   g.changeSpeed(1);
   assert.equal(g.boardLesson, "keys", "then the Key and Door lesson");
 });
+
+test("once the top speed rises for good, a run points at › again until it is pressed", () => {
+  const g = inside();
+  g.save.settings.speed = 3;
+  walk(g, 10);
+  assert.ok(g.save.tutorials.speed);
+  assert.equal(g.remindsSpeed, false, "at the top speed already");
+  g.save.archives.levels.moveSpeed = 1;
+  assert.ok(g.remindsSpeed, "a Movement Speed research level raises the top speed");
+  assert.ok(g.auto, "the reminder doesn't pause the hand");
+  assert.ok(decode(JSON.stringify(g.save)).speedTaught < 4, "a reload keeps the reminder");
+  assert.ok(g.changeSpeed(1));
+  assert.equal(g.remindsSpeed, false, "› answers it");
+  assert.equal(decode(JSON.stringify(g.save)).speedTaught, 4);
+  g.changeSpeed(-1);
+  assert.equal(g.remindsSpeed, false, "slowing down later brings no reminder");
+  g.save.upgrades.speedUp = 1;
+  assert.ok(g.remindsSpeed, "the Movement Speed skill raises it too");
+  g.newRun({ outside: true });
+  assert.equal(g.remindsSpeed, false, "not in the forest");
+});
+
+test("a save from before the reminder has been shown the top speed it reaches", () => {
+  const g = inside();
+  g.save.tutorials.speed = true;
+  g.save.archives.levels.moveSpeed = 2;
+  const raw = JSON.parse(JSON.stringify(g.save));
+  delete raw.speedTaught;
+  assert.equal(decode(JSON.stringify(raw)).speedTaught, 5);
+});

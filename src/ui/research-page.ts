@@ -1,5 +1,5 @@
 import { controlIcon } from "./control-icon.ts";
-import { askForGems, helpButton, showHelp } from "./dialogs.ts";
+import { askForGems, helpButton, helpSections, showHelp } from "./dialogs.ts";
 import { play } from "../sound.ts";
 import { permanentBoost, trainingRate } from "../shop/entitlements.ts";
 import { TRAINING, TRAINING_GROUPS, TRAINING_PER_LEVEL, trainingCap, trainingDef, type TrainingId } from "../progression/training.ts";
@@ -265,14 +265,30 @@ export class ResearchPage {
 
   /** How Training works: the text the tab keeps off its rows. */
   private showTrainingHelp() {
-    const hired = this.ctx.game.training.hired, p = (text: string) => `<p>${text}</p>`;
-    const body = p(`Each level the hero gains earns ${TRAINING_PER_LEVEL} Training Points. Spend them to train a stat one rank instantly.`) +
-      p("A rank is worth more as the hero levels up, ranks already bought included.") +
-      (hired
-        ? p("Or pay Gold to a trainer: the rank takes the time under the stat's name, and trainers work while you play or are away. Gems hire trainers, and each trains one stat at a time.") +
-          p(`Watching an ad makes training go ×${BOOST_RATE} as fast for an hour, up to four hours stored. Tick a stat in training to have its trainer start the next rank as soon as one is done.`) +
-          p("Stopping a trainer gives the Gold back and keeps the time spent as credit toward that stat's next rank.")
-        : "");
+    const hired = this.ctx.game.training.hired;
+    const body = helpSections([
+      ["Training Points", [
+        `Each level the hero gains earns ${TRAINING_PER_LEVEL} Training Points.`,
+        "Spend them to train a stat one rank instantly.",
+        "A rank is worth more as the hero levels up, ranks already bought included.",
+      ]],
+      ...(hired ? [
+        ["Trainers", [
+          "Or pay Gold to a trainer. The rank takes the time shown under the stat's name.",
+          "Trainers work while you play or are away.",
+          "Each trainer trains one stat at a time. Gems hire more trainers.",
+        ]],
+        ["Faster training", [
+          `Watching an ad makes training go ×${BOOST_RATE} as fast for an hour.`,
+          "Up to four hours can be stored.",
+        ]],
+        ["Auto-continue", ["Tick a stat in training to have its trainer start the next rank as soon as one is done."]],
+        ["Stopping", [
+          "Stopping a trainer gives the Gold back.",
+          "The time spent counts toward that stat's next rank.",
+        ]],
+      ] as const : []),
+    ]);
     showHelp(this.ctx, "RESEARCH", "Training", body);
   }
 

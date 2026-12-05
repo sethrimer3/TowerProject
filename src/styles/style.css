@@ -2627,16 +2627,16 @@ nav {
 .eq-dialog-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .eq-dialog-head h2 { flex: 1; min-width: 0; margin: 0; }
 .eq-dialog-head .dialog-x, .eq-dialog-pad { flex: none; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; }
-.eq-details { text-align: left; }
+.eq-details, .help-sections { text-align: left; }
 .eq-bonus-table { width: 100%; margin: 6px 0; border-collapse: collapse; font-size: 12px; text-align: left; }
 .eq-bonus-table th, .eq-bonus-table td { padding: 4px 6px; border-bottom: 1px solid #ffffff14; }
 .eq-bonus-table td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .eq-bonus-table thead th { color: #8b98aa; font-size: 10px; text-transform: uppercase; }
 .eq-bonus-table thead th + th { text-align: right; }
 .eq-bonus-powers { margin: 4px 0; padding-left: 16px; text-align: left; font-size: 12px; }
-.eq-details section + section { margin-top: 10px; }
-.eq-details h3 { margin: 0 0 4px; font-size: 15px; }
-.eq-details p { margin: 0 0 4px; }
+.eq-details section + section, .help-sections section + section { margin-top: 10px; }
+.eq-details h3, .help-sections h3 { margin: 0 0 4px; font-size: 15px; }
+.eq-details p, .help-sections p { margin: 0 0 4px; }
 .eq-welcome-actions { flex-wrap: wrap; }
 .tree-heading p, .tree-lock { font-size: 11px; color: #a3afbc; text-align: center; line-height: 1.7; }
 .tree-lock { border: 1px solid #38414b; padding: 9px; }

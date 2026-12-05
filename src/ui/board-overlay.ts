@@ -330,11 +330,22 @@ export class BoardOverlay {
    * the other top corner (`right`), unless they would lie under that one
    * too. The stairs never move on a floor, so it looks once a floor: called
    * each board frame, it does nothing until a new floor is entered (once the
-   * table shows there, since a hidden table has no size). */
+   * table shows there, since a hidden table has no size), or the table grows
+   * wider or taller (a boost starting), when it looks once more. */
   placeBoostTable() {
     const box = el("boost-table"), floor = this.boardKey();
-    if (box.hidden || floor === this.boostFloor) return;
+    if (!this.boostSize) {
+      this.boostSize = new ResizeObserver(() => {
+        const w = box.offsetWidth, h = box.offsetHeight;
+        if (w > this.boostWidth || h > this.boostHeight) this.boostGrew = true;
+        this.boostWidth = w;
+        this.boostHeight = h;
+      });
+      this.boostSize.observe(box);
+    }
+    if (box.hidden || (floor === this.boostFloor && !this.boostGrew)) return;
     this.boostFloor = floor;
+    this.boostGrew = false;
     const stairs = this.stairs();
     if (!stairs) return;
     const right = box.classList.contains("right");
@@ -343,6 +354,12 @@ export class BoardOverlay {
 
   /** The floor the boost table was last placed for (`boardKey`). */
   private boostFloor = "";
+  /** Watches the boost table's size, so a table grown since it was placed
+   * is placed once more. */
+  private boostSize: ResizeObserver | null = null;
+  private boostWidth = 0;
+  private boostHeight = 0;
+  private boostGrew = false;
 
   /** The floor's one stairs tile, among the tiles the board shows, if any. */
   private stairs() {

@@ -16,7 +16,7 @@ import { cellIcon, el, gemCount, gemIcon, redoIcon, uiSprite } from "./dom.ts";
 import { shortAmount, whole } from "../whole.ts";
 import { RUSH_EFFICIENCY_TENTHS, rushEfficiencyText } from "../progression/training-jobs.ts";
 import { SPEED_UP_FACTORS, SPEED_UP_HOURS, jobAt, type SpeedUpFactor, type SpeedUpHours } from "../progression/speed-ups.ts";
-import { askForGems, helpButton, showHelp } from "./dialogs.ts";
+import { askForGems, helpButton, helpSections, showHelp } from "./dialogs.ts";
 import { startArchivesAmbient } from "./archives-ambient.ts";
 import { seesAll } from "../access.ts";
 
@@ -368,13 +368,26 @@ export class ArchivesPanel {
 
   /** How the Archives work: the text the tab keeps off its rows. */
   private showHelp() {
-    const p = (text: string) => `<p>${text}</p>`;
-    showHelp(this.ctx, "UPGRADES", "Archives",
-      p("Archivists research projects whose effects last between climbs. Pick an idle archivist to choose its research; each level costs Gold and takes time.") +
-      p("Research goes on while you play or are away. Each archivist works on one project at a time; Gems hire more.") +
-      p(`Auto-continue (${redoIcon("redo-icon help-redo")}) starts the project's next level as soon as one completes, when the Gold is there. Research once begun can only be switched to another project, which gives its Gold back and keeps the time spent for later; Gems finish a level at once.`) +
-      (this.cellsShown ? p(`Speed Up (${cellIcon("cell-icon help-cell")}) spends Lore, which Greater Bosses drop (more on later towers), to make an archivist research faster for a while; Queue buys it again as it ends, while the Lore is there.`) : "") +
-      p("History lists every level completed."));
+    showHelp(this.ctx, "UPGRADES", "Archives", helpSections([
+      ["Archivists", [
+        "Archivists research projects whose effects last between climbs.",
+        "Pick an idle archivist to choose its research. Each level costs Gold and takes time.",
+        "Research goes on while you play or are away.",
+        "Each archivist works on one project at a time. Gems hire more archivists.",
+      ]],
+      ["Auto-continue", [`Auto-continue (${redoIcon("redo-icon help-redo")}) starts the project's next level as soon as one completes, when the Gold is there.`]],
+      ["Switching and finishing", [
+        "Research once begun can only be switched to another project.",
+        "Switching gives its Gold back and keeps the time spent for later.",
+        "Gems finish a level at once.",
+      ]],
+      ...(this.cellsShown ? [["Speed Up", [
+        `Speed Up (${cellIcon("cell-icon help-cell")}) spends Lore to make an archivist research faster for a while.`,
+        "Greater Bosses drop Lore, and more of it on later towers.",
+        "Queue buys it again as it ends, while the Lore is there.",
+      ]] as const] : []),
+      ["History", ["History lists every level completed."]],
+    ]));
   }
 
   /** Project `id`'s description, kept off its row, and its level and what
@@ -480,7 +493,7 @@ export class ArchivesPanel {
   /** The research completed lately, newest first, in a scrolling dialog. */
   private showHistory() {
     const modal = this.ctx.modal;
-    modal.innerHTML = `<small>ARCHIVES</small><h2>Research history</h2>${this.historyHtml()}<div class="dialog-actions"><button id="research-history-close">Close</button></div>`;
+    modal.innerHTML = `<h2>Research history</h2>${this.historyHtml()}<div class="dialog-actions"><button id="research-history-close">Close</button></div>`;
     el("research-history-close").onclick = () => modal.close();
     modal.showModal();
   }

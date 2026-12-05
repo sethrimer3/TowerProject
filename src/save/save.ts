@@ -20,7 +20,7 @@ import { decodeGemDrop, defaultGemDrop } from "../economy/gems.ts";
 import { decodeScarabDrop, defaultScarabDrop } from "../boosts/scarabs.ts";
 import { decodeBoosts } from "../boosts/boosts.ts";
 import { decodeAds, defaultAds } from "../ads/series.ts";
-import { decodeArchives, defaultArchives, researched } from "../progression/archives.ts";
+import { RESEARCH_TARGETS, decodeArchives, defaultArchives, researched } from "../progression/archives.ts";
 import { adsOff, BOOST_FOREVER, decodeEntitlements, permanentBoost, premiumArchivists } from "../shop/entitlements.ts";
 import { settlePerks } from "../shop/perks.ts";
 import { decodeChampion, defaultChampion } from "../shop/champion.ts";
@@ -111,6 +111,8 @@ export function defaults(): Save {
     manualSlots: 0,
     badges: defaultBadges(),
     tutorials: { story: false, arcana: false, deck: false, removeCard: false, addCard: false, upgrades: false, gear: false, onTheJob: false, speed: false, climb: false, keys: false, autoClimb: false, stuck: false, enemy: false, enter: false, training: false, delve: false, chamber: false, research: false, archives: false, goals: false, autoClimbHint: false, trainerGift: false, trainers: false, towerTwo: false, caravan: false },
+    // A new hero has been shown the top speed it starts with.
+    speedTaught: RESEARCH_TARGETS.moveSpeed.base,
     treeNotices: { inspiration: false, breakthrough: false },
     seen: { level: 0, training: 0, archives: 0, cards: [...BASE_HAND], cardLevels: 0, met: [...BASE_HAND] },
     archives: defaultArchives(),
@@ -540,6 +542,11 @@ function decodeSeen(s: any, d: Save): Save["seen"] {
   const cardLevels = s?.cardLevels === undefined ? totalCardLevels(d) : count(s.cardLevels, 0);
   return { level: count(s?.level, 0), training: count(s?.training, 0), archives: count(s?.archives, 0), cards: known(s?.cards), cardLevels, met: known(s?.met) };
 }
+/** The top speed the run's speed arrows reach for good: Movement Speed's
+ * research and skill, without a run's boons. */
+export function topSpeed(save: Pick<Save, "archives" | "upgrades">) {
+  return researched(save.archives, "moveSpeed") + save.upgrades.speedUp;
+}
 export function decode(raw: string | null): Save {
   const d = defaults();
   try {
@@ -598,7 +605,10 @@ export function decode(raw: string | null): Save {
     // A player who has already researched in the Archives needs no lesson on them.
     if (d.archives.history.length || d.archives.slots.some((slot) => slot.job)) d.tutorials.research = d.tutorials.archives = true;
     // Nor one who has already claimed a Goal its lesson.
-    if (Object.values(d.goals.claimed).some((floors) => floors.length)) d.tutorials.goals = true;    for (const k of ["inspiration", "breakthrough"] as const) d.treeNotices[k] = s.treeNotices?.[k] === true;
+    if (Object.values(d.goals.claimed).some((floors) => floors.length)) d.tutorials.goals = true;
+    // A save from before the reminder has been shown the speed it reaches now.
+    d.speedTaught = typeof s.speedTaught === "number" ? count(s.speedTaught, 0) : topSpeed(d);
+    for (const k of ["inspiration", "breakthrough"] as const) d.treeNotices[k] = s.treeNotices?.[k] === true;
     // TODO: remove once saves from before the rename are gone.
     d.treeNotices.breakthrough ||= s.treeNotices?.courage === true;
     d.seen = decodeSeen(s.seen, d);

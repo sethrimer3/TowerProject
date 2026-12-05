@@ -439,9 +439,13 @@ function renderAutoButton(game: Game) {
 
 /** The speed under play/pause, between its arrows: ‹ closed at 0, › at the
  * most research allows. While the speed lesson waits, a hand points up at
- * ›, and ‹ stays closed; while the first run's note waits, both do. */
+ * ›, and ‹ stays closed; while the first run's note waits, both do. Once
+ * the top speed rises for good, the hand points at › again until it is
+ * pressed (`Game.remindsSpeed`), with ‹ open. */
 function renderSpeed(game: Game, inside: boolean) {
   const row = el("auto-speed"), steps = game.stepsPerSecond, lesson = inside && game.teachesSpeed;
+  // Once the top speed rises for good, the hand points at › again, while no other lesson shows.
+  const pointed = lesson || (inside && game.remindsSpeed && !game.boardLesson);
   row.hidden = !inside;
   // Equipment's movement speed shows in the steps actually taken.
   const value = `${Math.round(game.moveRate * 100) / 100}x`;
@@ -452,9 +456,9 @@ function renderSpeed(game: Game, inside: boolean) {
   (el("speed-down") as HTMLButtonElement).disabled = steps <= 0 || lesson || held;
   (el("speed-up") as HTMLButtonElement).disabled = steps >= game.maxSpeed || held;
   let pointer = row.querySelector<HTMLElement>(".speed-pointer");
-  if (lesson && !pointer) {
+  if (pointed && !pointer) {
     row.insertAdjacentHTML("beforeend", `<span class="speed-pointer${game.save.settings.reduceMotion ? " still" : ""}">${POINTER_SVG}</span>`);
-  } else if (!lesson) pointer?.remove();
+  } else if (!pointed) pointer?.remove();
 }
 
 /** The hand (its badges and levels) the cards were last drawn for. */

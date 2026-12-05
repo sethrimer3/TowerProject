@@ -24,7 +24,7 @@ import type { GhostStrike } from "./arcana/phantasm.ts";
 import { fightRicochet, ghostStrikes, landsAt, lifespringContact, necroDecay, overseerZap, shortWay, thunderbolts, voidwellDamage, volleyTurn, type Shot, type Volley, type VolleyTurn } from "./volley.ts";
 import { missGem } from "./economy/gems.ts";
 import { DelvePlan } from "./delve/automove.ts";
-import { defaults } from "./save/save.ts";
+import { defaults, topSpeed } from "./save/save.ts";
 import { stampProfile, tally } from "./save/profile.ts";
 import { defaultFinds, newNotes, noteKey, notesOf } from "./run-notes.ts";
 import { stream, tileRandom } from "./random.ts";
@@ -1136,6 +1136,8 @@ export class Game {
     if (to === from) return false;
     const lesson = this.teachesSpeed;
     this.save.settings.speed = to;
+    // Pressing › answers the reminder that the top speed rose.
+    if (by > 0) this.save.speedTaught = Math.max(this.save.speedTaught, topSpeed(this.save));
     if (to === 0) {
       this.route = [];
       this.auto = false;
@@ -1153,6 +1155,13 @@ export class Game {
   get teachesSpeed() {
     return !this.save.tutorials.speed && this.save.settings.speed < LESSON_SPEED && this.speedLessonDue;
   }
+  /** Whether a run points at › again: the speed lesson is done, and the
+   * top speed has risen for good (a Movement Speed skill or research)
+   * since › was last pressed, with the hero still slower than it. */
+  get remindsSpeed() {
+    return this.save.tutorials.speed && !this.run.outside && !this.fallen && !this.inDivineRoom
+      && topSpeed(this.save) > this.save.speedTaught && this.stepsPerSecond < this.maxSpeed;
+  }
   /** Whether the run has come to the speed lesson: inside the Tower, on its
    * first floor, with Door & Key owned and ten steps taken. */
   private get speedLessonDue() {
@@ -1163,8 +1172,10 @@ export class Game {
    * the hand, or, already that fast, passes it by for good. */
   private startSpeedLesson() {
     if (this.save.tutorials.speed || !this.speedLessonDue) return;
-    if (this.save.settings.speed >= LESSON_SPEED) this.save.tutorials.speed = true;
-    else {
+    if (this.save.settings.speed >= LESSON_SPEED) {
+      this.save.tutorials.speed = true;
+      this.save.speedTaught = topSpeed(this.save);
+    } else {
       this.auto = false;
       this.message = "Tap › beside play to move faster.";
     }

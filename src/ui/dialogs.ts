@@ -43,6 +43,11 @@ export function confirmAction(ctx: AppContext, { title, body, label, cancel, ari
 export const helpButton = (about: string, id = "tree-help") =>
   `<button class="tree-help" id="${id}" aria-label="${about}" title="${about}">?</button>`;
 
+/** A help dialog's body in short titled sections, each a few one-line
+ * paragraphs, so it doesn't read as one block of text. */
+export const helpSections = (parts: readonly (readonly [title: string, lines: readonly string[]])[]) =>
+  `<div class="help-sections">${parts.map(([title, lines]) => `<section><h3>${title}</h3>${lines.map((line) => `<p>${line}</p>`).join("")}</section>`).join("")}</div>`;
+
 /** A page's explanations, kept off the page to spare it clutter: opened by
  * the ? beside its heading. */
 export function showHelp(ctx: AppContext, eyebrow: string, title: string, body: string) {
