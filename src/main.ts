@@ -807,6 +807,7 @@ const loop = new FrameLoop({
     if(provingGrounds.active)return;
     overlay.track();
     overlay.placeSign();
+    overlay.placeBoostTable();
     overlay.showFreeTraining();
     cardLevelUps.frame();
   },

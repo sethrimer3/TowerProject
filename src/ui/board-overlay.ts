@@ -325,6 +325,32 @@ export class BoardOverlay {
     sign.style.setProperty("--tile", `${s}px`);
   }
 
+  /** Keeps the boost table (`boost-table.ts`) off the stairs: it stays in
+   * its top corner of the board until the stairs lie under it, then moves to
+   * the other top corner (`right`), unless they would lie under that one
+   * too; run each board frame. */
+  placeBoostTable() {
+    const box = el("boost-table");
+    if (box.hidden) return;
+    const right = box.classList.contains("right");
+    if (this.stairsUnder(box, right) && !this.stairsUnder(box, !right)) box.classList.toggle("right", !right);
+  }
+
+  /** Whether a stairs tile shows under the boost table in its left or right
+   * top corner (its CSS inset is 6px). */
+  private stairsUnder(box: HTMLElement, right: boolean) {
+    if (this.game.run.outside) return false;
+    const r = this.renderer, n = r.density, top = r.bottom + n - 1,
+      { left: x0, top: y0, s, frameRect } = this.tileRect(r.left, top);
+    if (!s) return false;
+    const w = box.offsetWidth, h = box.offsetHeight, x = right ? frameRect.width - 6 - w : 6, y = 6;
+    const col = (px: number) => Math.floor((px - x0) / s), row = (py: number) => Math.floor((py - y0) / s);
+    for (let c = Math.max(0, col(x)); c <= Math.min(n - 1, col(x + w - 1)); c++)
+      for (let k = Math.max(0, row(y)); k <= Math.min(n - 1, row(y + h - 1)); k++)
+        if (this.game.world.tile(r.left + c, top - k).kind === "stairs") return true;
+    return false;
+  }
+
   private tileRect(x: number, y: number) {
     const r = this.renderer,
       frame = el("board-frame"), frameRect = frame.getBoundingClientRect(),

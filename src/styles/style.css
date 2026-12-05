@@ -1451,6 +1451,9 @@ html.reduce-motion .tile-trace { animation: none; }
   white-space: nowrap;
 }
 .boost-table[hidden] { display: none; }
+/* With the stairs under the top-left corner, it keeps to the top-right until
+   they lie under that one (BoardOverlay.placeBoostTable). */
+.boost-table.right { left: auto; right: 6px; }
 /* Tapped, a row says what its boost does (boost-table.ts). */
 .boost-row { display: flex; align-items: center; gap: 3px; cursor: pointer; }
 .boost-icon, .boost-icon img { width: 12px; height: 12px; }

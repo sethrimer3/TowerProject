@@ -5,7 +5,7 @@ Once you have hired your first trainer, or had any Arcanite, the Gear tab shows 
 
 Each arcanum has a distinct pixel-art icon shared across interface themes.
 
-While you hold fewer than 5 Arcanite, the tab says *Complete weekly missions and enter the Delve to earn arcanite. Use it here to unlock powerful magic spells called Arcana.*, the Arcanite icon after the word.
+While you hold fewer than 5 Arcanite, the tab says *Complete weekly missions and enter the Delve to earn arcanite. Use it here to unlock powerful magic called Arcana.*, the Arcanite icon after the word.
 
 ## Buying and upgrading
 

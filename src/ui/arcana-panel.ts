@@ -74,7 +74,7 @@ export class ArcanaPanel {
     const select = cost === null ? "" : `<button id="arcana-select" class="arcana-select${desk.affords(cost) ? "" : " short"}" aria-label="Select Arcanum, ${cost} Arcanite">Select Arcanum ${price(cost)}</button>`;
     // Until the first arcanum's price is held, how Arcanite is earned.
     const earning = this.ctx.game.save.arcanite < ARCANUM_PRICES[0]
-      ? `<p class="arcana-intro">Complete weekly missions and enter the Delve to earn arcanite ${arcaniteIcon()}. Use it here to unlock powerful magic spells called Arcana.</p>`
+      ? `<p class="arcana-intro">Complete weekly missions and enter the Delve to earn arcanite ${arcaniteIcon()}. Use it here to unlock powerful magics called Arcana.</p>`
       : "";
     return `<div class="arcana-head"><h3>Arcana</h3>${helpButton("About Arcana", "arcana-help")}</div>${earning}${select}${this.respecHtml()}${desk.owned.map((id) => this.rowHtml(id)).join("")}`;
   }
