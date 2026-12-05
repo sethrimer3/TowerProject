@@ -8,7 +8,7 @@ import { KEY_NAMES, type DoorKind } from "../doors.ts";
 import type { KeyColor } from "../entities.ts";
 import { CARD_RARITY_NAMES, rarityRank } from "../cards/rarity.ts";
 import { snap } from "../exact.ts";
-import { PYRE_CAP, PYRE_TURNS, TRANCE_TURNS, smiteEvery } from "../cards/class-powers.ts";
+import { PYRE_TURNS, TRANCE_TURNS, smiteEvery } from "../cards/class-powers.ts";
 import { cellIcon, foodIcon, gemIcon, goldenGemIcon, rubyIcon, stellarGemIcon, itemSprite, uiSprite, type UiSprite } from "./dom.ts";
 import { kitIcon } from "../sprites/kit.ts";
 import { barIcon, materialIcon } from "./equipment-icons.ts";
@@ -283,7 +283,7 @@ const STAT_TEXT: Record<PowerStat, (n: string) => string> = {
   tranceAttack: (n) => `Once a climb or trial, a blow that would defeat you starts a Battle Trance instead: you take no damage for ${TRANCE_TURNS} turns, with +${n}x ATK`,
   tranceTurns: (n) => `Battle Trance lasts ${n} turns longer`,
   tranceRecharge: (n) => `Battle Trance recharges ${tranceFloors(n)} floors after it starts, instead of once a climb`,
-  funeralPyre: () => `After Angel Wings brings you back, Berserker's cap is ${PYRE_CAP}x your ATK for ${PYRE_TURNS} turns`,
+  funeralPyre: (n) => `After Angel Wings brings you back, Berserker's cap is ${n}x your ATK higher for ${PYRE_TURNS} turns`,
   miracleCut: (n) => `Your Miracle charges recharge ${n} turns sooner`,
   miracleCharges: (n) => `+${n} Miracle charge`,
   smite: (n) => `Every ${smiteEvery(Number(n))} turns, smite ${n} random ${Number(n) === 1 ? "enemy" : "enemies"} on your floor (not bosses). Not in trials`,
@@ -363,7 +363,7 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
   buffedGold: ["Gold a buffed enemy", "+"], buffedSilver: ["Silver a buffed enemy", "+"], rangerOre: ["Ore drop chance", "%"], vendetta: ["ATK a buff", "+%"],
   killSilver: ["Silver a kill", "+"], floorOre: ["Ore a floor chance", "%"], bossRubyBonus: ["Boss Rubies", "+%"], rarityUpAll: ["Rarity Up chance", "%"], goldenFloor: ["Golden Floor chance", "+%"], stellarFloor: ["Stellar Floor chance", "+%"],
   quicksilver: ["Enemies slowed", "%"], endRush: ["End Rush tiles", "+"], backstab: ["First strike Crit %", "+%"], critGold: ["Critical Gold chance", "%"], soulsteal: ["Lifesteal into Overheal", "%"], parryCap: ["Parry % cap", "+%"],
-  stoneskin: ["Shroud a kill", "+%"], berserker: ["Berserker cap", "+"], tranceAttack: ["Battle Trance ATK", "+"], tranceTurns: ["Battle Trance turns", "+"], tranceRecharge: ["Pact level", "+"], funeralPyre: ["Funeral Pyre", "+"],
+  stoneskin: ["Shroud a kill", "+%"], berserker: ["Berserker cap", "+"], tranceAttack: ["Battle Trance ATK", "+"], tranceTurns: ["Battle Trance turns", "+"], tranceRecharge: ["Pact level", "+"], funeralPyre: ["Berserker cap after Angel Wings", "+"],
   miracleCut: ["Miracle recharge turns", "−%"], miracleCharges: ["Miracle charges", "+"], smite: ["Enemies smitten", "+"], holyPierce: ["Ignore DEF chance", "%"], leadership: ["Arcana and Familiar damage", "+%"], critFury: ["Arcana crit chance", "+%"],
 };
 
@@ -433,7 +433,7 @@ const shownIn = (unit: Unit, n: number) => `${n && unit[0] !== "%" ? unit[0] : "
 export const powerValueText = (power: CardPower, levels: number) =>
   powerAmounts(power, levels).map(([stat, n]) => stat === "wingsRecharge" ? `Recharges after ${rechargeFloors(String(n))} floors`
     : stat === "tranceRecharge" ? `Recharges after ${tranceFloors(String(n))} floors`
-    : stat === "funeralPyre" ? `Berserker cap ${PYRE_CAP}x for ${PYRE_TURNS} turns`
+    : stat === "funeralPyre" ? `Berserker cap +${amount(n)}x for ${PYRE_TURNS} turns`
     : stat === "miracleCut" ? `Recharge −${amount(n)} turns`
     : stat === "smite" ? `${amount(n)} every ${smiteEvery(n)} turns`
     : `${STAT_LINES[stat][0]} ${shownIn(STAT_LINES[stat][1], n)}`).join(", ");

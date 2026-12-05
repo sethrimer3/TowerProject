@@ -43,7 +43,7 @@ export interface FightHost {
  * (made to end as the fight was played), where the enemy stands, and the
  * hero's critical strikes in it as played, whether Angel Wings raised
  * the hero in it, and the Phoenix Spark charges it spent. */
-export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played };
+export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; crits?: number; killCrit?: true; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played };
 /** What a fight played out leaves the worn Uniques' powers (equipment/powers.ts):
  * Raptor Blade's Super Crits still owed (`chain`), the damage the hero took
  * to HP and the Aether Shield (`taken`) and the Retribution the first strike
@@ -149,6 +149,7 @@ export class FightPlayback<S extends FoughtStep> {
     if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits && !lucky && !ward) return this.take(step, 0);
     const fight = bout(fighter, enemy, revive, crits, wings, sparks, foeCrits, ward), start = performance.now(), rose = revivals(fight).length;
     step.crits = critHits(fight);
+    this.noteKillCrit(step, fight);
     step.winged = winged(fight);
     step.sparked = sparkings(fight).length;
     this.noteWard(step, fight);
@@ -180,6 +181,7 @@ export class FightPlayback<S extends FoughtStep> {
       // Training bought as it plays out replays the rest: count the crits as played.
       if (!encounter.summary) {
         step.crits = critHits(encounter.bout);
+        this.noteKillCrit(step, encounter.bout);
         step.played = playedOf(encounter.bout, this.critRolls(encounter.to, enemy));
       }
       step.winged = winged(encounter.bout);
@@ -196,6 +198,13 @@ export class FightPlayback<S extends FoughtStep> {
     if (!ward) return undefined;
     const kept: Ward = { ...(lethal && ward.miracles ? { miracles: ward.miracles } : {}), ...(lethal && ward.trance ? { trance: ward.trance } : {}), ...(ward.tally ? { tally: true } : {}) };
     return Object.keys(kept).length ? kept : undefined;
+  }
+  /** What `fight` spent of the ward, and the damage Berserker counts in it, noted on `step`. */
+  /** Whether the strike that felled the enemy in `fight` was critical, noted on `step` for ROGUE's Critical Gold. */
+  private noteKillCrit(step: S, fight: Bout) {
+    const last = fight.strikes.filter((s) => s.by === "hero").at(-1);
+    if (last?.crit && last.hp <= 0) step.killCrit = true;
+    else delete step.killCrit;
   }
   /** What `fight` spent of the ward, and the damage Berserker counts in it, noted on `step`. */
   private noteWard(step: S, fight: Bout) {

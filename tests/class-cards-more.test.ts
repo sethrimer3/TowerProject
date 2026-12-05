@@ -10,6 +10,7 @@ import { firstLevelOf } from "../src/cards/rarity.ts";
 import { PASSIVE_CARDS } from "../src/cards/levels.ts";
 import { bout, heroHpAfter, miracles, rawTaken, trancedIn } from "../src/combat.ts";
 import { UPGRADES } from "../src/progression/upgrades.ts";
+import { RunPurse } from "../src/game/run-purse.ts";
 import { TREES } from "../src/progression/skill-trees.ts";
 import { spared, tickLuck } from "../src/proving-grounds/trial-luck.ts";
 import type { TrialState } from "../src/proving-grounds/trial.ts";
@@ -33,7 +34,7 @@ test("MERCHANT, ROGUE, BARBARIAN and PALADIN are class cards with seven powers, 
     assert.equal(CARD_POWERS[id]!.length, 7, id);
     assert.ok(CARDS[id], id);
   }
-  assert.equal(classOf(["merchant", "paladin"]), "paladin");
+  assert.deepEqual([classOf(["paladin", "archer", "merchant"]), classOf(["paladin", "barbarian", "rogue"]), classOf(["paladin", "barbarian"]), classOf(["paladin", "healer"])], ["merchant", "rogue", "barbarian", "healer"], "Merchant first, Rogue before Barbarian, Paladin last");
   const cost = (id: string) => UPGRADES.find((u) => u.id === id)!;
   assert.deepEqual(["merchant", "rogue", "barbarian", "paladin"].map((id) => [cost(id).currency, cost(id).base]), [["inspiration", 35], ["inspiration", 40], ["inspiration", 50], ["inspiration", 60]]);
   const nodes = TREES.find((t) => t.id === "inspiration")!.nodes, at = (id: string) => nodes.find((n) => n.id === id)!;
@@ -114,6 +115,12 @@ test("Berserker counts the blows before DEF and adds 1% of them to ATK, up to it
   assert.equal(g.ward?.tally, true);
   assert.ok(g.ward?.trance, "Battle Trance ready");
   assert.deepEqual([tranceRecharge(0), tranceRecharge(1), tranceRecharge(10)], [undefined, 2000, 300]);
+  // Funeral Pyre: 50x ATK a level on the cap for its turns after Angel Wings.
+  const pyre = inRun(["barbarian"], { barbarian: firstLevelOf("mythic") + 1 });
+  pyre.run.received = 1e9;
+  assert.equal(pyre.berserkStatus!.cap, 10);
+  pyre.run.pyre = 30;
+  assert.equal(pyre.berserkStatus!.cap, 110);
 });
 
 test("PALADIN wards a run with its Miracle charges; Consecrate brings the next back 20 turns sooner", () => {
@@ -129,11 +136,11 @@ test("PALADIN wards a run with its Miracle charges; Consecrate brings the next b
   assert.deepEqual([smiteEvery(1), smiteEvery(10), smiteEvery(40)], [29, 20, 1]);
 });
 
-test("ROGUE's Quicksilver slows enemies by its percent; PALADIN's Holy Ground gives 1% Crit and a chance to pierce", () => {
+test("ROGUE's Quicksilver slows enemies by its percent; PALADIN's Holy Ground gives 1% Crit and 1% chance to pierce a level", () => {
   assert.equal(inRun(["rogue"], { rogue: 7 }).quicksilver, 7);
   assert.equal(inRun(["stairs"]).quicksilver, 0);
   const holy = powerBonus({ paladin: firstLevelOf("epic") + 2 });
-  assert.deepEqual([holy.holyPierce, holy.critChance], [3, 1]);
+  assert.deepEqual([holy.holyPierce, holy.critChance], [3, 3]);
 });
 
 test("in a trial, a Luck Potion first, then a Miracle, then Battle Trance once, each turn back the fatal turn", () => {
@@ -147,4 +154,21 @@ test("in a trial, a Luck Potion first, then a Miracle, then Battle Trance once, 
   assert.equal(spared(s), false, "both spent");
   for (let i = 0; i < 3; i++) tickLuck(s);
   assert.deepEqual([s.trance, s.miracle], [undefined, undefined], "the trance over, the charge back");
+});
+
+test("Critical Gold pays only when the blow that fells the enemy is a critical hit", () => {
+  const g = inRun(["rogue"], { rogue: 30 }), rat: Enemy = { name: "rat", hp: 1, attack: 0, defense: 0, tier: 0, strength: "normal" };
+  const roll = RunPurse.prototype.critGold;
+  RunPurse.prototype.critGold = () => 1;
+  try {
+    const paid = (killCrit: boolean) => {
+      g.gains.length = 0;
+      g.finds.kill(rat, { x: 3, y: 0 }, 1, false, 2, killCrit);
+      return g.gains.some((gain) => gain.text.startsWith("Critical Gold"));
+    };
+    assert.equal(paid(false), false, "crits earlier in the fight, a plain last blow");
+    assert.equal(paid(true), true);
+  } finally {
+    RunPurse.prototype.critGold = roll;
+  }
 });

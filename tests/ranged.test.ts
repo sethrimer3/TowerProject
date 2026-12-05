@@ -221,7 +221,7 @@ test("Attack Range and Attack Speed: 3.00 m and 1.00 shot every 10 turns, 0.05 m
   assert.deepEqual(runTrainingValue({ ...save, training: { ...save.training, attackSpeed: 10 } }, run, "attackSpeed"), { value: 1.5, unit: "shots" });
 });
 
-test("the hero's class: a Wayfarer, a Pathfinder once Tower II is open, then the class card the hand holds, the Archer first", () => {
+test("the hero's class: a Wayfarer, a Pathfinder once Tower II is open, then the class card the hand holds, the Merchant first, then the Archer", () => {
   const save = defaults();
   assert.equal(heroClass(save, undefined), "Wayfarer");
   save.tower.tiersOpen = 3;

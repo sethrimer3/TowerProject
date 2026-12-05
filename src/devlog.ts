@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-05", text: "Critical Gold needs a critical last hit, Holy Ground and Funeral Pyre grow each level, and Merchant leads the classes." },
   { date: "2026-12-05", text: "New class cards: Merchant, Rogue and Barbarian replace the siphons, and Paladin brings Miracle charges." },
   { date: "2026-12-05", text: "Trials take your Manual hand and Taps, and arena crates pay CRATE's Gold, ore and Gems, as on a climb." },
   { date: "2026-12-05", text: "Class cards: Healer and Ranger join Archer, each with a Tap. Tips now open on a long press." },

@@ -226,7 +226,7 @@ export const shootsWith = (hand: readonly CardId[]) => hand.includes("archer");
 export const wingedWith = (hand: readonly CardId[]) => hand.includes("healer");
 /** The class cards (cards/class-taps.ts): passive cards that never move the
  * hero, each with a Tap, in the order `classOf` names the hero by them. */
-export const CLASS_ORDER = ["archer", "ranger", "healer", "paladin", "barbarian", "rogue", "merchant"] as const satisfies readonly CardId[];
+export const CLASS_ORDER = ["merchant", "archer", "ranger", "healer", "rogue", "barbarian", "paladin"] as const satisfies readonly CardId[];
 export type ClassCard = (typeof CLASS_ORDER)[number];
 export const CLASS_CARDS: ReadonlySet<CardId> = new Set<CardId>(CLASS_ORDER);
 /** The hero's class by the cards `hand` holds: the first of `CLASS_ORDER`

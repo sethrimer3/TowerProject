@@ -77,8 +77,10 @@ export class Finds {
   /** Pays a kill at `at` (a fight won, or an arrow's): counted, its XP,
    * Silver, Gold, a Greater Boss's Lore, and what the enemy cards' trees
    * find with it (Lore, drops toward Equipment, Instakill Vigor's max HP).
-   * Returns what it found, as the status line names it. */
-  kill(enemy: Enemy, at: { x: number; y: number }, scale: number, instakill: boolean, crits?: number) {
+   * Returns what it found, as the status line names it. `killCrit` says
+   * whether the blow that felled it was critical; a shot or arcanum's kill
+   * is one blow, so its crits are. */
+  kill(enemy: Enemy, at: { x: number; y: number }, scale: number, instakill: boolean, crits?: number, killCrit = !!crits) {
     const { run, mode } = this.host, rules: ModeProfile = MODES[mode];
     run.kills++;
     const purse = this.host.purse, killKey = purse.killKey(enemy, at.x, at.y), key = `${mode}:${killKey}`;
@@ -115,8 +117,8 @@ export class Finds {
       this.host.gain(at.x, at.y, `+${vigor}% max HP`, { heart: true, raised: true });
     }
     if (crits) this.host.events.record("crits", crits, key);
-    // ROGUE's Critical Gold: a kill by a critical hit may pay 1 Gold more.
-    const critGold = crits ? purse.critGold(enemy, at.x, at.y) : 0;
+    // ROGUE's Critical Gold: a kill whose felling blow is a critical hit may pay 1 Gold more.
+    const critGold = killCrit ? purse.critGold(enemy, at.x, at.y) : 0;
     if (critGold) this.host.gain(at.x, at.y, `Critical Gold +${wholeChange(critGold)}`, { coin: "gold" });
     return [...coinsText(gold, silver), ...cellsFound, ...found.map((g) => g.text), ...(healed ? [`Boss Potion +${wholeChange(healed)} HP`] : [])];
   }

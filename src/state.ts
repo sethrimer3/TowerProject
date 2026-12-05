@@ -10,7 +10,7 @@ import { cost } from "./progression/upgrades.ts";
 import { CARDS, cardText, classOf, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
 import { addCardXp, cardMaxLevel, levelIn, PASSIVE_CARDS } from "./cards/levels.ts";
 import { CLASS_TAPS, CONSECRATE_TURNS, TAP_KEYS, hasTap, isSiphonTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
-import { PYRE_CAP, PYRE_TURNS, TRANCE_TURNS, berserkAttack, miracleBars, miracleCooldown, miraclesReady, rechargeMiracles, smiteEvery, spendMiracles } from "./cards/class-powers.ts";
+import { PYRE_TURNS, TRANCE_TURNS, berserkAttack, miracleBars, miracleCooldown, miraclesReady, rechargeMiracles, smiteEvery, spendMiracles } from "./cards/class-powers.ts";
 import { KEY_COLORS, wingsRecharge, tranceRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
 import { aggroTurn } from "./enemies/flying.ts";
 import { arrowRange, foeOn, stunWorn, TURN_TICKS, within as inShotRange } from "./enemies/ranged.ts";
@@ -221,7 +221,7 @@ const FLOOR_ORE_SALT = 0x0e3b7;
  * played (`crits`), the Phoenix Spark charges it spent (`sparked`) and whether it
  * began with ENEMY's Surprise Attack (`surprise`) or a Fast enemy lost its
  * first strike to FAST ENEMY's First Strike (`firstStrike`). */
-type TakenStep = { tile: Tile; outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played; surprise?: true; firstStrike?: true; card: CardStep };
+type TakenStep = { tile: Tile; outcome: StepEffect; dest: { x: number; y: number }; crits?: number; killCrit?: true; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played; surprise?: true; firstStrike?: true; card: CardStep };
 /** How the hand's turn takes a step: Effective or Dampen on a card's last
  * step (`scale`, what its target's effect is multiplied by; 1 on every
  * other step), Skip on STAIRS succeeding (`floorSkip`: the climb goes up
@@ -1568,7 +1568,7 @@ export class Game {
   }
   /** What the class cards' lasting powers give the hero as they stand:
    * Battle Trance's ATK and invincibility (beside Angelic Guard's), Berserker's
-   * ATK from the damage taken (to 500x under Funeral Pyre) and Stoneskin's
+   * ATK from the damage taken (its cap raised under Funeral Pyre) and Stoneskin's
    * shroud from the run's kills. */
   private syncClassHero() {
     const run = this.run, p = run.player, tree = this.powerBonus, inside = !run.outside;
@@ -1579,7 +1579,7 @@ export class Game {
       delete p.trance;
       if (!run.guard) delete p.invincible;
     }
-    const cap = run.pyre && tree.funeralPyre > 0 ? PYRE_CAP : tree.berserker;
+    const cap = run.pyre && tree.funeralPyre > 0 ? snap(tree.berserker + tree.funeralPyre) : tree.berserker;
     if (inside && cap > 0 && run.received) p.berserk = { received: run.received, cap };
     else delete p.berserk;
     const shroud = inside && tree.stoneskin ? snap(tree.stoneskin * run.kills) : 0;
@@ -1647,7 +1647,7 @@ export class Game {
   }
   /** BARBARIAN's Berserker as it stands: the damage taken, the ATK it adds and its cap; null without it. */
   get berserkStatus() {
-    const p = this.run.player, b = p.berserk, cap = this.run.pyre && this.powerBonus.funeralPyre > 0 ? PYRE_CAP : this.powerBonus.berserker;
+    const p = this.run.player, b = p.berserk, tree = this.powerBonus, cap = this.run.pyre && tree.funeralPyre > 0 ? snap(tree.berserker + tree.funeralPyre) : tree.berserker;
     if (this.run.outside || cap <= 0) return null;
     const received = b?.received ?? 0;
     return { received, attack: berserkAttack(received, p.attack, cap), cap };
@@ -3053,7 +3053,7 @@ export class Game {
   }
   /** Commits a resolved step: stats, and the door or fight on the way in.
    * Returns false when the player fell. */
-  private enter({ tile: t, outcome, dest, crits, winged, sparked, miracled, tranced, received, surprise, firstStrike, played }: TakenStep, revived: number) {
+  private enter({ tile: t, outcome, dest, crits, killCrit, winged, sparked, miracled, tranced, received, surprise, firstStrike, played }: TakenStep, revived: number) {
     this.turnFrom ??= this.standing();
     // A door's Door Heal comes after its drain, which is shown as it was.
     const drained = snap(this.run.player.hp - outcome.player.hp + (t.kind === "door" ? outcome.healed : 0));
@@ -3071,7 +3071,7 @@ export class Game {
     if (sparked) this.spendSparks(sparked);
     // PALADIN's Miracle and BARBARIAN's Battle Trance, and the blows Berserker counts.
     const warded = this.settleWard(miracled ?? 0, !!tranced, received ?? 0);
-    const won = this.winFight({ enemy: t.enemy!, damage: snap(outcome.combat!.damage + extra), at: dest, revived, scale: outcome.scale, instakill: instakill(outcome.combat!), crits, openers });
+    const won = this.winFight({ enemy: t.enemy!, damage: snap(outcome.combat!.damage + extra), at: dest, revived, scale: outcome.scale, instakill: instakill(outcome.combat!), crits, killCrit: !!killCrit, openers });
     const saved = [...warded, ...angel, ...(sparked ? [PHOENIX_SPARK] : [])];
     if (won && saved.length) this.message = [...saved, this.message].join(" · ");
     if (won) {
@@ -3257,7 +3257,7 @@ export class Game {
       this.fallIn(enemy);
       return false;
     }
-    this.message = [fightText(fight, this.save.settings.legacyEnemies), ...this.finds.kill(enemy, at, fight.scale ?? 1, !!fight.instakill, fight.crits)].join(" · ");
+    this.message = [fightText(fight, this.save.settings.legacyEnemies), ...this.finds.kill(enemy, at, fight.scale ?? 1, !!fight.instakill, fight.crits, !!fight.killCrit)].join(" · ");
     return true;
   }
   /** The end of a turn inside a run (a step, or a whole dash): its shots
@@ -4452,7 +4452,7 @@ export class Game {
 /** A fight the hero won: the enemy beaten at `at`, the HP it cost, and
  * how many times the hero revived in it. */
 /** A fight won: `instakill` when the hero's first strike ended it (Mug). */
-type FightEnd = { enemy: Enemy; damage: number; at: { x: number; y: number }; revived: number; scale?: number; instakill?: boolean; crits?: number; openers?: string[] };
+type FightEnd = { enemy: Enemy; damage: number; at: { x: number; y: number }; revived: number; scale?: number; instakill?: boolean; crits?: number; killCrit?: boolean; openers?: string[] };
 
 /** How Skip's message names what vanished, by tile kind. */
 const SKIPPED_NAMES: Partial<Record<Tile["kind"], string>> = { door: "The door", key: "The key", potion: "The potion", attack: "The ATK shard", defense: "The DEF shard", treasure: "The chest", crate: "The crate", reward: "The chest" };

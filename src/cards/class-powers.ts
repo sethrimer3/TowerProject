@@ -56,8 +56,7 @@ export type TranceRun = { left: number };
 /** Berserker's share: the hero's ATK rises by this percent of the damage
  * enemies deal it, before DEF, the shroud and shields. */
 export const BERSERK_SHARE = 1;
-/** Funeral Pyre: Berserker's cap, times ATK, and the turns it lasts after Angel Wings. */
-export const PYRE_CAP = 500;
+/** Funeral Pyre: the turns after Angel Wings its levels' times ATK raise Berserker's cap. */
 export const PYRE_TURNS = 30;
 /** The ATK Berserker adds: its share of the damage `received`, no more than
  * `cap` times `attack`. */

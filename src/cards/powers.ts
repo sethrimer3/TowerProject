@@ -213,8 +213,8 @@ export type PowerStat =
   /** BARBARIAN's, all flat: the percent more shroud each enemy defeated in the
    * run adds (Stoneskin); Berserker's cap, times ATK (Berserker); Battle
    * Trance's ATK, times ATK (Battle Trance; it works only above 0); turns more
-   * of it (Juggernaut); Pact's levels (`TRANCE_RECHARGE`); and Funeral Pyre,
-   * once its rarity opens (`FUNERAL_PYRE`). */
+   * of it (Juggernaut); Pact's levels (`TRANCE_RECHARGE`); and Funeral Pyre's
+   * times ATK added to Berserker's cap for `PYRE_TURNS` after Angel Wings. */
   | "stoneskin" | "berserker" | "tranceAttack" | "tranceTurns" | "tranceRecharge" | "funeralPyre"
   /** PALADIN's, all flat: turns off the Miracle recharge (Radiant Ward,
    * Courage Aura, Devotion); Miracle charges more (Courage Aura and Devotion,
@@ -595,14 +595,14 @@ export const CARD_POWERS: Partial<Record<CardId, readonly CardPower[]>> = {
     p("rare", "Battle Trance", { tranceAttack: 10 }),
     p("epic", "Juggernaut", { tranceTurns: 15 }),
     p("legendary", "Pact", { tranceRecharge: 1 }),
-    p("mythic", "Funeral Pyre", {}, { funeralPyre: 1 }),
+    p("mythic", "Funeral Pyre", { funeralPyre: 50 }),
   ],
   paladin: [
     p("base", "Radiant Ward", { miracleCut: 10 }),
     p("common", "Smite Evil", { smite: 1 }),
     p("uncommon", "Courage Aura", { miracleCut: 6 }, { miracleCharges: 1 }),
     p("rare", "Devotion", { miracleCut: 6 }, { miracleCharges: 1 }),
-    p("epic", "Holy Ground", { holyPierce: 1 }, { critChance: 1 }),
+    p("epic", "Holy Ground", { holyPierce: 1, critChance: 1 }),
     p("legendary", "Leadership Aura", { leadership: 3 }),
     p("mythic", "Critical Fury", { critFury: 0.3 }),
   ],
