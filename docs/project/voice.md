@@ -22,6 +22,9 @@ Vary sentence length; a short sentence after a long one reads as human, while a 
 - **No filler or hype.** Drop "unique", "powerful", "special", "mighty", "seamless", "unleash", "embark", "journey", "realm", "Enjoy!", "Don't miss it!".
   Say what the thing does instead.
 - **No cheering.** Keep game feedback ("LEVEL UP!", "Research Complete!"), but don't praise the player for using the interface ("Nicely done!").
+- **Show it instead of describing it.** When new help text explains what something looks like (colours, labels, icons, states), prefer a small representative visual to a paragraph about it.
+  A short table of examples, each shown as the game shows it beside a few words on what it means, beats a wall of text.
+  The Goals' Damage Prediction and Damage Visual notes do this (`keyTable` in `src/ui/goals-page.ts`): a red **9999** beside *Lethal*, a white **0** beside *Hits for no damage*.
 
 ## Stock phrases to avoid
 

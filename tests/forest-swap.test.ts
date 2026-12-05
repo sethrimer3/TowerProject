@@ -175,3 +175,19 @@ test("training bought mid-run reaches the run's hero", () => {
   const trained = g.run.player.attack;
   assert.ok(trained > attack, "the rank reaches the run at once");
 });
+
+test("the Delve's forest is the cave alone, and a tap in its mouth heads for the entrance", () => {
+  const x = MODES.delve.entranceX;
+  const world = new OutsideWorld(1, "delve", true, true, false, false, true);
+  assert.deepEqual([world.blacksmith, world.hall, world.mausoleum], [false, false, false], "no buildings in the Delve's forest");
+  assert.ok(new OutsideWorld(1, "tower", true, true).blacksmith, "the Tower's keeps them");
+  for (const [dx, dy] of [[0, 0], [-1, 2], [1, 4]]) assert.ok(world.isArch(x + dx, ENTRANCE_Y + dy), `${dx},${dy} is in the mouth`);
+  for (const [dx, dy] of [[2, 0], [0, 5], [0, -1]]) assert.ok(!world.isArch(x + dx, ENTRANCE_Y + dy), `${dx},${dy} is not`);
+  const g = forest();
+  assert.ok(g.swapForest());
+  assert.equal(g.mode, "delve");
+  g.walkTo(x + 1, ENTRANCE_Y + 4);
+  const route = g.shownPath;
+  assert.ok(route.length, g.message);
+  assert.deepEqual([route.at(-1)!.x, route.at(-1)!.y], [x, ENTRANCE_Y]);
+});

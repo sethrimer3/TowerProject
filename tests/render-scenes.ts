@@ -242,10 +242,11 @@ const LATER_BOARD_SCENES: Record<string, () => BoardScene> = {
     });
     return { g };
   },
-  /** The Delve's forest once Equipment and the Tournament are open: the
-   * Blacksmith left of the path, the Tournament Hall right of it. */
+  /** The Tower's forest once Equipment and the Tournament are open: the
+   * Blacksmith left of the path, the Tournament Hall right of it (the
+   * Delve's forest has neither). */
   forestHall: () => {
-    const g = game("delve", { brightness: 70 });
+    const g = game("tower", { brightness: 70 });
     g.save.goals.claimed = { 1: [60, 70] };
     g.save.equipment.unlocked = true;
     g.newRun({ outside: true });

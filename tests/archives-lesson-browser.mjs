@@ -1,8 +1,8 @@
 // The Archives lesson: once the Archives skill is owned, the Tower forest's
 // note and hand at the Research tab, its dot, every other control held; on
-// the Research page the hand at the Archives tab, over the note that a press
-// dismisses, the other tabs held until then; and save/reload, at phone and
-// desktop widths.
+// the Research page the hand at the Archives tab, and once that tab shows,
+// the note that a press dismisses, the other tabs held until then; and
+// save/reload, at phone and desktop widths.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "vite";
@@ -44,22 +44,22 @@ try {
     await page.waitForTimeout(1000);
     await page.screenshot({ path: `test-results/archives-lesson/${name}-forest.png` });
     await researchTab.click();
-    // The Research page: the dot gone, the hand at the Archives tab, the note under the tabs.
+    // The Research page: the dot gone, the hand at the Archives tab, no note yet.
     const note = page.locator("#archives-lesson");
-    await note.waitFor();
-    assert.equal(await researchTab.evaluate((e) => e.classList.contains("notify")), false, "opening Research dismisses its dot");
-    assert.match(await note.innerText(), /Pay the archivist Gold to research permanent upgrades\. Gems rush research and hire additional archivists to do more research at once\./);
     const archivesTab = page.locator('[data-research-tab="archives"]');
-    assert.equal(await archivesTab.locator(".research-pointer").count(), 1);
+    await archivesTab.locator(".research-pointer").waitFor();
+    assert.equal(await researchTab.evaluate((e) => e.classList.contains("notify")), false, "opening Research dismisses its dot");
+    assert.equal(await note.count(), 0, "the note waits for the Archives tab");
     const hand = await archivesTab.locator(".research-pointer").boundingBox(), tabBox = await archivesTab.boundingBox();
     assert.ok(hand && hand.width > 10 && hand.y >= tabBox.y + tabBox.height - 4, "the hand shows, under the tab");
     assert.ok(await page.locator('nav [data-tab="upgrades"]').isDisabled(), "the other tabs stay held");
     await page.waitForTimeout(1000);
     await page.screenshot({ path: `test-results/archives-lesson/${name}-research.png` });
-    // The Archives tab takes the hand away; the note waits.
+    // The Archives tab takes the hand away and shows the note.
     await archivesTab.click();
     assert.equal(await page.locator(".research-pointer").count(), 0);
     assert.equal(await note.count(), 1);
+    assert.match(await note.innerText(), /Pay the archivist Gold to research permanent upgrades\. Gems rush research and hire additional archivists to do more research at once\./);
     await page.screenshot({ path: `test-results/archives-lesson/${name}-archives.png` });
     // Pressing the note ends the lesson.
     await note.click();

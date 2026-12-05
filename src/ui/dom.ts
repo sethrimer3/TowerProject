@@ -179,6 +179,8 @@ const SKILL_DETAIL_SPRITES: Partial<Record<UpgradeId, string>> = {
 };
 /** The forest's Enter button: an arrow going up into an arched doorway. */
 export const ENTER_ICON = kitIcon("tower", "", "enter-icon");
+/** The Delve forest's Enter button: the cave, which its run goes down into. */
+export const CAVE_ENTER_ICON = kitIcon("cave", "", "enter-icon");
 /** Two cards fanned out: the Deck's icon, made from the card faces. */
 export const DECK_ICON = pngIcon("deck", "deck-icon");
 export const skillSprite = (id: UpgradeId) => {

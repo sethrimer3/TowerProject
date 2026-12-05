@@ -1242,7 +1242,7 @@ _Avoid_: speed, fast-forward
 ### The Delve
 
 **Forest sign**:
-The sign at the foot of each forest's path while the Delve is open (a tournament open for entry), and always in the Delve's, showing the other place: tapped, or walked onto, it leads to the other mode's forest. It is the only way between the Tower and the Delve.
+The sign at the foot of each forest's path while the Delve is open (a tournament open for entry), and always in the Delve's, showing the other place: tapped, or walked onto, it leads to the other mode's forest. It and the Delve forest's To Tower button are the only ways between the Tower and the Delve.
 _Avoid_: Delve tab, mode switch
 
 **Automove memory**:

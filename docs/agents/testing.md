@@ -65,7 +65,7 @@ It checks the default pixel-art interface, local font loading, reload and indepe
 `tests/sprite-font.test.ts` checks the bundled WOFF2, legacy font strings and font-ready invalidation; `tests/board-marks.test.ts` checks native placement and unloaded/off fallbacks. The render suite explicitly waits for Tower Pixel before capturing kit text.
 
 
-`tests/archives-lesson-browser.mjs` starts its own Vite server and plays the Archives lesson at phone and desktop widths: the Research tab's dot and pointing hand in the Tower's forest with everything else held, the hand under the Research page's Archives tab over the note, the other tabs held until the note is pressed, and a reload after.
+`tests/archives-lesson-browser.mjs` starts its own Vite server and plays the Archives lesson at phone and desktop widths: the Research tab's dot and pointing hand in the Tower's forest with everything else held, the hand under the Research page's Archives tab, the note only once that tab shows, the other tabs held until the note is pressed, and a reload after.
 
 `tests/environment-sprites-browser.mjs` starts its own server, defers one water PNG, and checks literal PNG texels against the real baked pool/depth/bank pixels, unchanged pool/moss coverage, vine leaves staying out of water and immediate cache refresh.
 It reviews native/enlarged pieces and repeated materials, real phone/desktop dungeon frames, independent themes, decor opt-outs, exact off/on/off restoration, and palette-matched emitted light colors with unchanged light geometry.

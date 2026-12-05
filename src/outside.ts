@@ -94,6 +94,9 @@ export const onMausoleum = (center: number, x: number, y: number) => within(MAUS
 /** The Tower's arched doorway, by the entrance column: the entrance tile
  * and the tiles either side, up to the top of the arch. */
 export const TOWER_ARCH = { dx: -1, width: 3, y: ENTRANCE_Y, height: 5 } as const;
+/** The Delve cave's dark mouth, by the entrance column: the entrance tile
+ * and the tiles either side, up to the top of the opening. */
+export const CAVE_MOUTH = { dx: -1, width: 3, y: ENTRANCE_Y, height: 5 } as const;
 
 /** The roads `world` has laid (none unless it is the clearing). */
 export const roadsOf = (world: unknown): Roads | undefined =>
@@ -110,9 +113,13 @@ export class OutsideWorld implements Board {
    * clearing; `hall`: the Tournament is, so its Hall does; `prevRoad`,
    * `nextRoad`: a tier before or after this one is open, so the crossroads
    * runs on through the trees to the left or right edge; `mausoleum`: the
-   * Catacombs are, so the Mausoleum stands (the Tower's forest only). */
+   * Catacombs are, so the Mausoleum stands. The buildings stand in the
+   * Tower's forest only: the Delve's is the cave alone. */
   constructor(public seed: number, public mode: Mode, public blacksmith = false, public hall = false, public prevRoad = false, public nextRoad = false, public mausoleum = false) {
-    this.mausoleum = mausoleum && mode === "tower";
+    const tower = mode === "tower";
+    this.blacksmith = blacksmith && tower;
+    this.hall = hall && tower;
+    this.mausoleum = mausoleum && tower;
     // The Tower dungeon is 17 columns wide; its visible clearing needs all 20.
     this.width = Math.max(OUTSIDE_SIZE, MODES[mode].width);
     this.entranceX = MODES[mode].entranceX;
@@ -143,10 +150,10 @@ export class OutsideWorld implements Board {
   isMausoleum(x: number, y: number) {
     return this.mausoleum && onMausoleum(this.entranceX, x, y);
   }
-  /** Whether (x, y) is in the Tower's arch, which a tap walks the hero
-   * through, to the entrance. */
+  /** Whether (x, y) is in the Tower's arch or the Delve cave's mouth, which
+   * a tap walks the hero through, to the entrance. */
   isArch(x: number, y: number) {
-    return this.mode === "tower" && within(TOWER_ARCH, this.entranceX, x, y);
+    return within(this.mode === "tower" ? TOWER_ARCH : CAVE_MOUTH, this.entranceX, x, y);
   }
   /** Whether (x, y) is the foot of the path, under the sign to the other
    * mode's forest: stepping onto it goes there (`Game.swapForest`). */

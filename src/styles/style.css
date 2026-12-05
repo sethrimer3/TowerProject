@@ -860,18 +860,20 @@ canvas {
 }
 .tier-arrow[hidden] { display: none; }
 /* The forest's sign at the foot of the path, once the Delve is open: the
-   other mode's art over a down arrow, standing just above the tile whose
-   step leads there (placed by BoardOverlay.placeSign), over the status line. */
+   other mode's art beside a down arrow, in one row inside the plank,
+   standing just above the tile whose step leads there (placed by
+   BoardOverlay.placeSign), over the status line. */
 .forest-sign {
   position: absolute;
   z-index: 9;
   transform: translate(-50%, -100%);
   width: calc(var(--tile, 24px) * 3.4);
   min-height: 0;
-  padding: 4px 4px 3px;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   border: 2px solid #6b4a24;
   border-radius: 6px;
   background: linear-gradient(#8a6537, #5d3f1f);
@@ -888,8 +890,8 @@ html.reduce-motion .review-prompt { animation: none; }
 .review-stars { display: flex; justify-content: center; gap: 6px; margin: 4px 0 8px; }
 .review-stars .review-star, .review-stars .review-star > * { display: block; width: 28px; height: 28px; image-rendering: pixelated; }
 .review-actions { justify-content: center; }
-.forest-sign .sign-icon img { display: block; width: calc(var(--tile, 24px) * 2.2); height: calc(var(--tile, 24px) * 2.2); image-rendering: pixelated; }
-.forest-sign .sign-arrow img { display: block; width: var(--tile, 24px); height: var(--tile, 24px); }
+.forest-sign .sign-icon img { display: block; width: calc(var(--tile, 24px) * 1.5); height: calc(var(--tile, 24px) * 1.5); image-rendering: pixelated; }
+.forest-sign .sign-arrow img { display: block; width: calc(var(--tile, 24px) * .9); height: calc(var(--tile, 24px) * .9); }
 .forest-sign:hover { border-color: #d8b572; }
 .tier-arrow.tier-prev { left: 6px; }
 .tier-arrow.tier-next { right: 6px; }
@@ -2787,6 +2789,9 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 
 #section-pick { font: inherit; font-size: 9px; padding: 2px; min-height: 22px; }
 #section-pick { position: relative; }
+/* In the Delve's forest: To Tower, the Tower's tab icon beside its name. */
+#section-pick.to-tower:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+#section-pick .to-tower-icon { width: 14px; height: 14px; flex: none; }
 /* A Goals reward waits to be claimed. */
 #section-pick.notify::after {
   content: "";
@@ -3208,6 +3213,41 @@ html.reduce-motion :is(.item-icon.bought, .owned-count.bought) { animation: none
 .goal-reward.ready { border-color: #f1d69b; box-shadow: 0 0 10px #f1d69b66; opacity: 1; }
 .goal-reward.ready .goal-text b { color: #fff3c4; }
 .goal-reward.ready .goal-text small { color: #f1d69b; }
+/* A reward ready to claim: short rays of light turning slowly behind it,
+   and a gentle light pulsing on it. */
+.goal-reward.ready { animation: goal-ready-pulse 2.4s ease-in-out infinite; }
+.goal-reward.ready::before {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #ffe7a8aa 0deg 5deg, transparent 5deg 22.5deg);
+  -webkit-mask: radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 45%, transparent 100%);
+  animation: goal-ready-rays 14s linear infinite;
+}
+@keyframes goal-ready-pulse {
+  0%, 100% { box-shadow: 0 0 8px #f1d69b55; background-color: #141922e6; }
+  50% { box-shadow: 0 0 16px #f1d69bb0, inset 0 0 10px #f1d69b40; background-color: #2a2414e6; }
+}
+@keyframes goal-ready-rays { to { rotate: 360deg; } }
+html.reduce-motion .goal-reward.ready, html.reduce-motion .goal-reward.ready::before { animation: none; }
+/* The Goals' small keys of examples (goals-page.ts keyTable): each sample as
+   the game shows it, beside what it means. */
+.goal-key { margin: 8px auto; border-collapse: collapse; font-size: 12px; }
+.goal-key td { padding: 3px 8px; text-align: left; vertical-align: middle; }
+.goal-key td:first-child { text-align: right; white-space: nowrap; }
+.goal-key tr + tr td { border-top: 1px solid #ffffff14; }
+.goal-key b { font-weight: 700; }
+.goal-key.board-key b { font-size: 15px; letter-spacing: .5px; text-shadow: -1px 0 #000, 1px 0 #000, 0 -1px #000, 0 1px #000, 0 2px 2px #000a; }
+.goal-key .dv-lethal { color: #ff5a5a; }
+.goal-key .dv-cost { color: #ffe08a; }
+.goal-key .dv-none { color: #ffffff; }
+.goal-key .dv-instakill { color: #9aa3b2; }
+.goal-key .dv-heal { color: #4da6ff; }
+.goal-key .dv-gold { color: #ffd23f; }
 .goals-floor { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2; padding: 6px 16px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #fff3c4; background: #1c1810ee; border: 1px solid #d8b572; box-shadow: 0 2px 10px #000c; white-space: nowrap; cursor: help; }
 .goals-towers { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 2px; flex-shrink: 0; }
 .goals-towers button { min-height: 36px; padding: 4px 14px; font-size: 18px; }
@@ -4335,10 +4375,14 @@ dialog.dismiss-anywhere { cursor: pointer; }
 }
 
 /* --- Archives --- */
-.archives { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 10px; overflow-y: auto; border: 1px solid #4d5a44; background: radial-gradient(ellipse at 50% 20%, #3d552e22, transparent 65%), #0a1016; padding: 8px 10px 12px; border-radius: 9px; position: relative; isolation: isolate; }
+.archives { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 10px; overflow: hidden; border: 1px solid #4d5a44; background: radial-gradient(ellipse at 50% 20%, #3d552e22, transparent 65%), #0a1016; padding: 8px 10px 12px; border-radius: 9px; position: relative; isolation: isolate; }
 /* Dust and sunrays behind everything in the pane (z-index -1 within the pane's own stacking context). */
 .archives-ambient { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+/* Only the archivists (and Select Research's list) scroll; the heading and
+   filters over them stay put. */
+.archives > :is(header, .research-filters) { flex-shrink: 0; }
 /* One archivist a row; an idle one opens Select Research when pressed. */
+.archivists, .archives .research-list { flex: 1; min-height: 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
 .archivists { display: grid; grid-template-columns: 1fr; gap: 6px; }
 .archivist { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 9px 11px; border: 1px solid #3d4858; border-radius: 7px; background: #111925; font-size: 11px; }
 .archivist small { font-size: 9px; letter-spacing: 2px; color: #8793a2; }

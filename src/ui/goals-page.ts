@@ -50,6 +50,14 @@ const UNLOCK_ICONS = Object.fromEntries((Object.keys(GOAL_SPRITES) as GoalUnlock
 
 /** The next tower's reward: a tower's silhouette with its door lit. */
 const TOWER_ICON = kitIcon("tower", "", "goal-icon");
+/** A small key of examples, each a sample as the game shows it (`kind`, its
+ * colour class) beside what it means: a picture of the thing in place of a
+ * paragraph describing it (docs/project/voice.md). */
+function keyTable(rows: [kind: string, sample: string, meaning: string][], className = "") {
+  return `<table class="goal-key${className ? ` ${className}` : ""}"><tbody>${rows.map(([kind, sample, meaning]) =>
+    `<tr><td><b class="${kind}">${sample}</b></td><td>${meaning}</td></tr>`).join("")}</tbody></table>`;
+}
+
 /** What each unlock does, shown once it is claimed and again whenever its claimed reward is pressed. */
 const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
   assassinResearch: `<p>Assassin Critical Chance and Assassin Critical Factor open in the Archives.</p>` +
@@ -100,7 +108,12 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
     `<p>Medals from a Carnival count toward its relics, keepsakes that each give a permanent bonus. The Carnival Booster doubles them and opens two premium relics.</p>` +
     `<p class="hint">Tap the pennant at the right to see the current Carnival. Relics you own are on the Relics screen, in the menu.</p>`,
   damagePrediction: `<p>When you inspect an enemy in a climb, its panel now tells you how much HP the fight would cost and whether you'd survive.</p>` +
-    `<p>It reads Survivable, Harmless if it costs no HP, LETHAL, or Instakill if your first strike wins.</p>`,
+    keyTable([
+      ["safe", "40 damage · Survivable", "You win, and lose that much HP"],
+      ["safe", "0 damage · Harmless", "You win without losing HP"],
+      ["safe", "0 damage · Instakill", "Your first strike wins"],
+      ["danger", "9999 damage · LETHAL", "The fight would defeat you"],
+    ]),
   combatForecast: `<p>When you inspect an enemy in a climb, its panel now also says how many hits it takes to defeat it, or Instakill if one does.</p>`,
   attackLore: `<p>When you inspect an enemy in a climb, its panel now also says how much more ATK you'd need to defeat it in one hit fewer.</p>` +
     `<p class="hint">You can train ATK during a climb, even mid-fight, to take advantage of it.</p>`,
@@ -109,9 +122,17 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
   relativeDamageColor: `<p>Each enemy's damage number is now coloured by how much of your current HP the fight would cost.</p>` +
     `<p>Under 1% is bright green. It shifts to yellow at 10%, orange at 25%, and red at half your HP or more.</p>` +
     `<p class="hint">Gray still marks an Instakill, and red a lethal fight.</p>`,
-  damageVisual: `<p>Every enemy on the board now shows, in its lower-left corner, how much HP its fight would cost you.</p>` +
-    `<p>The number is red when the fight is lethal, white when it hits you but costs no HP, and gray when your first strike wins. ∞ means you can't hurt it.</p>` +
-    `<p>Items show what they give too. A potion's HP is blue, a shard's ATK or DEF white, and a chest's Gold yellow.</p>` +
+  damageVisual: `<p>Every enemy on the board now shows, in its lower-left corner, how much HP its fight would cost you. Items show what they give.</p>` +
+    keyTable([
+      ["dv-lethal", "9999", "Lethal"],
+      ["dv-cost", "120", "HP the fight costs"],
+      ["dv-none", "0", "Hits for no damage"],
+      ["dv-instakill", "0", "Instakill"],
+      ["dv-lethal", "∞", "You can't hurt it"],
+      ["dv-heal", "250", "A potion's HP"],
+      ["dv-none", "3", "A shard's ATK or DEF"],
+      ["dv-gold", "150", "A chest's Gold"],
+    ], "board-key") +
     `<p class="hint">Turn it off in Settings if the board feels crowded.</p>`,
   equipment: `<p>A Blacksmith opens in the forest. Tap it, or the Gear tab, to wear weapons, armour and trinkets, level them up with Gold and materials, and merge them.</p>` +
     `<p class="hint">With the Chest card in your hand, a treasure chest may now be a Supply Chest with upgrade materials, or an Equipment Chest with a piece of equipment.</p>`,

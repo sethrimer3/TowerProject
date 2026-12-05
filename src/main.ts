@@ -502,14 +502,18 @@ function boardTap(x: number, y: number) {
   save();
   update();
 }
-// Goals: the Tower's checkpoints (the Delve's button is a placeholder).
+// Goals: the Tower's checkpoints; in the Delve's forest, To Tower, back up
+// the path to the Tower's forest, as the sign goes.
 // The left rail, tapped anywhere but its buttons inside a run: the purse's
 // Gold and Silver show the rates they are found at.
 (document.querySelector(".portrait-actions") as HTMLElement).onclick = (e) => {
   if (!(e.target as Element).closest("button")) togglePurseRates(shownGame());
 };
 el("section-pick").onclick = () => {
-  if (game.mode === "tower") navigate("goals");
+  if (game.mode === "tower") return navigate("goals");
+  overlay.hide();
+  if (game.swapForest()) save();
+  update();
 };
 for (const [id, step] of [["tier-prev", -1], ["tier-next", 1]] as const)
   el(id).onclick = () => {

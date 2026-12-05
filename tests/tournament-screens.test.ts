@@ -29,8 +29,10 @@ function walkable(forest: OutsideWorld, x: number, y: number) {
   return seen;
 }
 
-test("claiming floor 60's Goal raises the Tournament Hall in the forest at once, in both forests", () => {
-  for (const mode of ["tower", "delve"] as const) {
+test("claiming floor 60's Goal raises the Tournament Hall in the Tower's forest at once, never the Delve's", () => {
+  const delveX = MODES.delve.entranceX + TOURNAMENT_HALL.dx + 1;
+  assert.equal(new OutsideWorld(7, "delve", true, true).isTournamentHall(delveX, TOURNAMENT_HALL.y + 1), false, "the Delve's forest is the cave alone");
+  for (const mode of ["tower"] as const) {
     const center = MODES[mode].entranceX, x = center + TOURNAMENT_HALL.dx + 1, y = TOURNAMENT_HALL.y + 1;
     const forest = new OutsideWorld(7, mode, true, true);
     assert.equal(forest.isTournamentHall(x, y), true);

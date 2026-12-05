@@ -46,6 +46,7 @@ Every startup sprite is drawn from the two sprite atlases (`public/assets/atlase
 **Modes.** The modes are `tower` and `delve` (unlocked by upgrade).
 Tower and Delve share the tab bar's one board button (`data-tab="board"`, wearing the active mode's art); the only way between them is the **forest sign** (`Game.swapForest`: in the Tower's forest while the Delve is open, which is only while a tournament is open for entry (`Game.delveOpen`), and always in the Delve's, tapped, `#forest-sign`, which `BoardOverlay.placeSign` keeps over the path, or walked onto, the path's foot, `OutsideWorld.atExit`), which leaves the hero at the forest's start tile and arrives at the other's (`switchMode(next, outside)` starts a mode with no run in its forest).
 A `Game` built on a save whose Delve run is inside and Tower run isn't opens in the Delve, so a reload mid-run returns to it.
+In the Delve's forest the To Tower button (`#section-pick`, Goals in the Tower's) takes the same path back.
 `tests/forest-swap.test.ts` covers the sign, the paused run behind a page, and training bought mid-run reaching the run.
 Tower and Delve share one `Game` (`src/state.ts`: movement, pickups, doors, run lifecycle, purchases) and `Renderer` (`src/render/rendering.ts`).
 `game.mode` selects which `save[mode]` slice (run, fall, bests, looted tiles) is active.

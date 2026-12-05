@@ -146,9 +146,11 @@ While the Delve is open, the forest's next note says to follow the path down and
 ## The tab bar and the forest sign
 
 The tab bar along the bottom is one strip of icons, the open page's lit: the board (its icon the Tower's or the Delve's, whichever is active), Upgrades, Deck, Gear, Research and Shop.
-Tower and Delve share the one board button: a large sign stands at the foot of each forest's path, the other place's icon over a down arrow, and tapping it or walking the hero down onto the path's last tile goes to the other forest.
+Tower and Delve share the one board button: a large sign stands at the foot of each forest's path, the other place's icon beside a down arrow, and tapping it or walking the hero down onto the path's last tile goes to the other forest.
 The Delve is open only while its competition is open for entry, twice a week once it is unlocked: only then does the Tower's forest show its sign, and the Delve's cave is the way in (`docs/TOURNAMENT.md`).
-The Delve's forest always shows its sign back to the Tower's.
+The Delve's forest always shows its sign back to the Tower's, and its **To Tower** button (where the Tower's forest has Goals) goes there too.
+Its **Enter** button wears the cave, and tapping anywhere in the cave's dark mouth walks the hero to the entrance, as tapping the Tower's arch does.
+The Delve's forest is the cave alone: the Blacksmith, the Tournament Hall and the Mausoleum stand only in the Tower's.
 If Delve entry closes while the Delve's forest shows, the game goes back to the Tower's forest at once and says *Delve entry has closed*, until a click.
 A forest run's hero starts partway up the path.
 The dirt path has patches of packed earth, gravel, pebbles, cracks, scuffs and fallen leaves, with grass along its edges; these details do not change where the hero can walk.

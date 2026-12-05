@@ -74,11 +74,12 @@ export class ResearchPage {
     el("research").querySelector<HTMLElement>("button[data-lesson-hold], [data-lesson-hold] button")?.focus();
   }
 
-  /** The Archives lesson's note (`Game.archivesLesson`), under the tabs:
+  /** The Archives lesson's note (`Game.archivesLesson`), under the tabs once
+   * the Archives tab shows (until then the hand points at that tab):
    * pressing it dismisses it and ends the lesson. */
   private lessonHtml() {
-    if (!this.ctx.game.archivesLesson || !this.archivesOpen) return "";
-    return `<button type="button" class="tree-lesson research-lesson" id="archives-lesson"><b>Tap the Archives tab.</b>`
+    if (!this.ctx.game.archivesLesson || !this.archivesOpen || this.tab !== "archives") return "";
+    return `<button type="button" class="tree-lesson research-lesson" id="archives-lesson"><b>The Archives.</b>`
       + `<p>Pay the archivist Gold to research permanent upgrades. Gems rush research and hire additional archivists to do more research at once.</p><small>Tap to dismiss</small></button>`;
   }
 
@@ -115,7 +116,11 @@ export class ResearchPage {
   }
 
   private renderArchives(tabs: string) {
+    // The archivists scroll; a redraw keeps the list where it was.
+    const scrolled = document.querySelector(".archivists")?.scrollTop ?? 0;
     el("research").innerHTML = `${tabs}${this.archives.html()}`;
+    const list = document.querySelector(".archivists");
+    if (list) list.scrollTop = scrolled;
     this.bindTabs();
     this.archives.bind();
   }

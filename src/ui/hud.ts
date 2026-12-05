@@ -14,7 +14,7 @@ import { tierNumeral, tierRewardText } from "../tiers.ts";
 import { MODES, milestones } from "../modes.ts";
 import { batteryCardIconUrl } from "../render/boards/battery-board.ts";
 import { uiLook } from "../theme-collection.ts";
-import { capitalized, cardArt, CURRENCY_SPRITES, displayedProgress, el, POINTER_SVG, text, ticketIcon, uiSprite } from "./dom.ts";
+import { capitalized, cardArt, CAVE_ENTER_ICON, CURRENCY_SPRITES, displayedProgress, el, ENTER_ICON, POINTER_SVG, text, ticketIcon, uiSprite } from "./dom.ts";
 import { notesResearched } from "./run-notes-dialog.ts";
 import { CARDS, IN_PLACE, cardBonusText, isSiphon, type CardId } from "../cards/cards.ts";
 import { cardLevelHtml, cardLevelTitle } from "./card-level-marks.ts";
@@ -409,6 +409,7 @@ function renderAutoButton(game: Game) {
   const cave = game.mode === "delve";
   if (enter.classList.contains("tournament-entry") !== cave) {
     enter.classList.toggle("tournament-entry", cave);
+    enter.querySelector(".mini-icon")!.innerHTML = cave ? CAVE_ENTER_ICON : ENTER_ICON;
     enter.querySelector("small")!.innerHTML = cave ? `ENTER · ${ticketIcon()}<b>1</b>` : "ENTER";
     enter.setAttribute("aria-label", cave ? "Enter the Delve: costs 1 Ticket" : "Enter");
     enter.title = cave ? "Enter the Delve · 1 Ticket" : "Enter";
@@ -975,14 +976,21 @@ function renderGoldAd(game: Game, inside: boolean) {
   button.setAttribute("aria-label", label);
 }
 
-/** Goals acts on the Tower; in the Delve it is a placeholder. */
+/** The mode the Goals / To Tower button was last drawn for (kept off the
+ * DOM, so the UI snapshots don't change). */
+let modeActionsShown: string | null = null;
+/** Goals in the Tower's forest; in the Delve's, To Tower, back up the path
+ * to the Tower's forest (`Game.swapForest`). */
 function renderModeActions(game: Game) {
   const tower = game.mode === "tower";
   const floorsButton = el("section-pick") as HTMLButtonElement;
-  floorsButton.textContent = tower ? "Goals" : "Button 2";
-  floorsButton.setAttribute("aria-label", tower ? "Goals" : "Future Delve action 2");
-  floorsButton.title = tower ? "Goals" : "Future Delve action 2";
-  floorsButton.classList.toggle("placeholder-action", !tower);
+  if (modeActionsShown !== game.mode) {
+    modeActionsShown = game.mode;
+    floorsButton.innerHTML = tower ? "Goals" : `${uiSprite("tower", "ui-sprite to-tower-icon")}<span>To Tower</span>`;
+    floorsButton.setAttribute("aria-label", tower ? "Goals" : "To Tower: back up the path to the Tower");
+    floorsButton.title = tower ? "Goals" : "To Tower";
+    floorsButton.classList.toggle("to-tower", !tower);
+  }
   // A dot while a Goals reward waits to be claimed.
   floorsButton.classList.toggle("notify", tower && game.notices.waiting("goals"));
 }
