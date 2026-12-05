@@ -78,6 +78,7 @@ No offline progress is calculated.
 
 Inside a run, the row of tabs at the bottom (board, Upgrades, Deck, Gear, Research and Shop) is hidden and its space left empty: modes, gear and upgrades are chosen in the forest before a run, and a run ends back there.
 The Settings button in the stats opens the Settings page at any time, with a Back button to the board; inside a run it, Research and End Climb (End Run in the Delve) wait in the menu the three-line button at the top right opens over the stats, and the Shop (whose Back returns to the run) stands under that button.
+While one of these pages is open, the hand and the Training bar below it step aside so the page fills the screen; they come back with the board.
 A menu left open in the forest folds away as the hero walks in, so a run always starts with it closed.
 
 ## Movement Speed and Dash

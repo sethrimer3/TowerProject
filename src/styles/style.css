@@ -1548,6 +1548,11 @@ nav.in-run button,
 nav:not(.in-run) .hand {
   display: none;
 }
+/* A page opened inside a run (from the menu) fills the screen: the hand and
+   the Training bar below it wait behind the board until it closes. */
+.shell:has(> #board:not(.active)) > :is(nav.in-run, #training-bar, #drill-tip) {
+  display: none !important;
+}
 /* The cards keep their size; a hand wider than the screen scrolls sideways
  * (swiped, or wheel-scrolled from main.ts), with no scrollbar to add to its
  * height. The padding, taken back by the margin, keeps the glows unclipped. */
