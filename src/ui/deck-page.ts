@@ -224,7 +224,7 @@ export class DeckPage {
     }
     const lesson = this.lesson;
     const tip = lesson === "order"
-      ? `<div class="deck-tip" role="status"><b>Order your hand</b><p>Inside a climb your hand tries its cards from left to right, and the first that can act moves you. Drag STAIRS to another slot to change the order.</p></div>`
+      ? `<div class="deck-tip" role="status"><b>Order your hand</b><p>In a climb, your hand tries playing its cards from left to right, and the first card that can act moves you. Drag STAIRS to another slot to change the order it's chosen in.</p></div>`
       : lesson === "remove"
         ? `<div class="deck-tip" role="status"><b>Choose your cards</b><p>You can take cards out of your hand, and your climbs will stop heading for their targets. Tap the X on ${CARDS[this.removeTarget!].name.toUpperCase()} to return it to your deck.</p></div>`
         : "";

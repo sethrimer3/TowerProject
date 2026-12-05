@@ -25,8 +25,8 @@ export const PROVISIONS_NOTE = { title: "Provisions unlocked.", text: "Tap the G
 
 /** The `story` lesson's notes, tapped through one after the other. */
 export const STORY = [
-  "The weakest delver has discovered the divine Chrono Anchor and can move their soul backwards in time!",
-  "Make the most of each tower climb to gain inspiration and resources.",
+  "The young, unprepared adventurer was gifted with the divine Chrono Anchor and can now move their soul backwards in time!",
+  "Guide them to make the most of each tower climb to gain inspiration and resources.",
   "Use your gains to upgrade your abilities for future climbs.",
   "Unlock permanent powers and knowledge that stay with you across time in the world.",
 ];
@@ -66,10 +66,10 @@ function traceStory(note: HTMLElement, page: number, reduceMotion: boolean) {
 const NOTES: Record<Exclude<BoardLesson, "story">, { greeting?: string; title: string; text?: string }> = {
   climb: { greeting: "Welcome, adventurer!", title: "Tap the Stairs card to climb.", text: "Each card in your hand sends the hero toward what it names. Climb the Tower to gain Inspiration, XP and resources." },
   keys: { title: "Tap Key and Door to collect keys and open doors.", text: "Key heads for the closest key, and Door for a door your keys open, or a Wooden Door your HP can break down." },
-  autoClimbHint: { title: "You can end the climb now to unlock Auto-Climb.", text: "End the climb from the menu, then spend its Inspiration on Auto-Climb on the Inspiration tree: the hand then plays by itself." },
-  autoClimb: { title: "Auto-Climb moves the hero for you.", text: "The hero heads for the target of the first card in your hand with an open path to it. Tap a card to go for its target first." },
-  stuck: { title: "No card can take you further.", text: "The Inspiration this climb earned unlocks new abilities to climb higher. Tap End Climb, then spend it on the Inspiration tree." },
-  enemy: { title: "An enemy blocks the way.", text: "Unlock the Enemy card on the Inspiration tree to fight it. Tap End Climb to go and spend your Inspiration." },
+  autoClimbHint: { title: "You can end the climb now to unlock Auto-Climb.", text: "End the climb from the menu, then spend an Inspiration point on Auto-Climb on the Inspiration tree. Your hand then plays by itself." },
+  autoClimb: { title: "Auto-Climb moves the hero for you.", text: "The hero heads for the target of the first card in your hand with an open path to it. You can still tap a card to prioritize its target." },
+  stuck: { title: "No card can take you further.", text: "The Inspiration this climb earned unlocks new abilities to climb higher. Tap End Climb, then spend your points on the Inspiration tree." },
+  enemy: { title: "An enemy blocks the way.", text: "Unlock the Enemy card on the Inspiration tree to fight it. Tap End Climb to go spend your Inspiration." },
   upgrades: { title: "Spend your Inspiration.", text: "Open Upgrades: the Inspiration tree's skills give you new abilities." },
   enter: { title: "Tap Enter to start climbing the tower." },
   research: { title: "Research unlocked.", text: "Tap the Research tab to open the Research menu." },

@@ -273,7 +273,8 @@ export const STORY_INTRO: readonly string[] = [
   "They are full of magic, treasure, and unspeakable danger. Adventurers climb the towers and descend into the depths in search of magic and wonders, which become more potent the further they go.",
   "Our story begins with one young adventurer, turned to delving out of necessity to support their house and raise them out of debt.",
   "The family invested in a single magic card, imbuing the adventurer with the power to enter and climb the stairs of the towers without restrictions.",
-  "In an unprecedented stroke of luck, the adventurer obtained the Chrono Anchor, a unique divine gift. Looking at the tower, they wonder if it was all just a vision or a dream.",
+  "While weak and unprepared, the young adventurer desired to grow stronger. They dreamed of obtaining greatness, riches, and honor for their house through their dedicated effort and skill.",
+  "In an unprecedented stroke of luck, the adventurer obtained the Chrono Anchor, a unique divine gift. Looking at the tower, they still wonder if that moment was just a vision or a dream.",
 ];
 
 /** The adventurer's own thoughts, in italics as the Story always sets them. */

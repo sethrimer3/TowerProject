@@ -33,11 +33,11 @@ export function revealReward(r: RewardShown, reduceMotion: boolean, onDone?: () 
   layer.className = `card-reveal reward-reveal${r.permanent ? " permanent" : ""}${reduceMotion ? " still" : ""}`;
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
-  layer.setAttribute("aria-label", `${r.kicker}: ${r.name}`);
+  layer.setAttribute("aria-label", r.kicker ? `${r.kicker}: ${r.name}` : r.name);
   const rays = r.permanent ? `<div class="card-reveal-rays" aria-hidden="true"></div>` : "";
   const amount = r.amount ? `<b class="reward-reveal-amount">${r.amount}</b>` : "";
   const prize = r.grid ? `<div class="gift-reveal-grid">${r.grid}</div>` : `${r.icon}${amount}`;
-  layer.innerHTML = `<div class="card-reveal-stage${r.grid ? " gift-reveal-stage" : ""}">${rays}<button type="button" class="reward-reveal-prize${r.grid ? " gift-reveal" : ""}" id="reward-reveal-prize" aria-label="${r.name}: claim">${prize}</button></div><div class="card-reveal-text"><small>${r.kicker}</small><b>${r.name}</b>${r.text ? `<p>${r.text}</p>` : ""}<span>Tap to claim</span></div>`;
+  layer.innerHTML = `<div class="card-reveal-stage${r.grid ? " gift-reveal-stage" : ""}">${rays}<button type="button" class="reward-reveal-prize${r.grid ? " gift-reveal" : ""}" id="reward-reveal-prize" aria-label="${r.name}: claim">${prize}</button></div><div class="card-reveal-text">${r.kicker ? `<small>${r.kicker}</small>` : ""}<b>${r.name}</b>${r.text ? `<p>${r.text}</p>` : ""}<span>Tap to claim</span></div>`;
   if (onSkip) layer.insertAdjacentHTML("beforeend", `<button type="button" class="reward-reveal-skip" id="reward-reveal-skip">Skip</button>`);
   (document.querySelector("#app") ?? document.body).append(layer);
   // The whole screen claims it, so a press anywhere goes on.
@@ -60,7 +60,8 @@ function currencyShown(currency: CurrencyId, amount: number, kicker: string): Re
  * its name. A permanent unlock wears its Gold multiplier on the coin, or a
  * star when it has none. */
 export function offerShown(o: ShopOffer): RewardShown | null {
-  const item = o.item, kicker = o.price.kind === "free" ? "CLAIMED" : "PURCHASED";
+  // A free offer shows no kicker: its "Tap to claim" already says it.
+  const item = o.item, kicker = o.price.kind === "free" ? "" : "PURCHASED";
   if (!item) return null;
   if (item.kind === "currency") return currencyShown(item.currency, item.amount * o.quantity, kicker);
   if (item.kind === "bundle") {

@@ -328,7 +328,7 @@ export class SkillTreePage {
     const goal = id === "critPrediction" && !goalUnlocked(this.ctx.game.save, "damagePrediction") ? `<div>Predictions show once ${UNLOCK_NAMES.damagePrediction} is claimed on the Goals page.</div>` : "";
     // The cost comes straight after the name, in light red, so it is read first.
     const costLine = !maxed && !locked ? `<div class="tree-cost">Cost: ${price} ${currency}${short}</div>` : "";
-    return `<b style="color:var(--tree-color)">${u.name}</b>${costLine}${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : ""}">${hint}</div>` : ""}`;
+    return `<b style="color:var(--tree-color)">${u.name}</b>${costLine}${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : maxed && unlocks ? "tree-unlocked" : ""}">${hint}</div>` : ""}`;
   }
 
   /** Above the selected node, or below it when there is no room above. */

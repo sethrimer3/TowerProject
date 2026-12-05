@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "Reworded the story and tips, Retry is now Start New Climb, and bought skills show Unlocked in grey." },
   { date: "2026-12-04", text: "The Tournament is now the Delve and Events are the Carnival; its Store sells Bars and a new Epiphany section." },
   { date: "2026-12-04", text: "Assassin, Ensnaring and Venomous enemies now have their own species at every rank." },
   { date: "2026-12-04", text: "Sprite atlases are always on, so the Atlas setting is gone and the game downloads less artwork." },

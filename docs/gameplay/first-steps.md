@@ -112,8 +112,7 @@ Holding it is what lets a climb end and begin again, keeping what was earned.
 
 The first time no card can take the hero further (back on floor 2 with the Chrono Anchor), a note says the Inspiration the run earned unlocks new abilities and to press **End Climb**, which pulses slowly until it is pressed.
 Ending that first climb also opens the Codex's **Story** tab, its Intro telling the tale so far.
-Back in the forest the story comes first, in four notes over the board, each tap showing the next while the time loop's infinity symbol draws further across their header, closing on the last:
-*The weakest delver has discovered the divine Chrono Anchor and can move their soul backwards in time!*, *Make the most of each tower climb to gain inspiration and resources.*, *Use your gains to upgrade your abilities for future climbs.* and *Unlock permanent powers and knowledge that stay with you across time in the world.*
+Back in the forest the story comes first, in four notes over the board, each tap showing the next while the time loop's infinity symbol draws further across their header, closing on the last.
 Until the last note is tapped, nothing else on the screen can be pressed.
 Only one lesson shows at a time, each waiting for the one before it to finish, and the forest's *Tap Enter* hint stays hidden while one shows.
 In the forest a note then says to spend the Inspiration, a hand pointing at the **Upgrades** tab, while **Door & Key** can be bought.

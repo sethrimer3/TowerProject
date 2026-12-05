@@ -230,7 +230,7 @@ export class RunEndDialog {
   private retryButton(id: string) {
     const height = this.ctx.game.retryHeight;
     if (height === null) return "";
-    return `<button id="${id}">${height ? `Retry from floor ${displayedProgress(height)}` : "Retry"}</button>`;
+    return `<button id="${id}">${height ? `Start New Climb from floor ${displayedProgress(height)}` : "Start New Climb"}</button>`;
   }
 
   private show(cause: RunEndCause) {
