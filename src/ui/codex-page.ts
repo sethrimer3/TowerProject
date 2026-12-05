@@ -2,7 +2,7 @@ import type { AppContext } from "./app.ts";
 import { INGOTS, SPIRIT_RARITIES, type UndeadId } from "../catacombs/catalog.ts";
 import { undeadSprite } from "../sprites/catacombs.ts";
 import { ingotIcon, spiritIcon } from "./dom.ts";
-import { codexCategories, hintsRevealed, type CodexCategory, type CodexDoor, type CodexCategoryId, type CodexEntry, type CodexIcon, type CodexLink, type CodexSection, type CodexTarget } from "../codex/codex.ts";
+import { codexCategories, hintsRevealed, storyTold, type CodexSource, type CodexCategory, type CodexDoor, type CodexCategoryId, type CodexEntry, type CodexIcon, type CodexLink, type CodexSection, type CodexTarget } from "../codex/codex.ts";
 import { noteDiscoveries, noteHintRead, noteShown } from "../codex/discovery.ts";
 import { seesAll } from "../access.ts";
 import { controlIcon } from "./control-icon.ts";
@@ -119,9 +119,15 @@ export class CodexPage {
   }
 
   private categories(): CodexCategory[] {
-    const game = this.ctx.game, held = this.held();
-    if (noteDiscoveries(game.save.codex, game.save, held)) this.ctx.save();
-    return codexCategories({ save: game.save, inside: !game.run.outside, tournament: game.tournament.unlocked, events: game.events.unlocked, held, silver: game.run.silver ?? 0 });
+    const game = this.ctx.game;
+    if (noteDiscoveries(game.save.codex, game.save, this.held())) this.ctx.save();
+    return codexCategories(this.source());
+  }
+
+  /** What the Codex is drawn from. */
+  private source(): CodexSource {
+    const game = this.ctx.game;
+    return { save: game.save, inside: !game.run.outside, tournament: game.tournament.unlocked, events: game.events.unlocked, held: this.held(), silver: game.run.silver ?? 0 };
   }
 
   render() {
@@ -131,9 +137,9 @@ export class CodexPage {
       current = categories[0]!;
       this.category = current.id;
     }
-    // The category shown loses its dot (the Hints's, until another hint is revealed).
+    // The category shown loses its dot (the Hints's, until another hint is revealed; the Story's, until another chapter is told).
     const save = this.ctx.game.save;
-    if (!seesAll(save) && noteShown(save.codex, current.id, hintsRevealed(save))) this.ctx.save();
+    if (!seesAll(save) && noteShown(save.codex, current.id, hintsRevealed(save), current.id === "story" ? storyTold(this.source()) : [])) this.ctx.save();
     const tab = (c: CodexCategory) => c.open
       ? `<button type="button" class="codex-tab" data-codex-tab="${c.id}" aria-pressed="${c.id === current.id}"><span class="codex-tab-icon">${iconHtml(c.icon)}</span><span>${c.name}</span>${c.fresh && c.id !== current.id ? DOT : ""}</button>`
       : `<button type="button" class="codex-tab locked" disabled aria-label="Not yet discovered"><span class="codex-tab-icon">${controlIcon("lock")}</span><span>???</span></button>`;

@@ -17,6 +17,11 @@ import type { DecorLayer } from "../src/render/decor/decor-render.ts";
 import type { Tile } from "../src/entities.ts";
 import { withStream, stream } from "../src/random.ts";
 
+/** A scene's game reads the clock at local noon, so the forest is drawn by
+ * day whatever hour the suite runs at (night falls by the local hour). */
+const NOON = new Date(2026, 0, 1, 12).getTime();
+function atNoon<G extends { clock: () => number }>(g: G): G { g.clock = () => NOON; return g; }
+
 type Point = { x: number; y: number };
 /** Called at each captured frame with its name. */
 export type Grab = (frame: string) => void;
@@ -75,7 +80,7 @@ function game(mode: "tower" | "delve", settings: Record<string, unknown> = {}) {
   const save = defaults();
   save.upgrades.breakthrough = 1;
   Object.assign(save.settings, settings);
-  const g = new Game(save);
+  const g = atNoon(new Game(save));
   g.switchMode(mode);
   return g;
 }
@@ -324,7 +329,7 @@ export function towerTierSpriteScene(tier: number): BoardScene {
   const save = defaults();
   Object.assign(save.settings, { brightness: 75, reduceMotion: true });
   save.tower.tiersOpen = Math.max(3, tier); save.tower.tier = tier;
-  const g = new Game(save); g.newRun({ seed: 1103 });
+  const g = atNoon(new Game(save)); g.newRun({ seed: 1103 });
   for (let i = 0; i < 3; i++) g.advanceTowerRoom();
   return { g };
 }
@@ -519,7 +524,7 @@ function playTrialCamera(_name:string,_seed:number,canvas:HTMLCanvasElement,grab
 /** Empty, walking and settled frames for both sides of a forest crossing. */
 function playForestTravel(_name: string, seed: number, canvas: HTMLCanvasElement, grab: Grab) {
   seeded(seed, () => {
-    const g = new Game(defaults());
+    const g = atNoon(new Game(defaults()));
     g.save.tower.tiersOpen = 3;
     g.save.equipment.unlocked = true;
     g.save.settings.reduceMotion = false;
@@ -546,7 +551,7 @@ function playForestTravel(_name: string, seed: number, canvas: HTMLCanvasElement
 /** The lake is reached through the same public transition as play. */
 function playLakeside(_name: string, seed: number, canvas: HTMLCanvasElement, grab: Grab) {
   seeded(seed, () => {
-    const g = new Game(defaults());
+    const g = atNoon(new Game(defaults()));
     g.save.settings.reduceMotion = true;
     g.save.settings.weatherSound = false;
     g.newRun({ outside: true, seed: 7 });
@@ -614,7 +619,7 @@ function playPixelLevelUp(_name: string, seed: number, canvas: HTMLCanvasElement
 /** New art coverage appended without changing the earlier fixtures' seeds. */
 function playCatacombSprites(_name: string, seed: number, canvas: HTMLCanvasElement, grab: Grab) {
  seeded(seed,()=>{
-  const g=new Game(defaults());g.save.upgrades.catacombs=1;g.save.settings.reduceMotion=true;g.save.settings.weatherSound=false;
+  const g=atNoon(new Game(defaults()));g.save.upgrades.catacombs=1;g.save.settings.reduceMotion=true;g.save.settings.weatherSound=false;
   g.newRun({outside:true,seed:7});const forest=new Renderer(canvas,g);
   for(let t=1000;t<=1450;t+=50)forest.draw(t);grab("mausoleum");
   const run:CatacombRun={hall:300,target:0,hero:{x:0,y:8,mhp:100},potions:[],slots:UNDEAD_IDS.slice(0,6).map((id,i)=>({id,strength:i===5?"boss":"normal",mhp:undeadStats(id,"normal",300,1).mhp,drops:{mxp:2,loot:2,speed:4,mhp:4}}))};

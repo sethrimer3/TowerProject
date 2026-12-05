@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults, decode } from "../src/save/save.ts";
-import { codexCategories, codexNews, costToReach, enemiesKnown, FRESH_OPEN, GENERAL_TOPICS, hintsRevealed, LATER_OPENS, type CodexSource } from "../src/codex/codex.ts";
+import { codexCategories, codexNews, costToReach, enemiesKnown, FRESH_OPEN, GENERAL_TOPICS, hintsRevealed, LATER_OPENS, storyTold, type CodexSource } from "../src/codex/codex.ts";
 import { decodeCodex, defaultCodex, noteDiscoveries, noteHintRead, noteShown } from "../src/codex/discovery.ts";
 import { unlockAt } from "../src/goals.ts";
 import { CARD_BRIEFS, ARCANUM_BRIEFS, FAMILIAR_BRIEFS, STRENGTH_BRIEFS, TRAIT_BRIEFS, UNDEAD_BRIEFS } from "../src/codex/briefs.ts";
@@ -30,9 +30,25 @@ test("a category opened later wears a dot until it is shown", () => {
   src.save.tutorials.chamber = true;
   const story = () => codexCategories(src).find((c) => c.id === "story")!;
   assert.equal(story().fresh, true);
-  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save)), true);
+  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save), storyTold(src)), true);
   assert.equal(story().fresh, undefined);
-  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save)), false);
+  assert.equal(noteShown(src.save.codex, "story", hintsRevealed(src.save), storyTold(src)), false);
+});
+
+test("a Story chapter newly told brings the Story tab's dot back until it is shown", () => {
+  const src = source();
+  src.save.tutorials.chamber = true;
+  const story = () => codexCategories(src).find((c) => c.id === "story")!;
+  noteShown(src.save.codex, "story", [], storyTold(src));
+  assert.equal(story().fresh, undefined);
+  assert.equal(codexNews(src), false);
+  src.save.upgrades.autoClimb = 1;
+  assert.deepEqual(storyTold(src), ["intro", "cards"]);
+  assert.equal(story().fresh, true, "the Cards chapter puts the dot back");
+  assert.equal(codexNews(src), true, "and on the menu's Codex button");
+  assert.equal(noteShown(src.save.codex, "story", [], storyTold(src)), true);
+  assert.equal(story().fresh, undefined);
+  assert.deepEqual(decodeCodex(JSON.parse(JSON.stringify(src.save.codex))).chapters, ["intro", "cards"], "the chapters shown are saved");
 });
 
 test("hints reveal with Tower II and Unlock Warp, each with a dot until expanded, the Hints tab until shown", () => {
@@ -154,7 +170,7 @@ test("the Codex remembers arcana offered or lent, and Uniques owned, after they 
   save.equipment.items.push({ id: "1", def: "raptorBlade", rarity: "epic", level: 0, slots: [] });
   save.equipment.items.push({ id: "2", def: "knightsSword", rarity: "common", level: 0, slots: [] });
   assert.equal(noteDiscoveries(save.codex, save, ["phantasm"]), true);
-  assert.deepEqual(save.codex, { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] } });
+  assert.deepEqual(save.codex, { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] }, chapters: [] });
   save.arcana.offer = [];
   save.equipment.items = [];
   assert.equal(noteDiscoveries(save.codex, save), false);
@@ -266,11 +282,11 @@ test("the stylesheets hold no control characters, as an escape read as octal lea
 test("the Codex's save decodes defensively and round-trips", () => {
   assert.deepEqual(decodeCodex(undefined), defaultCodex());
   assert.deepEqual(decodeCodex({ arcana: ["voidwell", "nope", "phantasm", "voidwell"], uniques: ["raptorBlade", "knightsSword", 3, "raptorBlade"] }),
-    { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] } });
+    { arcana: ["phantasm", "voidwell"], uniques: ["raptorBlade"], seen: [], hints: { told: [], read: [] }, chapters: [] });
   assert.deepEqual(decodeCodex({ seen: ["story", 4, "story"], hints: { told: ["checkpointClears"], read: "x" } }).seen, ["story"]);
   assert.deepEqual(decodeCodex({ hints: { told: ["checkpointClears"], read: "x" } }).hints, { told: ["checkpointClears"], read: [] });
   const save = defaults();
-  save.codex = { arcana: ["overseer"], uniques: ["soulReaper"], seen: ["story"], hints: { told: ["checkpointClears"], read: ["checkpointClears"] } };
+  save.codex = { arcana: ["overseer"], uniques: ["soulReaper"], seen: ["story"], hints: { told: ["checkpointClears"], read: ["checkpointClears"] }, chapters: ["intro"] };
   assert.deepEqual(decode(JSON.stringify(save)).codex, save.codex);
 });
 

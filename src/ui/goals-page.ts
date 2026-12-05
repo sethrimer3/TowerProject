@@ -378,7 +378,7 @@ export class GoalsPage {
   /** The next tower opened, shown once it is claimed and `again` when its claimed reward is pressed. */
   private towerOpened(tower: number, again = false) {
     const modal = this.ctx.modal, name = `Tower ${tierNumeral(tower)}`;
-    modal.innerHTML = `<small>GOALS</small><h2>${name}${again ? "" : " unlocked"}</h2>` +
+    modal.innerHTML = `<h2>${name}${again ? "" : " unlocked"}</h2>` +
       `<p>Access the next tower: choose ${name} with the arrows beside the forest's entrance. Its enemies are ${tierStats(tower)} times as strong as Tower I's, and pay ${tierRewardText(tower)}.</p>` +
       `<p class="hint">The cave of the same number opens in the Delve with it.</p>` +
       `<div class="dialog-actions"><button id="unlock-ok">Got it</button></div>`;
@@ -393,7 +393,7 @@ export class GoalsPage {
     const visit = (what === "equipment" || what === "tournament" || what === "events") && !again;
     const where = what === "equipment" ? { label: "Visit the Blacksmith", page: "gear" }
       : what === "events" ? { label: "Open the Carnival", page: "events" } : { label: "Open the Delve", page: "tournament" };
-    modal.innerHTML = `<small>GOALS</small><h2>${UNLOCK_NAMES[what]}${again ? "" : " unlocked"}</h2>` + UNLOCK_TUTORIALS[what] +
+    modal.innerHTML = `<h2>${UNLOCK_NAMES[what]}${again ? "" : " unlocked"}</h2>` + UNLOCK_TUTORIALS[what] +
       `<div class="dialog-actions"><button id="unlock-ok">${visit ? "Later" : "Got it"}</button>${visit ? `<button id="unlock-visit">${where.label}</button>` : ""}</div>`;
     modal.showModal();
     el("unlock-ok").onclick = () => modal.close();
@@ -419,7 +419,7 @@ export class GoalsPage {
       .sort(([a]) => (a === "gems" ? -1 : 1))
       .map(([id, n]) => `<div class="pass-total ${id}">${CURRENCY_ICONS[id]()}<b>${n.toLocaleString("en-US")}</b><small>${CURRENCIES[id].name.toUpperCase()}</small></div>`)
       .join("");
-    modal.innerHTML = `<small>GOALS</small><h2>Premium Pass ${pass.n}</h2>` +
+    modal.innerHTML = `<h2>Premium Pass ${pass.n}</h2>` +
       `<p>${owned ? "Yours: every" : "Unlocks every"} premium reward in Towers ${names}, claimed as you reach each checkpoint.</p>` +
       `<div class="pass-totals">${amounts}</div>` +
       `<p class="goals-message" id="pass-message" aria-live="polite"></p>` +

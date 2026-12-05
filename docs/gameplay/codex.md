@@ -10,6 +10,7 @@ With the Dev setting Access to Everything on, every category and entry shows.
 Pressing a section's heading collapses or expands it, the chevron at its right showing which.
 An entry with more to tell expands under a + (a − once open); one with a single stat or rank shows it after its name instead.
 A category that opens later than a new profile's first ones wears a red dot on its tab until you open it.
+The Story's tab wears one again whenever a new chapter is told, until you open it.
 While anything in the Codex wears a dot, so do the menu's Codex button and the hamburger that holds it.
 
 - **General**: the game's big ideas (the Tower, its floors, cards and ascension, keys and doors, Goals, new towers, the Delve, the Proving Grounds, Missions, the Carnival, Relics, the Shop), Free Daily Gems, with a button to that offer in the Shop, and How to progress, a list of tips for when you're stuck.

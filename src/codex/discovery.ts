@@ -10,9 +10,11 @@ import { isRecord } from "../save/decode.ts";
  * leaves the inventory). Kept between runs; Erase All clears it.
  * `seen` lists the categories shown, so a newly opened one wears a dot until
  * it is; `hints.told` the hints revealed when the Hints were last shown (one
- * since puts the dot back on their tab), and `hints.read` those expanded. */
-export type CodexSave = { arcana: ArcanumId[]; uniques: string[]; seen: string[]; hints: { told: string[]; read: string[] } };
-export const defaultCodex = (): CodexSave => ({ arcana: [], uniques: [], seen: [], hints: { told: [], read: [] } });
+ * since puts the dot back on their tab), and `hints.read` those expanded;
+ * `chapters` the Story's chapters told when the Story was last shown (one
+ * told since puts the dot back on its tab). */
+export type CodexSave = { arcana: ArcanumId[]; uniques: string[]; seen: string[]; hints: { told: string[]; read: string[] }; chapters: string[] };
+export const defaultCodex = (): CodexSave => ({ arcana: [], uniques: [], seen: [], hints: { told: [], read: [] }, chapters: [] });
 
 /** Adds each of `ids` missing from `list`; whether any was. */
 function addAll(list: string[], ids: readonly string[]) {
@@ -26,10 +28,11 @@ function addAll(list: string[], ids: readonly string[]) {
 }
 
 /** Category `id` shown, with `hints` (the hints revealed) when it is the
- * Hints: its tab's dot goes. Whether the save changed. */
-export function noteShown(codex: CodexSave, id: string, hints: readonly string[]) {
+ * Hints, and `chapters` (the chapters told) when it is the Story: its tab's
+ * dot goes. Whether the save changed. */
+export function noteShown(codex: CodexSave, id: string, hints: readonly string[], chapters: readonly string[] = []) {
   const seen = addAll(codex.seen, [id]);
-  return (id === "hints" && addAll(codex.hints.told, hints)) || seen;
+  return (id === "hints" && addAll(codex.hints.told, hints)) || (id === "story" && addAll(codex.chapters, chapters)) || seen;
 }
 
 /** Hint `id` expanded: its dot goes. Whether the save changed. */
@@ -67,5 +70,5 @@ export function decodeCodex(raw: unknown): CodexSave {
   const uniques = Array.isArray(raw.uniques) ? raw.uniques.filter((d): d is string => typeof d === "string" && itemDef(d)?.class === "unique") : [];
   const ids = (v: unknown) => Array.isArray(v) ? [...new Set(v.filter((d): d is string => typeof d === "string"))] : [];
   const hints = isRecord(raw.hints) ? raw.hints : {};
-  return { arcana: ARCANUM_IDS.filter((id) => arcana.includes(id)), uniques: [...new Set(uniques)], seen: ids(raw.seen), hints: { told: ids(hints.told), read: ids(hints.read) } };
+  return { arcana: ARCANUM_IDS.filter((id) => arcana.includes(id)), uniques: [...new Set(uniques)], seen: ids(raw.seen), hints: { told: ids(hints.told), read: ids(hints.read) }, chapters: ids(raw.chapters) };
 }

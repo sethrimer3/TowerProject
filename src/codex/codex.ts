@@ -154,12 +154,14 @@ export const LATER_OPENS: Record<LaterCategoryId, (src: CodexSource) => boolean>
 const opens = (src: CodexSource, id: LaterCategoryId) => LATER_OPENS[id](src) || seesAll(src.save);
 
 /** Whether category `id` wears its dot: opened since a new profile, and not
- * yet shown (the Hints, a hint revealed since they last were). Never with
+ * yet shown (the Hints, a hint revealed since they last were; the Story, a
+ * chapter told since it last was). Never with
  * Access to Everything. */
 function fresh(src: CodexSource, id: CodexCategoryId) {
   const s = src.save;
   if (seesAll(s) || (FRESH_OPEN as readonly string[]).includes(id) || !LATER_OPENS[id as LaterCategoryId](src)) return false;
-  return !s.codex.seen.includes(id) || (id === "hints" && hintsRevealed(s).some((h) => !s.codex.hints.told.includes(h)));
+  return !s.codex.seen.includes(id) || (id === "hints" && hintsRevealed(s).some((h) => !s.codex.hints.told.includes(h)))
+    || (id === "story" && storyTold(src).some((c) => !s.codex.chapters.includes(c)));
 }
 
 /** Whether anything in the Codex wears a dot: a category opened and not yet
@@ -361,6 +363,9 @@ function storyChapters(src: CodexSource): [boolean, CodexSection][] {
     [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],
   ];
 }
+
+/** The ids of the Story's chapters told so far. */
+export const storyTold = (src: CodexSource) => storyChapters(src).filter(([told]) => told).map(([, section]) => section.id);
 
 /** The story so far, a chapter a collapsible section, each told once what
  * it tells of is reached (`storyChapters`). Any chapter told opens the tab,

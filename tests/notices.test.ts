@@ -174,7 +174,7 @@ test("the Codex button and the hamburger wear a dot while anything in the Codex 
   assert.equal(g.notices.waiting("codex"), false);
   g.save.tutorials.chamber = true;
   assert.ok(g.notices.waiting("codex") && g.notices.waiting("run-menu"), "the Story opened");
-  noteShown(g.save.codex, "story", hintsRevealed(g.save));
+  noteShown(g.save.codex, "story", hintsRevealed(g.save), ["intro"]);
   assert.equal(g.notices.waiting("codex"), false);
   g.save.tower.tiersOpen = 2;
   assert.ok(g.notices.waiting("codex"), "a hint revealed");

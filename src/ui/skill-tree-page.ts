@@ -318,17 +318,19 @@ export class SkillTreePage {
     const requirements = node.requires.filter(rid => !this.ctx.game.save.upgrades[rid]).map(rid => `<span class="required">${UPGRADES.find(u => u.id === rid)!.name}</span>`);
     const currency = this.current().currency === "inspiration" ? "Inspiration" : "Breakthrough";
     const unlocks = this.current().unlocks;
-    // Short of Inspiration for a skill it could otherwise buy, it says how much more, and where it comes from.
-    const need = price - balance, shortInspiration = !affordable && !locked && !maxed && available && !requirements.length && currency === "Inspiration";
-    const hint = shortInspiration ? `You need ${need} more Inspiration point${need === 1 ? "" : "s"}. Climb higher in the tower to get more.`
+    // Short of Inspiration or Breakthrough for a skill it could otherwise buy, it says how much more, and where it comes from,
+    // in mid grey apart from the description, the number in red.
+    const need = price - balance, shortPoints = !affordable && !locked && !maxed && available && !requirements.length && (currency === "Inspiration" || currency === "Breakthrough");
+    const where = currency === "Inspiration" ? "Climb higher in the tower to get more." : "Claim Tower Goals to get more.";
+    const hint = shortPoints ? `You need <span class="tree-need-count">${need}</span> more ${currency} point${need === 1 ? "" : "s"}. ${where}`
       : tooltipHint({ locked, maxed, available, affordable }, requirements, !!unlocks);
     // Short of the price, the cost line says how much more it takes.
-    const short = affordable || shortInspiration ? "" : ` (need ${need})`;
+    const short = affordable || shortPoints ? "" : ` (need ${need})`;
     // Critical Prediction shows nothing until the Goals open damage predictions.
     const goal = id === "critPrediction" && !goalUnlocked(this.ctx.game.save, "damagePrediction") ? `<div>Predictions show once ${UNLOCK_NAMES.damagePrediction} is claimed on the Goals page.</div>` : "";
     // The cost comes straight after the name, in light red, so it is read first.
     const costLine = !maxed && !locked ? `<div class="tree-cost">Cost: ${price} ${currency}${short}</div>` : "";
-    return `<b style="color:var(--tree-color)">${u.name}</b>${costLine}${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : maxed && unlocks ? "tree-unlocked" : ""}">${hint}</div>` : ""}`;
+    return `<b style="color:var(--tree-color)">${u.name}</b>${costLine}${unlocks ? "" : `<div>${level} / ${u.max} ranks</div>`}<div>${upgradeText(u.id)}.</div>${goal}${hint ? `<div class="${canBuy ? "safe" : maxed && unlocks ? "tree-unlocked" : shortPoints ? "tree-need" : ""}">${hint}</div>` : ""}`;
   }
 
   /** Above the selected node, or below it when there is no room above. */

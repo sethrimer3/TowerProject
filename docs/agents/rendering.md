@@ -282,6 +282,7 @@ The switch preserves their implementations for restoration without affecting nat
 Disabled arrival and boost glows do not keep idle frames running.
 When the hero reaches another Tower floor, the renderer snaps it onto its new tile instead of gliding and fades a white glow behind it (the `LitBoard`'s optional `halo`, which `DungeonLight` draws after the darkness and before the hero, so it is never dimmed; the renderer gives it only while the glow lasts).
 The board's fixed seeded scenes and their frame timings live in `tests/render-scenes.ts`, shared by two goldens.
+Each scene's `Game` reads the clock at local noon (`atNoon`), so the forest is drawn by day whatever hour or time zone the suite runs in (night falls by the local hour).
 Each scene's seed is its place in the job list, so a new board scene goes in `LATER_BOARD_SCENES`, after all the others, to keep every existing scene's seed.
 `tests/render-calls.test.ts` (part of `npm test`, no browser needed) draws them in Node on a fake DOM whose canvases record every call, with images loaded at their real sizes, and hashes the calls at each captured frame against `tests/fixtures/render-calls.golden.json`.
 It is the same on every machine, so it is the main check that a rendering refactor draws exactly the same.
