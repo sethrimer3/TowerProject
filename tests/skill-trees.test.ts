@@ -82,10 +82,10 @@ test("Shroud follows Trainers and Larger Hand, ahead of Critical; Greater Heal, 
   assert.deepEqual([at("lifesteal").x, at("lifesteal").y, at("lifesteal").requires], [50, 232, ["archives"]], "Lifesteal sits under the Archives");
   assert.deepEqual([at("thorns").x, at("thorns").y, at("thorns").requires], [50, 322, ["buyQuantity"]], "Thorns sits between Buy Quantity and Torch");
   assert.deepEqual([at("cardTorch").x, at("cardTorch").y, at("cardTorch").requires], [50, 376, ["arcanaResearch"]], "Torch sits under Arcana Research, under Thorns, a row below Floor Skip Reward");
-  assert.deepEqual(["findYellowKey", "keyEfficiency", "keySiphon", "blueSiphon"].map((id) => [at(id).x, at(id).y, at(id).requires, at(id).reveal]),
-    [[30, 394, ["cardTorch"], "keyMastery"], [30, 412, ["findYellowKey"], "keyMastery"], [30, 430, ["keyEfficiency"], "cardMastery"], [30, 448, ["keySiphon"], "cardMastery"]], "Find Gold Key, Key Efficiency (revealed by Key Mastery) and GK Siphon (by Card Mastery) between Torch and BK Siphon");
-  assert.deepEqual(["cardRedKey", "redSiphon", "keyLessBadges", "keyAtLeastBadges"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[70, 322, ["cardBlueKey"]], [30, 484, ["blueSiphon"]], [30, 502, ["redSiphon"]], [30, 520, ["keyLessBadges"]]], "Red Key under Blue Key; RK Siphon, then the key badges, down under BK Siphon");
-  assert.deepEqual(["keyLessBadges", "keyAtLeastBadges"].map((id) => at(id).requires), [["redSiphon"], ["keyLessBadges"]]);
+  assert.deepEqual(["findYellowKey", "keyEfficiency", "merchant"].map((id) => [at(id).x, at(id).y, at(id).requires, at(id).reveal]),
+    [[30, 394, ["cardTorch"], "keyMastery"], [30, 412, ["findYellowKey"], "keyMastery"], [30, 430, ["keyEfficiency"], "cardMastery"]], "Find Gold Key, Key Efficiency (revealed by Key Mastery) and Merchant (by Card Mastery) under Torch");
+  assert.deepEqual(["cardRedKey", "keyLessBadges", "keyAtLeastBadges", "keyToHp"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[70, 322, ["cardBlueKey"]], [30, 448, ["merchant"]], [30, 466, ["keyLessBadges"]], [10, 448, ["merchant"]]], "Red Key under Blue Key; the key badges under Merchant, Smelt GK beside them");
+  assert.deepEqual(["rogue", "barbarian", "paladin"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[70, 412, ["cardWoodenDoor"]], [70, 466, ["cardYellowDoor"]], [70, 502, ["cardHeartDoor"]]], "Rogue, Barbarian and Paladin right of the Wooden, Gold and Heart Doors");
   assert.deepEqual(["cardWoodenDoor", "cardYellowDoor", "heartDoorResilience", "cardHeartDoor"].map((id) => [at(id).x, at(id).y, at(id).requires, at(id).reveal]),
     [[50, 412, ["cardTorch"], "doorMastery"], [50, 466, ["cardWoodenDoor"], undefined], [50, 484, ["cardYellowDoor"], undefined], [50, 502, ["heartDoorResilience"], undefined]], "the door path down the middle, two rows under Torch, revealed by Door Mastery");
   assert.deepEqual(["cardBossEnemy", "cardNonBossEnemy"].map((id) => [at(id).x, at(id).y, at(id).requires, at(id).reveal]),
@@ -204,7 +204,7 @@ test("the Archives and everything under them stay hidden, unbuyable, until Quest
     grew = false;
     for (const n of TREES[0].nodes) if (!below.has(n.id) && n.requires.some((r) => below.has(r))) { below.add(n.id); grew = true; }
   }
-  assert.ok(["pocketMoney", "lifesteal", "greaterHeal", "keySiphon", "cardRedKey"].every((id) => below.has(id as UpgradeId)));
+  assert.ok(["pocketMoney", "lifesteal", "greaterHeal", "merchant", "cardRedKey"].every((id) => below.has(id as UpgradeId)));
   // Reveal Catacombs waits on a Goal instead (its own test, below).
   for (const n of TREES[0].nodes) if (!n.revealGoal) assert.equal(skillHidden(n.id, upgrades), below.has(n.id), n.id);
   for (const n of TREES[0].nodes) for (const r of n.requires) upgrades[r] = 1;
@@ -268,12 +268,12 @@ test("Golden Floors (3 Breakthrough) under More Wealth, then Advanced Training (
   }
   assert.equal(UPGRADES.find((u) => u.id === "undos")!.max, 1);
   const upgrades = { ...defaults().upgrades, trainers: 1, questForKnowledge: 1, pathToWealth: 1, physician: 1 };
-  for (const id of ["findYellowKey", "keyEfficiency", "keySiphon", "cardYellowDoor"] as const) assert.ok(skillHidden(id, upgrades), `${id} hidden`);
+  for (const id of ["findYellowKey", "keyEfficiency", "merchant", "cardYellowDoor"] as const) assert.ok(skillHidden(id, upgrades), `${id} hidden`);
   upgrades.keyMastery = 1;
   for (const id of ["findYellowKey", "keyEfficiency"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Key Mastery`);
-  for (const id of ["keySiphon", "blueSiphon", "cardYellowDoor"] as const) assert.ok(skillHidden(id, upgrades), `${id} still hidden`);
+  for (const id of ["merchant", "cardYellowDoor"] as const) assert.ok(skillHidden(id, upgrades), `${id} still hidden`);
   upgrades.cardMastery = 1;
-  for (const id of ["keySiphon", "blueSiphon"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Card Mastery`);
+  for (const id of ["merchant"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Card Mastery`);
   assert.ok(skillHidden("cardWoodenDoor", upgrades));
   upgrades.doorMastery = 1;
   for (const id of ["cardWoodenDoor", "cardYellowDoor", "heartDoorResilience", "cardHeartDoor"] as const) assert.ok(!skillHidden(id, upgrades), `${id} revealed by Door Mastery`);

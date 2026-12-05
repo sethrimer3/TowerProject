@@ -116,7 +116,7 @@ Once Auto-Climb is owned, the Settings page's Visuals menu adds **Path Line** (o
 The **Toggles** button opens a menu of what the board shows during a run, each turned off on its own (what each pays is paid all the same), in sections you can fold away:
 **Fights**: **Fight damage numbers** (the damage, shroud, thorns and Lifesteal numbers each strike raises), **Enemy HP bars** (the bar over an enemy as it is struck) and **Damage on enemies** (once Damage Visual is claimed; see [Towers](towers-areas-goals.md)).
 **Debuffs**: **Venom Debuffs** and **Snare Debuffs** (once Tower VIII or Tower IX is open; see [Fights](fights.md)).
-**Loot**: **ATK changes**, **DEF changes** and **HP changes** (a shard or potion picked up, a siphon, max HP raised, a heal), **Keys found**, **Door payments** (the keys and HP a door takes), **Gold found**, **Silver found**, **XP gained** (a badge's XP), **Gold combo** (Goldback's "×N Gold" as it grows) and **Item amounts** (once Damage Visual is claimed).
+**Loot**: **ATK changes**, **DEF changes** and **HP changes** (a shard or potion picked up, max HP raised, a heal), **Keys found**, **Door payments** (the keys and HP a door takes), **Gold found**, **Silver found**, **XP gained** (a badge's XP), **Gold combo** (Goldback's "×N Gold" as it grows) and **Item amounts** (once Damage Visual is claimed).
 Below them, the **Arcana** and **Familiars** sections, closed until you open them, hold their own toggles ([Arcana](arcana.md), [Familiars](familiars.md)).
 Materials, Lore, Gems and Free Training's levels always show.
 The **Dev** menu near the bottom holds the Developer Sprites Lab and the **Dev Mode** toggle, which shows the testing tools under it while it is on, and turning it off turns them off; it grants nothing itself.

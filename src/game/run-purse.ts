@@ -30,7 +30,9 @@ import { foeStat, powerBonus, powerFactor } from "../cards/powers.ts";
 import { tileRandom } from "../random.ts";
 
 /** The salt a boss's extra Ruby rolls with (BOSS ENEMY's Boss Rubies). */
-const BOSS_RUBY_SALT = 0x2b7e9, DROP3_SALT = 0xd3093, DROP5_SALT = 0xd5095;
+const BOSS_RUBY_SALT = 0x2b7e9, DROP3_SALT = 0xd3093, DROP5_SALT = 0xd5095, MERCHANT_RUBY_SALT = 0x3e7c4, CRIT_GOLD_SALT = 0xc71d6;
+/** The highest rarity MERCHANT's Rare Equipment raises a piece to. */
+const RARE_EQUIPMENT_TOP: EquipRarity = "mythic";
 import { floorChances, hasEnvironment, STELLAR_FACTOR, type FloorBloom } from "../environments.ts";
 import { boostFactor } from "../boosts/boosts.ts";
 
@@ -257,9 +259,9 @@ export class RunPurse {
    * that trades it for Silver / Floor), paid as found at `at`. */
   killSilver(enemy: Enemy, floor: number, scale = 1, at?: { x: number; y: number }) {
     // ENEMY's tree raises it, its own factor beside the boons'.
-    // RANGER's Monster Hunter: Silver more for an enemy with buffs.
+    // RANGER's Monster Hunter: Silver more for an enemy with buffs; MERCHANT's Enemy Silver for any.
     const tree = this.tree, hunted = tree.buffedSilver && enemyBuffs(enemy) ? tree.buffedSilver : 0;
-    const found = snap(silverForKill(enemy.strength, floor) + foeStat(tree, enemy, "Silver") + hunted);
+    const found = snap(silverForKill(enemy.strength, floor) + foeStat(tree, enemy, "Silver") + hunted + tree.killSilver);
     const base = snap(found * (this.boons?.killSilver ?? 1) * powerFactor(tree, "foeSilver"));
     return this.silver(scale === 1 ? base : snap(base * scale), at ? this.payAt(at.x, at.y) : PLAIN_FLOOR);
   }
@@ -341,7 +343,10 @@ export class RunPurse {
     if (enemy.strength !== "boss" && enemy.strength !== "greaterBoss") return 0;
     const more = this.tree.bossRubies, whole = Math.floor(more), part = snap(more - whole);
     const lucky = part > 0 && tileRandom(x, y, (this.run.seed ^ BOSS_RUBY_SALT) | 0) < part ? 1 : 0;
-    return this.bankRubies((this.tier + whole + lucky) * drops);
+    // MERCHANT's Boss Rubies: percent more, a fraction a chance of one more.
+    const base = this.tier + whole + lucky, bonus = this.tree.bossRubyBonus ? snap((base * this.tree.bossRubyBonus) / 100) : 0;
+    const extra = Math.floor(bonus) + (bonus % 1 > 0 && tileRandom(x, y, (this.run.seed ^ MERCHANT_RUBY_SALT) | 0) < bonus % 1 ? 1 : 0);
+    return this.bankRubies((base + extra) * drops);
   }
 
   /** The Rubies a floor of the tier pays, as a boss does: STAIRS' Ruby Chance's. */
@@ -384,6 +389,24 @@ export class RunPurse {
       found.push({ materials: { id, quantity: 1 }, item: null, salvaged: null });
     }
     return found;
+  }
+
+  /** ROGUE's Critical Gold: a kill of `enemy` at (x, y) by a critical hit
+   * pays 1 Gold more under its chance (raised by Gold Bonus), a fixed roll per
+   * run and kill, gated as the kill's own Gold is. Returns what it paid. */
+  critGold(enemy: Enemy, x: number, y: number) {
+    const chance = this.tree.critGold, key = this.killKey(enemy, x, y);
+    if (!chance || tileRandom(x, y, (this.run.seed ^ CRIT_GOLD_SALT) | 0) * 100 >= chance || !this.loot(`${key}:critGold`)) return 0;
+    return this.gold(this.bonused(1), this.payAt(x, y));
+  }
+
+  /** MERCHANT's Ore: one random elemental ore, banked in the save and the
+   * run's finds, on Equipment's stream. Returns it. */
+  floorOre(): EquipMaterialId {
+    const id = ELEMENTAL_ORES[Math.min(ELEMENTAL_ORES.length - 1, Math.floor(this.equipmentRng() * ELEMENTAL_ORES.length))]!;
+    this.save.equipment.materials[id] += 1;
+    tallyIn(this.slice.runFinds.materials, id, 1);
+    return id;
   }
 
   /** A Greater Boss's Lore, banked in the save: a whole number from 1 to
@@ -477,8 +500,11 @@ export class RunPurse {
     return this.keepPiece(up && this.equipmentRng() * 100 < up ? { ...rolled, rarity: rarityAbove(rolled.rarity) } : rolled);
   }
 
-  /** A dropped piece kept (or salvaged into its category's ore). */
-  private keepPiece(drop: Parameters<typeof keepDrop>[1]): EquipmentLoot {
+  /** A dropped piece kept (or salvaged into its category's ore), a rarity
+   * higher under MERCHANT's Rare Equipment chance (rolled on Equipment's stream). */
+  private keepPiece(found: Parameters<typeof keepDrop>[1]): EquipmentLoot {
+    const up = this.tree.rarityUpAll, top = rarityRank(RARE_EQUIPMENT_TOP);
+    const drop = up && rarityRank(found.rarity) < top && this.equipmentRng() * 100 < up ? { ...found, rarity: EQUIP_RARITIES[rarityRank(found.rarity) + 1]! } : found;
     const e = this.save.equipment, kept = keepDrop(e, drop), material = CATEGORIES[drop.category].materials[0];
     if (!kept.item) tallyIn(this.slice.runFinds.materials, material, kept.salvaged);
     return { materials: null, item: kept.item, salvaged: kept.item ? null : { id: material, quantity: kept.salvaged, auto: kept.auto } };

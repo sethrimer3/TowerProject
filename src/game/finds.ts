@@ -115,6 +115,9 @@ export class Finds {
       this.host.gain(at.x, at.y, `+${vigor}% max HP`, { heart: true, raised: true });
     }
     if (crits) this.host.events.record("crits", crits, key);
+    // ROGUE's Critical Gold: a kill by a critical hit may pay 1 Gold more.
+    const critGold = crits ? purse.critGold(enemy, at.x, at.y) : 0;
+    if (critGold) this.host.gain(at.x, at.y, `Critical Gold +${wholeChange(critGold)}`, { coin: "gold" });
     return [...coinsText(gold, silver), ...cellsFound, ...found.map((g) => g.text), ...(healed ? [`Boss Potion +${wholeChange(healed)} HP`] : [])];
   }
   /** Boss Potion Drop, once researched: a boss's kill (a Greater Boss's

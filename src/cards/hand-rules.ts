@@ -1,7 +1,7 @@
 import { BADGES, badgeOn, badgesOn, badgeValue, type RunBadge } from "./badges.ts";
 import type { Board } from "../board.ts";
 import type { DoorDiscounts } from "../doors.ts";
-import { CARD_IDS, SIPHONS, SMELTS, TRADERS, isSiphon, isSmelt, isTrader, linkedToNext, walkAll, type CardId, type CardRules, type HandAt, type SiphonCard, type SmeltCard, type TraderCard } from "./cards.ts";
+import { CARD_IDS, SMELTS, TRADERS, isSmelt, isTrader, linkedToNext, walkAll, type CardId, type CardRules, type HandAt, type SmeltCard, type TraderCard } from "./cards.ts";
 import type { Mode } from "../entities.ts";
 import type { Run } from "../runs.ts";
 import type { Save } from "../save/shape.ts";
@@ -10,7 +10,6 @@ import { point } from "../entities.ts";
 import { MODES, type ModeProfile } from "../modes.ts";
 import { drawAt } from "../random.ts";
 import { levelsOf, smeltStat, tradeStat, powerBonus } from "./powers.ts";
-import { boughtInRun } from "../progression/run-training.ts";
 
 /** Mixed into the run seed to start Skip's stream of rolls. */
 const SKIP_SALT = 0x5c1b7;
@@ -268,15 +267,13 @@ export class HandRules implements HandAt {
   }
 
   /** Whether a card that acts in place can act now (`planHand` asks),
-   * inside a run only: a siphon while enough of its training levels are
-   * left for its next use, a trader (GK -> BK, BK -> RK) while the keys
+   * inside a run only: a trader (GK -> BK, BK -> RK) while the keys
    * it trades are held (`tradeCost`), and a smelt (Smelt GK, BK, RK) while
    * the key it takes is held (`smeltCost`) and its whole heal would land
    * under the Overheal ceiling. */
   canAct(card: CardId) {
     if (this.run.outside) return false;
     const p = this.run.player;
-    if (isSiphon(card)) return this.siphonLevel(card) >= this.siphonCost(card);
     if (isTrader(card)) return p.keys[TRADERS[card].from] >= this.tradeCost(card);
     if (isSmelt(card)) return p.keys[SMELTS[card].color] >= this.smeltCost(card) && snap(this.hpCeiling - p.hp) >= this.smeltHeal(card);
     return false;
@@ -311,19 +308,5 @@ export class HandRules implements HandAt {
   /** Smelt `card`'s heal: its percent (`smeltPercent`) of max HP. */
   smeltHeal(card: SmeltCard) {
     return snap((this.run.player.maxHp * this.smeltPercent(card)) / 100);
-  }
-  /** The run's training level of the row siphon `card` drains (Max HP for
-   * GK SIPHON, DEF for BK SIPHON, ATK for RK SIPHON): the hero's own ranks
-   * and those bought with Silver this run, less the levels it siphoned (1
-   * for the first use, 2 for the second, and so on); 0 outside a run. */
-  siphonLevel(card: SiphonCard) {
-    if (this.run.outside) return 0;
-    const uses = this.cardUses(card), row = SIPHONS[card].row;
-    return this.host.save.training[row] + boughtInRun(this.run, row) - (uses * (uses + 1)) / 2;
-  }
-  /** The training levels siphon `card`'s next use takes: one more than the
-   * last. */
-  siphonCost(card: SiphonCard) {
-    return this.cardUses(card) + 1;
   }
 }

@@ -60,7 +60,7 @@ test("the decoder keeps known cards' whole XP, level 60's at most, and drops the
  * gold key at (2, 0), and the hero at its west end holding `hand`. */
 function corridor(hand: CardId[], edit: (save: Save) => void = () => {}) {
   const save = playedSave();
-  save.upgrades.keySiphon = 1;
+  save.upgrades.blueTrader = 1;
   save.training.hp = 3;
   edit(save);
   const g = new Game(save);
@@ -83,15 +83,17 @@ test("a card gains an XP each time it activates: on reaching its target, and act
   g.autoTurn();
   assert.equal(g.run.player.x, 2);
   assert.equal(g.save.cardXp.key, 1, "the key reached");
-  const siphon = corridor(["keySiphon", "stairs"]);
-  siphon.autoTurn();
-  assert.equal(siphon.save.cardXp.keySiphon, 1);
+  const trader = corridor(["blueTrader", "stairs"]);
+  trader.run.player.keys.yellow = 3;
+  trader.autoTurn();
+  assert.equal(trader.save.cardXp.blueTrader, 1);
 });
 
 test("a level reached is queued for the hand's animation", () => {
-  const g = corridor(["keySiphon", "stairs"], (s) => (s.cardXp = { keySiphon: 99 }));
+  const g = corridor(["blueTrader", "stairs"], (s) => (s.cardXp = { blueTrader: 99 }));
+  g.run.player.keys.yellow = 3;
   g.autoTurn();
-  assert.deepEqual(g.cardLevelUps, [{ card: "keySiphon", level: 1 }]);
+  assert.deepEqual(g.cardLevelUps, [{ card: "blueTrader", level: 1 }]);
 });
 
 test("ARCHER, which never activates, gains an XP a new floor: two for a floor Skip climbs past", () => {

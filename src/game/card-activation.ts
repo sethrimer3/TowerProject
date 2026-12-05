@@ -1,6 +1,5 @@
-import { SIPHONS, SMELTS, TRADERS, isSiphon, isSmelt, isTrader, type CardId, type SiphonCard, type SmeltCard, type TraderCard } from "../cards/cards.ts";
+import { SMELTS, TRADERS, isSmelt, isTrader, type CardId, type SmeltCard, type TraderCard } from "../cards/cards.ts";
 import { BADGES, badgesOn, badgeValue, type BadgeId, type RunBadge } from "../cards/badges.ts";
-import { TRAINING, type StatTrainingRow } from "../progression/training.ts";
 import { xpBase } from "../progression/xp.ts";
 import { FREE_GROUPS, type FreeGroup } from "../progression/free-training.ts";
 import { MODES, type ModeProfile } from "../modes.ts";
@@ -8,9 +7,8 @@ import { drawAt } from "../random.ts";
 import type { Mode, KeyColor } from "../entities.ts";
 import { snap } from "../exact.ts";
 import { healUpTo } from "../combat.ts";
-import { boostMaxHp, shiftHero } from "../progression/hero-stats.ts";
+import { boostMaxHp } from "../progression/hero-stats.ts";
 import { smeltStat, tradeStat, powerBonus } from "../cards/powers.ts";
-import { rankShift } from "../progression/loadout.ts";
 import { noteKey } from "../run-notes.ts";
 import type { HandRules } from "../cards/hand-rules.ts";
 import type { GainArt } from "../shown.ts";
@@ -58,7 +56,7 @@ const KEY_SMELTER_SALT = 0x2c5e1, MASTER_SMELTER_SALT = 0x3a57e, SMELT_FREE_SALT
 const SMELT_FREE: Record<SmeltCard, readonly FreeGroup[]> = { keyToHp: ["defense"], smeltBlue: ["offense"], smeltRed: FREE_GROUPS };
 
 /** A card of the hand activating: a card that acts in place doing what it
- * does (a siphon, a trader, a smelt), and every card's badges paying
+ * does (a trader, a smelt), and every card's badges paying
  * what they give. The hand's turn (`Game.handTurn`) decides when. */
 export class CardActivation {
   constructor(private readonly host: ActivationHost) {}
@@ -127,9 +125,8 @@ export class CardActivation {
   /** A card that acts in place takes its turn, with no step. Effective and
    * Dampen scale what it gives (`scale`), never what it costs. */
   actInPlace(card: CardId, scale = 1) {
-    const host = this.host, run = host.run, p = run.player;
-    if (isSiphon(card)) this.siphon(card, scale);
-    else if (isTrader(card)) this.trade(card, scale);
+    const host = this.host, run = host.run;
+    if (isTrader(card)) this.trade(card, scale);
     else if (isSmelt(card)) this.smelt(card, scale);
     (run.cardUses ??= {})[card] = host.handRules.cardUses(card) + 1;
   }
@@ -180,22 +177,5 @@ export class CardActivation {
     host.gain(p.x, p.y, gained, { tile: { kind: "key", color: to } });
     if (forged) host.message = `${smelted ? `Master ${KEY_NAMES[to]} Smelter` : `${KEY_NAMES[to]} Forge`} · ${gained}`;
     if (rolls(TRADE_FREE_SALT, tradeStat(tree, to, "TradeFreeUtility"))) host.trainFree([["utility", roll(TRADE_PICK_SALT)]]);
-  }
-  /** A siphon's turn: the run's top levels of its training row (its
-   * `siphonCost`) traded for a key of its colour. The hero and the run's
-   * loadout lose what those levels add (`rankShift`), for the rest of the
-   * run only (max HP: HP falls only as far as the new max). */
-  private siphon(card: SiphonCard, scale: number) {
-    const host = this.host, rules = host.handRules;
-    const { row: id, color } = SIPHONS[card], level = rules.siphonLevel(card), levels = rules.siphonCost(card);
-    const run = host.run, p = run.player;
-    const row = TRAINING.find((t) => t.id === id) as StatTrainingRow;
-    const stat = row.stat as "maxHp" | "attack" | "defense";
-    const loss = -(shiftHero(run, { [stat]: rankShift(host.save, host.mode, row, level, level - levels) }, rules.overheal)[stat] ?? 0);
-    p.keys[color] = snap(p.keys[color] + scale);
-    noteKey(run, color, scale);
-    const lost = stat === "maxHp" ? `−${wholeChange(loss)} max HP` : `−${wholeChange(loss)} ${stat === "attack" ? "ATK" : "DEF"}`;
-    host.gain(p.x, p.y, lost, stat === "maxHp" ? { heart: true } : { tile: { kind: stat } });
-    host.gain(p.x, p.y, `+${keyCount(scale)} ${keyWord(color)}`, { tile: { kind: "key", color } });
   }
 }

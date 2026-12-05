@@ -14,7 +14,7 @@ import type { GearTotals } from "./equipment/gear-rows.ts";
 import type { Board } from "./board.ts";
 import { isStunned, point, type ByFoe, type Enemy, type Player, type Tile } from "./entities.ts";
 import type { Save } from "./save/shape.ts";
-import { attackAgainst, taggedDamage, breaksArmor, critAgainst, critMultiplier, facing, guaranteedCrits, guarded, isBoss, landsSuperCrit, multiplied, shieldThorn, stealCeiling, thornDamage } from "./combat.ts";
+import { attackAgainst, taggedDamage, breaksArmor, critAgainst, critMultiplier, facing, guaranteedCrits, guarded, isBoss, landsSuperCrit, multiplied, shieldThorn, stealCeiling, thornDamage, type Ward } from "./combat.ts";
 import { critRule } from "./progression/loadout.ts";
 import { foeAttack } from "./cards/foe-cards.ts";
 import { trainedAmount } from "./progression/training.ts";
@@ -33,6 +33,8 @@ import { snap } from "./exact.ts";
 
 /** Salts the run seed for the Archer's critical rolls apart from a fight's. */
 const ARROW_SALT = 0xa770e;
+/** Seeds Holy Ground's rolls on arrows apart from their crits. */
+const ARROW_PIERCE_SALT = 0x91e2d;
 /** Salts the run seed for an Assassin's shots' critical rolls. */
 const FOE_SHOT_CRIT_SALT = 0x5a0c7;
 /** Salts an arrow's Super Critical roll apart from its critical one. */
@@ -143,6 +145,14 @@ export type VolleyTurn = {
   /** What research cuts from an Assassin's crits, in percent (`assassinCritCut`),
    * for a Ranged or Flying Assassin's shots. None when absent. */
   assassinCut?: { chance: number; factor: number };
+  /** PALADIN's Miracle charges ready, BARBARIAN's Battle Trance ready, and
+   * whether Berserker counts the shots' damage (`Game.ward`). None when absent. */
+  ward?: Ward;
+  /** ROGUE's Quicksilver: the percent every shooter's cooldown is slowed by,
+   * beside the fields'. None when absent. */
+  quicksilver?: number;
+  /** PALADIN's Holy Ground: the percent chance each arrow meets no DEF. */
+  holyPierce?: number;
 };
 /** The critical applications of the shot `shooter` (an Assassin, its crits
  * cut by research, `turn.assassinCut`) fires from `at` at `tick` of the
@@ -166,7 +176,7 @@ export type VolleyKill = { enemy: Enemy; at: { x: number; y: number }; instakill
  * turn then ends at that tick), the Phoenix Spark charges its shots
  * spent (`sparked`), the enemies the arrows and thorns felled, in order,
  * and whether Charged Quiver's arrow flew (`quivered`). */
-export type VolleyOutcome = { volleys: Volleys; shots: Shot[]; hp: number; shield?: number; hurt: boolean; fell?: Enemy; sparked?: number; kills: VolleyKill[]; quivered?: true };
+export type VolleyOutcome = { volleys: Volleys; shots: Shot[]; hp: number; shield?: number; hurt: boolean; fell?: Enemy; sparked?: number; miracled?: number; tranced?: true; received?: number; kills: VolleyKill[]; quivered?: true };
 
 /** The hero's walk over the turn: the tile it starts from and its step;
  * none when it stood still or came farther than a step (a dash, a floor's
@@ -208,7 +218,8 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
   /** The percent the fields slow what stands `x`, `y` hundredths of a tile from the hero by. */
   const slowAt = (x: number, y: number) => {
     const { dilation, frost } = turn;
-    return togetherSlow(dilation && x * x + y * y <= dilation.reach * dilation.reach ? dilation.slow : 0, frost ? frostSlowAt(frost, x / 100, y / 100) : 0);
+    const fields = togetherSlow(dilation && x * x + y * y <= dilation.reach * dilation.reach ? dilation.slow : 0, frost ? frostSlowAt(frost, x / 100, y / 100) : 0);
+    return turn.quicksilver ? togetherSlow(fields, turn.quicksilver) : fields;
   };
   // Everything the turn's shots may reach, from anywhere along the step, found once.
   const near: Near[] = enemiesWithin(board, walk, reach + (walk.ux || walk.uy ? 150 : 0), wrap).map(({ x, y }) => {
@@ -259,7 +270,7 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
     return beamFactor(turn.beams, tick, shortWay(x - at.x, wrap), y - at.y);
   };
   const archer = turn.archer ? arrows(turn, hero, v, shots, kills, beam, (tick) => near.filter((n) => within(tick, n.arrows)).map((n) => standing(n, tick)).filter((e): e is InReach => !!e).sort(byDistance), (tick) => heroAt(walk, tick, wrap)) : undefined;
-  let fell: Enemy | undefined, hurt = false, sparked = 0;
+  let fell: Enemy | undefined, hurt = false, sparked = 0, miracled = 0, tranced = false, received = 0;
   for (let tick = 1; tick <= TURN_TICKS && !fell; tick++) {
     archer?.tick(tick);
     // Then each shooter whose cooldown is ready this tick, closest first.
@@ -289,6 +300,8 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
       const crit = foeShotCrit(turn, shooter, e, tick);
       const { damage, shrouded, shielded = 0 } = shotDamage(hero, weak, crit ? critMultiplier(crit.factor, crit.applications) : 1), onShield = (hero.shield ?? 0) > 0;
       s.charge = spent(s.charge, s.cost);
+      // BARBARIAN's Berserker counts the shot as it comes, before DEF, the shroud and shields.
+      if (turn.ward?.tally && !hero.invincible) received = snap(received + multiplied(weak.attack, crit ? critMultiplier(crit.factor, crit.applications) : 1));
       // A Luck Potion (HEALER's Tap) leaves the hero standing at 1 HP.
       if (damage >= hero.hp && hero.lucky) {
         const taken = snap(Math.max(0, hero.hp - 1));
@@ -296,6 +309,20 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
         if (onShield) hero.shield = snap(hero.shield! - shielded);
         shots.push({ by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage: taken, tick, ...(crit ? { crit: crit.applications } : {}), ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}) });
         if (taken > 0) hurt = true;
+        continue;
+      }
+      // PALADIN's Miracle, then BARBARIAN's Battle Trance, shrug off a shot that would fell the hero;
+      // the trance keeps the hero from harm for the rest of the turn.
+      if (damage >= hero.hp && miracled < (turn.ward?.miracles ?? 0)) {
+        miracled++;
+        shots.push({ by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage: 0, tick, sparked: true });
+        continue;
+      }
+      if (damage >= hero.hp && turn.ward?.trance && !tranced) {
+        tranced = true;
+        hero.invincible = true;
+        hero.trance = snap((hero.trance ?? 1) * turn.ward.trance.factor);
+        shots.push({ by: "enemy", from: { x: e.x, y: e.y }, to: { x: hero.x, y: hero.y }, damage: 0, tick, sparked: true });
         continue;
       }
       // Phoenix Spark shrugs off a shot that would fell the hero.
@@ -320,7 +347,7 @@ export function volleyTurn(turn: VolleyTurn): VolleyOutcome {
   for (const s of shooters) if (s.charge !== undefined && shooterAt(s.near.x, s.near.y)) foes[s.key] = s.charge;
   if (Object.keys(foes).length) v.foes = foes;
   else delete v.foes;
-  return { volleys: v, shots, hp: hero.hp, ...(hero.shield === undefined ? {} : { shield: hero.shield }), hurt, ...(fell ? { fell } : {}), ...(sparked ? { sparked } : {}), kills, ...(archer?.quivered() ? { quivered: true as const } : {}) };
+  return { volleys: v, shots, hp: hero.hp, ...(hero.shield === undefined ? {} : { shield: hero.shield }), hurt, ...(fell ? { fell } : {}), ...(sparked ? { sparked } : {}), ...(miracled ? { miracled } : {}), ...(tranced ? { tranced: true as const } : {}), ...(received ? { received } : {}), kills, ...(archer?.quivered() ? { quivered: true as const } : {}) };
 }
 
 /** Thorns: a shot the hero lived through costs its shooter `e` the hero's
@@ -508,7 +535,9 @@ export function arcaneStrike(board: Pick<Board, "tile" | "clear" | "wound">, p: 
   const tile = board.tile(to.x, to.y), enemy = foeOn(tile);
   if (!enemy) return;
   const { armorBreak: _, ...striker } = p;
-  const damage = Math.max(0, multiplied(arrowDamage(striker, enemy, 0, 1, boost), p.arcaneCrit ?? 1)), left = snap(Math.max(0, enemy.hp - damage));
+  // PALADIN's Critical Fury (Ricochet Shot, Thunderbolt, Phantasm) and Leadership Aura (Thunderbolt, Phantasm, the Familiars) multiply what gets past DEF.
+  const fury = how.familiar ? 1 : p.fury ?? 1, led = how.thunderbolt || how.phantasm || how.familiar ? p.leadership ?? 1 : 1;
+  const damage = Math.max(0, multiplied(multiplied(arrowDamage(striker, enemy, 0, 1, boost), p.arcaneCrit ?? 1), snap(fury * led))), left = snap(Math.max(0, enemy.hp - damage));
   const landed: Shot = { by: "hero", ...how, to, damage, before: enemy.hp, hp: left, full: snap(enemy.hp + (tile.wound ?? 0)) };
   shots.push(landed);
   if (left > 0) board.wound?.(to.x, to.y, damage);
@@ -630,7 +659,8 @@ export function lifespringContact({ board, wrap, hero }: { board: Pick<Board, "t
   for (const { x, y, tile } of enemiesWithin(board, hero, reach, wrap)) {
     if (!left) break;
     if (entered && inRange(shortWay(x - entered.x, wrap), y - entered.y, reach)) continue;
-    const enemy = tile.enemy, against = guarded(taggedDamage(hero, enemy, rate(enemy.sprung ?? 0)), enemy);
+    // PALADIN's Critical Fury multiplies the field's hits.
+    const enemy = tile.enemy, against = guarded(snap(taggedDamage(hero, enemy, rate(enemy.sprung ?? 0)) * (hero.fury ?? 1)), enemy);
     if (against <= 0) continue;
     const hit = fieldHit(left, enemy.hp, against), after = snap(Math.max(0, enemy.hp - hit.damage)), to = { x, y };
     left = hit.pool;
@@ -671,7 +701,7 @@ export function necroDecay({ board, wrap, hero, beams, changes }: Pick<VolleyTur
     const touching = area ? fieldsOn(area, dx, dy) : [];
     if (!touching.length && !enemy.necro) continue;
     const { necro, units } = decayed(enemy.necro, touching);
-    const damage = guarded(snap(attackAgainst(hero, enemy) * boost * (hero.arcaneCrit ?? 1) * units * beamFactor(beams, TURN_TICKS, dx, dy)), enemy), left = snap(Math.max(0, enemy.hp - damage));
+    const damage = guarded(snap(attackAgainst(hero, enemy) * boost * (hero.arcaneCrit ?? 1) * (hero.fury ?? 1) * (hero.leadership ?? 1) * units * beamFactor(beams, TURN_TICKS, dx, dy)), enemy), left = snap(Math.max(0, enemy.hp - damage));
     const landed: Shot = { by: "hero", from: to, to, damage, tick: TURN_TICKS, before: enemy.hp, hp: left, full: snap(enemy.hp + (tile.wound ?? 0)), necro: true };
     if (damage > 0) shots.push(landed);
     if (left > 0) {
@@ -725,7 +755,7 @@ export function voidwellDamage({ board, wrap }: { board: Pick<Board, "tile" | "c
  * clears it from the board and is returned as a kill. An arrow with a
  * `charge` (the percent Charged Shot added to its ATK) above 0 carries it,
  * for its glow and gold outline. */
-function arrow({ board, seed, volleys, doomed, amber, retribution }: VolleyTurn, p: Player, from: { x: number; y: number }, tick: number, { x, y, tile }: InReach, crit: ReturnType<typeof critRule>, shot: number, boost: number, cards: number, charge: number, shots: Shot[]): VolleyKill | undefined {
+function arrow({ board, seed, volleys, doomed, amber, retribution, holyPierce }: VolleyTurn, p: Player, from: { x: number; y: number }, tick: number, { x, y, tile }: InReach, crit: ReturnType<typeof critRule>, shot: number, boost: number, cards: number, charge: number, shots: Shot[]): VolleyKill | undefined {
   const enemy = tile.enemy;
   let applications = 0, superCrit = false;
   crit = critAgainst(crit, p, enemy);
@@ -734,7 +764,9 @@ function arrow({ board, seed, volleys, doomed, amber, retribution }: VolleyTurn,
     applications = sure + (tileRandom(x, y, (seed ^ ARROW_SALT ^ Math.imul(volleys.turn, 0x85ebca6b) ^ Math.imul(shot, 0xc2b2ae35)) | 0) * 100 < rest ? 1 : 0);
     superCrit = applications > 0 && landsSuperCrit(crit, tileRandom(x, y, (seed ^ ARROW_SALT ^ ARROW_SUPER_SALT ^ Math.imul(volleys.turn, 0x85ebca6b) ^ Math.imul(shot, 0xc2b2ae35)) | 0));
   }
-  const struck = Math.max(0, arrowDamage(p, enemy, applications, crit?.factor ?? 1, boost, cards, superCrit ? crit!.superCrit!.factor : 1));
+  // PALADIN's Holy Ground: the arrow may meet no DEF, a fixed roll per run, turn and arrow.
+  const pierced = !!holyPierce && tileRandom(x, y, (seed ^ ARROW_PIERCE_SALT ^ Math.imul(volleys.turn, 0x85ebca6b) ^ Math.imul(shot, 0xc2b2ae35)) | 0) * 100 < holyPierce;
+  const struck = Math.max(0, arrowDamage(pierced ? { ...p, ignoreDef: true } : p, enemy, applications, crit?.factor ?? 1, boost, cards, superCrit ? crit!.superCrit!.factor : 1));
   // Soul Reaper's mark: an arrow that lands destroys the enemy.
   const own = doomed?.(x, y) ? Math.max(struck, enemy.hp) : struck, after = snap(Math.max(0, enemy.hp - own));
   // Mirror Vault: Retribution comes off after the arrow's own damage.

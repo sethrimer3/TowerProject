@@ -279,6 +279,13 @@ const RUN_FIELD_CHECKS = {
   guard: (v: unknown) => wholeIn(v, 1, 1e6),
   luck: (v: any) => isRecord(v) && wholeIn(v.of, 1, 1e6) && wholeIn(v.left, 1, v.of),
   quiver: (v: unknown) => v === true,
+  miracle: (v: any) => isRecord(v) && wholeIn(v.spent, 1, 99) && finite(v.wait) && v.wait > 0 && v.wait <= 1e6,
+  trance: (v: any) => isRecord(v) && wholeIn(v.left, 1, 1e6),
+  tranceSpentAt: (v: unknown) => wholeIn(v, 0, 1e9),
+  pyre: (v: unknown) => wholeIn(v, 1, 1e6),
+  received: (v: unknown) => finite(v) && v > 0,
+  smiteTimer: (v: unknown) => wholeIn(v, 1, 1e6),
+  stellarFloor: (v: unknown) => finite(v) && v > 0 && v <= 100,
   beamTurns: (v: unknown) => wholeIn(v, 1, 1e12),
   lifespring: validLifespring,
   timeDilation: validDilation,
@@ -391,7 +398,7 @@ function decodeUpgrades(raw: any, d: Save) {
   // More Wealth and the Masteries now reveal skills a save may own already.
   // TODO: drop in a later save version.
   d.upgrades.moreWealth ||= Math.min(1, d.upgrades.interest + d.upgrades.maxInterest + d.upgrades.mug);
-  d.upgrades.cardMastery ||= Math.min(1, d.upgrades.blueSiphon + d.upgrades.keyToHp + d.upgrades.keySiphon + d.upgrades.keyLessBadges + d.upgrades.keyAtLeastBadges);
+  d.upgrades.cardMastery ||= Math.min(1, d.upgrades.keyToHp + d.upgrades.merchant + d.upgrades.keyLessBadges + d.upgrades.keyAtLeastBadges);
   d.upgrades.doorMastery ||= Math.min(1, d.upgrades.cardWoodenDoor + d.upgrades.cardYellowDoor + d.upgrades.heartDoorResilience + d.upgrades.cardHeartDoor);
 
 }
@@ -554,10 +561,12 @@ export function topSpeed(save: Pick<Save, "archives" | "upgrades">) {
   return researched(save.archives, "moveSpeed") + save.upgrades.speedUp;
 }
 /** A save from before the class cards: ANGEL WINGS (card and skill) is
- * HEALER, FLYING ENEMY (card and Goal) RANGER, and a run's spent Angel Wings
- * spent on floor 0. TODO: remove once saves from before the rename are gone. */
+ * HEALER, FLYING ENEMY (card and Goal) RANGER, GK, BK and RK SIPHON (cards and
+ * skills) MERCHANT, ROGUE and BARBARIAN, and a run's spent Angel Wings spent
+ * on floor 0. TODO: remove once saves from before the rename are gone. */
 const renamedCards = (raw: string | null) =>
-  raw?.replaceAll('"angelWings"', '"healer"').replaceAll('"flyingEnemyCard"', '"rangerCard"').replaceAll('"flyingEnemy"', '"ranger"').replaceAll('"wingsSpent":true', '"wingsSpentAt":0') ?? null;
+  raw?.replaceAll('"angelWings"', '"healer"').replaceAll('"flyingEnemyCard"', '"rangerCard"').replaceAll('"flyingEnemy"', '"ranger"').replaceAll('"wingsSpent":true', '"wingsSpentAt":0')
+    .replaceAll('"keySiphon"', '"merchant"').replaceAll('"blueSiphon"', '"rogue"').replaceAll('"redSiphon"', '"barbarian"') ?? null;
 export function decode(raw: string | null): Save {
   const d = defaults();
   try {

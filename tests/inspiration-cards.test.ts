@@ -15,18 +15,19 @@ import { playedSave } from "./first-skills.ts";
  * research or the Manual hand instead). */
 const NODES: [UpgradeId, UpgradeId, CardId | null][] = [
   ["cardWoodenDoor", "cardTorch", "woodenDoor"],
+  ["rogue", "cardWoodenDoor", "rogue"],
   ["cardYellowDoor", "cardWoodenDoor", "yellowDoor"],
+  ["barbarian", "cardYellowDoor", "barbarian"],
   ["heartDoorResilience", "cardYellowDoor", null],
   ["cardHeartDoor", "heartDoorResilience", "heartDoor"],
+  ["paladin", "cardHeartDoor", "paladin"],
   ["cardChest", "interest", "chest"],
-  ["blueSiphon", "keySiphon", "blueSiphon"],
-  ["keyToHp", "blueSiphon", "keyToHp"],
+  ["keyToHp", "merchant", "keyToHp"],
   ["blueTrader", "keyToHp", "blueTrader"],
   ["smeltBlue", "blueTrader", "smeltBlue"],
   ["redTrader", "smeltBlue", "redTrader"],
   ["smeltRed", "redTrader", "smeltRed"],
   ["cardRedKey", "cardBlueKey", "redKey"],
-  ["redSiphon", "blueSiphon", "redSiphon"],
   ["floorSkipReward", "cardChest", null],
   ["enemyHpLevelSkips", "floorSkipReward", null],
   ["enemyCombatLevelSkips", "enemyHpLevelSkips", null],
@@ -40,7 +41,7 @@ test("each card node waits for the node above it and adds its card to the deck",
   g.save.upgrades.questForKnowledge = g.save.upgrades.pathToWealth = g.save.upgrades.physician = g.save.upgrades.keyMastery = g.save.upgrades.moreWealth = g.save.upgrades.cardMastery = g.save.upgrades.beastMastery = g.save.upgrades.enemyLevelSkips = g.save.upgrades.doorMastery = 1; // the Archives and the tree under them revealed
   g.save.upgrades.pocketMoney = g.save.upgrades.spareChange = g.save.upgrades.wishingWell = g.save.upgrades.freeTraining = g.save.upgrades.interest = 1; // the wealth path down to Interest, above Chest
   g.save.breakthrough = 100;
-  for (const id of ["combatStance", "buildout", "trainers", "largerHand", "shroud", "critical", "breakthrough", "archives", "lifesteal", "buyQuantity", "cardYellowKey", "cardBlueKey", "thorns", "arcanaResearch", "cardTorch", "findYellowKey", "keyEfficiency", "keySiphon"] as const) assert.ok(g.skills.buy(id));
+  for (const id of ["combatStance", "buildout", "trainers", "largerHand", "shroud", "critical", "breakthrough", "archives", "lifesteal", "buyQuantity", "cardYellowKey", "cardBlueKey", "thorns", "arcanaResearch", "cardTorch", "findYellowKey", "keyEfficiency", "merchant"] as const) assert.ok(g.skills.buy(id));
   const nodes = TREES.find((t) => t.id === "inspiration")!.nodes;
   for (const [id, requires, card] of NODES) {
     assert.deepEqual(nodes.find((n) => n.id === id)!.requires, [requires], id);
@@ -173,28 +174,6 @@ test("RED KEY heads for a red key; TORCH for the closest lit torch, putting it o
 const row = (id: "attack" | "defense") => TRAINING.find((t) => t.id === id)! as StatTrainingRow;
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
-for (const [card, id, color] of [["blueSiphon", "defense", "blue"], ["redSiphon", "attack", "red"]] as const) {
-  test(`${card} trades ${id} training levels for a ${color} key without moving, one level more each use`, () => {
-    const g = floor({}, (s) => (s.training[id] = 3));
-    g.run.hand = [card, "stairs"];
-    const p = g.run.player, stat = p[id], keys = p.keys[color];
-    // The top level goes first: the third rank's worth, then the first two's.
-    const top = trained(row(id), 3) - trained(row(id), 2);
-    assert.equal(g.handRules.canAct(card), true);
-    g.autoTurn();
-    assert.deepEqual([p.x, p.y], [6, 0], "no step");
-    assert.equal(p.keys[color], keys + 1);
-    assert.ok(near(p[id], stat - top), "the first use takes one level");
-    assert.equal(g.run.loadout![id], p[id]);
-    assert.deepEqual([g.handRules.cardUses(card), g.handRules.siphonLevel(card), g.handRules.siphonCost(card)], [1, 2, 2]);
-    assert.equal(g.handRules.cardUses("keySiphon"), 0, "counted apart from GK SIPHON");
-    g.autoTurn();
-    assert.ok(near(p[id], stat - trained(row(id), 3)), "the second takes two");
-    assert.equal(g.handRules.canAct(card), false, "none left for a third");
-    assert.equal(g.save.training[id], 3, "the hero's own training is untouched");
-  });
-}
-
 test("GK -> BK trades 3 gold keys for a blue key, while 3 are held", () => {
   const g = floor({});
   g.run.hand = ["blueTrader", "stairs"];
@@ -257,5 +236,5 @@ test("no card acts in place in the forest", () => {
   g.run.player.keys.yellow = 5;
   g.newRun({ outside: true, seed: 9 });
   Object.assign(g.run.player.keys, { blue: 5, red: 5 });
-  for (const card of ["blueSiphon", "redSiphon", "blueTrader", "redTrader", "keyToHp", "smeltBlue", "smeltRed"] as const) assert.equal(g.handRules.canAct(card), false, card);
+  for (const card of ["blueTrader", "redTrader", "keyToHp", "smeltBlue", "smeltRed"] as const) assert.equal(g.handRules.canAct(card), false, card);
 });

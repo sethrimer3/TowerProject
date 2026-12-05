@@ -3,11 +3,12 @@
  * ascension names its new power), and each stat's words, units and icon.
  * The powers themselves come from `cards/powers.ts`. */
 import { CARDS, type CardId } from "../cards/cards.ts";
-import { powerAmounts, powerLevel, powersOf, wingsRecharge, WINGS_RECHARGE, type CardPower, type ColorKeyPart, type ColorKeyStat, type DoorLockPart, type DoorLockStat, type FoeCardStat, type FoePart, type FoeTreeCard, type SmeltPart, type SmeltStat, type TradeColor, type TradePart, type TradeStat, type PowerStat } from "../cards/powers.ts";
+import { powerAmounts, powerLevel, powersOf, wingsRecharge, WINGS_RECHARGE, tranceRecharge, TRANCE_RECHARGE, type CardPower, type ColorKeyPart, type ColorKeyStat, type DoorLockPart, type DoorLockStat, type FoeCardStat, type FoePart, type FoeTreeCard, type SmeltPart, type SmeltStat, type TradeColor, type TradePart, type TradeStat, type PowerStat } from "../cards/powers.ts";
 import { KEY_NAMES, type DoorKind } from "../doors.ts";
 import type { KeyColor } from "../entities.ts";
 import { CARD_RARITY_NAMES, rarityRank } from "../cards/rarity.ts";
 import { snap } from "../exact.ts";
+import { PYRE_CAP, PYRE_TURNS, TRANCE_TURNS, smiteEvery } from "../cards/class-powers.ts";
 import { cellIcon, foodIcon, gemIcon, goldenGemIcon, rubyIcon, stellarGemIcon, itemSprite, uiSprite, type UiSprite } from "./dom.ts";
 import { kitIcon } from "../sprites/kit.ts";
 import { barIcon, materialIcon } from "./equipment-icons.ts";
@@ -265,9 +266,35 @@ const STAT_TEXT: Record<PowerStat, (n: string) => string> = {
   buffedSilver: (n) => `+${n} Silver from each enemy with buffs, before Silver Bonus`,
   rangerOre: (n) => `${n}% chance each enemy defeated drops 1 random elemental ore`,
   vendetta: (n) => `+${n}% ATK against an enemy for each of its buffs`,
+  killSilver: (n) => `+${n} Silver from each enemy defeated, before Silver Bonus`,
+  floorOre: (n) => `${n}% chance of 1 random elemental ore on each floor new to the climb`,
+  bossRubyBonus: (n) => `+${n}% Rubies from each boss and Greater Boss; a fraction is a chance of one more`,
+  rarityUpAll: (n) => `${n}% chance each Equipment piece you find drops one rarity higher`,
+  goldenFloor: (n) => `+${n}% Golden Floor chance`,
+  stellarFloor: (n) => `+${n}% Stellar Floor chance`,
+  quicksilver: (n) => `Enemies shoot and move ${n}% slower`,
+  endRush: (n) => `End Rush on the STAIRS card dashes ${n} tiles further`,
+  backstab: (n) => `+${n}% critical chance on the first strike of each fight`,
+  critGold: (n) => `${n}% chance an enemy defeated by a critical hit drops 1 more Gold, before Gold Bonus`,
+  soulsteal: (n) => `Lifesteal can heal into ${n}% of your Overheal ceiling above Max HP`,
+  parryCap: (n) => `Your Parry % cap rises by ${n}%`,
+  stoneskin: (n) => `+${n}% shroud for each enemy you defeat in a climb or a trial`,
+  berserker: (n) => `ATK rises by 1% of all the damage enemies deal you in a climb or a trial, before DEF, shroud and shields, up to ${n}x your ATK`,
+  tranceAttack: (n) => `Once a climb or trial, a blow that would defeat you starts a Battle Trance instead: you take no damage for ${TRANCE_TURNS} turns, with +${n}x ATK`,
+  tranceTurns: (n) => `Battle Trance lasts ${n} turns longer`,
+  tranceRecharge: (n) => `Battle Trance recharges ${tranceFloors(n)} floors after it starts, instead of once a climb`,
+  funeralPyre: () => `After Angel Wings brings you back, Berserker's cap is ${PYRE_CAP}x your ATK for ${PYRE_TURNS} turns`,
+  miracleCut: (n) => `Your Miracle charges recharge ${n} turns sooner`,
+  miracleCharges: (n) => `+${n} Miracle charge`,
+  smite: (n) => `Every ${smiteEvery(Number(n))} turns, smite ${n} random ${Number(n) === 1 ? "enemy" : "enemies"} on your floor (not bosses). Not in trials`,
+  holyPierce: (n) => `${n}% chance each hit or arrow ignores the enemy's DEF`,
+  leadership: (n) => `+${n}% damage for Thunderbolt, Phantasm, Necrotic Frost and your Familiars`,
+  critFury: (n) => `+${n}% chance an arcanum's hit (Ricochet Shot, Thunderbolt, Lifespring, Necrotic Frost, Phantasm) crits at your Crit x`,
 };
 /** Heavenly Mercy's floors at `levels` (a power's amount as words give it). */
 const rechargeFloors = (levels: string) => (wingsRecharge(Number(levels)) ?? WINGS_RECHARGE[0]).toLocaleString("en-US");
+/** Pact's floors at `levels`. */
+const tranceFloors = (levels: string) => (tranceRecharge(Number(levels)) ?? TRANCE_RECHARGE[0]).toLocaleString("en-US");
 
 /** How a stat's amount reads: a bonus added (`+%`, or `+` for a count),
  * a cut (`−%`), or a chance or share (`%`). */
@@ -334,6 +361,10 @@ const STAT_LINES: Record<PowerStat, [string, Unit]> = {
   torchGold: ["Gold a torch", "+"], torchSilver: ["Silver a torch", "+"], yellowToWood: ["Gold Door to Wooden Door chance", "%"],
   wingsHeal: ["Angel Wings HP", "%"], wingsGuard: ["Invincible turns", "+"], wingsRecharge: ["Heavenly Mercy level", "+"], wingsOverheal: ["Angel Wings overheal", "+%"], wingsShield: ["Aether Shield back", "%"],
   buffedGold: ["Gold a buffed enemy", "+"], buffedSilver: ["Silver a buffed enemy", "+"], rangerOre: ["Ore drop chance", "%"], vendetta: ["ATK a buff", "+%"],
+  killSilver: ["Silver a kill", "+"], floorOre: ["Ore a floor chance", "%"], bossRubyBonus: ["Boss Rubies", "+%"], rarityUpAll: ["Rarity Up chance", "%"], goldenFloor: ["Golden Floor chance", "+%"], stellarFloor: ["Stellar Floor chance", "+%"],
+  quicksilver: ["Enemies slowed", "%"], endRush: ["End Rush tiles", "+"], backstab: ["First strike Crit %", "+%"], critGold: ["Critical Gold chance", "%"], soulsteal: ["Lifesteal into Overheal", "%"], parryCap: ["Parry % cap", "+%"],
+  stoneskin: ["Shroud a kill", "+%"], berserker: ["Berserker cap", "+"], tranceAttack: ["Battle Trance ATK", "+"], tranceTurns: ["Battle Trance turns", "+"], tranceRecharge: ["Pact level", "+"], funeralPyre: ["Funeral Pyre", "+"],
+  miracleCut: ["Miracle recharge turns", "−%"], miracleCharges: ["Miracle charges", "+"], smite: ["Enemies smitten", "+"], holyPierce: ["Ignore DEF chance", "%"], leadership: ["Arcana and Familiar damage", "+%"], critFury: ["Arcana crit chance", "+%"],
 };
 
 /** Each stat's icon on its node. */
@@ -387,6 +418,10 @@ const STAT_ICONS: Record<PowerStat, () => string> = {
   torchGold: ui("gold"), torchSilver: silver, yellowToWood: () => itemSprite("key_yellow"),
   wingsHeal: ui("revive"), wingsGuard: ui("defense"), wingsRecharge: ui("revive"), wingsOverheal: ui("health"), wingsShield: ui("defense"),
   buffedGold: ui("gold"), buffedSilver: silver, rangerOre: () => materialIcon("earth", "ui-sprite"), vendetta: ui("attack"),
+  killSilver: silver, floorOre: () => materialIcon("fire", "ui-sprite"), bossRubyBonus: () => rubyIcon("ui-sprite"), rarityUpAll: ui("arrow-up"), goldenFloor: ui("gold"), stellarFloor: () => stellarGemIcon("ui-sprite"),
+  quicksilver: ui("arrow-right"), endRush: ui("arrow-right"), backstab: ui("attack"), critGold: ui("gold"), soulsteal: ui("health"), parryCap: ui("defense"),
+  stoneskin: ui("log"), berserker: ui("attack"), tranceAttack: ui("attack"), tranceTurns: ui("defense"), tranceRecharge: ui("revive"), funeralPyre: ui("revive"),
+  miracleCut: ui("revive"), miracleCharges: ui("defense"), smite: ui("attack"), holyPierce: ui("attack"), leadership: ui("arrow-up"), critFury: ui("attack"),
 };
 
 /** A number as a power shows it: whole, or to two places at most. */
@@ -396,13 +431,21 @@ const shownIn = (unit: Unit, n: number) => `${n && unit[0] !== "%" ? unit[0] : "
 
 /** What `power` gives at `levels`, a stat a part: its few words and amount ("Silver Bonus +3%"). */
 export const powerValueText = (power: CardPower, levels: number) =>
-  powerAmounts(power, levels).map(([stat, n]) => stat === "wingsRecharge" ? `Recharges after ${rechargeFloors(String(n))} floors` : `${STAT_LINES[stat][0]} ${shownIn(STAT_LINES[stat][1], n)}`).join(", ");
+  powerAmounts(power, levels).map(([stat, n]) => stat === "wingsRecharge" ? `Recharges after ${rechargeFloors(String(n))} floors`
+    : stat === "tranceRecharge" ? `Recharges after ${tranceFloors(String(n))} floors`
+    : stat === "funeralPyre" ? `Berserker cap ${PYRE_CAP}x for ${PYRE_TURNS} turns`
+    : stat === "miracleCut" ? `Recharge −${amount(n)} turns`
+    : stat === "smite" ? `${amount(n)} every ${smiteEvery(n)} turns`
+    : `${STAT_LINES[stat][0]} ${shownIn(STAT_LINES[stat][1], n)}`).join(", ");
 
 /** What one level of `power` adds, a stat a part, with each stat's icon:
  * "+0.1 (Silver) / level", as an ascension names its new power. */
-export const powerStepHtml = (power: CardPower) =>
-  (Object.entries(power.stats) as [PowerStat, number][]).map(([stat, each]) =>
-    `<span class="cp-step">${shownIn(STAT_LINES[stat][1], each)} ${STAT_ICONS[stat]()} <small>${STAT_LINES[stat][0]}</small> / level</span>`).join("");
+export const powerStepHtml = (power: CardPower) => [
+  ...(Object.entries(power.stats) as [PowerStat, number][]).map(([stat, each]) =>
+    `<span class="cp-step">${stat === "miracleCut" ? `−${amount(each)}` : shownIn(STAT_LINES[stat][1], each)} ${STAT_ICONS[stat]()} <small>${STAT_LINES[stat][0]}</small> / level</span>`),
+  ...(Object.entries(power.once ?? {}) as [PowerStat, number][]).map(([stat, n]) =>
+    `<span class="cp-step">${stat === "funeralPyre" ? "" : shownIn(STAT_LINES[stat][1], n)} ${STAT_ICONS[stat]()} <small>${STAT_LINES[stat][0]}</small></span>`),
+].join("");
 
 /** What every level of `power` does, in full words, a stat a line. */
 export const powerText = (power: CardPower, levels: number) => powerAmounts(power, levels).map(([stat, n]) => STAT_TEXT[stat](amount(n)));
@@ -414,7 +457,7 @@ export function cardPowersHtml(card: CardId, level: number, upTo: number) {
   const powers = powersOf(card).filter((power) => rarityRank(power.rarity) <= upTo);
   if (!powers.length) return `<p class="card-powers-none">No powers yet. This card still levels up and ascends.</p>`;
   const rows = powers.map((power) => {
-    const n = powerLevel(power, level), open = n > 0, first = Object.keys(power.stats)[0] as PowerStat;
+    const n = powerLevel(power, level), open = n > 0, first = (Object.keys(power.stats)[0] ?? Object.keys(power.once ?? {})[0]) as PowerStat;
     const value = open ? powerValueText(power, n) : power.rarity === "base" ? "Opens at level 1" : `Opens at ${CARD_RARITY_NAMES[power.rarity]}`;
     const title = open ? powerText(power, n).join("; ") : `${CARD_RARITY_NAMES[power.rarity]} power: ${powerText(power, 1).join("; ")} a level`;
     return `<li class="card-power r-${power.rarity}${open ? "" : " locked"}" data-tip="${title}"><span class="card-power-icon" aria-hidden="true">${STAT_ICONS[first]()}</span>`

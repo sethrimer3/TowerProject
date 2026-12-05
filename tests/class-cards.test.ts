@@ -25,9 +25,9 @@ function inRun(hand: Game["run"]["hand"], levels: Record<string, number> = {}) {
   return g;
 }
 
-test("the class cards are ARCHER, RANGER and HEALER, and the hero's class is the Archer before the Ranger before the Healer", () => {
-  assert.deepEqual([...CLASS_CARDS].sort(), ["archer", "healer", "ranger"]);
-  assert.deepEqual(Object.keys(CLASS_TAPS).sort(), ["archer", "healer", "ranger"]);
+test("the class cards, and the hero's class is the Archer before the Ranger before the Healer", () => {
+  assert.deepEqual([...CLASS_CARDS].sort(), ["archer", "barbarian", "healer", "merchant", "paladin", "ranger", "rogue"]);
+  assert.deepEqual(Object.keys(CLASS_TAPS).sort(), ["archer", "barbarian", "healer", "merchant", "paladin", "ranger", "rogue"]);
   assert.equal(classOf(["stairs", "healer", "ranger", "archer"]), "archer");
   assert.equal(classOf(["healer", "ranger"]), "ranger");
   assert.equal(classOf(["healer"]), "healer");

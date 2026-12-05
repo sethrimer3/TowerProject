@@ -5,7 +5,6 @@ import { doorCost, doorDiscount, doorId, doorKeyScale, keyNeed, drainsHp, isYell
 import { impervious } from "../combat.ts";
 import { snap } from "../exact.ts";
 import { UPGRADES, type UpgradeId } from "../progression/upgrades.ts";
-import type { TrainingId } from "../progression/training.ts";
 import type { DelveRun } from "../runs.ts";
 import type { EnemyStrength, Mode } from "../entities.ts";
 import type { Save } from "../save/shape.ts";
@@ -58,40 +57,32 @@ export const CARDS = {
   monster: { name: "Enemy", text: "Move toward the closest enemy." },
   atkUp: { name: "ATK Up", text: "Move toward the closest ATK pickup." },
   defUp: { name: "DEF Up", text: "Move toward the closest DEF pickup." },
-  keySiphon: { name: "GK Siphon", text: "Trade Max HP training levels for a gold key. The first use takes 1 level and each use after takes 1 more (2, then 3…)." },
+  merchant: { name: "Merchant", text: "Never moves you. A class card: its powers work while it is in hand." },
   yellowDoor: { name: "Gold Door", text: "Move toward the closest gold door you can open.", bonus: { door: { kind: "yellow", percent: DOOR_CARD_DISCOUNT } } },
   heartDoor: { name: "Heart Door", text: "Move toward the closest Heart Door.", bonus: { door: { kind: "heart", percent: DOOR_CARD_DISCOUNT } } },
   crate: { name: "Crate", text: "Move toward the closest crate and open it." },
   bossEnemy: { name: "Boss Enemy", text: "Move toward the closest boss enemy.", bonus: FOE },
   nonBossEnemy: { name: "Non-Boss Enemy", text: "Move toward the closest non-boss enemy.", bonus: FOE },
   chest: { name: "Chest", text: "Move toward the closest closed treasure chest.", bonus: { chest: { supply: 1.5, equipment: 0.5 } } },
-  blueSiphon: { name: "BK Siphon", text: "Trade DEF training levels for a blue key. The first use takes 1 level and each use after takes 1 more (2, then 3…)." },
+  rogue: { name: "Rogue", text: "Never moves you. A class card: its powers work while it is in hand." },
   keyToHp: { name: "Smelt GK", text: "Trade a gold key for 10% of your max HP and 2 Gold, healing up to full. Avoids partial refills." },
   blueTrader: { name: "GK -> BK", text: "Trade 3 gold keys for a blue key." },
   smeltBlue: { name: "Smelt BK", text: "Trade a blue key for 30% of your max HP and 4 Gold, healing up to full. Avoids partial refills." },
   redTrader: { name: "BK -> RK", text: "Trade 3 blue keys for a red key." },
   smeltRed: { name: "Smelt RK", text: "Trade a red key for 90% of your max HP and 8 Gold, healing up to full. Avoids partial refills." },
   redKey: { name: "Red Key", text: "Move toward the closest red key.", bonus: { key: { color: "red", percent: 5, gold: 3 } } },
-  redSiphon: { name: "RK Siphon", text: "Trade ATK training levels for a red key. The first use takes 1 level and each use after takes 1 more (2, then 3…)." },
+  barbarian: { name: "Barbarian", text: "Never moves you. A class card: its powers work while it is in hand." },
   torch: { name: "Torch", text: "Move toward the closest lit torch, putting it out." },
   woodenDoor: { name: "Wooden Door", text: "Move toward the closest Wooden Door you can open.", bonus: { door: { kind: "wood", percent: DOOR_CARD_DISCOUNT } } },
   ranger: { name: "Ranger", text: "Never moves you. A class card: its powers work while it is in hand." },
   archer: { name: "Archer", text: "Never moves you. While in hand, fire at the closest enemy in Attack Range.", bonus: { boss: { attack: 5 } } },
   healer: { name: "Healer", text: "Never moves you. A class card: its powers work while it is in hand." },
+  paladin: { name: "Paladin", text: "Never moves you. A class card: its powers work while it is in hand." },
   gem: { name: "Gem", text: "Move toward the closest Gem lying on the floor. Gains XP from each Gem you collect; its upgrades count while it is in either hand." },
   scarab: { name: "Scarab", text: "Move toward the closest Golden Scarab lying on the floor. Gains XP from each scarab you claim; its upgrades count while it is in either hand." },
 } as const;
 export type CardId = keyof typeof CARDS;
 export const CARD_IDS = Object.keys(CARDS) as CardId[];
-/** The siphon cards: the training row each drains for the rest of the run,
- * and the key it gives for them. */
-export const SIPHONS = {
-  keySiphon: { row: "hp", color: "yellow" },
-  blueSiphon: { row: "defense", color: "blue" },
-  redSiphon: { row: "attack", color: "red" },
-} as const satisfies Partial<Record<CardId, { row: TrainingId; color: KeyColor }>>;
-export type SiphonCard = keyof typeof SIPHONS;
-export const isSiphon = (id: CardId): id is SiphonCard => id in SIPHONS;
 /** The key traders: the keys of one colour each trades, how many, for
  * one key of the next colour up. */
 export const TRADERS = {
@@ -234,12 +225,14 @@ export const shootsWith = (hand: readonly CardId[]) => hand.includes("archer");
  * (`Game.wingsReady`). */
 export const wingedWith = (hand: readonly CardId[]) => hand.includes("healer");
 /** The class cards (cards/class-taps.ts): passive cards that never move the
- * hero, each with a Tap. */
-export const CLASS_CARDS: ReadonlySet<CardId> = new Set<CardId>(["archer", "healer", "ranger"]);
-/** The hero's class by the cards `hand` holds: the Archer before the Ranger
- * before the Healer (the order they open), none without any. */
-export function classOf(hand: readonly CardId[]): "archer" | "ranger" | "healer" | undefined {
-  return (["archer", "ranger", "healer"] as const).find((id) => hand.includes(id));
+ * hero, each with a Tap, in the order `classOf` names the hero by them. */
+export const CLASS_ORDER = ["archer", "ranger", "healer", "paladin", "barbarian", "rogue", "merchant"] as const satisfies readonly CardId[];
+export type ClassCard = (typeof CLASS_ORDER)[number];
+export const CLASS_CARDS: ReadonlySet<CardId> = new Set<CardId>(CLASS_ORDER);
+/** The hero's class by the cards `hand` holds: the first of `CLASS_ORDER`
+ * it holds (the Archer before the Ranger, before the Healer…), none without any. */
+export function classOf(hand: readonly CardId[]): ClassCard | undefined {
+  return CLASS_ORDER.find((id) => hand.includes(id));
 }
 /** The cards the player owns, in `CARDS` order: the base hand's, each card
  * whose upgrade is owned, and each card whose Goal is claimed (`goals`;
@@ -315,8 +308,8 @@ export function placeCard(hand: readonly CardId[], id: CardId, slot: number, slo
  * hero stands (`IN_PLACE`) plans no steps. */
 export type CardPlan = { card: number; path: Step[] };
 /** Cards that act where the hero stands, a turn with no step, rather than
- * moving toward a target: the siphons and the key trades. */
-export const IN_PLACE = new Set<CardId>(["keySiphon", "blueSiphon", "redSiphon", "blueTrader", "redTrader", "keyToHp", "smeltBlue", "smeltRed"]);
+ * moving toward a target: the key trades and the smelts. */
+export const IN_PLACE = new Set<CardId>(["blueTrader", "redTrader", "keyToHp", "smeltBlue", "smeltRed"]);
 /** What a card's badge changes about planning it (cards/badges.ts), as
  * `HandAt.cardRules` gives it: nothing when absent. */
 export type CardRules = {
@@ -444,7 +437,7 @@ const WANTS: Record<CardId, (t: Tile, at: HandAt, rules: CardRules | undefined, 
   monster: fightable(),
   atkUp: (t) => t.kind === "attack",
   defUp: (t) => t.kind === "defense",
-  keySiphon: never,
+  merchant: never,
   // A single gold door only (a Wooden Door is DOOR's), one the gold keys
   // held pay for.
   yellowDoor: (t, at, rules, r) => t.kind === "door" && isYellowDoor(t) && paysRun(at, r, rules),
@@ -457,18 +450,19 @@ const WANTS: Record<CardId, (t: Tile, at: HandAt, rules: CardRules | undefined, 
   ranger: never,
   archer: never,
   healer: never,
+  paladin: never,
   // A Gem lying on the floor: not a tile of the board, but a mark over a plain one.
   gem: (_t, at, _rules, r) => !!at.gems?.has(point(r.x, r.y)),
   scarab: (_t, at, _rules, r) => !!at.scarabs?.has(point(r.x, r.y)),
   chest: (t) => t.kind === "treasure" || t.kind === "reward",
-  blueSiphon: never,
+  rogue: never,
   blueTrader: never,
   keyToHp: never,
   smeltBlue: never,
   redTrader: never,
   smeltRed: never,
   redKey: (t) => t.kind === "key" && t.color === "red",
-  redSiphon: never,
+  barbarian: never,
   torch: (_t, at, _rules, r) => litTorches(at.world).has(point(r.x, r.y)),
   // A Wooden Door the keys held pay for, or one the hero can break down and survive.
   woodenDoor: (t, at, rules, r) => t.kind === "door" && doorId(t) === "wood" && paysRun(at, r, rules),

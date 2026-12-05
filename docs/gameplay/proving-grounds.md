@@ -48,6 +48,8 @@ With **Only with cards** or **With both**, your Manual hand comes along, as on a
 Its **Manual** tab shows beside the hand, and its cards act only when you tap them.
 A tapped Manual card leads you to its closest target, ahead of the hand, then waits again.
 Tapping a class card in either hand uses its **Tap**, with the same cost, effect and XP as on a climb.
+A siphon's key is refused where no lock takes it: only the Keymaster's trial has locks, and they take Gold Keys.
+Paladin's Miracle charges and Barbarian's Battle Trance save you in a trial as on a climb, each turning the fatal turn's harm back; Battle Trance works once a trial.
 The attempt carries your climb's Elixir uses for the Healer's Luck Potion, and the arena's crates give Food for Food Taps.
 A trial has no venom or snares for the Ranger's Recover to clear, and no arrows for the Archer's Charged Quiver to load, so both refuse and keep your Food.
 

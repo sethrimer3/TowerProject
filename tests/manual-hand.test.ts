@@ -8,11 +8,10 @@ import { RoomWorld } from "../src/tower/room-world.ts";
 import type { Save } from "../src/save/shape.ts";
 import { playedSave } from "./first-skills.ts";
 
-/** A played save in the forest with Buildout and Manual Hand owned, GK
- * SIPHON and GOLD KEY in its deck. */
+/** A played save in the forest with Buildout and Manual Hand owned, GK -> BK and GOLD KEY in its deck. */
 function forest(edit: (save: Save) => void = () => {}) {
   const save = playedSave();
-  for (const id of ["buildout", "combatStance", "keySiphon", "cardYellowKey", "manualHand"] as const) save.upgrades[id] = 1;
+  for (const id of ["buildout", "combatStance", "blueTrader", "cardYellowKey", "manualHand"] as const) save.upgrades[id] = 1;
   edit(save);
   const g = new Game(save);
   g.newRun({ outside: true, seed: 3 });
@@ -39,35 +38,35 @@ test("deck cards go into either hand, never both; STAIRS never leaves the Auto h
   assert.ok(deck.remove("monster"), "room in the Auto hand");
   assert.equal(deck.add("stairs", "manual"), false, "STAIRS is in the Auto hand");
   assert.equal(deck.canSwitch("stairs"), false);
-  assert.ok(deck.add("keySiphon", "manual"));
-  assert.deepEqual(g.save.manualHand, ["keySiphon"]);
-  assert.equal(deck.add("keySiphon", "auto"), false, "already in a hand");
+  assert.ok(deck.add("blueTrader", "manual"));
+  assert.deepEqual(g.save.manualHand, ["blueTrader"]);
+  assert.equal(deck.add("blueTrader", "auto"), false, "already in a hand");
   assert.equal(deck.add("yellowKey", "manual"), false, "the Manual hand is full");
   assert.equal(deck.full("manual"), true);
-  assert.ok(deck.canSwitch("keySiphon"), "the Auto hand has room");
-  assert.ok(deck.switch("keySiphon"));
-  assert.deepEqual([g.save.hand.at(-1), g.save.manualHand], ["keySiphon", []]);
+  assert.ok(deck.canSwitch("blueTrader"), "the Auto hand has room");
+  assert.ok(deck.switch("blueTrader"));
+  assert.deepEqual([g.save.hand.at(-1), g.save.manualHand], ["blueTrader", []]);
   assert.ok(deck.add("yellowKey", "manual"));
-  assert.equal(deck.canSwitch("keySiphon"), false, "the Manual hand is full");
+  assert.equal(deck.canSwitch("blueTrader"), false, "the Manual hand is full");
   assert.ok(deck.remove("yellowKey"));
   assert.deepEqual(g.save.manualHand, []);
   // Without the skill there is no Manual hand to switch to.
   const before = forest((s) => (s.upgrades.manualHand = 0));
-  assert.equal(before.deck.add("keySiphon", "manual"), false);
+  assert.equal(before.deck.add("blueTrader", "manual"), false);
   assert.ok(before.deck.remove("monster"));
-  assert.ok(before.deck.add("keySiphon"));
-  assert.equal(before.deck.canSwitch("keySiphon"), false);
+  assert.ok(before.deck.add("blueTrader"));
+  assert.equal(before.deck.canSwitch("blueTrader"), false);
 });
 
 /** A Tower corridor along the bottom row, the stairs at its east end, the
- * hero at its west end; GK SIPHON in the Manual hand, STAIRS alone in the
- * hand, with Max HP training to siphon. */
+ * hero at its west end; GK -> BK in the Manual hand, STAIRS alone in the
+ * hand, with gold keys to trade. */
 function corridor(edit: (save: Save) => void = () => {}) {
   const save = playedSave();
-  for (const id of ["keySiphon", "manualHand"] as const) save.upgrades[id] = 1;
+  for (const id of ["blueTrader", "manualHand"] as const) save.upgrades[id] = 1;
   save.training.hp = 3;
   save.hand = ["stairs"];
-  save.manualHand = ["keySiphon"];
+  save.manualHand = ["blueTrader"];
   edit(save);
   const g = new Game(save);
   g.newRun({ seed: 7 });
@@ -82,22 +81,24 @@ function corridor(edit: (save: Save) => void = () => {}) {
 
 test("a run going inside holds the Manual hand apart from the hand, its slots after the hand's", () => {
   const g = corridor();
-  assert.deepEqual([g.run.hand, g.run.manual], [["stairs"], ["keySiphon"]]);
-  assert.deepEqual([g.hand, g.manualHand, g.held], [["stairs"], ["keySiphon"], ["stairs", "keySiphon"]]);
+  assert.deepEqual([g.run.hand, g.run.manual], [["stairs"], ["blueTrader"]]);
+  assert.deepEqual([g.hand, g.manualHand, g.held], [["stairs"], ["blueTrader"], ["stairs", "blueTrader"]]);
 });
 
 test("a Manual card never plays by itself: pressed, it acts, and no other card can be pressed until it has", () => {
-  const g = corridor(), p = g.run.player, keys = p.keys.yellow;
-  assert.ok(g.handRules.canAct("keySiphon"), "the siphon could act");
+  const g = corridor(), p = g.run.player;
+  p.keys.yellow = 3;
+  const keys = p.keys.blue;
+  assert.ok(g.handRules.canAct("blueTrader"), "the trader could act");
   g.autoTurn();
-  assert.deepEqual([p.x, p.keys.yellow], [1, keys], "STAIRS moves the hero; the siphon waits");
+  assert.deepEqual([p.x, p.keys.blue], [1, keys], "STAIRS moves the hero; the trader waits");
   assert.equal(g.focus(1), "focused", "pressing the Manual card");
   assert.equal(g.focus(0), "busy", "STAIRS can't be pressed while it is pending");
   g.autoTurn();
-  assert.deepEqual([p.x, p.keys.yellow], [1, keys + 1], "it trades in place");
+  assert.deepEqual([p.x, p.keys.blue], [1, keys + 1], "it trades in place");
   assert.equal(g.run.focused, undefined);
   g.autoTurn();
-  assert.deepEqual([p.x, p.keys.yellow], [2, keys + 1], "and the hand plays on without it");
+  assert.deepEqual([p.x, p.keys.blue], [2, keys + 1], "and the hand plays on without it");
 });
 
 test("a pressed Manual card that moves leads the hero to its target before the hand plays on", () => {
@@ -130,11 +131,11 @@ test("Manual cards are held: their bonuses count, and ARCHER there still makes t
 
 test("the save keeps the Manual hand only with Manual Hand, and only cards the hand doesn't hold", () => {
   const save = playedSave();
-  for (const id of ["keySiphon", "cardYellowKey", "manualHand"] as const) save.upgrades[id] = 1;
+  for (const id of ["blueTrader", "cardYellowKey", "manualHand"] as const) save.upgrades[id] = 1;
   save.manualSlots = 1;
-  save.manualHand = ["keySiphon", "stairs", "door", "yellowKey", "yellowKey"];
+  save.manualHand = ["blueTrader", "stairs", "door", "yellowKey", "yellowKey"];
   const back = decode(JSON.stringify(save));
-  assert.deepEqual([back.manualHand, back.manualSlots], [["keySiphon", "yellowKey"], 1]);
+  assert.deepEqual([back.manualHand, back.manualSlots], [["blueTrader", "yellowKey"], 1]);
   save.upgrades.manualHand = 0;
   assert.deepEqual(decode(JSON.stringify(save)).manualHand, []);
 });

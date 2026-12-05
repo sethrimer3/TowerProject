@@ -408,13 +408,26 @@ _Avoid_: resurrection, second life
 The **Healer** card's Uncommon power, whose charge, once a run (or once each Heavenly Mercy recharge) while either hand holds it, raises the hero with a share of its max HP from a strike or shot that would fell it and that Revive and a **Luck Potion** didn't save.
 
 **Class card**:
-A card that never moves the hero (Archer, Ranger, Healer): its powers work while either hand holds it, it names the hero's class, and inside a run it has a **Tap**.
+A card that never moves the hero (Archer, Ranger, Healer, Paladin, Barbarian, Rogue, Merchant): its powers work while either hand holds it, it names the hero's class, and inside a run it has a **Tap**.
 
 **Tap**:
-A class card's special effect, set off by tapping the card inside a run (or a Proving Grounds attempt with cards), for a cost (an Elixir or a Food): the Healer's Luck Potion, the Ranger's Recover, the Archer's Charged Quiver. It gives the card XP and takes no turn.
+A class card's special effect, set off by tapping the card inside a run (or a Proving Grounds attempt with cards), for a cost (an Elixir or Food): the Healer's Luck Potion, the Ranger's Recover, the Archer's Charged Quiver, the Merchant's, Rogue's and Barbarian's siphons (GK, BK and RK Siphon, a key for Food) and the Paladin's Consecrate. It gives the card XP and takes no turn.
 
 **Luck Potion**:
 The Healer's Tap: for its turns, a hit that would defeat the hero leaves it at 1 HP.
+
+**Miracle**:
+A charge the Paladin card gives (more with its Courage Aura and Devotion) that shrugs off one hit that would defeat the hero, after Revive and a Luck Potion. Spent charges recharge one after another over turns; Consecrate, the Paladin's Tap, speeds the one recharging.
+_Avoid_: shield (the equipment slot), save
+
+**Battle Trance**:
+The Barbarian card's rare power: once a run (again after Pact's floors), a hit that would defeat the hero, and that a Miracle didn't, leaves it unharmed and invincible for its turns, its ATK multiplied.
+
+**Berserker**:
+The Barbarian card's uncommon power: ATK rises by a share of the damage enemies have dealt the hero in the run, counted before DEF, the shroud and shields, up to a cap times ATK (raised by Funeral Pyre for a few turns after Angel Wings).
+
+**Smite Evil**:
+The Paladin card's common power: every few turns, random enemies on the hero's floor, never a boss, fall at once and pay as kills. Not Avenging Angel's **Smite**.
 
 **Buff** (of an enemy):
 A trait that makes an enemy more than an ordinary one of its strength: Fast, Ranged, Flying, Shielded, Armored, Assassin, Venomous, Ensnaring. Aggroed is a state, not a buff. The Ranger's powers pay and strike harder for them.
@@ -449,7 +462,7 @@ The damage a hero's shroud blocks in each fight: the enemy's strikes, after DEF,
 _Avoid_: shield (the equipment slot), barrier
 
 **GK Siphon**:
-A card that moves nowhere: its turn trades Max HP training levels, for the rest of the run only, for a gold key, each use in a run taking one level more than the last (1, then 2, then 3 …). Skipped once the run has too few Max HP training levels left for the next use. **BK Siphon** and **RK Siphon** do the same with DEF and ATK training levels, for a blue and a red key, each counting its own uses; the three are the **siphons**.
+The Merchant card's Tap: 1 Food for a gold key. **BK Siphon** (the Rogue's, 2 Food for a blue key) and **RK Siphon** (the Barbarian's, 4 Food for a red key) are its twins; the three are the **siphons**.
 _Avoid_: drain
 
 **Key trade**:

@@ -24,7 +24,7 @@ Bounce Shot, Orbs and the ranged enemies' trade-off wait for what they act on.
 - Hero stats (ATK, max HP, shroud, Regen, Lifesteal, Parry %) are stored in the run, so `ShrineDesk.sync` rescales them from the factors the run last applied (`run.shrine.applied`) to the factors its boons give now (`rescaleHero`; HP keeps its share of max HP).
   Parry % is the hero's own times its factor (the Lifesteal trade-off's 0.3) plus the Parry % boon's `parryBonus`, up to `PARRY_CAP`.
   It runs on every pick and whenever research completes (`DeskHost.researchDone`, called by `ResearchDesk.settle`).
-  Anything the hero gains or loses mid-run is multiplied by the same factor (`boonFactor`): every loadout change, run training and siphons (`shiftHero` in `progression/hero-stats.ts`, which also applies the Max HP badge's own multiplier, `badgeFactor`), and ATK shards (`Game.stepRules.shardAttack`).
+  Anything the hero gains or loses mid-run is multiplied by the same factor (`boonFactor`): every loadout change and run training (`shiftHero` in `progression/hero-stats.ts`, which also applies the Max HP badge's own multiplier, `badgeFactor`), and ATK shards (`Game.stepRules.shardAttack`).
 - Enemies: `RoomWorld.foes` (from `run.shrine.applied.foes`) passes every tile, changes included (a Greater Boss is summoned into `run.changes`), through `foeTile`: HP and ATK scaled, boss HP on top, a boss striking first (`fast`), and a Fast enemy striking second (`fast` dropped) with ATK ×2.5.
   `RoomWorld.typicalEnemy`, the HUD's normal enemy, goes through it too (`withBoons`), so the HUD shows the floor's normal enemy as the boons leave it.
   `Game.boonsChanged` sets it on the board and drops the hand's plan.

@@ -20,7 +20,7 @@ Under it stand **Aether Shield** (see [Aether Shield](aether-shield.md)), then *
 **Offline Gold** (2 Breakthrough, straight under Golden Floors, after it) pays Gold for time away and opens its research (see [Offline Gold](currencies-and-shop.md#offline-gold)).
 **Thorns** stands below Buy Quantity, then **Arcana Research** (20 Inspiration), which reveals the Arcana's research in the Breakthrough tree, with **Limit Break** (20 Inspiration) to its right, which reveals the Breakthrough tree's Limit Breaks, and **Torch** (20 Inspiration) below them, a row below Floor Skip Reward.
 **Training Respec** (2 Breakthrough, under Badges in the Breakthrough tree) opens the Gem reset of Training stats (see [Training](training.md)), and **Arcana Respec** (3 Breakthrough, right of it, after it) adds Respec to the Arcana tab (see [Arcana](arcana.md)).
-Torch leads two ways, each hidden until a Mastery under **Key Mastery** (1 Breakthrough, under Training Respec) in the Breakthrough tree is bought: down the middle Wooden Door and the door cards (**Door Mastery**, 2 Breakthrough, left of Key Mastery, after it), down to the left Find Gold Key and Key Efficiency (revealed by Key Mastery itself), then GK Siphon, BK Siphon, the key trades and the key badges (**Card Mastery**, straight under Key Mastery), and **Beast Mastery** reveals Boss Enemy and Non-Boss Enemy under Enemy Combat Level Skips, those two Masteries 1 Breakthrough each, split off Key Mastery (Beast Mastery beside it, under Dash Badge).
+Torch leads two ways, each hidden until a Mastery under **Key Mastery** (1 Breakthrough, under Training Respec) in the Breakthrough tree is bought: down the middle Wooden Door and the door cards (**Door Mastery**, 2 Breakthrough, left of Key Mastery, after it), down to the left Find Gold Key and Key Efficiency (revealed by Key Mastery itself), then Merchant, the key trades and the key badges (**Card Mastery**, straight under Key Mastery), and **Beast Mastery** reveals Boss Enemy and Non-Boss Enemy under Enemy Combat Level Skips, those two Masteries 1 Breakthrough each, split off Key Mastery (Beast Mastery beside it, under Dash Badge).
 **Bombs** (5 Inspiration, left of Critical Prediction, after it) opens the Bomb provision (see gear-and-equipment.md).
 **Super Critical** (30 Inspiration, under Bombs) opens SCrit % and SCrit x training (see training.md).
 **Armor Break** (50 Inspiration, under Super Critical) opens Armor Break training (see training.md).
@@ -69,13 +69,13 @@ Regen, Lifesteal, Dash Regen, equipment's victory and floor heals still stop at 
 The HP readout shows HP over max (1,240 / 1,000), and its tip the ceiling.
 The HP bar stays full red, and a blue bar over it shows the HP above max, full at the ceiling.
 While it shows, a fight's purple and a potion's growing heal are drawn on the blue bar instead of the red.
-Max HP changing in a run (training, a Shrine boon, the Max HP badge, a siphon) keeps HP above max, within the new ceiling; Revive still rises at max HP.
+Max HP changing in a run (training, a Shrine boon, the Max HP badge) keeps HP above max, within the new ceiling; Revive still rises at max HP.
 
 **Regen** research (after **Regen Research**, 10 Inspiration, below Shroud, beside Recovery; listed after Potion HP) makes every step regain 3% more of what Regen training gives a level, for 100 levels, priced and timed exactly like Potion HP, and counting at once.
 
 ## Buy Quantity
 
-**Buy Quantity** (5 Inspiration, below GK Siphon) adds a quantity dropdown to Training (drawn by the game, a short list that opens beside it, on phones too), at the right of the trainers' row on the Training tab and of the group buttons under the hand inside a run: one press of a training-points button, or of a run card's Silver price, buys that many ranks at once (fewer only at a row's most), showing their total price, and the Training tab shows the value they reach.
+**Buy Quantity** (5 Inspiration, below Lifesteal) adds a quantity dropdown to Training (drawn by the game, a short list that opens beside it, on phones too), at the right of the trainers' row on the Training tab and of the group buttons under the hand inside a run: one press of a training-points button, or of a run card's Silver price, buys that many ranks at once (fewer only at a row's most), showing their total price, and the Training tab shows the value they reach.
 It offers x1 at first; the Archives' **Buy Quantity** research opens x5, x10, x100 and Max, a level each (1,000, 5,000, 25,000 and 100,000 Gold; 4, 12, 24 and 48 hours).
 Max buys as many as the points or Silver held pay for, its count ("x12") shown on the button beside their price.
 Trainers still train one rank at a time.
@@ -95,6 +95,7 @@ Forecasts, Automove and the hand still treat such a fight as lost.
 ## Angel Wings and Avenging Angel
 
 **Healer** (10 Inspiration, under Revive) adds the **Healer** class card to the deck ([Class cards and Taps](hand-and-cards.md#class-cards-and-taps)).
+**Merchant** (35 Inspiration, after Key Efficiency), **Rogue** (40, right of Wooden Door), **Barbarian** (50, right of Gold Door) and **Paladin** (60, right of Heart Door) each add their class card to the deck.
 Its Uncommon power, **Angel Wings**, from card level 11: while either hand holds it, once a climb, a monster's strike (or shot) that would fell the hero and that Revive doesn't save raises it with 10% of its Max HP, 10% more a level up to full HP at level 20.
 Its higher powers add turns of invincibility after it (Angelic Guard), recharge it after a number of floors (Heavenly Mercy), heal past Max HP (Soul Healing) and bring the Aether Shield back (Divine Favor).
 While its charge is ready, a small wing shows in the top-left corner of the hero's portrait.

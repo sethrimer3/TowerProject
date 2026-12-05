@@ -4,6 +4,7 @@ import { foeAttack } from "./cards/foe-cards.ts";
 import { enemyBuffs } from "./enemies/buffs.ts";
 import { actsOf, slowedAct, tallyAfter, togetherSlow } from "./arcana/time-dilation.ts";
 import { AMBER_MOST } from "./equipment/powers.ts";
+import { berserkAttack } from "./cards/class-powers.ts";
 
 /** `hp` after a heal of `n` that stops at `ceiling` (max HP, or the
  * Overheal ceiling for a heal that overheals): a heal never lowers HP that
@@ -47,7 +48,7 @@ export const instakill = (r: CombatPrediction) => r.turns === 1 && !r.thornKill 
  * tagged one. */
 export function attackAgainst(player: Player, enemy: Enemy, cards = 0) {
   const boss = isBoss(enemy) ? (player.bossAttack ?? 0) : 0, card = foeAttack(player.foeAttack, enemy) + cards + vendettaAttack(player, enemy);
-  const geared = boss ? snap((player.attack * (100 + boss)) / 100) : player.attack;
+  const own = classAttack(player), geared = boss ? snap((own * (100 + boss)) / 100) : own;
   const carded = card ? snap((geared * (100 + card)) / 100) : geared;
   return taggedDamage(player, enemy, shockedAttack(player, enemy, carded));
 }
@@ -55,10 +56,19 @@ export function attackAgainst(player: Player, enemy: Enemy, cards = 0) {
  * Hunting Wolf's Bonus where it is tagged and the hero strikes with
  * `Player.tags`, a kind of its own. A new damage source struck with the
  * hero's ATK reads it through `attackAgainst` or here. */
-export const taggedDamage = (player: Player, enemy: Enemy, damage: number) => (player.tags && enemy.tagged ? snap(damage * enemy.tagged) : damage);
+// PALADIN's Leadership Aura raises the Hunting Wolf's tag with the rest of its damage.
+export const taggedDamage = (player: Player, enemy: Enemy, damage: number) => (player.tags && enemy.tagged ? snap(damage * enemy.tagged * (player.leadership ?? 1)) : damage);
 /** `attack` on `enemy`, multiplied by Shock Multiplier when Ricochet Shock has
  * shocked it and the hero strikes with its factor (`Player.shock`), a kind of its own. */
 export const shockedAttack = (player: Player, enemy: Enemy, attack: number) => (player.shock && enemy.shocked ? snap(attack * player.shock) : attack);
+/** The hero's ATK with BARBARIAN's powers: Berserker's ATK added
+ * (`Player.berserk`, its share of the damage taken, up to its cap times ATK),
+ * then Battle Trance's factor while it works (`Player.trance`). */
+export function classAttack(player: Player) {
+  const berserk = player.berserk ? berserkAttack(player.berserk.received, player.attack, player.berserk.cap) : 0;
+  const raised = berserk ? snap(player.attack + berserk) : player.attack;
+  return player.trance ? snap(raised * player.trance) : raised;
+}
 /** RANGER's Vendetta: the percent more ATK against `enemy`, `Player.vendetta` for each of its buffs. */
 export const vendettaAttack = (player: Player, enemy: Enemy) => (player.vendetta ? snap(player.vendetta * enemyBuffs(enemy)) : 0);
 export const isBoss = (enemy: Enemy) => enemy.strength === "boss" || enemy.strength === "greaterBoss";
@@ -113,7 +123,7 @@ export const COMBO_TURNS = 2;
  * its shroud added to its DEF (`shroudGuard`); itself when none
  * does. Fights and enemy shots take the hero through it. */
 export function facing(player: Player, enemy: Enemy): Player {
-  const defense = foeAttack(player.foeDefense, enemy), shroud = snap(foeAttack(player.foeShroud, enemy) + (player.doorShroud ?? 0)), steal = foeAttack(player.foeStealOverheal, enemy);
+  const defense = foeAttack(player.foeDefense, enemy), shroud = snap(foeAttack(player.foeShroud, enemy) + (player.doorShroud ?? 0) + (player.killShroud ?? 0)), steal = foeAttack(player.foeStealOverheal, enemy);
   const guard = player.shroudGuard ? snap(((player.fullShroud ?? player.shroud ?? 0) * player.shroudGuard) / 100) : 0;
   if (!defense && !(shroud && player.shroud) && !steal && !guard) return player;
   return {
@@ -137,7 +147,9 @@ export const PARRY_CAP = 98;
 /** Parry: the percent every enemy strike's damage is cut by (Parry %, and
  * HEAL's tree's added to it), at most `PARRY_CAP`. A hero
  * with any Parry % parries every strike, so every prediction counts it. */
-export const parryCut = (player: Player) => Math.min(snap((player.parry ?? 0) + (player.cardParry ?? 0)), PARRY_CAP);
+export const parryCut = (player: Player) => Math.min(snap((player.parry ?? 0) + (player.cardParry ?? 0)), parryCap(player));
+/** The hero's Parry % cap: `PARRY_CAP`, raised by ROGUE's Phantom (`Player.parryCapUp`), never past 100. */
+export const parryCap = (player: Player) => (player.parryCapUp ? Math.min(100, snap(PARRY_CAP + player.parryCapUp)) : PARRY_CAP);
 /** The percent every enemy strike's damage past DEF is cut by: the parry's, then
  * Time Dilation's Damage Reduction (`Player.dilationGuard`) of what the parry
  * leaves; all of it while the hero is invincible (Angelic Guard,
@@ -186,6 +198,8 @@ export const defenseBroken = (enemy: Enemy, broken: number) => ((enemy.armored ?
  * has taken off (`broken`), which may take it below 0: a hit then does that
  * much more than ATK. */
 export function defenseAgainst(player: Player, enemy: Enemy, broken = enemy.broken ?? 0) {
+  // PALADIN's Holy Ground: a hit that ignores DEF meets none.
+  if (player.ignoreDef) return 0;
   const held = player.pierce ? snap((enemy.defense * (100 - player.pierce)) / 100) : enemy.defense;
   return broken ? snap(held - defenseBroken(enemy, broken)) : held;
 }
@@ -227,7 +241,7 @@ export type FoeCrits = { factor: number; applications: (strike: number) => numbe
  * what the hero's first strike's ATK is multiplied by on top (`first`:
  * ENEMY's Surprise Attack, ×2), and, with `superFactor`, which strikes that
  * land a critical hit are Super Critical (`superCrit`). */
-export type Crits = { factor: number; applications: (strike: number) => number; first?: number; superFactor?: number; superCrit?: (strike: number) => boolean; chainLeft?: (strikes: number) => number };
+export type Crits = { factor: number; applications: (strike: number) => number; first?: number; superFactor?: number; superCrit?: (strike: number) => boolean; chainLeft?: (strikes: number) => number; pierce?: (strike: number) => boolean };
 /** `crits` with Raptor Blade's chain (equipment/powers.ts): a Super Crit of
  * its own makes the `length` strikes after it Super Crits (critical, at
  * least once), the first `carried` strikes being owed from fights before;
@@ -591,7 +605,7 @@ export const SPARK_MS = 1000;
  * would have felled the hero, which no revival saved, and that Phoenix
  * Spark shrugged off (`sparked`) does nothing at all: no damage, the shroud
  * and the shield as they were. */
-export type Strike = { by: "hero" | "enemy"; damage: number; retribution?: number; crit?: number; superCrit?: true; pronounced?: true; broken?: number; heroHp?: number; healed?: number; shrouded?: number; shielded?: number; shieldBroke?: true; shieldTo?: number; revived?: true; winged?: true; smote?: true; sparked?: true; parried?: true; thorns?: number; thornHp?: number; start: number; at: number; end: number; hp: number };
+export type Strike = { by: "hero" | "enemy"; damage: number; retribution?: number; crit?: number; superCrit?: true; pronounced?: true; broken?: number; heroHp?: number; healed?: number; shrouded?: number; shielded?: number; shieldBroke?: true; shieldTo?: number; revived?: true; winged?: true; smote?: true; sparked?: true; miracle?: true; tranced?: true; raw?: number; parried?: true; thorns?: number; thornHp?: number; start: number; at: number; end: number; hp: number };
 /** A fight's opening, before the hero's first strike: a boss's Takedown
  * (`takedown`) and Tangle (`tangle`) shown over it, its HP left `hp` from
  * `at` ms in. */
@@ -613,6 +627,14 @@ export type Revival = (strike: number) => boolean;
  * after it; with Divine Favor the Aether Shield comes back to `shield` HP,
  * when that is more than it holds. */
 export type Wings = { smites: boolean; heal: number; guard?: boolean; shield?: number };
+/** What else stands between the hero and a fatal blow in a fight, after
+ * Revive and a Luck Potion: PALADIN's Miracle charges ready (`miracles`), each
+ * ignoring one such blow, then BARBARIAN's Battle Trance, if ready
+ * (`trance`): it ignores the blow, and from then on nothing of the fight hurts
+ * the hero, whose ATK is multiplied by `trance.factor`. With `tally`, each
+ * enemy strike carries its damage before DEF, the shroud and shields
+ * (`Strike.raw`), for Berserker. */
+export type Ward = { miracles?: number; trance?: { factor: number }; tally?: boolean };
 
 /** The rounds `predict` sums up, one strike at a time: the hero strikes first
  * (a Fast enemy before it, once, enemies/fast.ts),
@@ -626,13 +648,13 @@ export type Wings = { smites: boolean; heal: number; guard?: boolean; shield?: n
  * fell the hero and that no revival saves spends one of `sparks` (Phoenix
  * Spark's charges) instead, doing nothing, and the fight goes on once its
  * mark is over (`SPARK_MS`). A hero with Parry % parries every strike. */
-export function bout(player: Player, enemy: Enemy, revives?: Revival, crits?: Crits, wings?: Wings, sparks = 0, foeCrits?: FoeCrits): Bout {
+export function bout(player: Player, enemy: Enemy, revives?: Revival, crits?: Crits, wings?: Wings, sparks = 0, foeCrits?: FoeCrits, ward?: Ward): Bout {
   const ready = squaredUp(player, enemy), powered = ready.powered;
   ({ player, enemy } = ready);
   if (!breaksArmor(player, enemy) && heroHit(player, enemy) <= 0) return { strikes: [], duration: 0 };
   player = facing(player, enemy);
   const t = ready.opening ? openingMs(ready.opening) : 0;
-  const fight = play([], { player, enemy, revives, crits, powered, wings, sparks, foeCrits }, { enemyHp: enemy.hp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack: enemy.attack, t, ms: FIRST_STRIKE_MS, enemyStrikes: 0, heroStrikes: 0, enemyNext: strikesFirst(enemy), winged: false, sparked: 0, broken: enemy.broken ?? 0, tally: 0, amber: enemy.amber ?? 0, stun: enemy.stun ?? 0 });
+  const fight = play([], { player, enemy, revives, crits, powered, wings, sparks, foeCrits, ward }, { enemyHp: enemy.hp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack: enemy.attack, t, ms: FIRST_STRIKE_MS, enemyStrikes: 0, heroStrikes: 0, enemyNext: strikesFirst(enemy), winged: false, sparked: 0, miracled: 0, tranced: false, broken: enemy.broken ?? 0, tally: 0, amber: enemy.amber ?? 0, stun: enemy.stun ?? 0 });
   return ready.opening ? { ...fight, opening: { at: t, hp: enemy.hp, ...ready.opening } } : fight;
 }
 
@@ -642,7 +664,7 @@ export function bout(player: Player, enemy: Enemy, revives?: Revival, crits?: Cr
  * Angel Wings has raised the hero in it, the Phoenix Spark charges it has
  * spent, the percent of the enemy's DEF broken so far, Time Dilation's
  * tally on the enemy's strikes, and the strikes a Phantasm stun has yet to skip. */
-type BoutState = { enemyHp: number; heroHp: number; shroud: number; shield: number; attack: number; t: number; ms: number; enemyStrikes: number; heroStrikes: number; enemyNext: boolean; winged: boolean; sparked: number; broken: number; tally: number; amber: number; stun: number };
+type BoutState = { enemyHp: number; heroHp: number; shroud: number; shield: number; attack: number; t: number; ms: number; enemyStrikes: number; heroStrikes: number; enemyNext: boolean; winged: boolean; sparked: number; miracled: number; tranced: boolean; broken: number; tally: number; amber: number; stun: number };
 
 /** A strike before it is timed. */
 type Blow = Omit<Strike, "start" | "at" | "end">;
@@ -652,11 +674,14 @@ type Blow = Omit<Strike, "start" | "at" | "end">;
  * Strike doubles them (`powered`, already in the hero's ATK; `bout` sets it),
  * Angel Wings' charge, if ready, Phoenix Spark's charges left, and an
  * Assassin's critical strikes. */
-export type Fighters = { player: Player; enemy: Enemy; revives?: Revival; crits?: Crits; powered?: boolean; wings?: Wings; sparks?: number; foeCrits?: FoeCrits };
+export type Fighters = { player: Player; enemy: Enemy; revives?: Revival; crits?: Crits; powered?: boolean; wings?: Wings; sparks?: number; foeCrits?: FoeCrits; ward?: Ward };
 
 /** Plays a fight on from `state`, after the strikes already in `strikes`. */
-function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings, sparks = 0, foeCrits }: Fighters, state: BoutState): Bout {
-  const hit = heroHit(player, enemy), breaks = breaksArmor(player, enemy), thorn = thornDamage(player, enemy), slow = player.slowdown ?? 0, s = { ...state };
+function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings, sparks = 0, foeCrits, ward }: Fighters, state: BoutState): Bout {
+  // A Battle Trance already started in this fight goes on as it began.
+  if (state.tranced && ward?.trance) player = tranced(player, ward.trance.factor);
+  let hit = heroHit(player, enemy);
+  const breaks = breaksArmor(player, enemy), thorn = thornDamage(player, enemy), slow = player.slowdown ?? 0, s = { ...state };
   // Each strike keeps its fields in the same order: its blow, its timing, then the HP left.
   const strike = ({ hp, ...blow }: Blow) => {
     strikes.push({ ...blow, start: s.t, at: s.t + s.ms / 2, end: s.t + s.ms, hp });
@@ -669,7 +694,9 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
       const multiplier = snap(critMultiplier(crits?.factor ?? 1, applications) * (superCrit ? crits!.superFactor! : 1) * first);
       // Armor Break takes its share of the enemy's DEF off before the hit lands.
       if (breaks) s.broken = snap(s.broken + player.armorBreak!);
-      const struck = breaks ? Math.max(0, heroHit(player, enemy, multiplier, s.broken)) : multiplier === 1 ? hit : heroHit(player, enemy, multiplier);
+      // PALADIN's Holy Ground: a hit that ignores the enemy's DEF.
+      const pierced = !!crits?.pierce?.(s.heroStrikes);
+      const struck = pierced ? Math.max(0, heroHit({ ...player, ignoreDef: true }, enemy, multiplier)) : breaks ? Math.max(0, heroHit(player, enemy, multiplier, s.broken)) : multiplier === 1 ? hit : heroHit(player, enemy, multiplier);
       s.heroStrikes++;
       const healed = player.lifesteal ? healUpTo(s.heroHp, lifestealHeal(player, struck), stealCeiling(player)) : s.heroHp;
       const heals = healed !== s.heroHp, gained = snap(healed - s.heroHp);
@@ -696,8 +723,13 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
       s.tally = next.tally;
       if (!next.acts) continue;
     }
-    const blow = enemyBlow(s, player, thorn, revives, wings, sparks, foeCrits);
+    const blow = enemyBlow(s, player, thorn, revives, wings, sparks, foeCrits, ward);
     strike(blow);
+    // Battle Trance: the rest of the fight, nothing hurts the hero, whose ATK rises.
+    if (blow.tranced) {
+      player = tranced(player, ward!.trance!.factor);
+      hit = heroHit(player, enemy);
+    }
     if (blow.revived) s.t += REVIVE_PAUSE_MS;
     if (blow.sparked) s.t += SPARK_MS;
     if (!s.heroHp || !s.enemyHp) break;
@@ -715,20 +747,35 @@ function play(strikes: Strike[], { player, enemy, revives, crits, powered, wings
  * nothing at all. A strike the hero lives through costs the enemy `thorn` HP.
  * An Assassin's critical strike (`foeCrits`) multiplies its damage past DEF
  * first, so the shroud takes what it can of the whole of it. */
-function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Revival, wings?: Wings, sparks = 0, foeCrits?: FoeCrits): Blow {
+function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Revival, wings?: Wings, sparks = 0, foeCrits?: FoeCrits, ward?: Ward): Blow {
   // Angelic Guard: once Angel Wings has raised the hero, nothing more of the fight hurts it.
   const cut = s.winged && wings?.guard ? 100 : strikeCut(player), parried = parryCut(player) > 0, applications = foeCrits?.applications(s.enemyStrikes) ?? 0, crit = applications ? { crit: applications } : {};
   // Amber Prison weakens its blows.
-  const struck = struckDamage(s.amber ? snap((s.attack * (100 - s.amber)) / 100) : s.attack, player.defense, cut, critMultiplier(foeCrits?.factor ?? 1, applications)), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
+  const weakened = s.amber ? snap((s.attack * (100 - s.amber)) / 100) : s.attack, multiplier = critMultiplier(foeCrits?.factor ?? 1, applications);
+  const struck = struckDamage(weakened, player.defense, cut, multiplier), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
+  // Berserker counts the blow as it comes, before DEF, the shroud and shields.
+  const raw = ward?.tally ? { raw: multiplied(weakened, multiplier) } : {};
   // What gets past the shroud comes off the Aether Shield first.
   const onShield = s.shield > 0, shielded = Math.min(s.shield, rest), taken = snap(rest - shielded);
+  // PALADIN's Miracle, then BARBARIAN's Battle Trance, ignore a blow that would
+  // fell the hero once Revive's roll and a Luck Potion have failed, before Angel Wings.
+  const fatal = taken >= s.heroHp && !player.lucky && !revives?.(s.enemyStrikes);
+  const miracle = fatal && s.miracled < (ward?.miracles ?? 0), trance = fatal && !miracle && !!ward?.trance && !s.tranced;
+  if (miracle || trance) {
+    if (miracle) s.miracled++;
+    else s.tranced = true;
+    s.enemyStrikes++;
+    const thorns = thorn && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
+    if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
+    return { by: "enemy", damage: 0, ...crit, ...raw, ...(miracle ? { miracle: true as const } : { tranced: true as const }), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), hp: s.heroHp };
+  }
   // Phoenix Spark, once Revive's roll, a Luck Potion and Angel Wings have failed.
   if (taken >= s.heroHp && s.sparked < sparks && !player.lucky && !(wings && !s.winged) && !revives?.(s.enemyStrikes)) {
     s.sparked++;
     s.enemyStrikes++;
     const thorns = thorn && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
     if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
-    return { by: "enemy", damage: 0, ...crit, sparked: true, ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), hp: s.heroHp };
+    return { by: "enemy", damage: 0, ...crit, ...raw, sparked: true, ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), hp: s.heroHp };
   }
   s.shroud = snap(s.shroud - shrouded);
   s.shield = snap(s.shield - shielded);
@@ -752,7 +799,7 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
   s.enemyStrikes++;
   const thorns = thorn && s.heroHp && s.enemyHp ? (onShield ? shieldThorn(player, thorn) : thorn) : 0;
   if (thorns) s.enemyHp = snap(Math.max(0, s.enemyHp - thorns));
-  return { by: "enemy", damage: taken, ...crit, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(shieldTo !== undefined ? { shieldTo } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
+  return { by: "enemy", damage: taken, ...crit, ...raw, ...(shrouded ? { shrouded } : {}), ...(shielded ? { shielded } : {}), ...(broke ? { shieldBroke: true as const } : {}), ...(shieldTo !== undefined ? { shieldTo } : {}), ...(revived ? { revived: true as const } : {}), ...(winged ? { winged: true as const } : {}), ...(parried ? { parried: true as const } : {}), ...(thorns ? { thorns, thornHp: s.enemyHp } : {}), ...(smote ? { smote: true as const, thornHp: 0 } : {}), hp: s.heroHp };
 }
 
 /** The fight played on with the hero's stats changed mid-fight (training
@@ -781,10 +828,10 @@ export function resume(fight: Bout, from: number, fighters: Fighters): Bout {
     attack = raisedAttack(attack);
     ms = Math.max(FASTEST_STRIKE_MS, ms * STRIKE_SPEEDUP);
   }
-  const winged = kept.some((s) => s.winged), sparked = kept.filter((s) => s.sparked).length;
+  const winged = kept.some((s) => s.winged), sparked = kept.filter((s) => s.sparked).length, miracled = kept.filter((s) => s.miracle).length, tranced = kept.some((s) => s.tranced);
   // The chances the enemy has had to strike: one after each hero strike and a Fast enemy's opening, less the one about to come.
   const opened = heroStrikes + (strikesFirst(enemy) ? 1 : 0) - (next.by === "enemy" ? 1 : 0), stun = Math.max(0, (enemy.stun ?? 0) - opened), chances = Math.max(0, opened - (enemy.stun ?? 0));
-  const state = { enemyHp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack, t: next.start, ms, enemyStrikes, heroStrikes, enemyNext: next.by === "enemy", winged, sparked, broken, tally: tallyAfter(chances, togetherSlow(player.slowdown ?? 0, amber)), amber, stun };
+  const state = { enemyHp, heroHp: player.hp, shroud: player.shroud ?? 0, shield: player.shield ?? 0, attack, t: next.start, ms, enemyStrikes, heroStrikes, enemyNext: next.by === "enemy", winged, sparked, miracled, tranced, broken, tally: tallyAfter(chances, togetherSlow(player.slowdown ?? 0, amber)), amber, stun };
   return { ...play(kept, fighters, state), ...opening };
 }
 
@@ -841,6 +888,13 @@ export const heroHpAfter = (fight: Bout, hp: number) => heroHpDuring(fight, hp, 
  * following `DEFEAT_MS` later), in ms from its start. */
 export const revivals = (fight: Bout) => fight.strikes.filter((s) => s.revived).map((s) => s.at);
 /** When each strike Phoenix Spark shrugged off lands, in ms from the fight's start. */
+/** `player` in a Battle Trance: its ATK multiplied by `factor`, no strike hurting it. */
+const tranced = (player: Player, factor: number): Player => ({ ...player, trance: snap((player.trance ?? 1) * factor), invincible: true });
+/** The Miracle charges `fight` spent, and whether a Battle Trance began in it. */
+export const miracles = (fight: Bout) => fight.strikes.filter((s) => s.miracle).length;
+export const trancedIn = (fight: Bout) => fight.strikes.some((s) => s.tranced);
+/** The damage the enemy's strikes in `fight` dealt before DEF, the shroud and shields (Berserker's tally). */
+export const rawTaken = (fight: Bout) => snap(fight.strikes.reduce((sum, s) => (s.raw ? sum + s.raw : sum), 0));
 export const sparkings = (fight: Bout) => fight.strikes.filter((s) => s.sparked).map((s) => s.at);
 
 /** The shield left `elapsed` ms into a fight that began with `shield` of it. */

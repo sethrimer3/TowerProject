@@ -2,7 +2,7 @@ import { play } from "../sound.ts";
 import { DIVINE_FLOOR } from "../divine.ts";
 import { kitIcon } from "../sprites/kit.ts";
 import { spriteFontRevision } from "../sprites/font.ts";
-import { amountUnit, enemyStat, keyCount, shortAmount, stepsIn, whole, wholeHp } from "../whole.ts";
+import { amountUnit, enemyStat, keyCount, shortAmount, stepsIn, whole, wholeChange, wholeHp } from "../whole.ts";
 import type { Game } from "../state.ts";
 import type { Renderer } from "../render/rendering.ts";
 import { levelForXp, xpForLevel } from "../progression/xp.ts";
@@ -16,7 +16,7 @@ import { batteryCardIconUrl } from "../render/boards/battery-board.ts";
 import { uiLook } from "../theme-collection.ts";
 import { capitalized, cardArt, CAVE_ENTER_ICON, CURRENCY_SPRITES, displayedProgress, el, ENTER_ICON, POINTER_SVG, text, ticketIcon, uiSprite } from "./dom.ts";
 import { notesResearched } from "./run-notes-dialog.ts";
-import { CARDS, IN_PLACE, cardBonusText, isSiphon, type CardId } from "../cards/cards.ts";
+import { CARDS, IN_PLACE, cardBonusText, type CardId } from "../cards/cards.ts";
 import { cardLevelHtml, cardLevelTitle } from "./card-level-marks.ts";
 import { badgeDef, badgesOn, badgeValue, type RunBadge } from "../cards/badges.ts";
 import { badgeGlyph, badgeStyle } from "./badge-token.ts";
@@ -477,9 +477,9 @@ function badgeTitle(badge: RunBadge) {
 /** A hand card's info, as its long press (or a mouse resting on it)
  * shows it: its name, level and text, its Tap on a row of its own (its name
  * light green, its cost light red), what it gives while held, and inside a
- * run a line for each badge it holds, top slot first, a siphon's uses so
- * far this run, a Tap still working, and HEALER's Angel Wings: ready, or
- * the floors until Heavenly Mercy recharges it. */
+ * run a line for each badge it holds, top slot first, a Tap still working,
+ * HEALER's Angel Wings (ready, or the floors until Heavenly Mercy recharges
+ * it), BARBARIAN's Berserker and Battle Trance, and PALADIN's Miracle charges. */
 export function handCardTip(game: Game, id: CardId) {
   const lines = [`<b class="tip-name">${CARDS[id].name}</b> <small>${cardLevelTitle(game.save, id)}</small>`, game.cardText(id)];
   const tap = game.tapHtml(id), bonus = cardBonusText(id);
@@ -487,10 +487,6 @@ export function handCardTip(game: Game, id: CardId) {
   if (bonus) lines.push(bonus);
   if (!game.run.outside) {
     for (const badge of badgesOn(game.run.badges, id)) lines.push(`Badge: ${badgeTitle(badge)}`);
-    if (isSiphon(id)) {
-      const uses = game.handRules.cardUses(id), next = game.handRules.siphonCost(id);
-      lines.push(`Used ${uses} time${uses === 1 ? "" : "s"} this ${MODES[game.mode].words.run}; the next use takes ${next} level${next === 1 ? "" : "s"}.`);
-    }
     const left = game.tapTurnsLeft(id);
     if (left) lines.push(`Working: ${left} turn${left === 1 ? "" : "s"} left.`);
     else if (game.tapActive(id)) lines.push("Loaded: your next arrow.");
@@ -498,6 +494,16 @@ export function handCardTip(game: Game, id: CardId) {
       const wait = game.wingsRechargeIn;
       lines.push(wait === 0 ? "Angel Wings: ready." : wait === null ? `Angel Wings: spent this ${MODES[game.mode].words.run}.` : `Angel Wings: recharges in ${wait.toLocaleString("en-US")} floor${wait === 1 ? "" : "s"}.`);
     }
+    if (id === "barbarian") {
+      const berserk = game.berserkStatus;
+      if (berserk) lines.push(`Berserker: ${wholeChange(berserk.received)} damage taken, +${wholeChange(berserk.attack)} ATK (cap ${berserk.cap.toLocaleString("en-US")}x ATK).`);
+      if (game.powerBonus.tranceAttack > 0) {
+        const left = game.tapTurnsLeft(id), wait = game.tranceRechargeIn;
+        lines.push(left ? `Battle Trance: working, ${left} turn${left === 1 ? "" : "s"} left.` : wait === 0 ? "Battle Trance: ready." : wait === null ? `Battle Trance: spent this ${MODES[game.mode].words.run}.` : `Battle Trance: recharges in ${wait.toLocaleString("en-US")} floor${wait === 1 ? "" : "s"}.`);
+      }
+    }
+    const miracle = id === "paladin" ? game.miracleStatus : null;
+    if (miracle) lines.push(`Miracle: ${miracle.ready} of ${miracle.charges} ready${miracle.wait ? `; the next in ${miracle.wait.toLocaleString("en-US")} turn${miracle.wait === 1 ? "" : "s"}` : ""}.`);
   }
   return lines.map((l) => `<div>${l}</div>`).join("");
 }
@@ -546,10 +552,29 @@ function renderHand(game: Game, hand: readonly CardId[] = game.hand, first = 0) 
       if (left) turns.textContent = String(left);
       else turns.remove();
     }
+    renderMiracleBars(card, hand[i] === "paladin" ? game.miracleBars : null);
     // A card that acts in place greys out while it can't (GK SIPHON
     // without the Max HP training levels its next use takes), and one
     // resting for the floor (Deprioritize with every mark made).
     card.classList.toggle("unable", !game.run.outside && ((IN_PLACE.has(hand[i]) && !game.handRules.canAct(hand[i])) || game.handRules.cardResting(hand[i])));
+  });
+}
+
+/** PALADIN's Miracle charges on its card: a small bar each, filling as it
+ * recharges, its border white once full (`bars`, each from 0 to 1); none
+ * outside a run. */
+function renderMiracleBars(card: HTMLElement, bars: readonly number[] | null) {
+  let row = card.querySelector<HTMLElement>(".miracle-bars");
+  if (!bars?.length) return row?.remove();
+  if (!row || row.childElementCount !== bars.length) {
+    row?.remove();
+    card.insertAdjacentHTML("beforeend", `<span class="miracle-bars" aria-hidden="true">${bars.map(() => `<span class="miracle-bar"><span></span></span>`).join("")}</span>`);
+    row = card.querySelector<HTMLElement>(".miracle-bars")!;
+  }
+  bars.forEach((fill, i) => {
+    const bar = row!.children[i] as HTMLElement;
+    bar.classList.toggle("full", fill >= 1);
+    (bar.firstElementChild as HTMLElement).style.width = `${Math.round(fill * 100)}%`;
   });
 }
 

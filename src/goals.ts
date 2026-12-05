@@ -6,6 +6,7 @@ import { earn } from "./save/profile.ts";
 import { towerRelicId } from "./economy/relics.ts";
 import { openEquipment } from "./equipment/inventory.ts";
 import { seesAll } from "./access.ts";
+import type { ClassCard } from "./cards/cards.ts";
 
 // Goals: each tower's checkpoints, one every ten floors, each with a reward
 // the player claims once the checkpoint's floor is completed (the floor
@@ -489,9 +490,9 @@ export const unlockFloor = (what: GoalUnlock) => unlockAt(what).floor;
  * card the hand holds (`cls`, `classOf` in cards/cards.ts: an Archer before
  * a Ranger before a Healer), else a Wayfarer, or a Pathfinder once Tower II
  * is open. Cosmetic. */
-export const heroClass = (save: Pick<Save, "tower">, cls: "archer" | "ranger" | "healer" | undefined) =>
+export const heroClass = (save: Pick<Save, "tower">, cls: ClassCard | undefined) =>
   cls ? CLASS_NAMES[cls] : save.tower.tiersOpen >= 2 ? "Pathfinder" : "Wayfarer";
-const CLASS_NAMES = { archer: "Archer", ranger: "Ranger", healer: "Healer" } as const;
+const CLASS_NAMES: Record<ClassCard, string> = { archer: "Archer", ranger: "Ranger", healer: "Healer", paladin: "Paladin", barbarian: "Barbarian", rogue: "Rogue", merchant: "Merchant" };
 /** Whether Warp is owned. */
 export const warpUnlocked = (save: Save) => goalUnlocked(save, "warp");
 

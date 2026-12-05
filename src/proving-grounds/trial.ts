@@ -1,6 +1,7 @@
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
 import { openArenaCrate } from "./arena-crates.ts";
 import { spared, tickLuck } from "./trial-luck.ts";
+import type { MiracleRun } from "../cards/class-powers.ts";
 import { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, arenaFloorFor, floorAt, wallEdge, key, same, directions, type Spot } from "./arena.ts";
 export { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, floorAt, wallEdge, key, type Spot } from "./arena.ts";
 import { newKeymaster, keymasterStep, enterKeymaster, keymasterDoorAt, decodeKeymaster, migrateKeymasterLayout, type KeymasterState } from "./keymaster.ts";
@@ -73,6 +74,17 @@ export type TrialState = {
   luck?: { left: number; of: number };
   /** The Elixirs the attempt's Taps spent, of the uses a run carries. */
   elixirs?: number;
+  /** PALADIN's and BARBARIAN's wards as the hand gives them (`TrialSession.sync`,
+   * never saved): the Miracle charges and their recharge, and Battle Trance's
+   * turns and ATK; absent without either card. */
+  ward?: { charges: number; cooldown: number; trance?: { turns: number; factor: number } };
+  /** The Miracle charges the attempt has spent and not yet got back (trial-luck.ts). */
+  miracle?: MiracleRun;
+  /** Battle Trance working: its turns left and what ATK is multiplied by; and whether the attempt has spent it. */
+  trance?: { left: number; factor: number };
+  tranced?: true;
+  /** The hero's HP as the turn being taken began (never saved): a Miracle or Battle Trance turns a fatal turn back to it. */
+  stepHp?: number;
   /** The arcana the attempt holds (trial-spells.ts); none without any. */
   arcana?: TrialArcana;
   /** An attempt only Access to Everything let the player begin (below hero
@@ -165,7 +177,12 @@ function hopSlimes(s: TrialState, hopExisting: boolean, spawn: boolean) {
 /** Only the matching input source may spend a turn. Walls cost no turns.
  * Each turn taken counts a Luck Potion down. */
 export function trialStep(s: TrialState, dx: number, dy: number, source: TrialInput = "manual"): { changed: boolean; message: string; fired: boolean } {
+  const before = s.player.hp, warded = !!s.trance;
+  s.stepHp = before;
   const outcome = turn(s, dx, dy, source);
+  delete s.stepHp;
+  // Battle Trance working: the hero takes no damage.
+  if (warded && s.player.hp < before) s.player.hp = before;
   if (outcome.changed) tickLuck(s);
   return outcome;
 }
@@ -349,6 +366,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   if(raw.pressed!==undefined && !wholeIn(raw.pressed,raw.hand.length,raw.hand.length+manual.length-1))return;
   if(raw.luck!==undefined && (!isRecord(raw.luck) || !wholeIn(raw.luck.of,1,1e6) || !wholeIn(raw.luck.left,1,raw.luck.of)))return;
   if(raw.elixirs!==undefined && !wholeIn(raw.elixirs,0,1e6))return;
+  if(raw.miracle!==undefined && (!isRecord(raw.miracle) || !wholeIn(raw.miracle.spent,1,99) || !finite(raw.miracle.wait,1e6) || raw.miracle.wait<=0))return;
+  if(raw.trance!==undefined && (!isRecord(raw.trance) || !wholeIn(raw.trance.left,1,1e6) || !finite(raw.trance.factor,1e9)))return;
   const slimes: LightSlime[] = [], occupied = new Set<string>(), ids = new Set<number>();
   if (!Array.isArray(raw.slimes) || raw.slimes.length > MAX_SLIMES || (raw.room === "staging" && raw.slimes.length)) return;
   for (const slime of raw.slimes) {
@@ -368,7 +387,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   const decoded:TrialState = { version:2,trialId:trialId as TrialId,...(raw.preview===true?{preview:true as const}:{}),...(arcana?{arcana}:{}),...(keymaster?{keymaster}:{}),...(bossVariant?{bossVariant}:{}),...(umbral?{umbral}:{}),level,...(displayHand?{displayHand}:{}),...(purchases?{purchases}:{}),elemental,beam,mode:raw.mode,hand:[...raw.hand],playing:raw.playing,seed:raw.seed,
     room: raw.room, status: raw.status, player: { x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,attack:p.attack,defense:p.defense },
     bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}),
-    ...(toPay.length?{toPay}:{}),...(manual.length?{manual}:{}),...(raw.pressed!==undefined && raw.status==="active"?{pressed:raw.pressed}:{}),...(raw.luck?{luck:{left:raw.luck.left,of:raw.luck.of}}:{}),...(raw.elixirs?{elixirs:raw.elixirs}:{}) };
+    ...(toPay.length?{toPay}:{}),...(manual.length?{manual}:{}),...(raw.pressed!==undefined && raw.status==="active"?{pressed:raw.pressed}:{}),...(raw.luck?{luck:{left:raw.luck.left,of:raw.luck.of}}:{}),...(raw.elixirs?{elixirs:raw.elixirs}:{}),
+    ...(raw.miracle?{miracle:{spent:raw.miracle.spent,wait:raw.miracle.wait}}:{}),...(raw.trance?{trance:{left:raw.trance.left,factor:raw.trance.factor}}:{}),...(raw.tranced===true?{tranced:true as const}:{}) };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);
   return decoded;
 }

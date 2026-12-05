@@ -11,6 +11,7 @@ import type { TapResult } from "../cards/class-taps.ts";
 import type { Gain, GameCue } from "../shown.ts";
 import { snap } from "../exact.ts";
 import { foodAmount } from "../whole.ts";
+import { TRANCE_TURNS } from "../cards/class-powers.ts";
 
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
@@ -36,6 +37,8 @@ export class TrialSession {
     save.tower.runArcana=state.arcana?.run??defaultArcanaRun();
     save.delve.run=null;
     const game=this.game=new Game(save,random(state.seed));
+    // Smite Evil never strikes in a trial.
+    game.trialRun=true;
     state.displayHand ??= [...(state.mode!=="manual"?state.hand:base.hand)];
     state.purchases ??= {silver:base.startingSilver,training:{}};
     game.save.settings=base.save.settings;
@@ -67,6 +70,13 @@ export class TrialSession {
     if(state.food)game.run.player.food=state.food;else delete game.run.player.food;
     // A Luck Potion working, and the Elixirs the attempt's Taps spent of the uses it carries.
     if(state.luck)game.run.luck={...state.luck};else delete game.run.luck;
+    // PALADIN's Miracle charges and BARBARIAN's Battle Trance, kept on the attempt (trial-luck.ts).
+    if(state.miracle)game.run.miracle={...state.miracle};else delete game.run.miracle;
+    const charges=game.miracleCharges,tree=game.powerBonus;
+    const trance=game.held.includes("barbarian") && tree.tranceAttack>0?{turns:TRANCE_TURNS+tree.tranceTurns,factor:snap(1+tree.tranceAttack)}:undefined;
+    if(charges || trance)state.ward={charges,cooldown:game.miracleCooldown,...(trance?{trance}:{})};else delete state.ward;
+    // A siphon's key is refused where no lock takes it: only the Keymaster's doors take keys, Gold Keys.
+    game.keyless=new Set(state.keymaster?["blue","red"]:["yellow","blue","red"]);
     game.run.provisionsUsed={...game.run.provisionsUsed,heal:state.elixirs??0};
     game.run.silver=state.purchases!.silver;
     game.run.training={...state.purchases!.training};
@@ -128,6 +138,9 @@ export class TrialSession {
     if(food)state.food=food;else delete state.food;
     if(run.luck)state.luck={...run.luck};else delete state.luck;
     if(elixirs)state.elixirs=elixirs;else delete state.elixirs;
+    if(run.miracle)state.miracle={...run.miracle};else delete state.miracle;
+    // MERCHANT's Gold Key opens the Keymaster's doors.
+    if(state.keymaster)state.keymaster.keys=run.player.keys.yellow;
     return result;
   }
   /** Hands what the session's Game paid back to the player's own: its Gold,

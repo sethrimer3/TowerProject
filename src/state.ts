@@ -9,8 +9,9 @@ import { chooseStep } from "./automation.ts";
 import { cost } from "./progression/upgrades.ts";
 import { CARDS, cardText, classOf, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
 import { addCardXp, cardMaxLevel, levelIn, PASSIVE_CARDS } from "./cards/levels.ts";
-import { CLASS_TAPS, hasTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
-import { KEY_COLORS, wingsRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
+import { CLASS_TAPS, CONSECRATE_TURNS, TAP_KEYS, hasTap, isSiphonTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
+import { PYRE_CAP, PYRE_TURNS, TRANCE_TURNS, berserkAttack, miracleBars, miracleCooldown, miraclesReady, rechargeMiracles, smiteEvery, spendMiracles } from "./cards/class-powers.ts";
+import { KEY_COLORS, wingsRecharge, tranceRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
 import { aggroTurn } from "./enemies/flying.ts";
 import { arrowRange, foeOn, stunWorn, TURN_TICKS, within as inShotRange } from "./enemies/ranged.ts";
 import { badgeOn, badgeValue, runBadges } from "./cards/badges.ts";
@@ -62,7 +63,7 @@ import { ENTRY } from "./tower/embedder.ts";
 import { World, LAYOUT_VERSION } from "./delve/world.ts";
 import { RoomWorld, TOWER_LAYOUT_VERSION } from "./tower/room-world.ts";
 import { chestKindAt, litTorches, type Board } from "./board.ts";
-import { COMBO_LIMIT, COMBO_PERCENT, COMBO_TURNS, critAgainst, critMultiplier, guaranteedCrits, healUpTo, instakill, landsSuperCrit, shockedAttack, squaredUp, taggedDamage, strikesFirst, type CritRule, type Wings } from "./combat.ts";
+import { COMBO_LIMIT, COMBO_PERCENT, COMBO_TURNS, critAgainst, critMultiplier, guaranteedCrits, healUpTo, instakill, landsSuperCrit, shockedAttack, squaredUp, taggedDamage, strikesFirst, type CritRule, type Ward, type Wings } from "./combat.ts";
 import { smites, type Smitten } from "./angel.ts";
 import { HEART_DOOR_HP, hpCeiling, isLethal, resolveStep, type StepBlocked, type StepEffect, type StepRules, shardStat } from "./step-effects.ts";
 import { ENTRANCE_Y, ENTRANCE_ZOOM_MS, nightHour, OUTSIDE_START_Y, OutsideWorld } from "./outside.ts";
@@ -213,12 +214,14 @@ const BOMB_SALT = 0xb0b1c, BOMB_SUPER_SALT = 0xb0b5c;
 const FLOOR_KEY_SALT: Record<KeyColor, number> = { yellow: 0x9f10e, blue: 0xb1f10, red: 0x4ef10 };
 /** The salt STAIRS' Ruby Chance rolls each new floor with. */
 const FLOOR_RUBY_SALT = 0x7b1e5;
+/** Salts the run seed for MERCHANT's Ore rolls. */
+const FLOOR_ORE_SALT = 0x0e3b7;
 /** A step resolved and about to be taken: the tile stepped onto, what it
  * does, where it is, and for a fight the hero's critical strikes in it as
  * played (`crits`), the Phoenix Spark charges it spent (`sparked`) and whether it
  * began with ENEMY's Surprise Attack (`surprise`) or a Fast enemy lost its
  * first strike to FAST ENEMY's First Strike (`firstStrike`). */
-type TakenStep = { tile: Tile; outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; played?: Played; surprise?: true; firstStrike?: true; card: CardStep };
+type TakenStep = { tile: Tile; outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played; surprise?: true; firstStrike?: true; card: CardStep };
 /** How the hand's turn takes a step: Effective or Dampen on a card's last
  * step (`scale`, what its target's effect is multiplied by; 1 on every
  * other step), Skip on STAIRS succeeding (`floorSkip`: the climb goes up
@@ -1441,7 +1444,7 @@ export class Game {
    * Wolf's `tags` and the linger on `enemy` (the one fought, else the tile's). */
   fighterAt(to: { x: number; y: number }, enemy?: Enemy): Player {
     const linger = this.save.familiars.slime ? (enemy ?? foeOn(this.world.tile(to.x, to.y)))?.linger ?? 0 : 0, tags = !!this.save.familiars.wolf;
-    const factor = this.beamFactorAt(to), slow = togetherSlow(this.slowdownAt(to), linger), worn = this.worn, shock = this.arcana.shock?.factor, guard = this.dilationGuard;
+    const factor = this.beamFactorAt(to), slow = togetherSlow(this.slowdownAt(to, false), linger), worn = this.worn, shock = this.arcana.shock?.factor, guard = this.dilationGuard;
     // The Uniques' powers: Hoarder Greaves' and Challenger's Defiance's ATK, Mirror Vault's Retribution, Amber Prison's percent.
     const gear = this.gearAttackAt(to.x, to.y), mirror = powerOf(worn, "mirrorVault", "factor"), amber = powerOf(worn, "amberPrison", "perHit");
     if (factor === 1 && !slow && gear === 1 && !mirror && !amber && !shock && !guard && !tags) return this.fighter;
@@ -1532,7 +1535,9 @@ export class Game {
     this.run.snare = snare;
     this.snareShown = { at, count: snareTotal(snare).count };
   }
-  /** A turn taken counts down the Luck Potion and Angelic Guard working. */
+  /** A turn taken counts down the Luck Potion, Angelic Guard, a Battle
+   * Trance and Funeral Pyre working, recharges the Miracle charges a turn's
+   * worth, and counts Smite Evil toward its next smite. */
   private tickTaps() {
     const run = this.run;
     if (run.luck) {
@@ -1540,7 +1545,153 @@ export class Game {
       else delete run.luck;
     }
     if (run.guard) this.guardFor(run.guard - 1);
+    if (run.trance) this.tranceFor(run.trance.left - 1);
+    if (run.pyre) {
+      if (run.pyre > 1) run.pyre--;
+      else delete run.pyre;
+    }
+    if (run.miracle) {
+      const miracle = rechargeMiracles(run.miracle, 1, this.miracleCooldown);
+      if (miracle) run.miracle = miracle;
+      else delete run.miracle;
+    }
+    this.smiteTurn();
+    this.syncClassHero();
   }
+  /** BARBARIAN's Battle Trance keeps the hero invincible, its ATK multiplied,
+   * for `turns` more turns; none at 0. */
+  private tranceFor(turns: number) {
+    const run = this.run;
+    if (turns > 0) run.trance = { left: turns };
+    else delete run.trance;
+    this.syncClassHero();
+  }
+  /** What the class cards' lasting powers give the hero as they stand:
+   * Battle Trance's ATK and invincibility (beside Angelic Guard's), Berserker's
+   * ATK from the damage taken (to 500x under Funeral Pyre) and Stoneskin's
+   * shroud from the run's kills. */
+  private syncClassHero() {
+    const run = this.run, p = run.player, tree = this.powerBonus, inside = !run.outside;
+    if (inside && run.trance) {
+      p.trance = snap(1 + tree.tranceAttack);
+      p.invincible = true;
+    } else {
+      delete p.trance;
+      if (!run.guard) delete p.invincible;
+    }
+    const cap = run.pyre && tree.funeralPyre > 0 ? PYRE_CAP : tree.berserker;
+    if (inside && cap > 0 && run.received) p.berserk = { received: run.received, cap };
+    else delete p.berserk;
+    const shroud = inside && tree.stoneskin ? snap(tree.stoneskin * run.kills) : 0;
+    if (shroud) p.killShroud = shroud;
+    else delete p.killShroud;
+  }
+  /** What a fight or a volley spent of the ward: `miracles` Miracle charges,
+   * a Battle Trance begun (`tranced`), and the damage Berserker counts
+   * (`received`). Returns the status line's words for it. */
+  private settleWard(miracles: number, tranced: boolean, received: number) {
+    const run = this.run, words: string[] = [];
+    if (received) run.received = snap((run.received ?? 0) + received);
+    if (miracles) {
+      const miracle = spendMiracles(run.miracle, miracles, this.miracleCooldown);
+      if (miracle) run.miracle = miracle;
+      words.push(miracles > 1 ? `Miracle ×${miracles}` : "Miracle");
+    }
+    if (tranced) {
+      run.tranceSpentAt = this.wingsFloor;
+      const turns = TRANCE_TURNS + this.powerBonus.tranceTurns;
+      this.tranceFor(turns);
+      words.push(`Battle Trance · invincible for ${turns} turns`);
+    }
+    this.syncClassHero();
+    return words;
+  }
+  /** PALADIN's Miracle charges in all: one while the hand holds the card, and
+   * Courage Aura's and Devotion's; none without it, or outside a run. */
+  get miracleCharges() {
+    return this.run.outside || !this.held.includes("paladin") ? 0 : 1 + this.powerBonus.miracleCharges;
+  }
+  /** The turns a Miracle charge takes to recharge now. */
+  get miracleCooldown() {
+    return miracleCooldown(this.powerBonus.miracleCut);
+  }
+  /** Each Miracle charge's bar on the PALADIN card, from 0 to 1; null without any. */
+  get miracleBars() {
+    const charges = this.miracleCharges;
+    return charges ? miracleBars(this.run.miracle, charges, this.miracleCooldown) : null;
+  }
+  /** The Miracle charges ready, of how many, and the turns until the next is back (0 with all ready). */
+  get miracleStatus() {
+    const charges = this.miracleCharges;
+    return charges ? { ready: miraclesReady(this.run.miracle, charges), charges, wait: this.run.miracle?.wait ?? 0 } : null;
+  }
+  /** Whether BARBARIAN's Battle Trance is ready: inside a run, the hand holds
+   * it at its rare level or past, none is working, and the run hasn't spent
+   * it, or Pact's floors have passed since. */
+  get tranceReady() {
+    return !this.run.outside && !this.run.trance && this.held.includes("barbarian") && this.powerBonus.tranceAttack > 0 && this.tranceRechargeIn === 0;
+  }
+  /** The floors until Battle Trance is ready again: 0 while it is, null when it is spent for the run (no Pact). */
+  get tranceRechargeIn(): number | null {
+    const at = this.run.tranceSpentAt;
+    if (at === undefined || this.run.outside) return 0;
+    const recharge = tranceRecharge(this.powerBonus.tranceRecharge);
+    return recharge === undefined ? null : Math.max(0, at + recharge - this.wingsFloor);
+  }
+  /** What the fights and shots ward the hero with now: the Miracle charges
+   * ready, Battle Trance if ready, and whether Berserker counts the blows. */
+  get ward(): Ward | undefined {
+    const miracles = miraclesReady(this.run.miracle, this.miracleCharges), trance = this.tranceReady, tally = !this.run.outside && this.held.includes("barbarian") && this.powerBonus.berserker > 0;
+    if (!miracles && !trance && !tally) return undefined;
+    return { ...(miracles ? { miracles } : {}), ...(trance ? { trance: { factor: snap(1 + this.powerBonus.tranceAttack) } } : {}), ...(tally ? { tally: true } : {}) };
+  }
+  /** BARBARIAN's Berserker as it stands: the damage taken, the ATK it adds and its cap; null without it. */
+  get berserkStatus() {
+    const p = this.run.player, b = p.berserk, cap = this.run.pyre && this.powerBonus.funeralPyre > 0 ? PYRE_CAP : this.powerBonus.berserker;
+    if (this.run.outside || cap <= 0) return null;
+    const received = b?.received ?? 0;
+    return { received, attack: berserkAttack(received, p.attack, cap), cap };
+  }
+  /** ROGUE's Backstab and PALADIN's Holy Ground, for the fights' rolls. */
+  get backstab() {
+    return this.run.outside ? 0 : this.powerBonus.backstab;
+  }
+  get holyPierce() {
+    return this.run.outside ? 0 : Math.min(100, this.powerBonus.holyPierce);
+  }
+  /** PALADIN's Smite Evil, a turn on: every `smiteEvery` turns, its level's
+   * enemies on the hero's floor, bosses aside, chosen at random, are smitten:
+   * each paid as a kill, slashed and gone in a poof. Never in a trial. */
+  private smiteTurn() {
+    const run = this.run, level = this.powerBonus.smite;
+    if (run.outside || !level || !this.held.includes("paladin") || this.trialRun) {
+      delete run.smiteTimer;
+      return;
+    }
+    const every = smiteEvery(level), timer = (run.smiteTimer ?? 0) + 1;
+    if (timer < every) {
+      run.smiteTimer = timer;
+      return;
+    }
+    delete run.smiteTimer;
+    const p = run.player, now = performance.now();
+    const foes = (this.world.floorEnemies?.(p.x, p.y) ?? []).filter((at) => {
+      const t = this.world.tile(at.x, at.y), enemy = t.kind === "enemy" ? t.enemy : t.flyer;
+      return !!enemy && !isBoss(enemy);
+    }).map((at) => ({ at, key: this.rng() })).sort((a, b) => a.key - b.key || a.at.y - b.at.y || a.at.x - b.at.x).slice(0, level).map((f) => f.at);
+    let smote = 0;
+    for (const at of foes) {
+      const t = this.world.tile(at.x, at.y), enemy = t.kind === "enemy" ? t.enemy : t.flyer;
+      if (!enemy) continue;
+      this.world.clear(at.x, at.y);
+      this.finds.kill(enemy, at, 1, false);
+      this.smitten.push({ ...at, enemy, at: now });
+      smote++;
+    }
+    if (smote) this.message = `Smite Evil · ${smote} ${smote === 1 ? "enemy" : "enemies"} smitten`;
+  }
+  /** Whether this game is a Proving Grounds trial's session (`TrialSession`), where Smite Evil never strikes. */
+  trialRun = false;
   /** Angelic Guard keeps the hero invincible for `turns` more turns
    * (`Player.invincible`, which every prediction counts); none at 0. */
   private guardFor(turns: number) {
@@ -1550,19 +1701,21 @@ export class Game {
       run.player.invincible = true;
     } else {
       delete run.guard;
-      delete run.player.invincible;
+      // A Battle Trance still working keeps the hero invincible.
+      if (!run.trance) delete run.player.invincible;
     }
   }
   /** Whether class card `id`'s lasting Tap is working: HEALER's Luck Potion,
    * or ARCHER's Charged Quiver loaded. */
   tapActive(id: CardId) {
     if (this.run.outside) return false;
-    return id === "healer" ? !!this.run.luck : id === "archer" ? !!this.run.quiver : false;
+    return id === "healer" ? !!this.run.luck : id === "archer" ? !!this.run.quiver : id === "barbarian" ? !!this.run.trance : false;
   }
   /** The turns class card `id`'s working Tap has left, for the countdown on
    * the card; undefined for one without a duration. */
   tapTurnsLeft(id: CardId) {
-    return id === "healer" && !this.run.outside ? this.run.luck?.left : undefined;
+    if (this.run.outside) return undefined;
+    return id === "healer" ? this.run.luck?.left : id === "barbarian" ? this.run.trance?.left : undefined;
   }
   /** Taps the class card in slot `slot` of the cards held (`held`): pays its
    * cost (an Elixir or a Food) and sets off its effect, and the card gains
@@ -1575,15 +1728,15 @@ export class Game {
     const id = this.held[slot];
     if (!id || !hasTap(id)) return "unable";
     if (this.run.outside || this.fallen) return "outside";
-    const run = this.run, p = run.player, tap: ClassTap = CLASS_TAPS[id];
-    if (id === "healer" ? !!run.luck : id === "archer" ? !!run.quiver : !run.venom && !run.snare) return "unable";
-    if (tap.cost === "elixir" ? this.provisionsLeft("heal") < 1 : (p.food ?? 0) < 1) return "cantPay";
+    const run = this.run, p = run.player, tap: ClassTap = CLASS_TAPS[id], amount = tap.amount ?? 1;
+    if (this.tapUnable(id)) return "unable";
+    if (tap.cost === "elixir" ? this.provisionsLeft("heal") < amount : (p.food ?? 0) < amount) return "cantPay";
     this.fights.finish();
     if (this.fallen) return "outside";
     if (tap.cost === "elixir") {
-      run.provisionsUsed = { ...run.provisionsUsed, heal: (run.provisionsUsed?.heal ?? 0) + 1 };
+      run.provisionsUsed = { ...run.provisionsUsed, heal: (run.provisionsUsed?.heal ?? 0) + amount };
       this.countProvisionsUsed();
-    } else p.food = snap((p.food ?? 0) - 1);
+    } else p.food = snap((p.food ?? 0) - amount);
     const level = run.handLevels?.[id] ?? 0;
     if (id === "healer") {
       const turns = luckTurns(level);
@@ -1595,6 +1748,22 @@ export class Game {
       delete run.snare;
       this.message = `${tap.name} · debuffs cleared`;
       this.cue("provision");
+    } else if (isSiphonTap(id)) {
+      // MERCHANT's, ROGUE's and BARBARIAN's siphons: a key of their colour.
+      const color = TAP_KEYS[id];
+      p.keys[color] = snap(p.keys[color] + 1);
+      noteKey(run, color, 1);
+      this.gain(p.x, p.y, `+1 ${keyWord(color)}`, { tile: { kind: "key", color } });
+      this.message = `${tap.name} · +1 ${keyWord(color)}`;
+      this.cue("provision");
+      this.afterPlayerAction();
+    } else if (id === "paladin") {
+      // Consecrate: the Miracle charge recharging comes back sooner, what is left over running on into the next.
+      const miracle = rechargeMiracles(run.miracle, CONSECRATE_TURNS, this.miracleCooldown);
+      if (miracle) run.miracle = miracle;
+      else delete run.miracle;
+      this.message = `${tap.name} · Miracle ${CONSECRATE_TURNS} turns sooner`;
+      this.cue("provision");
     } else {
       run.quiver = true;
       this.message = `${tap.name} · next arrow fully charged`;
@@ -1603,6 +1772,20 @@ export class Game {
     this.gainCardXp(id, tap.xp);
     return tap.lasting ? "lasting" : "tapped";
   }
+  /** Whether class card `id`'s Tap has nothing to do now: its effect already
+   * working, no debuffs to clear, every Miracle charge ready, or a trial
+   * without locks for a siphon's key (`keyless`). */
+  private tapUnable(id: CardId) {
+    const run = this.run;
+    if (id === "healer") return !!run.luck;
+    if (id === "archer") return !!run.quiver;
+    if (id === "ranger") return !run.venom && !run.snare;
+    if (id === "paladin") return !this.miracleCharges || !run.miracle;
+    if (isSiphonTap(id)) return this.keyless.has(TAP_KEYS[id]);
+    return false;
+  }
+  /** The key colours no lock here takes (a trial's, `TrialSession`): a siphon of one is refused. */
+  keyless: ReadonlySet<KeyColor> = new Set();
   /** The snares a turn later (`tickSnares`). */
   private tickSnares() {
     const snare = this.run.snare;
@@ -1705,7 +1888,8 @@ export class Game {
    * down to none. */
   dashFor(id: CardId) {
     // A Golden Scarab's End Rush boost adds its tiles while it runs.
-    const end = id === "stairs" ? (this.save.upgrades.endRush ? researched(this.save.archives, "endRushTiles") : 0) + this.worn.endRushTiles + championValue(this.save, "endRush") + boostPlus(this.save, "endRush", this.clock()) : 0;
+    // ROGUE's End Rush adds its tiles too.
+    const end = id === "stairs" ? (this.save.upgrades.endRush ? researched(this.save.archives, "endRushTiles") : 0) + this.worn.endRushTiles + championValue(this.save, "endRush") + boostPlus(this.save, "endRush", this.clock()) + (this.run.outside ? 0 : this.powerBonus.endRush) : 0;
     const badge = badgeOn(this.run.badges, id, "dash");
     return snaredDash(this.dashTiles + (badge ? badgeValue("dash", badge.level) : 0), this.run.snare) + end;
   }
@@ -1854,9 +2038,12 @@ export class Game {
     else delete this.run.treasureFloor;
     // Golden Floor Chance research (once Golden Floors are owned), relics and gifts make floors Golden Floors, fixed for the run.
     const research = this.save.upgrades.goldenFloors ? researched(this.save.archives, "goldenFloorChance") / 10 : 0;
-    const golden = Math.min(100, snap(research + relicAmount(this.save, "goldenFloor") + giftAmount(this.save, "goldenFloor")));
+    // MERCHANT's Golden Touch and Stellar Touch add theirs.
+    const golden = Math.min(100, snap(research + relicAmount(this.save, "goldenFloor") + giftAmount(this.save, "goldenFloor") + tree.goldenFloor));
     if (golden) this.run.goldenFloor = golden;
     else delete this.run.goldenFloor;
+    if (tree.stellarFloor) this.run.stellarFloor = Math.min(100, tree.stellarFloor);
+    else delete this.run.stellarFloor;
     this.applyHandPowers(tree);
     const p = this.run.player;
     // A Power Strike charged on an earlier run doesn't carry over.
@@ -1897,9 +2084,21 @@ export class Game {
     // RANGER's Vendetta: ATK for each buff of the enemy struck.
     if (tree.vendetta) p.vendetta = tree.vendetta;
     else delete p.vendetta;
-    const stealOverheal = snap(tree.stealOverheal + relicAmount(this.save, "lifestealOverheal"));
+    // ROGUE's Soulsteal: Lifesteal heals into its share of the Overheal ceiling's height above max HP.
+    const soul = tree.soulsteal ? snap((tree.soulsteal * Math.max(0, (this.hpCeiling / Math.max(1, p.maxHp) - 1) * 100)) / 100) : 0;
+    const stealOverheal = snap(tree.stealOverheal + relicAmount(this.save, "lifestealOverheal") + soul);
     if (stealOverheal) p.stealOverheal = stealOverheal;
     else delete p.stealOverheal;
+    // ROGUE's Phantom raises the Parry % cap.
+    if (tree.parryCap) p.parryCapUp = tree.parryCap;
+    else delete p.parryCapUp;
+    // PALADIN's Critical Fury (an arcanum hit's crit chance at Crit x, averaged) and Leadership Aura.
+    const crit = this.crit, fury = tree.critFury && crit ? snap(1 + (Math.min(100, tree.critFury) * (crit.factor - 1)) / 100) : 1;
+    if (fury !== 1) p.fury = fury;
+    else delete p.fury;
+    if (tree.leadership) p.leadership = snap(1 + tree.leadership / 100);
+    else delete p.leadership;
+    this.syncClassHero();
     const reviveOverheal = relicAmount(this.save, "reviveHp");
     if (reviveOverheal) p.reviveOverheal = reviveOverheal;
     else delete p.reviveOverheal;
@@ -1959,7 +2158,7 @@ export class Game {
     const p = this.run.player, purse = this.purse, floor = this.run.outside ? 0 : this.floorOf(p.x, p.y);
     const bloom = this.arcana.owned.includes("aurumBloom") || !!this.arcana.aurumBloom();
     const golden = this.save.upgrades.goldenFloors || bloom || this.run.goldenFloor ? (floor ? purse.golden(floor) : 1) : undefined;
-    const stellar = bloom || extraStellarFloor(this.save) > 0 ? (floor ? purse.stellar(floor) : 1) : undefined;
+    const stellar = bloom || extraStellarFloor(this.save) > 0 || this.run.stellarFloor ? (floor ? purse.stellar(floor) : 1) : undefined;
     const jackpot = jackpotFactor(this.worn, this.run.gear);
     return { save: this.save, mode: this.mode, tier: this.tier, now: this.clock(), shrine: this.shrine.open ? this.boons?.gold ?? 1 : undefined, golden, stellar, ...(jackpot === undefined ? {} : { jackpot }), ...(this.run.levelBoostUntil === undefined ? {} : { levelBoostUntil: this.run.levelBoostUntil }) };
   }
@@ -2854,7 +3053,7 @@ export class Game {
   }
   /** Commits a resolved step: stats, and the door or fight on the way in.
    * Returns false when the player fell. */
-  private enter({ tile: t, outcome, dest, crits, winged, sparked, surprise, firstStrike, played }: TakenStep, revived: number) {
+  private enter({ tile: t, outcome, dest, crits, winged, sparked, miracled, tranced, received, surprise, firstStrike, played }: TakenStep, revived: number) {
     this.turnFrom ??= this.standing();
     // A door's Door Heal comes after its drain, which is shown as it was.
     const drained = snap(this.run.player.hp - outcome.player.hp + (t.kind === "door" ? outcome.healed : 0));
@@ -2870,8 +3069,10 @@ export class Game {
     else if (extra < 0) this.recordHeal(-extra);
     const angel = winged ? this.spendWings(dest) : [];
     if (sparked) this.spendSparks(sparked);
+    // PALADIN's Miracle and BARBARIAN's Battle Trance, and the blows Berserker counts.
+    const warded = this.settleWard(miracled ?? 0, !!tranced, received ?? 0);
     const won = this.winFight({ enemy: t.enemy!, damage: snap(outcome.combat!.damage + extra), at: dest, revived, scale: outcome.scale, instakill: instakill(outcome.combat!), crits, openers });
-    const saved = [...angel, ...(sparked ? [PHOENIX_SPARK] : [])];
+    const saved = [...warded, ...angel, ...(sparked ? [PHOENIX_SPARK] : [])];
     if (won && saved.length) this.message = [...saved, this.message].join(" · ");
     if (won) {
       this.turnFought = true;
@@ -2905,6 +3106,11 @@ export class Game {
     const tree = this.powerBonus, p0 = this.run.player;
     if (tree.wingsGuard > 0) this.guardFor(tree.wingsGuard);
     if (tree.wingsShield > 0 && (p0.shield ?? 0) > 0) delete this.run.shieldRegrow;
+    // BARBARIAN's Funeral Pyre: Berserker's cap soars for its turns.
+    if (tree.funeralPyre > 0 && this.held.includes("barbarian")) {
+      this.run.pyre = PYRE_TURNS;
+      this.syncClassHero();
+    }
     const level = researched(this.save.archives, "avengingAngel"), p = this.run.player, now = performance.now();
     let smote = 0;
     if (level) for (const at of this.world.floorEnemies?.(p.x, p.y) ?? []) {
@@ -3114,7 +3320,7 @@ export class Game {
     const met = this.lifespringContact(from, 1);
     const v = this.run.volleys ?? { turn: 0 }, retribution = { pool: this.run.gear?.retribution ?? 0 };
     const out = volleyTurn({ board: this.world, wrap: this.wrap, floorOf: (x, y) => this.floorOf(x, y), hero: this.striker, from, seed: this.run.seed,
-      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, ...(this.run.quiver ? { quiver: { bonus: quiverBonus(this.run.handLevels?.archer ?? 0) } } : {}), assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
+      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, ...(this.run.quiver ? { quiver: { bonus: quiverBonus(this.run.handLevels?.archer ?? 0) } } : {}), assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution), ...this.classVolley });
     this.run.volleys = out.volleys;
     // Charged Quiver's arrow has flown.
     if (out.quivered) delete this.run.quiver;
@@ -3149,6 +3355,12 @@ export class Game {
       this.fights.spark();
       this.message = [PHOENIX_SPARK, this.message].join(" · ");
     }
+    // PALADIN's Miracle and BARBARIAN's Battle Trance shrugged off the shots that would have felled the hero.
+    const warded = this.settleWard(out.miracled ?? 0, !!out.tranced, out.received ?? 0);
+    if (warded.length) {
+      this.fights.spark();
+      this.message = [...warded, this.message].join(" · ");
+    }
     // Angel Wings raises the hero from a shot that would fell it, as from a strike.
     if (out.fell && this.wingsReady) {
       const wings = this.wingsFor(out.fell)!;
@@ -3162,7 +3374,7 @@ export class Game {
       return;
     }
     // Then the Aggroed enemies close in (enemies/flying.ts), their cooldowns with them.
-    const moved = aggroTurn({ board: this.world, changes: this.run.changes, hero: p, floorOf: (x, y) => this.floorOf(x, y), lit: litTorches(this.world), foes: this.run.volleys.foes, ...(dilation || frost || this.save.familiars.slime || powerOf(this.worn, "amberPrison", "perHit") ? { slowAt: (x: number, y: number) => { const foe = foeOn(this.world.tile(x, y)); return togetherSlow(togetherSlow(this.slowdownAt({ x, y }), foe?.amber ?? 0), foe?.linger ?? 0); } } : {}), stunnedAt: (x: number, y: number) => { const foe = foeOn(this.world.tile(x, y)); return !!foe && isStunned(foe); } });
+    const moved = aggroTurn({ board: this.world, changes: this.run.changes, hero: p, floorOf: (x, y) => this.floorOf(x, y), lit: litTorches(this.world), foes: this.run.volleys.foes, ...(dilation || frost || this.save.familiars.slime || powerOf(this.worn, "amberPrison", "perHit") || this.quicksilver ? { slowAt: (x: number, y: number) => { const foe = foeOn(this.world.tile(x, y)); return togetherSlow(togetherSlow(this.slowdownAt({ x, y }), foe?.amber ?? 0), foe?.linger ?? 0); } } : {}), stunnedAt: (x: number, y: number) => { const foe = foeOn(this.world.tile(x, y)); return !!foe && isStunned(foe); } });
     if (moved.steps.length) {
       // An enemy lit this turn may have stepped: it still first ticks the next.
       for (const { from: was, to } of moved.steps) if (this.lit.delete(point(was.x, was.y))) this.lit.add(point(to.x, to.y));
@@ -3288,10 +3500,21 @@ export class Game {
     const rule = this.arcana.frostRule(), fields = this.run.necroticFrost?.fields;
     return rule && fields?.length ? frostArea(fields, rule.effects) : undefined;
   }
-  /** The percent the fields slow an enemy at `at` by, the hero where it stands now. */
-  private slowdownAt(at: { x: number; y: number }) {
+  /** The percent the fields slow what stands at `at` by, and ROGUE's Quicksilver beside them for its shots and steps (`quick`), not its strikes. */
+  private slowdownAt(at: { x: number; y: number }, quick = true) {
     const field = this.dilation, frost = this.frostArea, p = this.run.player, dx = shortWay(at.x - p.x, this.wrap), dy = at.y - p.y;
-    return togetherSlow(field && inShotRange(dx, dy, field.reach) ? field.slow : 0, frost ? frostSlowAt(frost, dx, dy) : 0);
+    const fields = togetherSlow(field && inShotRange(dx, dy, field.reach) ? field.slow : 0, frost ? frostSlowAt(frost, dx, dy) : 0);
+    // ROGUE's Quicksilver slows every enemy, wherever it stands.
+    return quick && this.quicksilver ? togetherSlow(fields, this.quicksilver) : fields;
+  }
+  /** ROGUE's Quicksilver: the percent it slows enemies' shots and steps by, inside a run; 0 without it. */
+  get quicksilver() {
+    return this.run.outside || !this.held.includes("rogue") ? 0 : Math.min(90, this.powerBonus.quicksilver);
+  }
+  /** The class cards' part of a turn's volley: the ward, Quicksilver and Holy Ground. */
+  private get classVolley() {
+    const ward = this.ward, quicksilver = this.quicksilver, holyPierce = this.holyPierce;
+    return { ...(ward ? { ward } : {}), ...(quicksilver ? { quicksilver } : {}), ...(holyPierce ? { holyPierce } : {}) };
   }
   /** Voidwell's turn (arcana.md): its vortex's turns and its cooldown, opening a new one out on the floor. */
   /** Phantasm Stun's countdown, once the stunned enemies have sat out a turn: each stun on
@@ -3755,6 +3978,7 @@ export class Game {
       this.findYellowKey(f, at);
       this.findFloorKeys(f, at);
       this.findFloorRubies(f, at);
+      this.findFloorOre(f, at);
       this.provisionKeys(f);
       this.regainCharges(at);
       this.floorHeal();
@@ -3853,6 +4077,15 @@ export class Game {
     const rubies = this.purse.bankRubies(this.purse.floorRubies);
     this.gain(at.x, at.y, rubiesText(rubies), { ruby: true });
   }
+  /** MERCHANT's Ore: on floor `floor` climbed for the first time in the run,
+   * one random elemental ore under its chance, a fixed roll per run seed and
+   * floor, the ore drawn on Equipment's stream. */
+  private findFloorOre(floor: number, at: { x: number; y: number }) {
+    const chance = this.powerBonus.floorOre;
+    if (!chance || !this.save.equipment.unlocked || tileRandom(-3, floor, (this.run.seed ^ FLOOR_ORE_SALT) | 0) * 100 >= chance) return;
+    const id = this.purse.floorOre();
+    this.gain(at.x, at.y, `+1 ${EQUIP_MATERIALS[id].name}`, null);
+  }
   /** The traders' and smelts' Floor Key (Extra Gold, Blue and Red Key): on
    * floor `floor` climbed for the first time in the run, a key of each
    * colour under its chance, a fixed number per run seed, floor and colour,
@@ -3906,6 +4139,7 @@ export class Game {
       this.findYellowKey(this.run.height, p);
       this.findFloorKeys(this.run.height, p);
       this.findFloorRubies(this.run.height, p);
+      this.findFloorOre(this.run.height, p);
       this.provisionKeys(this.run.height);
       this.floorHeal();
       this.rollLevelSkips(this.run.height - highest);

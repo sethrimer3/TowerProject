@@ -183,8 +183,8 @@ test("the deck starts as STAIRS alone; Door & Key, Enemy, HEAL, GOLD KEY, BLUE K
   assert.deepEqual(deckCards(everyUpgrade, goals), CARD_IDS.filter((id) => id !== "archer"), "Tower V's floor 10 Goal adds FLYING ENEMY");
   goals.claimed[3] = [10];
   assert.deepEqual(deckCards(everyUpgrade, goals), CARD_IDS, "and Tower III's floor 10 Goal ARCHER");
-  assert.deepEqual(["cardDoorKey", "cardEnemy", "cardYellowKey", "cardAtkUp", "cardDefUp", "cardBlueKey", "keySiphon", "autoClimb"].map((id) => upgradeCards(id as never)),
-    [["door", "key"], ["monster"], ["yellowKey"], ["atkUp"], ["defUp"], ["blueKey"], ["keySiphon"], []]);
+  assert.deepEqual(["cardDoorKey", "cardEnemy", "cardYellowKey", "cardAtkUp", "cardDefUp", "cardBlueKey", "merchant", "autoClimb"].map((id) => upgradeCards(id as never)),
+    [["door", "key"], ["monster"], ["yellowKey"], ["atkUp"], ["defUp"], ["blueKey"], ["merchant"], []]);
 });
 
 test("the first skills' cards are dealt into the hand in order after STAIRS, while there is room", () => {

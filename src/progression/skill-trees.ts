@@ -127,24 +127,27 @@ export const TREES: SkillTree[] = [
     { id: "cardYellowDoor", icon: "⚿", x: 50, y: 466, requires: ["cardWoodenDoor"] },
     { id: "heartDoorResilience", icon: "♥", x: 50, y: 484, requires: ["cardYellowDoor"] },
     { id: "cardHeartDoor", icon: "♥", x: 50, y: 502, requires: ["heartDoorResilience"] },
+    // A class card to the right of each door card: Rogue after Wooden Door,
+    // Barbarian after Gold Door, Paladin after Heart Door.
+    { id: "rogue", icon: "⚔", x: 70, y: 412, requires: ["cardWoodenDoor"] },
+    { id: "barbarian", icon: "⚔", x: 70, y: 466, requires: ["cardYellowDoor"] },
+    { id: "paladin", icon: "✚", x: 70, y: 502, requires: ["cardHeartDoor"] },
     // Crate down to the right, after Heart Door.
     { id: "cardCrate", icon: "▣", x: 70, y: 520, requires: ["cardHeartDoor"] },
     // Down to the left: Find Gold Key and Key Efficiency (Key Mastery), then
-    // (Card Mastery) GK Siphon, BK Siphon, with Smelt Gold Key, then GK -> BK, Smelt Blue
-    // Key, BK -> RK and Smelt Red Key, down its left, and RK Siphon,
-    // Key < Badges and Key ≥ Badges under it.
+    // (Card Mastery) Merchant, with Smelt Gold Key, then GK -> BK, Smelt Blue
+    // Key, BK -> RK and Smelt Red Key, down its left, and Key < Badges and
+    // Key ≥ Badges under it.
     { id: "findYellowKey", icon: "⚿", x: 30, y: 394, requires: ["cardTorch"], reveal: "keyMastery" },
     { id: "keyEfficiency", icon: "⚿", x: 30, y: 412, requires: ["findYellowKey"], reveal: "keyMastery" },
-    { id: "keySiphon", icon: "⚿", x: 30, y: 430, requires: ["keyEfficiency"], reveal: "cardMastery" },
-    { id: "blueSiphon", icon: "⚿", x: 30, y: 448, requires: ["keySiphon"], reveal: "cardMastery" },
-    { id: "keyToHp", icon: "♥", x: 10, y: 466, requires: ["blueSiphon"] },
-    { id: "blueTrader", icon: "⚿", x: 10, y: 484, requires: ["keyToHp"] },
-    { id: "smeltBlue", icon: "♥", x: 10, y: 502, requires: ["blueTrader"] },
-    { id: "redTrader", icon: "⚿", x: 10, y: 520, requires: ["smeltBlue"] },
-    { id: "smeltRed", icon: "♥", x: 10, y: 538, requires: ["redTrader"] },
-    { id: "redSiphon", icon: "⚿", x: 30, y: 484, requires: ["blueSiphon"] },
-    { id: "keyLessBadges", icon: "⚿", x: 30, y: 502, requires: ["redSiphon"] },
-    { id: "keyAtLeastBadges", icon: "⚿", x: 30, y: 520, requires: ["keyLessBadges"] },
+    { id: "merchant", icon: "¤", x: 30, y: 430, requires: ["keyEfficiency"], reveal: "cardMastery" },
+    { id: "keyToHp", icon: "♥", x: 10, y: 448, requires: ["merchant"] },
+    { id: "blueTrader", icon: "⚿", x: 10, y: 466, requires: ["keyToHp"] },
+    { id: "smeltBlue", icon: "♥", x: 10, y: 484, requires: ["blueTrader"] },
+    { id: "redTrader", icon: "⚿", x: 10, y: 502, requires: ["smeltBlue"] },
+    { id: "smeltRed", icon: "♥", x: 10, y: 520, requires: ["redTrader"] },
+    { id: "keyLessBadges", icon: "⚿", x: 30, y: 448, requires: ["merchant"] },
+    { id: "keyAtLeastBadges", icon: "⚿", x: 30, y: 466, requires: ["keyLessBadges"] },
   ] },
   { id: "breakthrough", name: "Breakthrough", currency: "breakthrough", gate: "breakthrough", description: "Earn a Breakthrough point for each Tower Goal you claim.", height: 562, unlocks: true, nodes: [
     // Quest for Knowledge first: it reveals the Inspiration tree's Archives

@@ -4401,6 +4401,30 @@ dialog.dismiss-anywhere { cursor: pointer; }
   text-align: center;
   pointer-events: none;
 }
+/* PALADIN's Miracle charges: a small bar each along the card's top, filling
+ * as it recharges, its border grey until full, then white. */
+.miracle-bars {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.miracle-bar {
+  width: 10px;
+  height: 4px;
+  border: 1px solid #8a8a8a;
+  background: #0c1018cc;
+}
+.miracle-bar > span {
+  display: block;
+  height: 100%;
+  background: #f4e7b0;
+}
+.miracle-bar.full { border-color: #fff; }
 /* An instant Tap acknowledged. */
 .flash-white { animation: flash-white 0.6s ease-out; }
 @keyframes flash-white {

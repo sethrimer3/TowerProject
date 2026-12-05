@@ -1,4 +1,4 @@
-import { bout, chainedCrits, critAgainst, DEFEAT_MS, guaranteedCrits, type FoeCrits, landsSuperCrit, heroHpAfter, heroHpDuring, resume, REVIVE_PAUSE_MS, revivals, shieldDuring, sparkings, summarize, type Bout, type CritRule, type Crits, type Revival, type Wings } from "../combat.ts";
+import { bout, chainedCrits, critAgainst, DEFEAT_MS, guaranteedCrits, type FoeCrits, landsSuperCrit, heroHpAfter, heroHpDuring, miracles, rawTaken, resume, REVIVE_PAUSE_MS, revivals, shieldDuring, sparkings, summarize, trancedIn, type Bout, type CritRule, type Crits, type Revival, type Ward, type Wings } from "../combat.ts";
 import type { Enemy, Mode, Player } from "../entities.ts";
 import { assassinCritCut } from "../enemies/assassin.ts";
 import type { Run } from "../runs.ts";
@@ -30,13 +30,20 @@ export interface FightHost {
   readonly superChain?: { length: number; carried: number };
   /** What research cuts from an Assassin's crits, in percent (`assassinCritCut`). */
   readonly assassinCut?: { chance: number; factor: number };
+  /** PALADIN's Miracle charges ready, BARBARIAN's Battle Trance and whether
+   * Berserker counts the blows (`Game.ward`); undefined with none. */
+  readonly ward?: Ward;
+  /** ROGUE's Backstab: percentage points of Crit % on a fight's first strike;
+   * PALADIN's Holy Ground: the percent chance a strike ignores DEF. */
+  readonly backstab?: number;
+  readonly holyPierce?: number;
 }
 
 /** A step into an enemy as fight playback carries it: what it resolved to
  * (made to end as the fight was played), where the enemy stands, and the
  * hero's critical strikes in it as played, whether Angel Wings raised
  * the hero in it, and the Phoenix Spark charges it spent. */
-export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; played?: Played };
+export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; crits?: number; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played };
 /** What a fight played out leaves the worn Uniques' powers (equipment/powers.ts):
  * Raptor Blade's Super Crits still owed (`chain`), the damage the hero took
  * to HP and the Aether Shield (`taken`) and the Retribution the first strike
@@ -49,7 +56,7 @@ function playedOf(fight: Bout, crits: Crits | undefined): Played {
   for (const s of fight.strikes) {
     if (s.by === "enemy") {
       taken = snap(taken + s.damage + (s.shielded ?? 0));
-      if (!s.sparked) hits++;
+      if (!s.sparked && !s.miracle && !s.tranced) hits++;
     } else {
       strikes++;
       retributed = snap(retributed + (s.retribution ?? 0));
@@ -68,6 +75,8 @@ const CRIT_SALT = 0x3c71c;
 const SUPER_SALT = 0x5c217;
 /** Seeds an Assassin's critical rolls apart from the hero's. */
 const FOE_CRIT_SALT = 0xa55c7;
+/** Seeds Holy Ground's rolls apart from the crits. */
+const PIERCE_SALT = 0x91e2c;
 /** What ENEMY's Surprise Attack multiplies the hero's first strike's ATK by. */
 const SURPRISE_FACTOR = 2;
 
@@ -135,15 +144,18 @@ export class FightPlayback<S extends FoughtStep> {
     const crits = this.critRolls(step.dest, enemy), fighter = this.host.fighterAt(step.dest, enemy), powered = carriesPower(fighter);
     // A Luck Potion (HEALER's Tap) keeps the hero standing at 1 HP, which no prediction counts.
     const lucky = lethal && !!fighter.lucky;
-    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits && !lucky) return this.take(step, 0);
-    const fight = bout(fighter, enemy, revive, crits, wings, sparks, foeCrits), start = performance.now(), rose = revivals(fight).length;
+    // PALADIN's Miracle and BARBARIAN's Battle Trance only matter to a fight that may fell the hero; Berserker counts every one.
+    const ward = this.wardFor(lethal);
+    if (!this.playsFights && !revive && !wings && !sparks && !crits && !powered && !foeCrits && !lucky && !ward) return this.take(step, 0);
+    const fight = bout(fighter, enemy, revive, crits, wings, sparks, foeCrits, ward), start = performance.now(), rose = revivals(fight).length;
     step.crits = critHits(fight);
     step.winged = winged(fight);
     step.sparked = sparkings(fight).length;
+    this.noteWard(step, fight);
     step.played = playedOf(fight, crits);
     // Critical strikes (either side's), a smite, Phoenix Spark, a Luck Potion, Angel Wings
-    // (its heal, Angelic Guard and Divine Favor) and the Uniques' powers change how the fight goes, so it ends as it was played.
-    if (crits || foeCrits || smote(fight) || step.sparked || powered || lucky || step.winged) this.restate(outcome, fight);
+    // (its heal, Angelic Guard and Divine Favor), a Miracle, a Battle Trance and the Uniques' powers change how the fight goes, so it ends as it was played.
+    if (crits || foeCrits || smote(fight) || step.sparked || powered || lucky || step.winged || step.miracled || step.tranced) this.restate(outcome, fight);
     else if (rose) {
       const rules = this.host.stepRules;
       outcome.player.hp = regenerate(healAfterVictory(afterExtra(heroHpAfter(fight, p.hp), outcome.extraDamage, p.maxHp), p.maxHp, rules), p.maxHp, rules);
@@ -172,16 +184,35 @@ export class FightPlayback<S extends FoughtStep> {
       }
       step.winged = winged(encounter.bout);
       step.sparked = sparkings(encounter.bout).length;
+      this.noteWard(step, encounter.bout);
       this.take(step, revivals(encounter.bout).length);
     } });
     this.encounter = encounter;
     return true;
   }
+  /** The ward a fight takes in: the Miracles and Battle Trance only when it may be `lethal`. */
+  private wardFor(lethal: boolean): Ward | undefined {
+    const ward = this.host.ward;
+    if (!ward) return undefined;
+    const kept: Ward = { ...(lethal && ward.miracles ? { miracles: ward.miracles } : {}), ...(lethal && ward.trance ? { trance: ward.trance } : {}), ...(ward.tally ? { tally: true } : {}) };
+    return Object.keys(kept).length ? kept : undefined;
+  }
+  /** What `fight` spent of the ward, and the damage Berserker counts in it, noted on `step`. */
+  private noteWard(step: S, fight: Bout) {
+    const spent = miracles(fight), tranced = trancedIn(fight), received = rawTaken(fight);
+    if (spent) step.miracled = spent;
+    else delete step.miracled;
+    if (tranced) step.tranced = true;
+    else delete step.tranced;
+    if (received) step.received = received;
+    else delete step.received;
+  }
   /** The board shows each revival of `fight`, which began at `start`: the
    * skull as the strike lands, then, once it is over, the fire (Angel
    * Wings' with its wings), and each strike Phoenix Spark shrugged off. */
   private showRevivals(start: number, fight: Bout) {
-    this.sparkedAt = sparkings(fight).map((t) => start + t);
+    // A Miracle and a Battle Trance shrug a blow off as Phoenix Spark does, and show its mark.
+    this.sparkedAt = [...sparkings(fight), ...fight.strikes.filter((s) => s.miracle || s.tranced).map((s) => s.at)].map((t) => start + t);
     this.struckDown = revivals(fight).map((t) => start + t);
     this.revivedAt = this.struckDown.map((t) => t + DEFEAT_MS);
     this.wingedAt = fight.strikes.filter((s) => s.winged).map((s) => start + s.at + DEFEAT_MS);
@@ -231,11 +262,25 @@ export class FightPlayback<S extends FoughtStep> {
    * and the rest rolls for one more. A critical strike rolls apart for
    * Super Critical. */
   private critRolls(at: { x: number; y: number }, enemy: Enemy): Crits | undefined {
-    const rule = critAgainst(this.host.crit, this.host.run.player, enemy), { run, mode } = this.host, first = this.surprised ? { first: SURPRISE_FACTOR } : {};
+    const crits = this.chanceRolls(at, enemy), pierce = this.host.holyPierce ?? 0;
+    if (!pierce) return crits;
+    // PALADIN's Holy Ground: each strike may ignore the enemy's DEF, a fixed roll per run, floor, tile and strike.
+    const { run, mode } = this.host, floor = mode === "tower" ? run.height + 1 : 0, seed = run.seed ^ PIERCE_SALT ^ Math.imul(floor, 0x9e3779b1);
+    const pierces = (strike: number) => tileRandom(at.x, at.y, (seed ^ Math.imul(strike + 1, 0x85ebca6b)) | 0) * 100 < pierce;
+    return { ...(crits ?? { factor: 1, applications: () => 0 }), pierce: pierces };
+  }
+  /** The hero's critical rolls for the fight at (x, y), with ROGUE's Backstab on its first strike. */
+  private chanceRolls(at: { x: number; y: number }, enemy: Enemy): Crits | undefined {
+    const backstab = this.host.backstab ?? 0, own = critAgainst(this.host.crit, this.host.run.player, enemy), { run, mode } = this.host, first = this.surprised ? { first: SURPRISE_FACTOR } : {};
+    // Backstab gives a hero without crits trained a first-strike crit at the plain factor.
+    const rule = own ?? (backstab ? { chance: 0, factor: this.host.crit?.factor ?? 2 } : undefined);
     if (!rule) return this.surprised ? { factor: 1, applications: () => 0, ...first } : undefined;
     const floor = mode === "tower" ? run.height + 1 : 0, seed = run.seed ^ CRIT_SALT ^ Math.imul(floor, 0x9e3779b1);
     const sure = guaranteedCrits(rule.chance), rest = snap(rule.chance - 100 * sure);
-    const crits: Crits = { factor: rule.factor, applications: (strike) => sure + (tileRandom(at.x, at.y, (seed ^ Math.imul(strike + 1, 0x85ebca6b)) | 0) * 100 < rest ? 1 : 0),
+    // Backstab adds its percentage points to the first strike's chance, on the same roll.
+    const first0 = snap(rule.chance + backstab), sure0 = guaranteedCrits(first0), rest0 = snap(first0 - 100 * sure0);
+    const roll = (strike: number) => tileRandom(at.x, at.y, (seed ^ Math.imul(strike + 1, 0x85ebca6b)) | 0) * 100;
+    const crits: Crits = { factor: rule.factor, applications: (strike) => (strike === 0 && backstab ? sure0 + (roll(0) < rest0 ? 1 : 0) : sure + (roll(strike) < rest ? 1 : 0)),
       ...(rule.superCrit ? { superFactor: rule.superCrit.factor, superCrit: (strike: number) => landsSuperCrit(rule, tileRandom(at.x, at.y, (seed ^ SUPER_SALT ^ Math.imul(strike + 1, 0x85ebca6b)) | 0)) } : {}), ...first };
     // Raptor Blade: a Super Crit makes the strikes after it Super Crits, owed on from fight to fight.
     const chain = this.host.superChain;
@@ -315,7 +360,7 @@ export class FightPlayback<S extends FoughtStep> {
     }
     // The enemy as the fight began, so a familiar switched since counts from the next fight.
     const fighter = this.host.fighterAt(fight.to, fight.enemy);
-    fight.bout = resume(fight.bout, from, { player: { ...fighter, hp, shroud, ...(fighter.shroudGuard ? { fullShroud: fighter.shroud ?? 0 } : {}), ...(p.shield === undefined ? {} : { shield }) }, enemy: fight.enemy, revives: this.revival(fight.to), crits: this.critRolls(fight.to, fight.enemy), wings: this.host.wingsFor(fight.enemy), sparks: this.host.sparksLeft, foeCrits: this.foeCritRolls(fight.to, fight.enemy) });
+    fight.bout = resume(fight.bout, from, { player: { ...fighter, hp, shroud, ...(fighter.shroudGuard ? { fullShroud: fighter.shroud ?? 0 } : {}), ...(p.shield === undefined ? {} : { shield }) }, enemy: fight.enemy, revives: this.revival(fight.to), crits: this.critRolls(fight.to, fight.enemy), wings: this.host.wingsFor(fight.enemy), sparks: this.host.sparksLeft, foeCrits: this.foeCritRolls(fight.to, fight.enemy), ward: this.wardFor(true) });
     this.showRevivals(fight.start, fight.bout);
     this.showBreak(fight.start, fight.bout);
     this.restate(fight.outcome, fight.bout);

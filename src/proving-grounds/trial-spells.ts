@@ -118,6 +118,8 @@ export const bossDueIn = (s: TrialState, interval: number) => snap(interval - (b
  * it, and Shock Multiplier when Ricochet Shock has shocked the foe (named by `key`). */
 export function heroAttackOn(s: TrialState, at: Spot, key?: string) {
   const a = s.arcana, beams = a?.spells?.beams, shock = a?.spells?.shock && key && a.shocked?.includes(key) ? a.spells.shock : 1;
-  const attack = beams ? s.player.attack * beamFactor({ ...beams, turns: a.beamTurns }, 0, at.x - s.player.x, at.y - s.player.y) : s.player.attack;
+  // BARBARIAN's Battle Trance multiplies ATK while it works.
+  const own = s.trance ? s.player.attack * s.trance.factor : s.player.attack;
+  const attack = beams ? own * beamFactor({ ...beams, turns: a.beamTurns }, 0, at.x - s.player.x, at.y - s.player.y) : own;
   return shock === 1 ? attack : attack * shock;
 }

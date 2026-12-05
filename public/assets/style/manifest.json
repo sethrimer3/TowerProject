@@ -5549,6 +5549,26 @@
       "file": "card-healer.png",
       "width": 48,
       "height": 64
+    },
+    "card-merchant": {
+      "file": "card-merchant.png",
+      "width": 48,
+      "height": 64
+    },
+    "card-rogue": {
+      "file": "card-rogue.png",
+      "width": 48,
+      "height": 64
+    },
+    "card-barbarian": {
+      "file": "card-barbarian.png",
+      "width": 48,
+      "height": 64
+    },
+    "card-paladin": {
+      "file": "card-paladin.png",
+      "width": 48,
+      "height": 64
     }
   }
 }

@@ -154,10 +154,10 @@ const SKILL_UI_SPRITES: Partial<Record<UpgradeId, UiSprite>> = {
 /** Skills about Silver show the Gold coin drained of colour, as the purse does. */
 const SKILL_SILVER = new Set<UpgradeId>(["wealthy", "wishingWell", "onTheJob", "pocketMoney", "interest", "maxInterest"]);
 /** Skills about the hand show a card face. */
-const SKILL_CARDS: Partial<Record<UpgradeId, CardId>> = { cardDoorKey: "door", cardEnemy: "monster", combatStance: "stairs", cardHeal: "heal", cardAtkUp: "atkUp", cardDefUp: "defUp", cardYellowKey: "yellowKey", cardBlueKey: "blueKey", keySiphon: "keySiphon",
+const SKILL_CARDS: Partial<Record<UpgradeId, CardId>> = { cardDoorKey: "door", cardEnemy: "monster", combatStance: "stairs", cardHeal: "heal", cardAtkUp: "atkUp", cardDefUp: "defUp", cardYellowKey: "yellowKey", cardBlueKey: "blueKey", merchant: "merchant",
   cardYellowDoor: "yellowDoor", cardHeartDoor: "heartDoor", cardCrate: "crate",
-  cardBossEnemy: "bossEnemy", cardNonBossEnemy: "nonBossEnemy", cardChest: "chest", blueSiphon: "blueSiphon", blueTrader: "blueTrader", keyToHp: "keyToHp", smeltBlue: "smeltBlue", redTrader: "redTrader", smeltRed: "smeltRed",
-  cardRedKey: "redKey", redSiphon: "redSiphon", cardTorch: "torch", cardWoodenDoor: "woodenDoor", heartDoorResilience: "heartDoor",
+  cardBossEnemy: "bossEnemy", cardNonBossEnemy: "nonBossEnemy", cardChest: "chest", blueTrader: "blueTrader", keyToHp: "keyToHp", smeltBlue: "smeltBlue", redTrader: "redTrader", smeltRed: "smeltRed",
+  cardRedKey: "redKey", rogue: "rogue", barbarian: "barbarian", paladin: "paladin", cardTorch: "torch", cardWoodenDoor: "woodenDoor", heartDoorResilience: "heartDoor",
   healer: "healer" };
 const SKILL_DETAIL_SPRITES: Partial<Record<UpgradeId, string>> = {
   phoenixSpark: "phoenix-spark", goldenScarab: "scarab", trainingRespec: "respec-training", arcanaRespec: "respec-arcana",

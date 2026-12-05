@@ -27,8 +27,8 @@ test("Lifesteal is a 5 Inspiration skill under the Archives, and Buy Quantity, T
   assert.deepEqual(node("lifesteal").requires, ["archives"]);
   assert.deepEqual(node("buyQuantity").requires, ["lifesteal"]);
   assert.deepEqual(node("thorns").requires, ["buyQuantity"]);
-  assert.deepEqual(node("keySiphon").requires, ["keyEfficiency"]);
-  assert.ok(node("lifesteal").y < node("buyQuantity").y && node("buyQuantity").y < node("thorns").y && node("thorns").y < node("findYellowKey").y && node("findYellowKey").y < node("keySiphon").y);
+  assert.deepEqual(node("merchant").requires, ["keyEfficiency"]);
+  assert.ok(node("lifesteal").y < node("buyQuantity").y && node("buyQuantity").y < node("thorns").y && node("thorns").y < node("findYellowKey").y && node("findYellowKey").y < node("merchant").y);
 });
 
 test("Lifesteal training adds 0.1% for the first rank, each rank 0.001% less, 80 ranks in all", () => {

@@ -1,4 +1,5 @@
 /** A run in either mode (`RunCore`, `TowerRun`, `DelveRun`), Automove's memory beside it, and the fall. */
+import type { MiracleRun, TranceRun } from "./cards/class-powers.ts";
 import type { ShrineRun } from "./shrines.ts";
 import type { CardId, CardLink } from "./cards/cards.ts";
 import type { RunBadges } from "./cards/badges.ts";
@@ -215,6 +216,24 @@ export type RunCore = {
   /** ARCHER's Charged Quiver (its Tap), loaded for the next arrow; absent
    * while none is. */
   quiver?: true;
+  /** PALADIN's Miracle charges spent and recharging (cards/class-powers.ts);
+   * absent while every charge is ready, as each run begins. */
+  miracle?: MiracleRun;
+  /** BARBARIAN's Battle Trance working: the turns it has left; absent while none is. */
+  trance?: TranceRun;
+  /** The equivalent floor Battle Trance last began on, spent until Pact's
+   * floors pass (for the rest of the run without it); absent until it has. */
+  tranceSpentAt?: number;
+  /** BARBARIAN's Funeral Pyre: the turns its raised Berserker cap has left. */
+  pyre?: number;
+  /** The damage enemies have dealt the hero this run before DEF, the shroud
+   * and shields, while BARBARIAN's Berserker counts it; absent at none. */
+  received?: number;
+  /** PALADIN's Smite Evil: the turns counted toward its next smite. */
+  smiteTimer?: number;
+  /** MERCHANT's Stellar Touch: the percent chance each of its floors is a
+   * Stellar Floor, fixed as the run went inside; none without. */
+  stellarFloor?: number;
   /** The Dash Combo going on (`Game.comboTurn`): the Combo the next fight
    * would have (`next`) and the turns since the last fight (`idle`); absent
    * with none. */

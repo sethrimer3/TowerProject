@@ -195,6 +195,35 @@ export type PowerStat =
    * elemental ore (Vigilante); and the percent more ATK for each buff of the
    * enemy struck (Vendetta). */
   | "buffedGold" | "buffedSilver" | "rangerOre" | "vendetta"
+  /** MERCHANT's, all flat: Silver more from each kill, before Silver Bonus
+   * (Enemy Silver); the percent chance each floor new to the run gives one
+   * random elemental ore (Ore); percent more of a boss's Rubies, a fraction a
+   * chance of one more (Boss Rubies); the percent chance any Equipment piece a
+   * run finds is a rarity higher (Rare Equipment); and percentage points
+   * added to the Golden and Stellar Floor chances (Golden Touch, Stellar Touch). */
+  | "killSilver" | "floorOre" | "bossRubyBonus" | "rarityUpAll" | "goldenFloor" | "stellarFloor"
+  /** ROGUE's, all flat: the percent enemies' shots and steps are slowed
+   * (Quicksilver, as a field slows them); tiles more for End Rush on STAIRS;
+   * percentage points of Crit % on a fight's first strike (Backstab); the
+   * percent chance a kill by a critical hit pays 1 Gold more before Gold
+   * Bonus (Critical Gold); the percent of the Overheal ceiling's height above
+   * max HP that Lifesteal may heal into (Soulsteal); and percentage points
+   * above the Parry % cap (Phantom). */
+  | "quicksilver" | "endRush" | "backstab" | "critGold" | "soulsteal" | "parryCap"
+  /** BARBARIAN's, all flat: the percent more shroud each enemy defeated in the
+   * run adds (Stoneskin); Berserker's cap, times ATK (Berserker); Battle
+   * Trance's ATK, times ATK (Battle Trance; it works only above 0); turns more
+   * of it (Juggernaut); Pact's levels (`TRANCE_RECHARGE`); and Funeral Pyre,
+   * once its rarity opens (`FUNERAL_PYRE`). */
+  | "stoneskin" | "berserker" | "tranceAttack" | "tranceTurns" | "tranceRecharge" | "funeralPyre"
+  /** PALADIN's, all flat: turns off the Miracle recharge (Radiant Ward,
+   * Courage Aura, Devotion); Miracle charges more (Courage Aura and Devotion,
+   * once each opens); enemies each Smite Evil smites (Smite Evil); the
+   * percent chance a hit or arrow ignores DEF (Holy Ground); percent more
+   * damage for Thunderbolt, Phantasm, Necrotic Frost and the Familiars
+   * (Leadership Aura); and the percent chance an arcanum's hit crits
+   * (Critical Fury, averaged as the arcana's crits are). */
+  | "miracleCut" | "miracleCharges" | "smite" | "holyPierce" | "leadership" | "critFury"
   /** GEM's, all flat but Gem XP: rewards more the ad button's bank holds
    * (Gem Bank), seconds off its cooldown (Gem Bank Speed) and Gems more
    * each reward pays (More Gems); the percent chances a Gem appearing is
@@ -325,6 +354,17 @@ export function foeStats(bonus: PowerBonus, part: FoePart): Partial<Record<FoeTr
 /** HEALER's and RANGER's own stats (`PowerStat`'s lines above GEM's). */
 const HEALER_STATS = ["wingsHeal", "wingsGuard", "wingsRecharge", "wingsOverheal", "wingsShield"] as const satisfies readonly PowerStat[];
 const RANGER_STATS = ["buffedGold", "buffedSilver", "rangerOre", "vendetta"] as const satisfies readonly PowerStat[];
+/** MERCHANT's, ROGUE's, BARBARIAN's and PALADIN's own stats. */
+const CLASS_STATS = ["killSilver", "floorOre", "bossRubyBonus", "rarityUpAll", "goldenFloor", "stellarFloor",
+  "quicksilver", "endRush", "backstab", "critGold", "soulsteal", "parryCap",
+  "stoneskin", "berserker", "tranceAttack", "tranceTurns", "tranceRecharge", "funeralPyre",
+  "miracleCut", "miracleCharges", "smite", "holyPierce", "leadership", "critFury"] as const satisfies readonly PowerStat[];
+/** Pact: the floors (equivalent floors, in the Delve) after Battle Trance
+ * works until it is ready again, by the power's level. */
+export const TRANCE_RECHARGE = [2000, 1800, 1600, 1400, 1200, 1000, 800, 600, 450, 300] as const;
+/** The floors Pact at `levels` takes to recharge Battle Trance; undefined
+ * without it (Battle Trance then works once a run). */
+export const tranceRecharge = (levels: number) => (levels > 0 ? TRANCE_RECHARGE[Math.min(levels, TRANCE_RECHARGE.length) - 1] : undefined);
 /** Heavenly Mercy: the floors (equivalent floors, in the Delve) after Angel
  * Wings raises the hero until it is ready again, by the power's level. */
 export const WINGS_RECHARGE = [2000, 1800, 1600, 1400, 1200, 1000, 800, 600, 500, 400] as const;
@@ -336,15 +376,16 @@ export const wingsRecharge = (levels: number) => (levels > 0 ? WINGS_RECHARGE[Ma
 export const FLAT_STATS: ReadonlySet<PowerStat> = new Set<PowerStat>(["floorHeal", "overhealMax", "stairSkip", "potionMaxHp", "potionSilver", "freeOffenseChance", "freeDefenseChance", "freeUtilityChance",
   "doorSilver", "doorHeal", "skeletonKey", "lockPick", "secretKnock", "doorChest", "yellowLockHeal", "yellowTransmute", "woodTransmute", "heartLockPick", "heartShroud", "druidKey", ...doorLockStats(["Silver", "Chest", "Knock"]), "keyChest", "keyHeal", "keyOverheal", "keySilver", "doubleKey", "masterKey", "surpriseAttack", "foeAttackCut", "stealOverheal", "parry", "reviveChance",
   "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle", "bossCells", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
-  "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
+  "floorRuby", "bossRubies", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...CLASS_STATS, ...colorKeyStats(FLAT_KEY_PARTS), ...tradeStats(["TradeFreeUtility", "Forge", "Smelter"]),
   ...smeltStats(["SmeltGold", "SmeltHeal", "SmeltSilver", "SmeltFree", "SmeltMaster"]), "keySmelter", ...foeCardStats(FLAT_FOE_PARTS), ...GEM_STATS.filter((s) => s !== "gemXp"), ...SCARAB_STATS]);
 
 /** One of a card's powers: the rarity whose levels raise it, its name, and
  * the stats each of those levels raises. A `base` power rises with every
  * level the card reaches, 1 to 60; the rest each rise once a level through
- * their rarity's ten (`powerLevel`). */
-export type CardPower = { rarity: CardRarity; name: string; stats: Partial<Record<PowerStat, number>> };
-const p = (rarity: CardRarity, name: string, stats: CardPower["stats"]): CardPower => ({ rarity, name, stats });
+ * their rarity's ten (`powerLevel`). Its `once` stats come whole with its
+ * first level and rise no more. */
+export type CardPower = { rarity: CardRarity; name: string; stats: Partial<Record<PowerStat, number>>; once?: Partial<Record<PowerStat, number>> };
+const p = (rarity: CardRarity, name: string, stats: CardPower["stats"], once?: CardPower["once"]): CardPower => ({ rarity, name, stats, ...(once ? { once } : {}) });
 
 /** Each card's powers, base first, then one a rarity from common to
  * mythic. A card left out has none yet: it still levels and ascends. */
@@ -529,6 +570,42 @@ export const CARD_POWERS: Partial<Record<CardId, readonly CardPower[]>> = {
     p("legendary", "Quickdraw", { shotSpeed: 1 }),
     p("mythic", "Vendetta", { vendetta: 3 }),
   ],
+  merchant: [
+    p("base", "Gold", { goldBonus: 1 }),
+    p("common", "Enemy Silver", { killSilver: 0.2 }),
+    p("uncommon", "Ore", { floorOre: 1 }),
+    p("rare", "Boss Rubies", { bossRubyBonus: 10 }),
+    p("epic", "Rare Equipment", { rarityUpAll: 0.1 }),
+    p("legendary", "Golden Touch", { goldenFloor: 0.25 }),
+    p("mythic", "Stellar Touch", { stellarFloor: 0.1 }),
+  ],
+  rogue: [
+    p("base", "Quicksilver", { quicksilver: 1 }),
+    p("common", "End Rush", { endRush: 1 }),
+    p("uncommon", "Backstab", { backstab: 10 }),
+    p("rare", "Critical Gold", { critGold: 1 }),
+    p("epic", "Soulsteal", { soulsteal: 5 }),
+    p("legendary", "Time Slip", { reviveChance: 0.5 }),
+    p("mythic", "Phantom", { parryCap: 0.1 }),
+  ],
+  barbarian: [
+    p("base", "Enemy Balance", { moreEnemies: 1, foeSilver: 1.5 }),
+    p("common", "Stoneskin", { stoneskin: 0.01 }),
+    p("uncommon", "Berserker", { berserker: 1 }),
+    p("rare", "Battle Trance", { tranceAttack: 10 }),
+    p("epic", "Juggernaut", { tranceTurns: 15 }),
+    p("legendary", "Pact", { tranceRecharge: 1 }),
+    p("mythic", "Funeral Pyre", {}, { funeralPyre: 1 }),
+  ],
+  paladin: [
+    p("base", "Radiant Ward", { miracleCut: 10 }),
+    p("common", "Smite Evil", { smite: 1 }),
+    p("uncommon", "Courage Aura", { miracleCut: 6 }, { miracleCharges: 1 }),
+    p("rare", "Devotion", { miracleCut: 6 }, { miracleCharges: 1 }),
+    p("epic", "Holy Ground", { holyPierce: 1 }, { critChance: 1 }),
+    p("legendary", "Leadership Aura", { leadership: 3 }),
+    p("mythic", "Critical Fury", { critFury: 0.3 }),
+  ],
   archer: [
     p("base", "Range", { shotRange: 1 }),
     p("common", "Spoils", { archerSilver: 0.1 }),
@@ -615,9 +692,12 @@ export function powerLevel(power: CardPower, level: number) {
   return Math.max(0, Math.min(LEVELS_PER_RARITY, level - firstLevelOf(power.rarity) + 1));
 }
 
-/** What `power` gives at its `levels`: each stat's amount, first first. */
-export const powerAmounts = (power: CardPower, levels: number) =>
-  (Object.entries(power.stats) as [PowerStat, number][]).map(([stat, each]) => [stat, snap(each * levels)] as const);
+/** What `power` gives at its `levels`: each stat's amount, first first, its
+ * `once` stats (whole from its first level) after them. */
+export const powerAmounts = (power: CardPower, levels: number) => [
+  ...(Object.entries(power.stats) as [PowerStat, number][]).map(([stat, each]) => [stat, snap(each * levels)] as const),
+  ...(levels > 0 ? (Object.entries(power.once ?? {}) as [PowerStat, number][]) : []).map(([stat, n]) => [stat, n] as const),
+];
 
 /** The cards' levels a bonus is read from: a run's copy of its hand's
  * (`run.handLevels`), or the save's for the cards asked about. A card
@@ -643,7 +723,7 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
     ...colorKeyStats(COLOR_KEY_PARTS), ...tradeStats(TRADE_PARTS), ...smeltStats(SMELT_PARTS), "keySmelter", ...foeCardStats(FOE_PARTS), "maxHp", "foeAttack", "foeDefense", "foeGold", "foeSilver", "critChance", "critFactor", "killXp", "surpriseAttack", "foeAttackCut", "stealOverheal", "moreEnemies", "attackShard", "defenseShard", "attackShardGold", "defenseShardGold",
     "attackShardSilver", "defenseShardSilver", "powerStrike", "takedown", "tangle", "greaterTakedown", "greaterTangle",
     "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
-    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
+    "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...CLASS_STATS, ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
 )) as PowerBonus;
 /** What the powers of the cards at `levels` (a run's `handLevels`) give, added up. */
 export function powerBonus(levels: CardLevels | undefined): PowerBonus {
@@ -658,9 +738,9 @@ export function powerBonus(levels: CardLevels | undefined): PowerBonus {
 /** A percent stat's card factor: ×(100 + its percents) / 100. */
 export const powerFactor = (bonus: PowerBonus, stat: PowerStat) => (bonus[stat] ? snap((100 + bonus[stat]) / 100) : 1);
 /** What `run`'s floors add (enemies/more-enemies.ts): its More Enemies
- * badges' (no card power raises Spawn Rate now). */
-export function runExtras(run: Pick<RunCore, "badges">) {
-  return extraEnemies(run.badges, 0, {});
+ * badges', and BARBARIAN's Enemy Balance's percent more of every strength. */
+export function runExtras(run: Pick<RunCore, "badges" | "handLevels">) {
+  return extraEnemies(run.badges, run.handLevels?.barbarian ? powerBonus(run.handLevels).moreEnemies : 0, {});
 }
 /** The percent `run`'s enemies' ATK is cut by (ENEMY's Enemy ATK). */
 export const runFoeCut = (run: Pick<RunCore, "handLevels">) => powerBonus(run.handLevels).foeAttackCut;

@@ -276,6 +276,23 @@ export type Player = {
   /** RANGER's Vendetta: the percent more ATK for each buff of the enemy
    * struck (enemies/buffs.ts), added to the cards' factor; absent without it. */
   vendetta?: number;
+  /** BARBARIAN's Berserker: the damage enemies have dealt the hero this run
+   * before DEF, the shroud and shields (`received`), and its cap times ATK;
+   * absent without it. */
+  berserk?: { received: number; cap: number };
+  /** BARBARIAN's Battle Trance working: what ATK is multiplied by. */
+  trance?: number;
+  /** BARBARIAN's Stoneskin: the percent more shroud the run's kills have given. */
+  killShroud?: number;
+  /** ROGUE's Phantom: percentage points above `PARRY_CAP`. */
+  parryCapUp?: number;
+  /** PALADIN's Holy Ground: this one hit meets no DEF. Only a strike sets it. */
+  ignoreDef?: true;
+  /** PALADIN's Critical Fury and Leadership Aura: what the arcana's hits
+   * (Critical Fury) and Thunderbolt's, Phantasm's, Necrotic Frost's and the
+   * Familiars' (Leadership Aura) are multiplied by past DEF. */
+  fury?: number;
+  leadership?: number;
   /** A Luck Potion (HEALER's Tap) is working: a strike or shot that would
    * fell the hero leaves it at 1 HP instead. Only the fights and shots
    * played read it, never a prediction. */
