@@ -5,6 +5,7 @@ import type { Enemy, Player, Tile } from "../../entities.ts";
 import { forEachViewTile, type FrameContext } from "../render-frame.ts";
 import { potionRestores, shardStat, type StepRules } from "../../step-effects.ts";
 import { compactAmount, whole, wholeChange } from "../../whole.ts";
+import { CRATE_FOOD, FOOD_COLOR } from "../../crates.ts";
 
 // Damage Visual (Tower I's floor 50 goal): each enemy in view wears, in its
 // lower-left corner, the HP its fight would cost the hero, as Damage
@@ -16,8 +17,10 @@ import { compactAmount, whole, wholeChange } from "../../whole.ts";
 // key (with one, it costs a key, not HP): red when it would fell the hero,
 // so it stays shut.
 // Items wear what they give, rounded down: a potion the HP it restores in
-// full (blue), a shard its ATK or DEF (white) and a treasure chest the Gold
-// it holds on average (yellow), a badge's scale left out as for a fight.
+// full (blue), a shard its ATK or DEF (white), a treasure chest the Gold
+// it holds on average (yellow) and a crate its Food (the apple's red, to a
+// tenth; Double and Triple Crate left out, a surprise as it opens), a
+// badge's scale left out as for a fight.
 // Labels are worked out on the frame they first show, so a fight longer than
 // `PLAYED_ROUNDS` rounds is estimated past them rather than played out (the
 // inspect panel's line, worked out on a tap, plays every round).
@@ -133,8 +136,16 @@ export function itemLabel(t: Tile, x: number, y: number, player: Player, items: 
   if (t.kind === "potion") return label(potionRestores(t, player.maxHp, items.rules), HEAL_COLOR);
   if (t.kind === "attack" || t.kind === "defense") return label(shardStat(t, items.rules), "#ffffff");
   if (t.kind === "treasure") return label(items.chestGold(x, y), GOLD_COLOR);
+  if (t.kind === "crate") return { text: foodAmount(items.rules.crateFood ?? CRATE_FOOD), color: FOOD_COLOR };
   return null;
 }
+
+/** A crate's Food for its label: Stockpile adds tenths, so a tenth is kept
+ * (rounded down, as every label is), and a whole amount shows as one. */
+export const foodAmount = (n: number) => {
+  const tenths = Math.floor(n * 10 + 1e-6) / 10;
+  return Number.isInteger(tenths) ? compactAmount(tenths) : tenths.toFixed(1);
+};
 
 /** Draws a label in a board's own pixel letters instead of a font, told
  * apart by tone since the board has no colour (Battery saver's). */

@@ -12,6 +12,8 @@ import type { Tile } from "./entities.ts";
 export const CRATE_FIRST_FLOOR = 6;
 /** The Food a crate holds before the CRATE card's Stockpile. */
 export const CRATE_FOOD = 1;
+/** The colour Food is written in (a gain, a crate's label): the apple's. */
+export const FOOD_COLOR = "#d68a86";
 
 /** How many crates a floor holds: two to four. */
 export const crateCount = (rng: () => number) => 2 + Math.floor(rng() * 3);

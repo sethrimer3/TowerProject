@@ -151,7 +151,8 @@ export class TrialRenderer {
           else paintContents(c,{kind:"door",color:"yellow"},{...p,time:now,reduceMotion,styledSprites:styled});
         });
       }
-      if(!dark)for(const p of ARENA_CRATES)tile(p.x,p.y,()=> {
+      // An opened crate is gone, as a run's is; a broken one leaves its wreckage.
+      if(!dark)for(const p of ARENA_CRATES)if(!s.opened?.includes(key(p)))tile(p.x,p.y,()=> {
         const broken=propDestroyed(s,p);
         if(styled && (broken?drawKit(c,"crate-broken",6,12,12,12):drawKit(c,"crate")))return;
         drawCrates(c,0,0,[{x:4,y:6,w:16,h:16,lift:0,kind:"crate",tone:(p.x+p.y)%3}],broken);

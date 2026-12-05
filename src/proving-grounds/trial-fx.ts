@@ -11,6 +11,7 @@ import { playAfter, type Cue } from "../sound.ts";
 import { RUN_GAP_MS } from "../render/board-sounds.ts";
 import { activeBossParts } from "./boss-variants.ts";
 import type { Tile } from "../entities.ts";
+import { FOOD_COLOR } from "../crates.ts";
 import type { TrialStrike } from "./trial-spells.ts";
 import type { TrialState } from "./trial.ts";
 
@@ -51,6 +52,8 @@ type Seen = {
   pickups: Map<number, Spot & { kind: string; amount: number }>;
   drops: Map<string, number>;
   consumed: Set<string>;
+  opened: Set<string>;
+  food: number;
   /** Each foe standing (the boss, mimics, parts, minions), by its key. */
   foes: Map<string, Foe>;
 };
@@ -63,6 +66,8 @@ function seen(s: TrialState): Seen {
     pickups: new Map((s.bossVariant?.pickups ?? []).map((p) => [p.id, { x: p.x, y: p.y, kind: p.kind, amount: p.amount }])),
     drops: new Map((s.keymaster?.drops ?? []).map((d) => [at(d), d.count])),
     consumed: new Set(s.consumed),
+    opened: new Set(s.opened ?? []),
+    food: s.food ?? 0,
     foes: foes(s),
   };
 }
@@ -224,6 +229,11 @@ export class TrialFx {
       if (cue) this.cue(cue);
     }
     for (const k of s.consumed) if (!was.consumed.has(k)) this.cue("potion");
+    // A crate opened: its Food rises from it, with a run's creak.
+    if ((s.opened ?? []).some((k) => !was.opened.has(k))) {
+      this.popups.reward({ x: hero.x, y: hero.y, text: `+${(s.food ?? 0) - was.food} Food`, art: { kit: "ui-food", color: FOOD_COLOR } }, now);
+      this.cue("chestCreak");
+    }
     const drops = new Map((s.keymaster?.drops ?? []).map((d) => [at(d), d.count]));
     for (const [k, count] of was.drops) if ((drops.get(k) ?? 0) < count && k === at(hero)) {
       this.popups.reward({ x: hero.x, y: hero.y, text: "Key", art: { tile: { kind: "key", color: "yellow" } } }, now);

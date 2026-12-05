@@ -24,6 +24,7 @@ _Avoid_: clear chest, reward chest
 
 **Crate**:
 A pickup on open floor, two to four a floor from floor 6, which opens for Food when stepped on; the only crates on the board (scenery has barrels).
+A Proving Grounds arena's edge crates are crates too, for Food the attempt keeps.
 _Avoid_: box, barrel
 
 **Food**:
@@ -563,7 +564,7 @@ _Avoid_: combat preview
 
 **Damage Visual**:
 The cost of each fight drawn in the lower-left corner of every monster on the board, without inspecting it, once Tower I's floor 50 checkpoint is claimed: the HP Damage Prediction would show, shortened (1.2K), red when lethal (∞ when the hero can't hurt it), a gray 0 for an Instakill, a white 0 when the monster strikes but costs no HP, gold otherwise.
-Items wear what they give, rounded down: a potion's HP in blue, a shard's ATK or DEF in white, a treasure chest's Gold in yellow.
+Items wear what they give, rounded down: a potion's HP in blue, a shard's ATK or DEF in white, a treasure chest's Gold in yellow, a crate's Food (to a tenth) in the apple's red.
 _Avoid_: damage numbers, damage overlay
 
 **Relative Damage Color**:

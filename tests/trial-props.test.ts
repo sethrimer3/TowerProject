@@ -44,10 +44,11 @@ test("each laser destroys crossed crates and torches, continues to the wall, and
   }
 });
 
-test("slime landings break both edge prop types deterministically, including when landing on the hero",()=> {
+test("slime landings break both edge prop types deterministically, including a torch the hero stands on",()=> {
   for(const target of [ARENA_TORCHES[0],ARENA_CRATES[0]]) {
     const from=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:target.x+dx,y:target.y+dy})).find(p=>arenaFloor(p.x,p.y))!;
-    for(const heroAtTarget of [false,true]) {
+    // A hero standing on a crate has opened it, so nothing is left to break there.
+    for(const heroAtTarget of target===ARENA_CRATES[0]?[false]:[false,true]) {
       let hit=false;
       for(let seed=0;seed<500 && !hit;seed++) {
         const s=arena();s.seed=seed;s.steps=2;

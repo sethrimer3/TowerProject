@@ -34,6 +34,8 @@ From floor 6, every Tower floor and every Delve equivalent floor holds two to fo
 Crates are the only crates on the board: the dungeon's scenery has barrels, never crates.
 Stepping on a crate opens it, and the crate is gone.
 Each crate holds 1 **Food**.
+With item labels on, a crate wears its Food in its corner in the apple's red, to a tenth (CRATE's Stockpile adds tenths).
+Proving Grounds arenas hold crates too (see [Proving Grounds](proving-grounds.md)).
 Food is kept like keys: its apple shows after the keys once you hold some, and it is gone when the climb ends.
 Nothing spends Food yet.
 The CRATE card heads for the closest crate, and its powers add more to each (see [Hand and cards](hand-and-cards.md#card-powers)).

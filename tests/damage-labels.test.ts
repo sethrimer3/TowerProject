@@ -7,6 +7,7 @@ import { forecast } from "../src/crit-forecast.ts";
 import type { Enemy, Player, Tile } from "../src/entities.ts";
 import type { FrameContext } from "../src/render/render-frame.ts";
 import { compactAmount } from "../src/whole.ts";
+import { FOOD_COLOR } from "../src/crates.ts";
 
 const hero = (over: Partial<Player> = {}): Player =>
   ({ x: 0, y: 0, hp: 100, maxHp: 100, attack: 10, defense: 2, keys: { yellow: 0, blue: 0, red: 0 }, ...over }) as Player;
@@ -122,6 +123,11 @@ test("items wear what they give, rounded down: a potion's HP blue, a shard's ATK
   assert.deepEqual(itemLabel({ kind: "treasure" } as Tile, 0, 0, hero(), items), { text: "41", color: GOLD_COLOR });
   assert.deepEqual(itemLabel({ kind: "treasure" } as Tile, 4, 0, hero(), items), { text: "1.2K", color: GOLD_COLOR });
   assert.equal(itemLabel({ kind: "floor" } as Tile, 0, 0, hero(), items), null);
+  // A crate wears its Food in the apple's colour: 1 alone, to a tenth with Stockpile.
+  const crate = { kind: "crate" } as Tile;
+  assert.deepEqual(itemLabel(crate, 0, 0, hero(), items), { text: "1", color: FOOD_COLOR });
+  assert.deepEqual(itemLabel(crate, 0, 0, hero(), { ...items, rules: { ...rules, crateFood: 1.6 } }), { text: "1.6", color: FOOD_COLOR });
+  assert.deepEqual(itemLabel(crate, 0, 0, hero(), { ...items, rules: { ...rules, crateFood: 7 } }), { text: "7", color: FOOD_COLOR });
 
   const texts: string[] = [];
   const c = new Proxy({} as CanvasRenderingContext2D, {

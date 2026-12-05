@@ -2,6 +2,7 @@ import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
 import { ARENA_POTIONS, ARENA_SIZE, ELEMENTAL, arenaFloor, directions, key, same, type Spot } from "./arena.ts";
 import { difficultyMultiplier } from "./catalog.ts";
+import { openArenaCrate } from "./arena-crates.ts";
 import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
 import { bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
@@ -530,6 +531,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     s.consumed.push(here);
     message = `Potion restores ${healed} HP.`;
   }
+  message = openArenaCrate(s) || message;
 
   s.steps = nextStep;
   const due = bossTurn(s, s.elemental);

@@ -48,6 +48,8 @@ export class TrialSession {
     const {game,state}=this;
     Object.assign(game.run.player,state.player);
     game.run.player.keys.yellow=state.keymaster?.keys??0;
+    // The arena crates' Food shows beside the keys, as a run's does.
+    if(state.food)game.run.player.food=state.food;else delete game.run.player.food;
     game.run.silver=state.purchases!.silver;
     game.run.training={...state.purchases!.training};
     game.auto=state.mode!=="manual" && state.playing && state.status==="active";

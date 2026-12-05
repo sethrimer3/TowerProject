@@ -76,9 +76,12 @@ Purchased stats, ranks and remaining Silver survive reloads and are discarded on
 
 The elemental starts at the center of the chamber, dark except for standing torches around the inside edge, glowing enemies and your immediate footing.
 Potions, wooden crates and torches occupy separate floor tiles along the room's edges.
-Crates and torch stands are floor props that you can move through.
+Torch stands are floor props that you can move through.
+The crates are Food crates, as on a climb's floors: stepping on one opens it for 1 Food, and the crate is gone.
+The Food shows after the keys and lasts only for the attempt.
+A CRATE card in your hand heads for the closest crate; its powers add nothing here, since trials pay no rewards.
 Slimes smash crates and torches when they land on them, and beams destroy every crate or torch they cross before striking the wall.
-Broken crates leave splintered boards, and broken torches go out, making that part of the room darker.
+Broken crates leave splintered boards and hold nothing, and broken torches go out, making that part of the room darker.
 Destruction lasts for the attempt and survives reloads; retrying starts with fresh props.
 Potions survive these hazards and remain available until you drink them.
 Walk into the corporeal elemental to strike it; it answers with a small hit of radiant damage.

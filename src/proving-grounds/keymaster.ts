@@ -3,6 +3,7 @@ import {tileRandom} from "../random.ts";
 import {arenaFloor,keymasterArenaFloor,ARENA_POTIONS,ARENA_SIZE,directions,key,same,type Spot} from "./arena.ts";
 import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
+import {openArenaCrate} from "./arena-crates.ts";
 import type {TrialState} from "./trial.ts";
 import {bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
 
@@ -157,6 +158,7 @@ export function keymasterStep(s:TrialState,x:number,y:number) {
     const healed=Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35));
     s.player.hp+=healed;s.consumed.push(here);message=`Potion restores ${healed} HP.`;
   }
+  message=openArenaCrate(s)||message;
   s.steps++;
   const due=bossTurn(s,s.elemental);
   if(s.player.hp===0){s.status="lost";s.playing=false;message="The Keymaster trial ends in defeat. Your Tower progress is safe.";}

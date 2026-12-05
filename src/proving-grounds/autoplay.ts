@@ -4,6 +4,7 @@ import type { Tile } from "../entities.ts";
 import {TRIALS} from "./catalog.ts";
 import {keymasterDoorAt,mimicDamage} from "./keymaster.ts";
 import {umbralCounter} from "./umbral.ts";
+import { crateShut } from "./arena-crates.ts";
 import type { TowerRun } from "../runs.ts";
 import { ARENA_POTIONS, ARENA_SIZE, bossMinionAt, bossPartAt, effectiveBossDef, floorPickupAt, trialFloor, key, trialStep, type TrialState } from "./trial.ts";
 
@@ -81,6 +82,8 @@ export function trialBoard(s: TrialState): Board {
         attack:0,defense:0,tier:1,strength:boss ? "boss" : "weak",
       }};
       if (ARENA_POTIONS.some(p=>p.x===x && p.y===y) && !s.consumed.includes(key({x,y}))) return {kind:"potion"};
+      // A crate still shut is a run's crate, so a CRATE card heads for it.
+      if (s.room==="arena" && !s.umbral && crateShut(s,{x,y})) return {kind:"crate"};
       return {kind:"floor"};
     },
     step(x,y,dx,dy) { return trialFloor(s,x+dx,y+dy) ? {x:x+dx,y:y+dy} : null; },

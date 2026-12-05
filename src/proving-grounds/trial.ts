@@ -1,4 +1,5 @@
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
+import { openArenaCrate } from "./arena-crates.ts";
 import { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, arenaFloorFor, floorAt, wallEdge, key, same, directions, type Spot } from "./arena.ts";
 export { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, floorAt, wallEdge, key, type Spot } from "./arena.ts";
 import { newKeymaster, keymasterStep, enterKeymaster, keymasterDoorAt, decodeKeymaster, migrateKeymasterLayout, type KeymasterState } from "./keymaster.ts";
@@ -54,6 +55,10 @@ export type TrialState = {
   consumed: string[];
   scorches: Record<string, number>;
   destroyed: Record<string, number>;
+  /** The arena's crates the hero opened (arena-crates.ts), by tile key, and
+   * the Food they gave, the attempt's own; absent before the first. */
+  opened?: string[];
+  food?: number;
   /** The arcana the attempt holds (trial-spells.ts); none without any. */
   arcana?: TrialArcana;
   /** An attempt only Access to Everything let the player begin (below hero
@@ -69,7 +74,8 @@ const breakable = new Set([...ARENA_TORCHES,...ARENA_CRATES].map(key));
 export const propDestroyed = (s: TrialState, p: Spot) => Object.hasOwn(s.destroyed,key(p));
 function breakProp(s: TrialState, p: Spot) {
   const k=key(p);
-  if(breakable.has(k) && !propDestroyed(s,p))s.destroyed[k]=s.steps;
+  // A crate already opened is gone: nothing is left to break.
+  if(breakable.has(k) && !propDestroyed(s,p) && !s.opened?.includes(k))s.destroyed[k]=s.steps;
 }
 
 export function startTrial(
@@ -186,6 +192,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
       s.player.hp += healed; s.consumed.push(k);
       message = `Potion restores ${healed} HP.`;
     }
+    message = openArenaCrate(s) || message;
   }
   s.steps++;
   const due=bossTurn(s,s.elemental);
@@ -305,6 +312,11 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     if(breakable.has(k) && wholeIn(step,1,raw.steps))destroyed[k]=step;
   }
   if(raw.room==="staging" && Object.keys(destroyed).length)return;
+  // Crates opened: known shut crates only, never one also broken; none in staging or the Warden's dark.
+  if(raw.opened!==undefined && (!Array.isArray(raw.opened) || raw.opened.length>ARENA_CRATES.length))return;
+  const opened=[...new Set<string>((raw.opened??[]).filter((k:unknown)=>typeof k==="string" && ARENA_CRATES.some(p=>key(p)===k) && !Object.hasOwn(destroyed,k)))];
+  if(opened.length && (raw.room==="staging" || trialId==="umbral-warden"))return;
+  if(raw.food!==undefined && !finite(raw.food,1e100))return;
   const slimes: LightSlime[] = [], occupied = new Set<string>(), ids = new Set<number>();
   if (!Array.isArray(raw.slimes) || raw.slimes.length > MAX_SLIMES || (raw.room === "staging" && raw.slimes.length)) return;
   for (const slime of raw.slimes) {
@@ -323,7 +335,7 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   const arcana=decodeTrialArcana(raw.arcana);
   const decoded:TrialState = { version:2,trialId:trialId as TrialId,...(raw.preview===true?{preview:true as const}:{}),...(arcana?{arcana}:{}),...(keymaster?{keymaster}:{}),...(bossVariant?{bossVariant}:{}),...(umbral?{umbral}:{}),level,...(displayHand?{displayHand}:{}),...(purchases?{purchases}:{}),elemental,beam,mode:raw.mode,hand:[...raw.hand],playing:raw.playing,seed:raw.seed,
     room: raw.room, status: raw.status, player: { x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,attack:p.attack,defense:p.defense },
-    bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed };
+    bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}) };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);
   return decoded;
 }

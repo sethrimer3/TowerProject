@@ -18,6 +18,7 @@ import { enemyStat, keyCount, wholeChange } from "../whole.ts";
 import type { DeskHost } from "./desk.ts";
 import type { ChestRoll, EquipmentLoot, RunPurse } from "./run-purse.ts";
 import type { CardId } from "../cards/cards.ts";
+import { FOOD_COLOR } from "../crates.ts";
 /** A crate's own rolls (`Game.crateRoll`): how many times over it pays, and whether it holds materials and a piece. */
 export type CrateRoll = { times: number; supply: boolean; equipment: boolean };
 
@@ -59,8 +60,6 @@ export interface FindsHost extends DeskHost {
   readonly gemFinder: { bossDrop(enemy: Enemy, at: { x: number; y: number }, killKey: string): void; chestDrop(x: number, y: number): void; crateDrop(x: number, y: number, chance: number, times: number): void };
 }
 
-/** The colour a Food gain is written in: the apple's. */
-const FOOD_COLOR = "#d68a86";
 /** The percent potion Boss Potion Drop gives. */
 const BOSS_POTION: Tile = { kind: "potion", color: "red" };
 
