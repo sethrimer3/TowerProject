@@ -138,7 +138,7 @@ export const CURRENCY_SPRITES = { tower: "inspiration", delve: "breakthrough" } 
 const SKILL_ITEM_SPRITES: Partial<Record<UpgradeId, keyof typeof ITEM_KIT>> = {
   yellow: "key_yellow", blue: "key_blue", red: "key_red", extraKey: "key_yellow", findYellowKey: "key_yellow", keyEfficiency: "key_yellow",
   greaterHeal: "potion_flat", recovery: "potion_percent", findPotion: "potion_percent",
-  elixirProvision: "potion_flat", whetstoneProvision: "upgrade_attack", aegisProvision: "upgrade_defense",
+  elixirProvision: "potion_flat", bannerProvision: "upgrade_attack", aegisProvision: "upgrade_defense",
 };
 const SKILL_UI_SPRITES: Partial<Record<UpgradeId, UiSprite>> = {
   undos: "undo", advancedTraining: "arrow-up", esotericTraining: "arrow-up", archives: "log", questForKnowledge: "log",

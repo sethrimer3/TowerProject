@@ -66,7 +66,7 @@ test("a Traveler's elixir fills HP to max HP, and none is spent while HP is full
 });
 
 for (const [id, stat] of [["edge", "attack"], ["guard", "defense"]] as const)
-  test(`${id === "edge" ? "a Whetstone" : "an Aegis charm"} raises ${stat} by 20% for 50 turns, and can't be used while one is going on`, () => {
+  test(`${id === "edge" ? "a Vanguard Banner" : "an Aegis charm"} raises ${stat} by 20% for 50 turns, and can't be used while one is going on`, () => {
     const g = withProvisions({ [id]: 2 });
     assert.equal(g.useProvision(id), "used");
     assert.equal(g.run.player[stat], 12);

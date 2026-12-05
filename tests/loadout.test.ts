@@ -245,7 +245,7 @@ test("no provision is open from the start: each opens with its skill, in the Ins
   s.gold = 1000;
   assert.equal(provisionsOpen(s), false);
   for (const { id } of GOLD_SHOP) assert.equal(g.gear.buyProvision(id), false, id);
-  const skills = { heal: "elixirProvision", edge: "whetstoneProvision", guard: "aegisProvision", yellowKey: "extraKey", bomb: "bombs" } as const;
+  const skills = { heal: "elixirProvision", edge: "bannerProvision", guard: "aegisProvision", yellowKey: "extraKey", bomb: "bombs" } as const;
   for (const { id } of GOLD_SHOP) {
     const skill = UPGRADES.find((u) => u.id === skills[id])!;
     assert.ok(skill.currency === "inspiration" || skill.currency === "breakthrough", id);
@@ -255,7 +255,7 @@ test("no provision is open from the start: each opens with its skill, in the Ins
   }
   // The Inspiration tree's three follow Regen, ATK Up and DEF Up.
   const at = (id: string) => TREES[0].nodes.find((n) => n.id === id)!;
-  assert.deepEqual(["elixirProvision", "whetstoneProvision", "aegisProvision"].map((id) => at(id).requires),
+  assert.deepEqual(["elixirProvision", "bannerProvision", "aegisProvision"].map((id) => at(id).requires),
     [["regen"], ["cardAtkUp"], ["cardDefUp"]]);
 });
 

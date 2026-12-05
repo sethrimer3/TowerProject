@@ -93,9 +93,9 @@ test("Shroud follows Trainers and Larger Hand, ahead of Critical; Greater Heal, 
 });
 test("the hand's skills run Buildout, Trainers, Larger Hand, Shroud, Critical to Breakthrough, then the Archives, Gold Key down and right of Buy Quantity with Blue Key under it, ATK Up off Trainers then DEF Up left of it with their provisions under them, On the Job off Trainers with Regen below it and Heal and the elixir under that, and Buildout, Trainers and On the Job cost 1 (Critical 2)", () => {
   const at = (id: string) => TREES[0].nodes.find((n) => n.id === id)!;
-  assert.deepEqual(["buildout", "trainers", "largerHand", "shroud", "critical", "breakthrough", "archives", "onTheJob", "regen", "cardHeal", "elixirProvision", "cardYellowKey", "cardBlueKey", "cardAtkUp", "whetstoneProvision", "cardDefUp", "aegisProvision"].map((id) => at(id).requires),
+  assert.deepEqual(["buildout", "trainers", "largerHand", "shroud", "critical", "breakthrough", "archives", "onTheJob", "regen", "cardHeal", "elixirProvision", "cardYellowKey", "cardBlueKey", "cardAtkUp", "bannerProvision", "cardDefUp", "aegisProvision"].map((id) => at(id).requires),
     [["combatStance"], ["buildout"], ["trainers"], ["largerHand"], ["shroud"], ["critical"], ["breakthrough"], ["trainers"], ["onTheJob"], ["regen"], ["regen"], ["buyQuantity"], ["cardYellowKey"], ["trainers"], ["cardAtkUp"], ["cardAtkUp"], ["cardDefUp"]]);
-  assert.deepEqual(["cardYellowKey", "cardBlueKey", "cardAtkUp", "whetstoneProvision", "cardDefUp", "aegisProvision"].map((id) => [at(id).x, at(id).y]), [[70, 286], [70, 304], [30, 102], [30, 120], [10, 102], [10, 120]], "Gold Key down and right of Buy Quantity and Blue Key under it, ATK Up left of Trainers and DEF Up left of it, each provision under it");
+  assert.deepEqual(["cardYellowKey", "cardBlueKey", "cardAtkUp", "bannerProvision", "cardDefUp", "aegisProvision"].map((id) => [at(id).x, at(id).y]), [[70, 286], [70, 304], [30, 102], [30, 120], [10, 102], [10, 120]], "Gold Key down and right of Buy Quantity and Blue Key under it, ATK Up left of Trainers and DEF Up left of it, each provision under it");
   assert.deepEqual(["onTheJob", "regen", "cardHeal", "elixirProvision"].map((id) => [at(id).x, at(id).y]), [[80, 102], [80, 120], [70, 138], [90, 138]], "On the Job right of Trainers, Regen under it, Heal and the elixir either side under Regen");
   assert.deepEqual(["buildout", "trainers", "largerHand", "shroud", "critical", "breakthrough", "archives"].map((id) => [at(id).x, at(id).y]), [[50, 84], [50, 102], [50, 120], [50, 138], [50, 156], [50, 174], [50, 196]], "down the middle, Larger Hand between Trainers and Shroud");
   assert.deepEqual([at("critPrediction").x, at("critPrediction").y, at("critPrediction").requires], [30, 156, ["critical"]], "Critical Prediction stands left of Critical");
@@ -117,10 +117,10 @@ test("the hand's skills run Buildout, Trainers, Larger Hand, Shroud, Critical to
   assert.equal(g.skills.buy("breakthrough"), false, "Breakthrough waits for Critical");
   assert.equal(g.skills.buy("cardDefUp"), false, "DEF Up waits for ATK Up");
   assert.equal(g.skills.buy("cardAtkUp"), false, "ATK Up waits for Trainers");
-  assert.equal(g.skills.buy("whetstoneProvision"), false, "the Whetstone waits for ATK Up");
+  assert.equal(g.skills.buy("bannerProvision"), false, "the Vanguard Banner waits for ATK Up");
   assert.ok(g.skills.buy("trainers") && g.skills.buy("cardAtkUp") && g.skills.buy("cardDefUp"));
   assert.ok(g.skills.buy("onTheJob") && g.skills.buy("regen") && g.skills.buy("cardHeal"), "On the Job needs only Trainers");
-  assert.ok(g.skills.buy("elixirProvision") && g.skills.buy("whetstoneProvision") && g.skills.buy("aegisProvision"));
+  assert.ok(g.skills.buy("elixirProvision") && g.skills.buy("bannerProvision") && g.skills.buy("aegisProvision"));
   assert.ok(g.skills.buy("largerHand") && g.skills.buy("shroud") && g.skills.buy("critical") && g.skills.buy("breakthrough"));
   assert.equal(g.skills.buy("archives"), false, "the Archives stay hidden until Quest for Knowledge");
   assert.equal(g.skills.buy("cardYellowKey"), false, "Gold Key waits for the Archives");

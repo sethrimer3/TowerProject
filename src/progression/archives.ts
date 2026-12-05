@@ -1174,14 +1174,14 @@ export const RESEARCH = {
     name: "Vanguard Banner Multiplier",
     description: "Each Vanguard Banner raises ATK by 10 points more.",
     categories: ["offense"],
-    requires: [{ upgrade: "whetstoneProvision" }],
+    requires: [{ upgrade: "bannerProvision" }],
     levels: boostLevels("vanguardBannerPercent", 28),
   },
   vanguardBannerDuration: {
     name: "Vanguard Banner Duration",
     description: "Each Vanguard Banner lasts 10 turns more.",
     categories: ["offense"],
-    requires: [{ upgrade: "whetstoneProvision" }],
+    requires: [{ upgrade: "bannerProvision" }],
     levels: boostLevels("vanguardBannerTurns", 25),
   },
   aegisCharmMultiplier: {

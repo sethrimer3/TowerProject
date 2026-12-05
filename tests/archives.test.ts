@@ -500,7 +500,7 @@ test("the Vanguard Banner's and Aegis charm's Multiplier and Duration open with 
   const save = defaults();
   const ids = ["vanguardBannerMultiplier", "vanguardBannerDuration", "aegisCharmMultiplier", "aegisCharmDuration"] as const;
   for (const id of ids) assert.equal(status(save, id), "locked", id);
-  save.upgrades.whetstoneProvision = 1;
+  save.upgrades.bannerProvision = 1;
   save.upgrades.aegisProvision = 1;
   for (const id of ids) assert.equal(status(save, id), "available", id);
   assert.deepEqual(ids.map((id) => RESEARCH[id].levels.length), [28, 25, 28, 25]);

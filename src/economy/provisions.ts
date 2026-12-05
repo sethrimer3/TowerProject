@@ -42,7 +42,7 @@ export const GOLD_SHOP = [
     name: "Vanguard Banner",
     description: boostText("edge", PROVISION_BOOST_PERCENT, PROVISION_BOOST_TURNS),
     price: { base: 100, ratio: 100 },
-    requires: "whetstoneProvision",
+    requires: "bannerProvision",
   },
   {
     id: "yellowKey",

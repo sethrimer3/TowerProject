@@ -368,3 +368,12 @@ test("a save's ores under the ids they had before the elements are read as Fire,
   assert.deepEqual([e.bars.fire, e.bars.water], [4, 5]);
   assert.deepEqual([e.forge.queue.map((o) => o.ore), e.forge.auto], [["earth"], ["air"]]);
 });
+
+test("a save's Vanguard Banner skill under its old id, whetstoneProvision, is read as bannerProvision", () => {
+  const raw: any = defaults();
+  delete raw.upgrades.bannerProvision;
+  raw.upgrades.whetstoneProvision = 1;
+  const save = decode(JSON.stringify(raw));
+  assert.equal(save.upgrades.bannerProvision, 1);
+  assert.ok(!("whetstoneProvision" in save.upgrades), "the old id isn't kept");
+});

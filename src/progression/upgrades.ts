@@ -409,7 +409,7 @@ export const UPGRADES = [
     currency: "inspiration",
   },
   {
-    id: "whetstoneProvision",
+    id: "bannerProvision",
     name: "Vanguard Banner",
     description: "Open the Vanguard Banner provision: Raises ATK",
     base: 5,

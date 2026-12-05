@@ -51,7 +51,7 @@ export const TREES: SkillTree[] = [
     { id: "elixirProvision", icon: "⚗", x: 90, y: 138, requires: ["regen"] },
     { id: "breakthrough", icon: "▼", x: 50, y: 174, requires: ["critical"] },
     { id: "cardAtkUp", icon: "⚔", x: 30, y: 102, requires: ["trainers"], reveal: "trainers" },
-    { id: "whetstoneProvision", icon: "⚑", x: 30, y: 120, requires: ["cardAtkUp"] },
+    { id: "bannerProvision", icon: "⚑", x: 30, y: 120, requires: ["cardAtkUp"] },
     { id: "cardDefUp", icon: "⛨", x: 10, y: 102, requires: ["cardAtkUp"] },
     { id: "aegisProvision", icon: "⛨", x: 10, y: 120, requires: ["cardDefUp"] },
     // The Archives under Breakthrough, and the rest of the tree under them,

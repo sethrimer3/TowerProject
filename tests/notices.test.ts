@@ -48,7 +48,7 @@ test("the Upgrades tab's dot counts the Inspiration and Breakthrough to spend, i
 test("a first provision opened dots the Gear tab until shown, and Equipment opened dots it until that tab shows", () => {
   const g = forest();
   assert.equal(g.notices.shown("gear"), false, "nothing to see before a provision opens");
-  g.save.upgrades.whetstoneProvision = 1;
+  g.save.upgrades.bannerProvision = 1;
   assert.equal(g.notices.waiting("gear"), true);
   g.notices.shown("gear");
   assert.equal(g.notices.waiting("gear"), false);
