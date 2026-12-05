@@ -25,7 +25,7 @@ Keep typography and values as live DOM or Canvas text; never bake labels into an
 The native grid is enforced during export with nearest-neighbor sampling, binary alpha, palette remapping and no dithering.
 Do not use SVG replacements, gradients, glow, blur or fine texture in this kit.
 
-**LEGACY BORDERS** in Visual Settings selects the unchanged original PNGs in `public/assets/ui/frames/legacy/`, with their previous six-pixel slice and display metrics.
+**LEGACY BORDERS** in Settings → Visuals selects the unchanged original PNGs in `public/assets/ui/frames/legacy/`, with their previous six-pixel slice and display metrics.
 The viewport also receives the legacy panel frame when selected.
 The exporter saves the original components in that directory before applying continuous-rail normalization; both sets are packed in the UI atlas.
 

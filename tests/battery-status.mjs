@@ -47,7 +47,7 @@ try {
     assert.equal(await page.locator('#status-row').isVisible(),true,'normal mode keeps its status messages');
     if(width>=640)assert.equal(await page.locator('#status-row').evaluate(e=>e.parentElement.id),'side-info');
     await openMenu(page);await page.locator('#auto-settings').click();
-    await page.locator('#battery-saver').check();await page.locator('#settings-back').click();
+    await page.locator('#visuals-open').click();await page.locator('#battery-saver').check();await page.locator('#visuals-back').click();await page.locator('#settings-back').click();
     assert.equal(await page.locator('#status-row').isVisible(),false,'live re-entry hides text again after layout moves it');
     assert.equal(await page.locator('#inspect').isVisible(),false);
     assert.ok(await alert.isVisible());

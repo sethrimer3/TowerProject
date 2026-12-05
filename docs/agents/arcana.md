@@ -8,7 +8,7 @@ Each is one row of `ARCANA`: its name, its `trigger`, three `attributes` (each a
 Tower and Delve runs alike hold every arcanum owned, and a Proving Grounds trial every one but Aurum Bloom (see **In a trial**).
 
 **Visual proposals.**
-Settings → Visual Settings → Developer Sprites Lab → Arcana Effects compares the existing painters with isolated pixel-art proposals for all nine Arcana.
+Settings → Dev → Developer Sprites Lab → Arcana Effects compares the existing painters with isolated pixel-art proposals for all nine Arcana.
 The Before view calls the current effect functions, including the current absence of a dedicated Aurum Bloom effect; After is preview-only and does not alter Tower, Delve or trial combat.
 The shared fixture and playback controls are documented in [UI](ui.md#arcana-effects-lab).
 

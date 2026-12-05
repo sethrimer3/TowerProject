@@ -65,7 +65,7 @@ try {
     assert.equal((await saved()).tower.fall,null);
     assert.ok(await page.locator('#modal[open]').count(),'input remains blocked through the reveal fade');
     assert.equal(await page.locator('#modal').getAttribute('data-death-loop-phase'),'burst');
-    assert.equal(Number(await page.locator('.death-loop-pixels').getAttribute('data-particles')),Math.ceil(complete/2),'half the visible texels burst');
+    assert.equal(Number(await page.locator('.death-loop-pixels').getAttribute('data-particles')),Math.ceil(complete/4),'a quarter of the visible texels burst');
     await page.screenshot({path:`test-results/death-loop/burst-${width}.png`});
     await page.clock.runFor(600);
     opacity=Number(await page.locator('.death-loop-curtain').evaluate(e=>getComputedStyle(e).opacity));

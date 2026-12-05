@@ -55,6 +55,7 @@ try {
   await page.locator(".enemy-odds-x .sprite-replacement").click();
   assert.equal(await page.locator(".enemy-odds-layer").count(), 0);
   await openMenu(page); await page.locator("#auto-settings").click(); await ready("#settings");
+  await page.locator("#visuals-open").click();
   const range = page.locator("#brightness");
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
@@ -73,23 +74,24 @@ try {
   await page.mouse.up();
   assert.notEqual(await range.inputValue(), "95");
   const savedBrightness = await range.inputValue();
+  await page.locator("#visuals-back").click();
   await page.locator("#stats-open").click(); await ready("#modal");
   await page.locator("#stats-close .sprite-replacement").click();
   assert.equal(await page.locator("#modal").evaluate(e => e.open), false);
-  await page.locator("#ui-themes").click(); await ready("#themes");
+  await page.locator("#visuals-open").click(); await page.locator("#ui-themes").click(); await ready("#themes");
   await page.locator("#themes-back .sprite-replacement").click();
   for (const [uiTheme, gameTheme, sprites, shown] of [["medieval", "classic", true, true], ["neon", "classic", true, false], ["medieval", "pixel", true, true], ["medieval", "classic", false, false]]) {
     await page.evaluate(async ({ uiTheme, gameTheme, sprites }) => {
       const { defaults } = await import("/src/save/save.ts"); const { applyUiTheme } = await import("/src/ui/medieval.ts");
       const s = defaults(); s.themes.push("neonUi", "pixelGame"); Object.assign(s.settings, { uiTheme: sprites ? uiTheme : "neon", gameTheme }); applyUiTheme(s);
     }, { uiTheme, gameTheme, sprites });
-    assert.equal(await page.locator("#settings-back .sprite-replacement").isVisible(), shown);
+    assert.equal(await page.locator("#visuals-back .sprite-replacement").isVisible(), shown);
     assert.equal(await range.evaluate(e => getComputedStyle(e).getPropertyValue("--ui-slider-thumb").includes("ui-slider-thumb")), shown);
   }
-  await page.reload(); await openMenu(page); await page.locator("#auto-settings").click(); await ready("#settings");
+  await page.reload(); await openMenu(page); await page.locator("#auto-settings").click(); await ready("#settings"); await page.locator("#visuals-open").click();
   assert.equal(await range.inputValue(), savedBrightness);
-  await page.locator("#settings-back .ui-control-icon").evaluate(e => { e.classList.remove("sprite-ready"); e.querySelector("img").removeAttribute("src"); });
-  assert.equal(await page.locator("#settings-back .theme-art").evaluate(e => getComputedStyle(e).visibility), "visible");
+  await page.locator("#visuals-back .ui-control-icon").evaluate(e => { e.classList.remove("sprite-ready"); e.querySelector("img").removeAttribute("src"); });
+  assert.equal(await page.locator("#visuals-back .theme-art").evaluate(e => getComputedStyle(e).visibility), "visible");
   await page.evaluate(async () => {
     const { revealReward, offerShown } = await import("/src/ui/reward-reveal.ts");
     const { OFFERS } = await import("/src/shop/offers.ts"); const { ENTITLEMENTS } = await import("/src/shop/entitlements.ts");

@@ -76,9 +76,13 @@ export class DungeonLight {
     return this.pass.glowSources(f);
   }
 
-  /** Draws the rest of the dungeon frame over the ground already on `f.c`. */
-  draw(f: FrameContext, board: LitBoard) {
-    f = { ...f, torches: this.terrain.torches(f) };
+  /** Draws the rest of the dungeon frame over the ground already on `f.c`.
+   * Without `torchLight` (the Torch light and shadows setting) the torches
+   * light nothing: no relief, cast shadows, light on sprites, lightmap or
+   * glow, the costliest part of a new floor's first frames; the flames
+   * still burn (`board.torches`) and the Brightness darkness still falls. */
+  draw(f: FrameContext, board: LitBoard, torchLight = true) {
+    f = { ...f, torches: torchLight ? this.terrain.torches(f) : [] };
     this.pass.drawTorchRelief(f);
     board.floor();
     this.terrain.draw(f);
@@ -87,7 +91,7 @@ export class DungeonLight {
     // sprite or sprite outline that reaches past its tile.
     const spriteDark = withinOpenTiles(f, () => this.drawContents(f, board));
     withinOpenTiles(f, () => board.torches());
-    this.pass.drawLightmap(f, this.entities.shadows);
+    if (torchLight) this.pass.drawLightmap(f, this.entities.shadows);
     board.route();
     this.drawHalo(f, board);
     withinOpenTiles(f, () => (spriteDark ? this.drawHeroInDarkness(f, spriteDark, board) : this.drawHeroInLight(f, board)));

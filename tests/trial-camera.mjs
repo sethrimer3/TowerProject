@@ -29,10 +29,10 @@ try {
     await world.click({position:{x:(x+.5-v.left)/17*b.width,y:(v.bottom+17-y-.5)/17*b.height}});
   }
   async function settings(transition,reduce) {
-    await openMenu(page);await page.locator("#auto-settings").click();
+    await openMenu(page);await page.locator("#auto-settings").click();await page.locator("#visuals-open").click();
     if(transition)await page.locator("#transition").selectOption(transition);
     if(reduce!==undefined)await page.locator("#motion").setChecked(reduce);
-    await page.locator("#settings-back").click();await expect(world).toBeVisible();
+    await page.locator("#visuals-back").click();await page.locator("#settings-back").click();await expect(world).toBeVisible();
   }
   mkdirSync("test-results/trial-camera",{recursive:true});
   await page.goto(process.env.TEST_URL||"http://127.0.0.1:5173/",{waitUntil:"domcontentloaded"});

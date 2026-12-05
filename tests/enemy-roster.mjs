@@ -19,6 +19,7 @@ try {
   await settingsPage.locator('#app').waitFor({state:'visible',timeout:60000});
   await settingsPage.locator('#run-menu-toggle').click();
   await settingsPage.locator('#auto-settings').click();
+  await settingsPage.locator('#visuals-open').click();
   await settingsPage.locator('#legacy-enemies').waitFor({state:'visible'});
   assert.equal(await settingsPage.locator('#legacy-enemies').isChecked(),false);
   await settingsPage.locator('#legacy-enemies').check();
@@ -27,6 +28,7 @@ try {
   await settingsPage.locator('#app').waitFor({state:'visible',timeout:60000});
   await settingsPage.locator('#run-menu-toggle').click();
   await settingsPage.locator('#auto-settings').click();
+  await settingsPage.locator('#visuals-open').click();
   assert.equal(await settingsPage.locator('#legacy-enemies').isChecked(),true);
   await settingsPage.locator('#legacy-enemies').uncheck();
   const drawn = await settingsPage.evaluate(async()=>{
@@ -85,6 +87,8 @@ try {
   assert.notEqual(drawn.name,drawn.oldName);
   assert.deepEqual(errors,[]);
   await settingsPage.screenshot({path:"test-results/enemy-roster/settings.png"});
+  await settingsPage.locator('#visuals-back').click();
+  await settingsPage.locator('#dev-open').click();
   await settingsPage.locator('#sprites-lab-open').click();
   await settingsPage.locator('#sprites-lab-tab-enemies').click();
   assert.equal(await settingsPage.locator('canvas[data-enemy-row]').count(),180);

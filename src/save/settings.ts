@@ -40,6 +40,17 @@ export const SETTINGS = {
   /** Hide the procedural environment dressing: moss, vines, plants, crates,
    * pools, and the forest's wind-blown grass. */
   decorOff: { kind: "toggle", default: false, page: { id: "decor", label: "Environment decor", invert: true } },
+  /** The Visuals page's details, each its own cost to draw (with decor
+   * above), listed cheapest first under the Visual quality slider
+   * (`VISUAL_DETAILS`, ui/settings-page.ts): the forest's rain and
+   * lightning (render/weather.ts), the clouds' drifting shadows
+   * (render/cloud-shadows.ts), the decor pools' reflections
+   * (decor-reflections.ts) and the dungeon's torch light, glow and cast
+   * shadows (render/dungeon-light.ts), the costliest. */
+  weatherEffects: { kind: "toggle", default: true, page: { id: "weather-effects", label: "Rain and lightning" } },
+  cloudShadows: { kind: "toggle", default: true, page: { id: "cloud-shadows", label: "Cloud shadows" } },
+  waterReflections: { kind: "toggle", default: true, page: { id: "water-reflections", label: "Water reflections" } },
+  torchLight: { kind: "toggle", default: true, page: { id: "torch-light", label: "Torch light and shadows" } },
   /** Battery saver: the board drawn in simple white pixel art on pure black
    * (render/boards/battery-board.ts), the page in black and white without
    * animation or glow (battery.css), the hand's cards as white pixel icons,
@@ -209,7 +220,7 @@ export const SETTINGS = {
    * to hear when to collect without watching. Its own switch: Master Sound
    * and Notifications leave it alone (`SoundKind` `gemBank`). */
   gemBankChime: { kind: "toggle", default: true, page: { id: "gem-bank-chime", label: "Notification chime when the Gem bank is full" } },
-  /** Path Line, on the Settings page's Visual Settings once Auto-Climb is
+  /** Path Line, on the Settings page's Visuals menu once Auto-Climb is
    * owned: in a run, draw the golden line to the hand's next target along
    * the path of the card the hand chose itself, as it is drawn for a
    * pressed card's (`Game.shownPath`). */

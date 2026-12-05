@@ -50,7 +50,7 @@ try {
     await page.reload(); await page.locator("#hp").waitFor({ timeout: 30000 });
   };
   await seed();
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
   assert.equal(await page.locator("#ui-sprites, #sprites-off").count(), 0, "legacy switches are removed");
   for (const id of ["sprite-animations", "square-doors"]) {
     assert.ok(await page.locator(`#${id}`).isVisible());
@@ -58,10 +58,10 @@ try {
     await page.locator(`#${id}`).uncheck();
   }
   await page.reload(); await page.locator("#hp").waitFor();
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
   assert.equal(await page.locator("#sprite-animations").isChecked(), false);
   assert.equal(await page.locator("#square-doors").isChecked(), false);
-  await page.locator("#settings-back").click();
+  await page.locator("#visuals-back").click(); await page.locator("#settings-back").click();
   await page.locator('[data-tab="deck"]').click();
   assert.ok(await page.locator(".sprite-native").first().isVisible());
   await page.screenshot({ path: "test-results/default-art/deck.png" });

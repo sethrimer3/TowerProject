@@ -1,7 +1,7 @@
 import { MODES } from "../modes.ts";
 import type { Game, RouteEffects } from "../state.ts";
 import type { Step } from "../pathfinding.ts";
-import type { Renderer } from "../render/rendering.ts";
+import { boardKey, type Renderer } from "../render/rendering.ts";
 import { el, gemIcon } from "./dom.ts";
 import { flyToPurse } from "./flourish.ts";
 import { claimHtml } from "./boost-table.ts";
@@ -175,11 +175,9 @@ export class BoardOverlay {
     if (this.inspectHtml(x, y) !== this.inspectShown) this.showInspect(x, y);
   }
 
-  /** Names the board the hero stands on: the mode, the run, outside or in,
-   * and the Tower floor. */
+  /** The board the hero stands on (`boardKey`). */
   private boardKey() {
-    const { mode, run } = this.game;
-    return `${mode}:${run.seed}:${run.outside ? "out" : mode === "tower" ? run.height : "in"}`;
+    return boardKey(this.game);
   }
 
   /** The highlighted tile's info as one line, when the status row shows it. */
@@ -343,7 +341,9 @@ export class BoardOverlay {
       });
       this.boostSize.observe(box);
     }
-    if (box.hidden || (floor === this.boostFloor && !this.boostGrew)) return;
+    // Not before the new floor is drawn: a climb's first frame is slow on a
+    // phone, and the table would move over the old floor meanwhile.
+    if (box.hidden || floor !== this.renderer.drawnBoard || (floor === this.boostFloor && !this.boostGrew)) return;
     this.boostFloor = floor;
     this.boostGrew = false;
     const stairs = this.stairs();

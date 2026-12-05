@@ -102,5 +102,5 @@ Monolith `savedBoss.maxHp` optionally anchors the HP scale across attempts, incl
 Older records without it use the next attempt’s scale, then write it on settlement.
 The ocean voyage is transient; reload returns to the saved dock location or resumes an existing attempt.
 
-`legacyBorders` defaults false and retains the previous shared PNG border artwork and metrics when enabled in Visual Settings.
+`legacyBorders` defaults false and retains the previous shared PNG border artwork and metrics when enabled in Settings → Visuals.
 It is applied immediately by `applyUiTheme`, persists across reload/profile import, and resets to the continuous borders with other settings.

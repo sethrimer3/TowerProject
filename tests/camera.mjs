@@ -100,18 +100,18 @@ const results = await page.evaluate(async () => {
   canvas.remove();
   return data;
 });
-await openMenu(page); await page.locator("#auto-settings").click();
+await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
 await expect(page.locator("#transition")).toHaveValue("smooth");
 for (const mode of ["fast", "instant", "smooth"]) {
   await page.locator("#transition").selectOption(mode);
   await page.reload();
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
   await expect(page.locator("#transition")).toHaveValue(mode);
 }
 await expect(page.locator("#sprite-animations")).not.toBeChecked();
 await page.locator("#sprite-animations").check();
 await page.reload();
-await openMenu(page); await page.locator("#auto-settings").click();
+await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
 await expect(page.locator("#sprite-animations")).toBeChecked();
 await page.locator("#sprite-animations").uncheck();
 await page.screenshot({

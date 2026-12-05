@@ -27,7 +27,9 @@ export type { MirroredSprites } from "./decor-reflections.ts";
  * ms, the board's tiles, and whether motion is reduced. */
 export type DecorFrame = { view: BoardView; now: number; tileAt: TileAt; reduceMotion: boolean; styledSprites?: boolean;
   /** Device pixels a CSS pixel, for the crates' cache; without it they draw live. */
-  dpr?: number };
+  dpr?: number;
+  /** Whether the pools mirror what stands round them (Water reflections); on unless false. */
+  reflections?: boolean };
 /** One step of the live effects: seconds since the last, the time in ms,
  * the hero's interpolated tile position, the board's tiles, and whether
  * motion is reduced. */
@@ -191,7 +193,7 @@ export class DecorLayer {
       if (!f.reduceMotion) surfaceSparkle(px, src, [x, y, d], t);
     });
     // Reflections sit on the water, under its glints and ripple rings.
-    this.reflections.draw(c, this.reflectionScene(f, sprites));
+    if (f.reflections !== false) this.reflections.draw(c, this.reflectionScene(f, sprites));
     this.drawRipples(px, src, f.now);
     drawFootprints(px, this.effects.prints);
     px.flush(c);

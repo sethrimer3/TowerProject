@@ -20,13 +20,42 @@ import { seesAll } from "../access.ts";
 import { levelIn } from "../cards/levels.ts";
 import { firstLevelOf } from "../cards/rarity.ts";
 
-/** The settings on the page, in order; each control comes from its row in
- * SETTINGS. */
-const PAGE = [
+/** The settings on the main page, in order (what isn't a look, a sound,
+ * a board value or a dev tool); each control comes from its row in SETTINGS. */
+const PAGE = ["venomDebuffs", "snareDebuffs", "infoDisplay", "hand", "autoLandscape"] as const satisfies readonly SettingKey[];
+/** The Visuals menu's settings after its themes, hero skin and Visual
+ * quality block, in order: how the board and the page look and move. */
+const VISUALS = [
   "heroSkin",
-  "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "venomDebuffs", "snareDebuffs", "showPath", "brightness", "decorOff", "pixelPerfect", "showFps", "autoLandscape", "hand", "batterySaver", "batteryWhite", "reduceMotion",
-  "infoDisplay", "cinematic", "cinematicIdle", "cinematicGems",
+  "legacyBorders", "legacyEnemies", "legacyHighlight", "spriteAnimations", "squareDoors", "transition", "fightAnimation", "showPath", "brightness", "pixelPerfect", "showFps", "batterySaver", "batteryWhite", "reduceMotion",
+  "cinematic", "cinematicIdle", "cinematicGems",
 ] as const satisfies readonly SettingKey[];
+/** The details the Visual quality slider turns on in order, the cheapest
+ * to draw first, so each step up costs more than the one before: the
+ * forest's rain and lightning, its cloud shadows, the decor, the decor
+ * pools' reflections (nothing without decor), and the torches' light and
+ * shadows, a new floor's heaviest work. Each also has its own checkbox. */
+export const VISUAL_DETAILS = ["weatherEffects", "cloudShadows", "decorOff", "waterReflections", "torchLight"] as const satisfies readonly SettingKey[];
+type VisualDetail = (typeof VISUAL_DETAILS)[number];
+/** Whether detail `key` is drawn (decor's setting says when it isn't). */
+const detailOn = (s: Settings, key: VisualDetail) => (key === "decorOff" ? !s.decorOff : s[key]);
+/** The Visual quality slider's place: how many details are on, when they
+ * are the first ones in order; null (Custom) when the boxes skip one. */
+export function visualQuality(s: Settings): number | null {
+  const on = VISUAL_DETAILS.map((key) => detailOn(s, key)), level = on.indexOf(false);
+  if (level === -1) return on.length;
+  return on.slice(level).some(Boolean) ? null : level;
+}
+/** Sets the slider's place: the first `level` details on, the rest off. */
+export function setVisualQuality(s: Settings, level: number) {
+  VISUAL_DETAILS.forEach((key, i) => {
+    if (key === "decorOff") s.decorOff = i >= level;
+    else s[key] = i < level;
+  });
+}
+/** The slider's value as words. */
+const qualityName = (level: number | null) =>
+  level === null ? "Custom" : level === 0 ? "Low" : level === VISUAL_DETAILS.length ? "High" : `${level} of ${VISUAL_DETAILS.length}`;
 /** The Sounds section's settings, in order: Master Sound, then (indented
  * under it, while it is on) a toggle per kind of sound, with the weather's
  * under Ambience, and last the Gem bank's chime, which answers only to
@@ -58,7 +87,7 @@ const ARCANA_TOGGLES = [
   "ricochetAnimation", "thunderboltAnimation", "lifespringDamage", "phantasmDamage", "phantasmAlpha", "necroDamage", "voidwellDamage",
 ] as const satisfies readonly SettingKey[];
 const FAMILIAR_TOGGLES = ["dragonDamage"] as const satisfies readonly SettingKey[];
-type PageKey = (typeof PAGE)[number] | (typeof SOUNDS)[number] | (typeof TOGGLES)[number] | (typeof ARCANA_TOGGLES)[number] | (typeof FAMILIAR_TOGGLES)[number] | (typeof DEV)[number] | "devTools";
+type PageKey = (typeof PAGE)[number] | (typeof VISUALS)[number] | VisualDetail | (typeof SOUNDS)[number] | (typeof TOGGLES)[number] | (typeof ARCANA_TOGGLES)[number] | (typeof FAMILIAR_TOGGLES)[number] | (typeof DEV)[number] | "devTools";
 
 /** Whether tower `tier` is open: the tower below's floor 100 Goal claimed. */
 const towerOpen = (save: Save, tier: number) => !!save.goals.claimed[tier - 1]?.includes(TOWER_UNLOCK_FLOOR);
@@ -104,6 +133,8 @@ const shownOf = (keys: readonly PageKey[], save: Save) =>
 /** What a change does once written, beyond saving. */
 const AFTER: Partial<Record<PageKey, (ctx: AppContext, overlay: BoardOverlay, s: Settings) => void>> = {
   heroSkin: (ctx) => ctx.update(),
+  // The slider follows the boxes.
+  ...Object.fromEntries(VISUAL_DETAILS.map((key) => [key, (ctx: AppContext) => { ctx.save(); ctx.update(); ctx.renderPage(); }])),
   legacyBorders: (ctx) => { applyUiTheme(ctx.game.save); ctx.save(); ctx.update(); },
   reduceMotion: (ctx) => applyUiTheme(ctx.game.save),
   autoLandscape: (ctx) => { applyUiTheme(ctx.game.save); ctx.save(); ctx.update(); },
@@ -185,9 +216,26 @@ function control(key: PageKey, game: PageGame): string {
   }
 }
 
-/** The menu open over the Settings page, if any (a theme menu, or the
- * Toggles): kept while the page redraws, closed by its Back. */
-let menu: ThemeKind | "toggles" | "spritesLab" | null = null;
+/** The menu open over the Settings page, if any: kept while the page
+ * redraws, closed by its Back (to the menu it opened from, `PARENT`). */
+type Menu = ThemeKind | "visuals" | "sounds" | "toggles" | "dev" | "spritesLab";
+let menu: Menu | null = null;
+/** Settings arrived at from another page opens on its main page. */
+export function openSettings() {
+  menu = null;
+}
+/** The menu each nested menu's Back returns to. */
+const PARENT: Partial<Record<Menu, Menu>> = { ui: "visuals", game: "visuals", spritesLab: "dev" };
+const back = (ctx: AppContext) => {
+  menu = (menu && PARENT[menu]) ?? null;
+  ctx.renderPage();
+};
+/** A button opening a menu of the page. */
+const menuButton = (id: string, label: string, extra = "") =>
+  `<button class="setting menu-open" id="${id}">${label}<b>${extra}${controlIcon("forward")}</b></button>`;
+/** A menu's Back and title. */
+const menuHead = (id: string, to: string, title: string) =>
+  `<button class="back" id="${id}">${controlIcon("back")} ${to}</button><div class="page-title"><h2>${title}</h2></div>`;
 /** Whether the Toggles menu's Arcana group is open, kept while the page redraws. */
 let arcanaTogglesOpen = false;
 /** Whether its Familiars group is, likewise. */
@@ -203,7 +251,29 @@ const themeButtons = (game: PageGame) =>
 export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   const { game } = ctx;
   if (menu === "spritesLab") {
-    renderSpritesLab(el("settings"), game.save.settings, () => {menu=null;ctx.renderPage();});
+    renderSpritesLab(el("settings"), game.save.settings, () => back(ctx));
+    return;
+  }
+  if (menu === "visuals") return renderVisuals(ctx, overlay);
+  if (menu === "sounds") {
+    el("settings").innerHTML = menuHead("sounds-back", "Settings", "Sounds") + grouped(SOUNDS, game);
+    el("sounds-back").onclick = () => back(ctx);
+    bindControls(ctx, overlay, shownOf(SOUNDS, game.save));
+    return;
+  }
+  if (menu === "dev") {
+    el("settings").innerHTML = menuHead("dev-back", "Settings", "Dev") +
+      menuButton("sprites-lab-open", "Developer Sprites Lab") +
+      control("devTools", game) +
+      (game.save.settings.devTools ? `<div class="setting-group dev-section">${DEV.map((key) => control(key, game)).join("")}${game.save.settings.debugStats ? debugButtons : ""}${profileButtons}</div>` : "");
+    el("dev-back").onclick = () => back(ctx);
+    el("sprites-lab-open").onclick = () => { menu = "spritesLab"; ctx.renderPage(); };
+    bindControls(ctx, overlay, ["devTools"]);
+    if (game.save.settings.devTools) {
+      bindControls(ctx, overlay, DEV);
+      bindProfileButtons(ctx);
+      if (game.save.settings.debugStats) bindDebugButtons();
+    }
     return;
   }
   if (menu === "toggles") {
@@ -217,18 +287,12 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
     if (group) group.ontoggle = () => { arcanaTogglesOpen = group.open; };
     const familiarGroup = document.getElementById("familiar-toggles") as HTMLDetailsElement | null;
     if (familiarGroup) familiarGroup.ontoggle = () => { familiarTogglesOpen = familiarGroup.open; };
-    el("toggles-back").onclick = () => {
-      menu = null;
-      ctx.renderPage();
-    };
+    el("toggles-back").onclick = () => back(ctx);
     bindControls(ctx, overlay, [...keys, ...arcana, ...familiars]);
     return;
   }
   if (menu) {
-    renderThemeMenu(el("settings"), game, menu, () => {
-      menu = null;
-      ctx.renderPage();
-    }, () => {
+    renderThemeMenu(el("settings"), game, menu, () => back(ctx), () => {
       applyUiTheme(game.save);
       ctx.save();
       ctx.update();
@@ -238,16 +302,46 @@ export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   }
   el("settings").innerHTML =
     `<button class="back" id="settings-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Settings</h2></div><button class="wide" id="stats-open">Stats</button><button class="wide" id="devlog-open">DEVLOG</button>` +
-    `<h3 class="settings-visual-title">Visual Settings</h3>` + themeButtons(game) +
-    `<button class="setting menu-open" id="sprites-lab-open">Developer Sprites Lab<b>${controlIcon("forward")}</b></button>` +
-    `<button class="setting menu-open" id="toggles-open">Toggles<b>${controlIcon("forward")}</b></button>` +
+    menuButton("visuals-open", "Visuals") + menuButton("sounds-open", "Sounds") + menuButton("toggles-open", "Toggles") +
     grouped(PAGE, game) +
-    `<h3 class="settings-visual-title">Sounds</h3>` + grouped(SOUNDS, game) +
     `<p class="hint">Automation pauses outside the board tabs and while the browser is hidden. Progress saves after each action.</p>` +
-    control("devTools", game) +
-    (game.save.settings.devTools ? `<div class="setting-group dev-section">${DEV.map((key) => control(key, game)).join("")}${game.save.settings.debugStats ? debugButtons : ""}${profileButtons}</div>` : "") +
+    menuButton("dev-open", "Dev", game.save.settings.devTools ? "On " : "") +
     `<button class="wide danger" id="erase">Erase all progress</button><p class="seed">RUN SEED · ${game.run.seed}</p>`;
   bindSettings(ctx, overlay);
+}
+
+/** The Visuals menu: the theme menus, then the Visual quality slider over
+ * its details' checkboxes (listed down the page, the cheapest first), then
+ * every other look and motion setting. */
+function renderVisuals(ctx: AppContext, overlay: BoardOverlay) {
+  const { game } = ctx, s = game.save.settings, level = visualQuality(s), max = VISUAL_DETAILS.length;
+  const ticks = Array.from({ length: max + 1 }, (_, i) => `<option value="${i}"></option>`).join("");
+  el("settings").innerHTML = menuHead("visuals-back", "Settings", "Visuals") + themeButtons(game) +
+    `<section class="visual-quality"><label class="setting">Visual quality<span class="range-setting"><input type="range" id="visual-quality" min="0" max="${max}" step="1" value="${level ?? VISUAL_DETAILS.filter((key) => detailOn(s, key)).length}" list="visual-quality-ticks" aria-label="Visual quality"${level === null ? ` class="custom"` : ""}><output id="visual-quality-value">${qualityName(level)}</output></span></label>` +
+    `<datalist id="visual-quality-ticks">${ticks}</datalist>` +
+    `<p class="hint">Each step up turns on the next detail below. The lower ones cost the most to draw. Turn them off if the game stutters on a new floor.</p>` +
+    `<div class="setting-group visual-details">${VISUAL_DETAILS.map((key) => control(key, game)).join("")}</div></section>` +
+    grouped(VISUALS, game);
+  el("visuals-back").onclick = () => back(ctx);
+  document.querySelectorAll<HTMLButtonElement>(".theme-open").forEach((b) => {
+    b.onclick = () => {
+      menu = b.dataset.kind as ThemeKind;
+      ctx.renderPage();
+    };
+  });
+  const slider = el("visual-quality") as HTMLInputElement;
+  // Live while dragging: the boxes follow, and the board draws each step.
+  slider.oninput = () => {
+    setVisualQuality(game.save.settings, Number(slider.value));
+    for (const key of VISUAL_DETAILS) (el(SETTINGS[key].page.id) as HTMLInputElement).checked = detailOn(game.save.settings, key);
+    slider.classList.remove("custom");
+    el("visual-quality-value").textContent = qualityName(Number(slider.value));
+  };
+  slider.onchange = () => {
+    ctx.save();
+    ctx.update();
+  };
+  bindControls(ctx, overlay, [...VISUAL_DETAILS, ...shownOf(VISUALS, game.save)]);
 }
 
 /** The controls of `keys` shown now, each setting in `UNDER` followed by
@@ -338,23 +432,12 @@ function bindSettings(ctx: AppContext, overlay: BoardOverlay) {
   el("settings-back").onclick = () => ctx.navigate(game.mode);
   el("stats-open").onclick = () => showStats(ctx);
   el("devlog-open").onclick = () => showDevlog(ctx);
-  el("sprites-lab-open").onclick = () => {menu="spritesLab";ctx.renderPage();};
-  document.querySelectorAll<HTMLButtonElement>(".theme-open").forEach((b) => {
-    b.onclick = () => {
-      menu = b.dataset.kind as ThemeKind;
+  for (const open of ["visuals", "sounds", "toggles", "dev"] as const)
+    el(`${open}-open`).onclick = () => {
+      menu = open;
       ctx.renderPage();
     };
-  });
-  el("toggles-open").onclick = () => {
-    menu = "toggles";
-    ctx.renderPage();
-  };
-  bindControls(ctx, overlay, [...shownOf(PAGE, game.save), ...shownOf(SOUNDS, game.save), "devTools"]);
-  if (game.save.settings.devTools) {
-    bindControls(ctx, overlay, DEV);
-    bindProfileButtons(ctx);
-    if (game.save.settings.debugStats) bindDebugButtons();
-  }
+  bindControls(ctx, overlay, shownOf(PAGE, game.save));
   el("erase").onclick = () =>
     ctx.confirm(
       {
@@ -368,6 +451,8 @@ function bindSettings(ctx: AppContext, overlay: BoardOverlay) {
         applyUiTheme(game.save);
         ctx.save();
         ctx.navigate("tower");
+        // A fresh start greets the player again, from the choice of hero.
+        ctx.welcomeHero?.();
       },
     );
 }

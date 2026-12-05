@@ -66,7 +66,7 @@ try{
  await page.locator('[data-tab="board"]').click();
  await openMenu(page);await page.locator('#auto-settings').click();
  assert.equal(await page.locator('#experimental-atlas').count(),0,'the Atlas setting is gone');
- await page.locator('#ui-themes').click();
+ await page.locator('#visuals-open').click();await page.locator('#ui-themes').click();
  const preview=page.locator('.theme-preview').first();
  const box=await preview.boundingBox();assert.ok(box&&Math.abs(box.width/box.height-4/3)<0.01,'atlas preview keeps its aspect ratio');
  await page.locator('#themes-back').click();

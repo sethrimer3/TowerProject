@@ -862,13 +862,16 @@ canvas {
 /* The forest's sign at the foot of the path, once the Delve is open: the
    other mode's art beside a down arrow, in one row inside the plank,
    standing just above the tile whose step leads there (placed by
-   BoardOverlay.placeSign), over the status line. */
+   BoardOverlay.placeSign), over the status line. The plank keeps the
+   height and the icons the size they had stacked (3.2 tiles of art, its
+   padding and border), and grows wider to hold them side by side. */
 .forest-sign {
   position: absolute;
   z-index: 9;
   transform: translate(-50%, -100%);
-  width: calc(var(--tile, 24px) * 3.4);
-  min-height: 0;
+  width: auto;
+  min-width: calc(var(--tile, 24px) * 3.4);
+  min-height: calc(var(--tile, 24px) * 3.2 + 12px);
   padding: 6px 8px;
   display: flex;
   align-items: center;
@@ -890,8 +893,8 @@ html.reduce-motion .review-prompt { animation: none; }
 .review-stars { display: flex; justify-content: center; gap: 6px; margin: 4px 0 8px; }
 .review-stars .review-star, .review-stars .review-star > * { display: block; width: 28px; height: 28px; image-rendering: pixelated; }
 .review-actions { justify-content: center; }
-.forest-sign .sign-icon img { display: block; width: calc(var(--tile, 24px) * 1.5); height: calc(var(--tile, 24px) * 1.5); image-rendering: pixelated; }
-.forest-sign .sign-arrow img { display: block; width: calc(var(--tile, 24px) * .9); height: calc(var(--tile, 24px) * .9); }
+.forest-sign .sign-icon img { display: block; width: calc(var(--tile, 24px) * 2.2); height: calc(var(--tile, 24px) * 2.2); image-rendering: pixelated; }
+.forest-sign .sign-arrow img { display: block; width: var(--tile, 24px); height: var(--tile, 24px); }
 .forest-sign:hover { border-color: #d8b572; }
 .tier-arrow.tier-prev { left: 6px; }
 .tier-arrow.tier-next { right: 6px; }
@@ -2112,6 +2115,10 @@ select {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
+/* The Visuals menu's Visual quality slider: its words are wider than a
+   number, and its thumb fades while the boxes under it skip a step (Custom). */
+.visual-quality output { min-width: 4.5em; }
+#visual-quality.custom { opacity: 0.55; }
 input[type="checkbox"] {
   width: 20px;
   height: 20px;
@@ -6497,19 +6504,30 @@ html body .hero-picker-options button {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  min-height: 116px;
-  padding: 6px 2px 9px;
+  min-height: 0;
+  padding: 10px 2px 9px;
   font-size: clamp(9px, 2.8vw, 12px);
   overflow-wrap: anywhere;
+  transition: filter 0.2s, opacity 0.2s;
 }
 .hero-picker-options canvas {
   display: block;
   image-rendering: pixelated;
 }
-.hero-picker-portrait { width: 48px; height: 48px; }
-.hero-picker-body { width: 24px; height: 24px; }
+.hero-picker-body { width: 72px; height: 72px; }
+/* The welcome (ui/hero-picker.ts): on black, the game unseen behind it.
+   Once one avatar is chosen the others fade a little; Select fades it all
+   away onto the Tower's first floor. */
+#modal.hero-welcome { text-align: center; transition: opacity 0.6s ease; }
+#modal.hero-welcome::backdrop { background: #000; transition: opacity 0.6s ease; }
+#modal.hero-welcome.leaving, #modal.hero-welcome.leaving::backdrop { opacity: 0; }
+#modal.hero-welcome h2 { margin-bottom: 4px; }
+.hero-picker-ask { margin: 0 0 12px; }
+.hero-picker-options.has-choice button:not(.chosen) { filter: saturate(0.4) brightness(0.75); opacity: 0.7; }
+html body .hero-picker-options button.chosen { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 10px #ffc94a55; }
+#hero-select { margin-top: 10px; }
 /* The caravan's journey to the Sunken Sands (ui/caravan-journey.ts): its pixel scene scaled up crisp over the whole screen. */
 #caravan-journey { position: fixed; inset: 0; z-index: 10000; background: #05060c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; opacity: 0; cursor: pointer; }
 #caravan-journey canvas { flex: none; width: min(100vw, calc((100dvh - 120px) * 16 / 9)); height: auto; aspect-ratio: 256 / 144; image-rendering: pixelated; display: block; }

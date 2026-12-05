@@ -32,7 +32,7 @@ try {
   assert.equal(await page.locator("#boot-loading").count(), 0);
   assert.ok(await page.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth)));
   assert.ok(await page.locator("#world").evaluate(c => c.width > 0));
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
   assert.equal(await page.locator("#ui-sprites, #sprites-off").count(), 0);
   assert.ok(await page.locator("#sprite-animations").isVisible());
   assert.ok(await page.locator("#square-doors").isVisible());

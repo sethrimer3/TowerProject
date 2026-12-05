@@ -5,7 +5,7 @@ Every UI theme sounds the same.
 
 ## Settings
 
-The Settings page's **Sounds** section turns each kind of sound on or off on its own; all are on by default.
+The Settings page's **Sounds** menu turns each kind of sound on or off on its own; all are on by default.
 **Master Sound**, at its top, turns every sound off at once; the five indented beneath it show only while it is on, and keep their choices for when it is back on.
 - **Notifications**: what finished while you looked away: a Training rank, a daily mission, a Carnival mission's tier.
 - **UI**: presses, tabs, and the pages' own sounds: the Shop, cards levelling up and ascending, badges drawn, hatching, prizes and gifts claimed, skill-tree ranks, Training's coins, a new tower.

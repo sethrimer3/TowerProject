@@ -230,7 +230,7 @@ A golden line runs along the path from the hero to the card's target, shrinking 
 It shoots out from the hero as five fine lines, pale at the front and settling to gold, always at least twice as fast as the hero walks.
 A small square marks each turn, and one at the end throws off a few tiny sparks as it appears.
 Settings → Legacy highlight and path brings back the old glowing line.
-With Auto-Climb, the **Path Line** setting (Settings, Visual Settings) draws the same line for the card the hand chooses itself.
+With Auto-Climb, the **Path Line** setting (Settings → Visuals) draws the same line for the card the hand chooses itself.
 It costs nothing and works from a new game's first run, a press being how the hand moves at all before Auto-Climb.
 While a pressed card is still on its way, no other card can be pressed: it flashes red, as does a card with no path to a target, which costs nothing.
 A card with no path also says *No open path exists.* over itself for 3 seconds, or until the next press anywhere.

@@ -109,7 +109,7 @@ A tethered boot over you shows each new snare. A count replaces the tether from 
 Every status effect's icon wears a thin outline in its own colour: orange for burning, violet for stunned, yellow for shocked, green for venom and tan for a snare.
 The outlines slowly brighten and darken together, like breathing, and hold still under Reduce motion.
 Tower IX's floor 40 Goal opens Snare Chance and Snare Duration, which take 1% a level off each hit's chance and each new snare's turns, up to 75% each.
-The **Venom Debuffs** and **Snare Debuffs** settings in Visual Settings hide the droplet and the boot; the debuffs land all the same.
+The **Venom Debuffs** and **Snare Debuffs** settings on the Settings page hide the droplet and the boot; the debuffs land all the same.
 From Tower IV and Delve IV on, a floor may hold one **Shielded** monster (4% of floors at first, 1% more a tower and 1% more every 250 floors to floor 4,000): the monster nearest the way up, boss aside, named *Shielded …*, inside a glowing green bubble.
 While it stands, the hero's strikes and arrows on every monster in its bubble, itself included, do 60% less after DEF; a strike that gets past DEF still lands, so no monster becomes unbeatable, and the inspect panel and damage numbers count the cut.
 Felling it bursts the bubble at once.

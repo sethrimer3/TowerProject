@@ -64,7 +64,7 @@ import { DeckPage } from "./ui/deck-page.ts";
 import { RunTrainingBar } from "./ui/run-training-bar.ts";
 import { showHeldArcanum } from "./ui/arcana-panel.ts";
 import { holdTabs, renderBoardLesson, towerTabPressed } from "./ui/board-lesson.ts";
-import { renderSettingsPage } from "./ui/settings-page.ts";
+import { openSettings, renderSettingsPage } from "./ui/settings-page.ts";
 import { SOUND_SETTINGS } from "./save/settings.ts";
 import { ShopPage } from "./ui/shop-page.ts";
 import { play, playUnlessOther } from "./sound.ts";
@@ -161,6 +161,7 @@ const ctx: AppContext = {
   renderPage,
   navigate,
   confirm: (prompt, action) => confirmAction(ctx, prompt, action),
+  welcomeHero: () => welcomeHero(),
   watchAd: (shown, grant) => adsWatch.watch(shown, grant),
 };
 // The run's notes (Note Taking), opened from the floor number or the run's summary.
@@ -423,6 +424,11 @@ function navigate(requested: string) {
   else if (id === "relics" && from !== "relics") relics.open(from);
   else if (id === "shrines" && from !== "shrines") shrines.open(from);
   else if (id === "codex" && from !== "codex") codex.open(from);
+  // Settings opens on its main page, whichever menu was open when it was left.
+  else if (id === "settings" && from !== "settings") {
+    openSettings();
+    renderPage();
+  }
   else renderPage();
   update();
 }
@@ -855,14 +861,20 @@ export function startGame() {
   renderVitals(game);
   renderHandMore();
   renderer.draw(performance.now());
-  if (choosingFirstHero) {
-    chooseFirstHero(modal, (skin) => {
-      game.save.settings.heroSkin = skin;
-      choosingFirstHero = false;
-      update();
-      beginPlay();
-    });
-  } else beginPlay();
+  if (choosingFirstHero) welcomeHero(beginPlay);
+  else beginPlay();
+}
+
+/** The welcome's choice of hero avatar, on a new profile and after Erase
+ * all progress: nothing saves until it is made, then `then` runs. */
+function welcomeHero(then?: () => void) {
+  choosingFirstHero = true;
+  chooseFirstHero(modal, (skin) => {
+    game.save.settings.heroSkin = skin;
+    choosingFirstHero = false;
+    update();
+    then?.();
+  }, game.save.settings.reduceMotion);
 }
 
 function beginPlay() {

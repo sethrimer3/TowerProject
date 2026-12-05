@@ -24,10 +24,10 @@ try {
   await page.locator("#forest-sign").click();
   await expect(page.locator("#board-title")).toHaveText("THE MOUNTAIN HOLLOW");
   await expect(page.locator("#board")).not.toHaveClass(/mode-tower/);
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#sounds-open").click();
   await page.locator("#weather-sound").uncheck();
   await page.reload();
-  await openMenu(page); await page.locator("#auto-settings").click();
+  await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#sounds-open").click();
   await expect(page.locator("#weather-sound")).not.toBeChecked();
   // A reload opens on the Tower, whose forest the board button shows.
   await page.locator('[data-tab="board"]').click();

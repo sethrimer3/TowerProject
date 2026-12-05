@@ -1,8 +1,10 @@
 # First steps
 
-Choose an adventurer when you start a new profile.
-Original, Woman and Androgynous are all available from the start.
-Change the appearance anytime under **Hero skin** in Visual Settings.
+A new profile opens on a black screen headed *Welcome to Tower Delve!*, asking you to select your hero avatar.
+Original, Woman and Androgynous each stand in a box with the name below.
+Tap a box to choose it: its hero slowly turns round, breathing, and the others fade a little.
+Then press **Select**, and the screen fades into the game on the Tower's first floor.
+Change the appearance anytime under **Hero skin** in Settings → Visuals.
 Your choice is cosmetic and follows you through the Tower, Delve, outdoors and the Proving Grounds.
 Alternate Game Themes keep their own board art.
 
@@ -10,7 +12,7 @@ Alternate Game Themes keep their own board art.
 
 The game uses matching pixel-art controls, icons, cards, heroes, enemies, pickups, terrain, buildings and dungeon decorations by default.
 A loading screen, a little tower room building itself under the loading text, waits for the artwork and fonts before the game appears; if loading fails, use Retry after checking your connection.
-Settings offers **Animations** and **Square doors** as independent checkboxes; both start off and remember your choices.
+Settings → Visuals offers **Animations** and **Square doors** as independent checkboxes; both start off and remember your choices.
 Animations enables subtle potion bubbles, occasional key shines and a small idle motion after the hero stops.
 Torches always burn with a live, flickering pixel-art fire; Reduce motion holds it still.
 In Classic dungeons, walls and closed doors block torchlight and cast shadows; opening a door lets the light through.
@@ -43,7 +45,7 @@ Each of these two towers keeps its own single floor-and-wall tileset throughout 
 Choose another owned UI or Game theme in Settings to change its appearance.
 The default Medieval and Classic interface looks use the sprites; other UI themes override them.
 Their HUD, buttons, panels and game viewport share continuous, evenly sized pixel borders.
-Enable **LEGACY BORDERS** in Visual Settings to use the previous ornate borders; your choice saves immediately.
+Enable **LEGACY BORDERS** in Settings → Visuals to use the previous ornate borders; your choice saves immediately.
 The game viewport keeps a matching frame with either choice.
 Other Game themes override world sprites independently, and returning to Classic restores them.
 small navigation and close marks, slider tracks and handles, reward stars, and the Gold-bonus and enemy-odds popup frames share the pixel-art look.
@@ -99,7 +101,7 @@ On narrow phones, inventory controls wrap and the Menu, Shop and play/pause butt
 ## The first runs
 
 A new game starts inside its first Tower run with a hand of one card, **Stairs**.
-Erasing everything from Settings starts the game again the same way, inside a new climb on the Tower's first floor.
+Erasing everything from Settings starts the game again the same way: the welcome and its choice of hero avatar, then a new climb on the Tower's first floor.
 Until the Inspiration tree's **Auto-Climb** is owned, the hand moves only when you press a card: the hero heads for that card's target, and once it gets there the hand waits for your next press (see Pressing a card in hand-and-cards.md).
 A note over the board, headed *Welcome, adventurer!* and then *Tap the Stairs card to climb*, says each card sends the hero toward what it names, while a hand points at Stairs; play and the speed arrows stay closed until Stairs is pressed, and the hero then walks at 2 steps a second.
 Floor 1's stairs always stand open, so Stairs climbs it, paying the run's first Inspiration; floor 2's stairs are behind a gold door Stairs can't open.
@@ -190,7 +192,7 @@ The game loads its sprites from two shared atlases, which keeps downloads small.
 
 ### Developer Sprites Lab
 
-**Settings → Visual Settings → Developer Sprites Lab** gathers the game's art previews in five tabs. Choose Tilesets, Arcana Effects, Enemies, Status Effects or Codex Art.
+**Settings → Dev → Developer Sprites Lab** gathers the game's art previews in five tabs. Choose Tilesets, Arcana Effects, Enemies, Status Effects or Codex Art.
 None of them change your run, your themes or your save.
 
 ### Preview experimental tilesets
@@ -199,7 +201,7 @@ Open the Sprites Lab's **Tilesets** tab to compare three experimental designs wi
 Every slide shows the same example room, hero and props; the preview never changes your run or equipped theme.
 Use the left/right buttons or arrow keys to move between slides, and Home/End to jump to the first/last.
 Copy example name gives you an ID such as **EXP-A: Iron Citadel** to share through Discord or text.
-There are no in-game votes; Back or Escape returns to Visual Settings.
+There are no in-game votes; Back or Escape returns to the Dev menu.
 
 ### Compare Arcana effects
 
@@ -210,7 +212,7 @@ Short impact flashes play at one-third speed on both sides to make them easier t
 Reduce motion starts the examples paused; you can still choose Play or inspect frames with the timeline.
 Aurum Bloom currently has no dedicated animation; its After example proposes a new gold-petal burst.
 These examples leave your active run and equipped effects unchanged, and require no purchases or unlocks.
-Copy example name gives you a stable ID and name to share through Discord or text; Back or Escape returns to Visual Settings.
+Copy example name gives you a stable ID and name to share through Discord or text; Back or Escape returns to the Dev menu.
 
 The Arcana Effects Lab research slides cover Phantasm Stun, Necrotic Freeze, Voidwell Damage, Extra Voidwell, Overseer Zap and Thunderbolt Expansion.
 Each keeps the current field or reused impact in Before and shows proposed status markers, damage pulses, twin pixel vortices, targeting marks or splash rings in After.

@@ -129,10 +129,10 @@ function renderCodexArt(root: HTMLElement, back: () => void) {
   };
 }
 
-/** The Developer Sprites Lab (Visual Settings): the Tileset Lab, the Arcana
+/** The Developer Sprites Lab (the Settings page's Dev menu): the Tileset Lab, the Arcana
  * Effects Lab, every enemy, the status effects and the Codex artwork. */
 export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void) {
-  root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Visual Settings</button>
+  root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Dev</button>
     <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Developer Sprites Lab</h2></div>
     <div class="sprites-lab-tabs" role="tablist" aria-label="Sprites Lab sections">${SPRITES_LAB_TABS.map((t) =>
       `<button role="tab" id="sprites-lab-tab-${t.id}" data-tab="${t.id}" aria-controls="sprites-lab-body">${t.name}</button>`).join("")}</div>

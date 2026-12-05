@@ -732,13 +732,27 @@ try {
     await click("#stats-open");
     await shot(`${prefix}.stats`);
     await click("#stats-close");
-    // The theme menus: Classic and the themes, Neon still to be bought.
+    // The Visuals menu: the theme menus (Classic and the themes, Neon still
+    // to be bought), the Visual quality slider and its details.
+    await click("#visuals-open");
+    await shot(`${prefix}.visuals`);
     await click("#ui-themes");
     await shot(`${prefix}.themes.ui`);
     await click("#themes-back");
     await click("#game-themes");
     await shot(`${prefix}.themes.game`);
     await click("#themes-back");
+    // One step down turns the costliest detail off; one box off makes it Custom.
+    await page.locator("#visual-quality").press("ArrowLeft");
+    await shot(`${prefix}.visuals.lower`);
+    await page.locator("#weather-effects").setChecked(false);
+    await shot(`${prefix}.visuals.custom`);
+    await page.locator("#visual-quality").press("End");
+    await click("#visuals-back");
+    // The Sounds menu.
+    await click("#sounds-open");
+    await shot(`${prefix}.sounds`);
+    await click("#sounds-back");
     // The Toggles menu: what the board shows in a run.
     await click("#toggles-open");
     await shot(`${prefix}.toggles`);
@@ -754,8 +768,9 @@ try {
     await click("#settings-back");
     await shot(`${prefix}.popup`);
     await menuClick("#auto-settings");
-    // Dev Mode shows the dev section, where unlimited currency and Access
-    // to Everything are turned on.
+    // The Dev menu's Dev Mode shows the dev section, where unlimited currency
+    // and Access to Everything are turned on.
+    await click("#dev-open");
     await page.locator("#dev-tools").setChecked(true);
     await page.locator("#dev-mode").setChecked(true);
     await page.locator("#access-all").setChecked(true);
@@ -764,6 +779,8 @@ try {
     await page.locator("#events-button.notify").waitFor({ state: "attached" });
     await shot(`${prefix}.settings.dev`);
     // Access to Everything lists every theme; one is worn from its menu.
+    await click("#dev-back");
+    await click("#visuals-open");
     await click("#game-themes");
     await shot(`${prefix}.themes.game.owned`);
     await click('.theme-wear[data-look="neon"]');

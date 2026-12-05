@@ -307,6 +307,13 @@ The grey is `batteryLight` (`src/battery-light.ts`): the chosen white, lit to fu
 Damage Visual's labels on the battery board are `batteryLabel`'s 3-by-5 pixel letters (`LABEL_GLYPHS`) on a box a pixel wider all round, at the tile's lower left, since at 12 pixels a tile no font reads: `drawDamageLabels` takes it as its `pixels` drawer from `drawOverlays`, which passes it for both Battery saver and the Battery Game theme, and tells the labels apart by tone (`lethal`: black on white; `dim`: a certain Instakill) since the board has no colour.
 `BATTERY_ICONS` are the 7-pixel stat and button icons of Battery saver's stats row (`batteryIconUrl`).
 `tests/battery-board.test.ts` checks the sprites' sizes and colours, that keys, doors, strengths and cards each look different, and the ground's outlines.
+**Visual details.** The Visuals menu's Visual quality slider (docs/agents/ui.md) turns these on in order, each its own setting and its own cost:
+- `weatherEffects`: `WeatherFrame.precipitation`, the forest's rain and lightning (`paintWeather`); the sky's evening and night tints always draw.
+- `cloudShadows`: `drawWeather` skips `CloudShadows.draw`.
+- `decorOff` (Environment decor, `Renderer.decorOn`).
+- `waterReflections`: `DecorFrame.reflections`, so `DecorLayer.drawGround` skips the pools' `reflections.draw`.
+- `torchLight`: `DungeonLight.draw`'s `torchLight`; off, the light's frame has no torches (no relief, terrain or sprite shadows, light on sprites, carved lightmap or glow, and no torch bakes) and no lightmap, while the flames (`board.torches`, the renderer's own frame) and the Brightness darkness still draw.
+A climb's first frame spends most of its time in the light and the decor (`tools/transition-bench.mjs` with `PROFILE=1`).
 `node tools/transition-bench.mjs` times the board transitions (a Tower climb, the Delve walked up through new chunks and areas, going in from the forest) in Edge with the CPU slowed 4× (`THROTTLE`): the step's logic, the first frame after it and the frames catching up after that; `PROFILE=1` lists where each scenario's time went, `ONLY=tower` runs one.
 Compare its numbers before and after a change, on one machine.
 `decor-render.ts` (`DecorLayer`, the renderer's only decor entry point) budgets tile planning per frame and runs decor's passes: `decor-bake.ts` bakes each tile's static pixels for the tile cache, `decor-effects.ts` owns the live state and particle physics (splintering crates, stirred grass, spores, splashes and ripples), `decor-reflections.ts` mirrors crates, walls, tile contents, torch flames and the hero into pools (the renderer hands `drawGround` a `MirroredSprites` that paints each in tile space; the mirror lines, snapshots and reuse live in decor), `decor-sprites.ts` paints crates, parting grass, ripple rings and drips, and `decor-sand.ts` paints Tower II's sand and props.
@@ -451,7 +458,7 @@ Assassins wear a dagger dripping blood, Venomous enemies a green droplet and Ens
 Classic's baked enemies and the alternate Game themes share the standard-density `COMBAT_MARKS` PNGs; Battery Saver uses monochrome silhouettes.
 The hero's new venom or snare draws the corresponding status icon above the hero, fading over 250 ms.
 Its stack count appears from two onward, replacing the tether for a snare.
-`Renderer.drawDebuffs` draws both, each only while its setting is on (**Venom Debuffs**, `venomDebuffs`; **Snare Debuffs**, `snareDebuffs`; on the Visual Settings once Tower VIII or Tower IX is open).
+`Renderer.drawDebuffs` draws both, each only while its setting is on (**Venom Debuffs**, `venomDebuffs`; **Snare Debuffs**, `snareDebuffs`; on the Settings page once Tower VIII or Tower IX is open).
 Every themed board draws an enemy's rank chevrons as Classic does (`rankChevrons`), at the tile's top left in its own colours (Ember's down the left edge, under the name's letters), beside its own marks for strength and its Ranged and Fast marks.
 The boards share their rounded rectangles and the dark rim round the board (`roundRect`, `vignette`) from `themed-art.ts`.
 `tests/themed-boards.test.ts` hashes every call each themed board makes for each kind of tile contents, its heart, torches, hero and ground against `tests/fixtures/themed-boards.golden.json`, the boards' only golden: the render scenes are all Classic.

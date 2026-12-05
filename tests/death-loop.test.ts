@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { deathLoopFrame, DEATH_LOOP } from '../src/ui/death-loop.ts';
-import { infinityPixels, infinityPixelAt, infinityPixelLight } from '../src/ui/infinity-pixels.ts';
+import { infinityPixels, infinityPixelAt, infinityPixelLight, traceInfinityTrail, TRAIL_RUNS } from '../src/ui/infinity-pixels.ts';
 import { Renderer } from '../src/render/rendering.ts';
 import { decodePng } from '../tools/ui-atlas-png.mjs';
 import { spriteUrl } from "./sprite-file.ts";
@@ -62,11 +62,11 @@ test('the native drawing sheet starts empty and ends in a pale complete infinity
 });
 
 
-test('half the visible texels become reproducible particles and reach the exact spawn', () => {
-  const rgba = [238,224,183,255, 0,0,0,0, 238,224,183,255, 255,255,255,255];
-  const pixels = infinityPixels(rgba, 2);
-  assert.equal(pixels.length, 2);
-  assert.deepEqual(pixels, infinityPixels(rgba, 2));
+test('a quarter of the visible texels become reproducible particles and reach the exact spawn', () => {
+  const rgba = [238,224,183,255, 0,0,0,0, 238,224,183,255, 255,255,255,255, 1,2,3,255, 238,224,183,255];
+  const pixels = infinityPixels(rgba, 3);
+  assert.equal(pixels.length, 2, 'the 1st and 5th of 5 visible texels');
+  assert.deepEqual(pixels, infinityPixels(rgba, 3));
   assert.equal(pixels[0].color, 'rgb(238, 224, 183)');
   for (const scale of [2,3,4]) for (const target of [{x:10,y:700}, {x:900,y:150}]) for (const pixel of pixels) {
     const origin = {x:30,y:100};
@@ -111,4 +111,19 @@ test('particle opacity follows the approach and is exactly zero at the destinati
   assert.ok(half.alpha<=.251,'the fade is already visible halfway to the player');
   assert.ok(infinityPixelAt(pixel,origin,1,target,1,.99).alpha < .001,'overlapping pixels become faint before arrival');
   assert.deepEqual(infinityPixelAt(pixel,origin,1,target,1,1), {...target,alpha:0});
+});
+
+test('a trail segment adds at most TRAIL_RUNS crisp runs that cover it end to end', () => {
+  for (const [a, b] of [[{x:10,y:10},{x:310,y:40}], [{x:300,y:20},{x:5,y:-90}], [{x:50,y:50},{x:52,y:300}], [{x:0,y:0},{x:0.4,y:0.2}]]) {
+    const rects: number[][] = [];
+    traceInfinityTrail({ rect: (x: number, y: number, w: number, h: number) => { rects.push([x, y, w, h]); } }, [a, b], 2);
+    assert.ok(rects.length >= 1 && rects.length <= TRAIL_RUNS);
+    const left = Math.min(...rects.map(r => r[0])), right = Math.max(...rects.map(r => r[0] + r[2]));
+    const top = Math.min(...rects.map(r => r[1])), bottom = Math.max(...rects.map(r => r[1] + r[3]));
+    // The longer axis is covered end to end; the shorter one to within a run's step.
+    const slackX = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? 1 : Math.abs(b.x - a.x) / TRAIL_RUNS + 2;
+    const slackY = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? Math.abs(b.y - a.y) / TRAIL_RUNS + 2 : 1;
+    assert.ok(left <= Math.min(a.x, b.x) + slackX && right >= Math.max(a.x, b.x) - slackX, 'covers the segment across');
+    assert.ok(top <= Math.min(a.y, b.y) + slackY && bottom >= Math.max(a.y, b.y) - slackY, 'covers the segment down');
+  }
 });

@@ -27,9 +27,11 @@ Non-finite progress is ignored so empty workloads cannot poison the animation an
 If the font itself remains unavailable after automatic retries, the recovery screen becomes visible with a readable fallback so Retry is still usable.
 `node tests/loading-font.mjs` delays the font and artwork independently to verify the first visible text and the font-failure recovery.
 It imports `main.ts` only after the sprite cache is warm, fits the HUD and paints the first board before removing the loading screen.
-A new profile sees `ui/hero-picker.ts` with portraits and board sprites from the preloaded kit.
-Selecting a hero saves the choice and starts the frame loop and online refreshes.
-An existing profile starts play directly and can change Hero skin in Visual Settings.
+A new profile sees the welcome (`chooseFirstHero`, `ui/hero-picker.ts`, through `welcomeHero` in `main.ts`): the shared modal as `.hero-welcome` over a black backdrop, *Welcome to Tower Delve!*, and each skin's board sprite in a radio box with its name below.
+A tapped box is chosen (`.chosen`; the others fade under `.has-choice`) and its hero turns through each facing breathing its idle frames (`welcomeFrame`, `WELCOME_FRAME_MS`; still under Reduce motion), and **Select** (`#hero-select`, disabled until a choice) fades the dialog and backdrop away (`.leaving`, `WELCOME_FADE_MS`) onto the board.
+Nothing saves while it shows (`choosingFirstHero`); the choice is saved, then the frame loop and online refreshes start.
+Erase all progress shows it again (`AppContext.welcomeHero`, after `eraseAll`).
+An existing profile starts play directly and can change Hero skin in Settings → Visuals.
 An image or font failure keeps gameplay hidden and reloads the page by itself up to twice (`AUTO_RETRIES`, counted in `sessionStorage` for the tab and cleared once the game loads; with storage blocked it never reloads by itself), then offers a Retry button that reloads the page.
 Every reload (automatic or Retry) first checks with a `HEAD` request that the host serves the page, since GitHub Pages' rate limit answers HTTP 429 for minutes, the page included, and landing on its bare 429 page leaves no code running to recover.
 The automatic one waits a second, then keeps checking with backoff for up to six minutes (`RELOAD_DELAYS_MS`) before offering Retry; Retry checks once and, while the host still isn't serving, says so and stays offered.
@@ -107,9 +109,12 @@ Its last, `.environment-odds`, lists `Game.floorEnvironments` once any chance is
 `notesSections` groups them under headings (Run, Exploration, Combat, Keys obtained, Doors opened, Currency, Materials, Other loot), `refresh` (from `update` and the once-a-second tick, while open) redraws only the tables and only when a value changed, and closes it once the run has ended; the X closes it, and the copy button (`copyButton`, `copyText`: the Clipboard API, else a hidden text area) puts `notesText`, the same groups as plain text, in the clipboard.
 The Settings page's Stats dialog has the same copy button (`#stats-copy`).
 Under the Stats button, the Settings page's **DEVLOG** button (`#devlog-open`) opens `devlog-dialog.ts`'s `showDevlog`: every line of `DEVLOG` (`src/devlog.ts`, newest first) in a `.stats-table` that scrolls on its own (`.devlog-scroll`, laid out as the currencies dialog's), each day once on the left (`devlogDay`: *Nov 19* over the year, the same in every time zone) beside its lines, closed by the X at its top right (`#devlog-close`); every change adds its line (AGENTS.md) and `tests/devlog.test.ts` checks the list.
+The Settings page (`ui/settings-page.ts`) keeps its own few settings (`PAGE`: the debuffs shown, tile info, handedness, landscape layout) and opens menus (`menu`, each with its Back, nested ones back to their parent by `PARENT`; `openSettings`, from `navigate`, opens the page afresh on its main view): **Visuals** (`renderVisuals`: the theme menus, then the Visual quality block, then `VISUALS`), **Sounds** (`SOUNDS`), **Toggles** and **Dev** (the Developer Sprites Lab and Dev Mode's section).
+The Visual quality block is a range (`#visual-quality`) over one checkbox per `VISUAL_DETAILS` entry, listed down the page in the order the slider turns them on, the cheapest to draw first: `weatherEffects`, `cloudShadows`, `decorOff` (inverted), `waterReflections`, `torchLight` (see rendering.md).
+`visualQuality` reads the slider's place (how many lead the list, all on; null, shown as *Custom* and faded, when a box skips a step) and `setVisualQuality` sets the boxes from it; `tests/visual-quality.test.ts` covers both.
 Settings that show only while the setting above them is on are indented under it in a `.setting-group` (`UNDER` and `grouped` in `ui/settings-page.ts`, nesting as deep as they go): Dev Mode's dev section, Master Sound's five kinds, Weather sounds under Ambience, Battery saver's white under Battery saver, and Cinematic mode's two options under it.
 A new master setting with options of its own follows the same convention.
-The Settings page's **Dev Mode** toggle (`settings.devTools`) shows, while on, its dev section (`.setting-group.dev-section`): the `devMode` (unlimited currency), `freePurchases`, `accessAll` and `debugStats` toggles (`DEV`; turning Dev Mode off turns them all off, and `decodeSettings` turns Dev Mode on for a save with any on), **Export profile** (`#profile-export`, downloading `exportProfile`'s file through a Blob link) and **Import profile** (`#profile-import`, opening the hidden `#profile-file` input; an unreadable file explains itself in `showHelp`, a readable one asks to confirm before `Game.replaceSave`); see saves.md.
+The Settings page's Dev menu's **Dev Mode** toggle (`settings.devTools`) shows, while on, its dev section (`.setting-group.dev-section`): the `devMode` (unlimited currency), `freePurchases`, `accessAll` and `debugStats` toggles (`DEV`; turning Dev Mode off turns them all off, and `decodeSettings` turns Dev Mode on for a save with any on), **Export profile** (`#profile-export`, downloading `exportProfile`'s file through a Blob link) and **Import profile** (`#profile-import`, opening the hidden `#profile-file` input; an unreadable file explains itself in `showHelp`, a readable one asks to confirm before `Game.replaceSave`); see saves.md.
 **Access to Everything** (`settings.accessAll`, `src/access.ts`: `seesAll`, `tiersReachable`) lets a dev player see everything while it is on, granting and saving nothing (`Game.setAccessAll`); every guard it opens reads `seesAll`.
 It opens every tower (the forest's arrows and roads, `canTravelForest`, `canSelectTier`, the HUD's tier line, the Goals page's towers) and Warp to any checkpoint (`canWarp`; `warpEarned` is the player's own); a run begun only through it, in a tier not opened or by a Warp not earned, is a preview (`RunCore.preview`), which `recordProgress` and `AreaLedger.enter` leave unrecorded.
 It wears every theme (`canWear`, the theme menus), opens the locked tabs (Deck, Research, Gear and the Gear page's tabs), the Blacksmith, Tournament Hall and Mausoleum, the Tournament, Events, the Archives, trainers, On the Job, Buy Quantity, both respecs and preview relics, draws every skill tree's hidden skills, lists locked Archives projects and every Training row, on the Training page (`trainingShown`) and in a run's Training groups (`RunTrainingBar.rows`), those not open (`trainingOpen`, `runTrainingOpen`) locked, their buttons closed, shows every Settings row an unlock holds back (not those under another setting, `UNDER_SETTING`), and makes Proving Grounds attempts below hero level 10 or with no key left previews (proving-grounds.md).
@@ -218,10 +223,10 @@ The packer, the archive and the tests are documented in [Sprite atlases](../art/
 
 ## Developer Sprites Lab
 
-The Visual Settings section always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
+The Settings page's Dev menu always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
 `settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and five tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Enemies, Status Effects and Codex Art, remembering the last tab shown until reload.
 Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
-Escape in any tab returns to Visual Settings.
+Escape in any tab returns to the Dev menu.
 
 The Enemies tab (`ui/enemy-lab.ts`, its catalog in `src/enemy-lab.ts`) draws every enemy with the board's own `paintEnemy`, three times larger: a row per profile and rank for the roster (`enemyLabRows`), or per legacy name and rank, each plain and with every attribute (`ENEMY_LAB_ATTRIBUTES`), captioned by `enemyTitle`.
 Its Enemies, Profile and Rank pickers (`#enemy-lab-view`, `#enemy-lab-profile`, `#enemy-lab-rank`) are remembered until reload; the legacy view starts at Normal rank, since all its ranks make hundreds of cells.
@@ -238,7 +243,7 @@ Codex Art shows the attribute marks, original enemy prototypes, stamped ingots, 
 ## Tileset Lab
 
 The Developer Sprites Lab's Tilesets tab: `ui/tileset-lab.ts` presents all nine Tower sets, including all ten Tower I palettes, all ten Delve palettes with blended stone and earth, and three experimental designs with stable IDs EXP-A, EXP-B and EXP-C.
-The initial slide is EXP-A, and previous/next buttons and Left/Right wrap through all 31 slides; Home/End jump to the endpoints and Escape or Back returns to Visual Settings.
+The initial slide is EXP-A, and previous/next buttons and Left/Right wrap through all 31 slides; Home/End jump to the endpoints and Escape or Back returns to the Dev menu.
 The hand and run-training controls hide only while this submenu is visible.
 `src/tileset-lab.ts` defines the catalog and one fixed 13×13 example room, hero, torches and props; it never constructs or mutates a Game, changes equipped themes or writes save state.
 The preview uses native Classic art independently of the equipped Game theme, with static poses and identical scene conditions on every slide.
@@ -259,7 +264,7 @@ Aurum Bloom has no dedicated current animation, and its slide explicitly identif
 `ui/arcana-lab.ts` owns transient slide, playback and scrub state, with synchronized canvases beside each other on desktop and stacked on phones.
 Short impact flashes are slowed equally on both sides to one-third speed for review; Pause, Restart and a labeled timeline allow inspecting an exact frame.
 The saved Reduce motion setting or the operating system preference starts the screen paused; enabling the system preference during playback pauses it too, and an explicit Play remains available.
-Previous/next and arrow keys wrap, Home/End select endpoints, slider arrow keys scrub, and Back or Escape returns to Visual Settings.
+Previous/next and arrow keys wrap, Home/End select endpoints, slider arrow keys scrub, and Back or Escape returns to the Dev menu.
 Playback suspends while the document is hidden and releases its animation frame and listeners when the screen is replaced or closed.
 The preview constructs no Game and never changes saves, purchases, unlocks, themes or the paused run; Copy example name supports external feedback without collecting votes.
 The same scene draws an arcanum's purchase preview (`ArcanaLabScene.preview`, one canvas; see arcana.md's **Buying**).
@@ -278,7 +283,7 @@ Classic and Medieval shared PNG frames use three-pixel source slices and reserve
 `tools/normalize-ui-frames.mjs` applies continuous native rails after `prepare-ui-sprites.mjs`; separate badge, equipment and slider slices remain independent.
 `tests/ui-borders.test.ts` checks rail continuity, corner thickness and palette; the sprite layout browser suite checks the actual HUD/board metrics and content fit.
 
-Visual Settings offers the always-visible **LEGACY BORDERS** switch, default off, saved and applied immediately without reloading.
+Settings → Visuals offers the always-visible **LEGACY BORDERS** switch, default off, saved and applied immediately without reloading.
 `applyUiTheme` mirrors it in `html.legacy-borders`; paired zero-specificity gates in `ui-sprites.css` select original six-pixel slices or continuous three-pixel slices without disturbing the original cascade.
 Both styles frame the game viewport; alternate UI themes retain their own borders.
 Historical frame PNGs live under `assets/legacy-sprites/ui/frames/legacy/` (packed, like every startup sprite), are preserved by `prepare-ui-sprites.mjs` before normalization, and are included in the UI atlas and bootstrap inventory.
@@ -317,12 +322,13 @@ Queued close events from the preceding summary are ignored while the transition 
 The old modal content, classes, styles and accessibility attributes are restored afterward, and reloading during the trace retains the saved fallen run without paying it twice.
 `node tests/death-loop.mjs` checks real death/early return and retry, cancellation, trial knockout/early exit, fade timing, modal cleanup, reduced motion, skip, palette and viewport coverage in both atlas modes.
 
-The completed loop scatters half the opaque native texels for 260ms, then pulls the square particles along curved paths into the returned hero for 900ms while an independent black curtain fades away.
+The completed loop scatters a quarter of the opaque native texels (`TEXELS_PER_PIXEL`) for 260ms, then pulls the square particles along curved paths into the returned hero for 900ms while an independent black curtain fades away.
 `infinity-pixels.ts` uses deterministic per-texel motion without gameplay randomness.
 `AppContext.returnPoint` measures the renderer after the return is committed and on each frame, keeping the destination correct across layout changes.
 The modal blocks input until convergence; Reduce Motion retains the short still-symbol fade without particles.
 
 Particles warm from ivory to gold and gain stepped square halos during absorption, with thin rasterized trails following the last 48ms of their curved paths.
+Each trail segment is at most `TRAIL_RUNS` (8) stepped runs along its longer axis, not a square per pixel moved, so a fast pull stays a few thousand rects a frame on a phone.
 
 Particle opacity follows the squared fraction of remaining distance to the hero, reaching exactly zero at the destination.
 Heads, halos and trails share this opacity so their overlapping light fades before arrival.

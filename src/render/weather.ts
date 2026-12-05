@@ -63,7 +63,7 @@ export class OutdoorWeather {
     if (!live || !frame.sound) this.silence();
     const lightning = weather === "storm" && live ? this.thunder(seed, frame.sound) : null;
     shadows?.(this.elapsed);
-    paintWeather({ c, size, seed, elapsed: this.elapsed }, weather, lightning);
+    paintWeather({ c, size, seed, elapsed: this.elapsed }, weather, frame.precipitation === false ? null : lightning, frame.precipitation !== false);
   }
   /** A new seed starts its weather afresh. */
   private follow(seed: number) {
@@ -88,18 +88,20 @@ export class OutdoorWeather {
 }
 
 /** One frame's timing and settings for the weather. */
-export type WeatherFrame = { weather?: Weather; dt: number; reduceMotion: boolean; active: boolean; sound: boolean };
+export type WeatherFrame = { weather?: Weather; dt: number; reduceMotion: boolean; active: boolean; sound: boolean;
+  /** Whether rain and lightning are drawn (the Rain and lightning setting); the sky's tint always is. */
+  precipitation?: boolean };
 /** Thunder follows a strike by two to five seconds. */
 const rumbleDue = (since: number) => since >= 2 && since < 5;
 type Sky = { c: CanvasRenderingContext2D; size: number; seed: number; elapsed: number };
 
 /** The whole weather overlay; `lightning` is the seconds since the last
  * strike while a live storm shows it, else null. */
-function paintWeather(sky: Sky, weather: Weather, lightning: number | null) {
+function paintWeather(sky: Sky, weather: Weather, lightning: number | null, rain = true) {
   sky.c.save();
   if (weather === "evening") paintSunset(sky);
   if (isNight(weather)) paintNight(sky);
-  if (weather === "rain" || weather === "storm" || weather === "rainyNight") paintRain(sky, weather === "storm");
+  if (rain && (weather === "rain" || weather === "storm" || weather === "rainyNight")) paintRain(sky, weather === "storm");
   if (lightning !== null) paintLightning(sky, lightning);
   sky.c.restore();
 }

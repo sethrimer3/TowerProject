@@ -29,8 +29,10 @@ try {
     await page.reload({ waitUntil: "domcontentloaded" }); await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
     await openMenu(page); await page.locator("#auto-settings").click();
     const read = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem("towerdelve.v1")); return { tower: s.tower, delve: s.delve, gold: s.gold, xp: s.xp, arcana: s.arcana, settings: s.settings }; });
+    // Reduce motion sits on the Visuals menu, beside the Dev menu the lab opens from.
+    const motion = async (on) => { await page.locator("#dev-back").click(); await page.locator("#visuals-open").click(); await page.locator("#motion").setChecked(on); await page.locator("#visuals-back").click(); await page.locator("#dev-open").click(); };
     const save = await read(); assert.equal(save.settings.devMode, false);
-    await page.locator("#sprites-lab-open").click(); await page.locator("#sprites-lab-tab-arcana").click();
+    await page.locator("#dev-open").click(); await page.locator("#sprites-lab-open").click(); await page.locator("#sprites-lab-tab-arcana").click();
     const before = page.locator("#arcana-before"), after = page.locator("#arcana-after"), slider = page.locator("#arcana-scrub");
     await expect(page.locator("#arcana-play")).toHaveText("Play");
     await expect(page.locator("#arcana-loading")).toBeHidden();
@@ -76,14 +78,14 @@ try {
     assert.deepEqual(await read(), save, "browsing, playback, scrubbing and copying never change gameplay or settings");
     await slider.focus(); await page.keyboard.press("Escape"); await expect(page.locator("#sprites-lab-open")).toBeVisible();
     // OS Reduce Motion pauses previews even with the game's motion setting off.
-    await page.locator("#motion").setChecked(false); await page.emulateMedia({ reducedMotion: "reduce" });
+    await motion(false); await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator("#sprites-lab-open").click(); await page.locator("#sprites-lab-tab-arcana").click(); await expect(page.locator("#arcana-play")).toHaveText("Play");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.locator("#arcana-play").click(); await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator("#arcana-play")).toHaveText("Play");
-    await page.locator("#sprites-lab-back").click(); await page.locator("#motion").setChecked(true);
+    await page.locator("#sprites-lab-back").click(); await motion(true);
     await page.locator("#sprites-lab-open").click(); await page.locator("#sprites-lab-tab-arcana").click(); await expect(page.locator("#arcana-play")).toHaveText("Play");
-    await page.locator("#sprites-lab-back").click(); await page.locator("#settings-back").click();
+    await page.locator("#sprites-lab-back").click(); await page.locator("#dev-back").click(); await page.locator("#settings-back").click();
     await expect(page.locator("#world")).toBeVisible(); assert.deepEqual(await read(), save); assert.deepEqual(errors, []);
     await page.close(); console.log(`Arcana comparison: all seventeen effects, synchronized playback, scrub/keyboard, copy, motion preferences and run isolation pass at ${width}px.`);
   }

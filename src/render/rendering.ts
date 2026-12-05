@@ -93,6 +93,13 @@ const ARRIVAL_GLOW_MS = 700;
 /** Columns the ground and decor caches may cover (Delve wraps around). */
 const CACHE_COLUMNS: [number, number] = [-64, 191];
 
+/** Names the board the hero stands on: the mode, the run, outside or in,
+ * and the Tower floor. */
+export function boardKey(game: Game) {
+  const { mode, run } = game;
+  return `${mode}:${run.seed}:${run.outside ? "out" : mode === "tower" ? run.height : "in"}`;
+}
+
 /** Draws the Tower/Delve board: owns the camera (which glides after the
  * hero), and runs each frame as an ordered list of passes over one
  * FrameContext. Tile art lives in render/tile-painters.ts, the golden route line
@@ -226,7 +233,11 @@ export class Renderer {
     return { x: box.left + (p.x - view.left + 0.5) * box.width / n,
       y: box.top + (n - p.y + view.bottom - 0.5) * box.height / n };
   }
+  /** The board the last frame drew (`boardKey`): a page may wait for it,
+   * so nothing moves for a new floor before the floor itself shows. */
+  drawnBoard = "";
   draw(now: number) {
+    this.drawnBoard = boardKey(this.game);
     const f = this.beginFrame(now);
     // Battery saver, or the Battery Saver Game theme inside a run.
     if (f.look.battery || (!f.look.outside && gameLook(this.game.save) === "battery")) return this.drawBattery(f);
@@ -238,7 +249,7 @@ export class Renderer {
       this.drawGround(f);
       if (f.look.outside) this.drawOutside(f);
       else {
-        this.light.draw(f, this.litBoard(f));
+        this.light.draw(f, this.litBoard(f), this.game.save.settings.torchLight);
         // Flying enemies hover over it all, the hero included.
         withinOpenTiles(f, () => drawFlyers(f, this.game.run.player, this.game.mode === "delve" ? this.game.world.width : 0, (c, t, x, y) => this.tile(c, f, t, x, y, 1), false));
       }
@@ -897,8 +908,8 @@ export class Renderer {
   private drawWeather(f: FrameContext) {
     const g = this.game, weather = g.weather;
     this.weather.draw(f.c, f.width, g.run.seed, { weather, dt: f.dt, reduceMotion: g.save.settings.reduceMotion,
-      active: !g.paused && !g.fallen && !document.hidden, sound: g.save.settings.weatherSound }, seconds => {
-        if (!(g.world instanceof OutsideWorld) || g.atLake || g.inDesert) return;
+      active: !g.paused && !g.fallen && !document.hidden, sound: g.save.settings.weatherSound, precipitation: g.save.settings.weatherEffects }, seconds => {
+        if (!(g.world instanceof OutsideWorld) || g.atLake || g.inDesert || g.save.settings.cloudShadows === false) return;
         const visible = g.walkIn?.stage !== "gone" && (!g.forestArrival || forestArrivalPose(g.forestArrival, f.now, g.forestArrivalWalkMs).visible);
         this.cloudShadows.draw(f, g.world, weather, this.decorOn, !!f.look.styledSprites && forestSpritesReady(), seconds, visible);
       });
@@ -1140,7 +1151,8 @@ export class Renderer {
   }
   private tileAt = (x: number, y: number) => this.game.world.tile(x, y);
   private decorFrame(f: FrameContext): DecorFrame {
-    return { view: f, now: f.now, tileAt: this.tileAt, reduceMotion: f.look.reduceMotion, styledSprites: f.look.styledSprites, dpr: f.dpr };
+    return { view: f, now: f.now, tileAt: this.tileAt, reduceMotion: f.look.reduceMotion, styledSprites: f.look.styledSprites, dpr: f.dpr,
+      reflections: this.game.save.settings.waterReflections };
   }
   private look(): BoardLook {
     const g = this.game, battery = g.save.settings.batterySaver;

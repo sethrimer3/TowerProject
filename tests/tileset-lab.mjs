@@ -21,7 +21,7 @@ try {
   });
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#boot-loading').waitFor({state:'hidden',timeout:120000});
   await openMenu(page);await page.locator('#auto-settings').click();
-  await expect(page.getByRole('heading',{name:'Visual Settings',exact:true})).toBeVisible();
+  await page.locator('#dev-open').click();await expect(page.getByRole('heading',{name:'Dev',exact:true})).toBeVisible();
   const read=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('towerdelve.v1'));return {tower:s.tower,delve:s.delve,gold:s.gold,xp:s.xp,settings:s.settings};});
   const before=await read();assert.equal(before.settings.devMode,false,'screen accessible without gameplay cheats');
   await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();const room=page.locator('#tileset-room');
@@ -52,7 +52,7 @@ try {
   await page.keyboard.press('Escape');await expect(page.locator('#sprites-lab-open')).toBeVisible();
   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeVisible();
   await page.locator('#sprites-lab-open').click();await page.locator('#sprites-lab-tab-tilesets').click();await page.locator('#sprites-lab-back').click();
-  await page.locator('#settings-back').click();await expect(page.locator('#world')).toBeVisible();assert.deepEqual(await read(),before);
+  await page.locator('#dev-back').click();await page.locator('#settings-back').click();await expect(page.locator('#world')).toBeVisible();assert.deepEqual(await read(),before);
   assert.deepEqual(errors,[]);await page.close();console.log(`Tileset Lab: all slides, arrows, keyboard, clipboard, run isolation and return passed at ${width}px`);
  }
 } finally {await browser.close();await server.close();}

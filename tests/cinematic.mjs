@@ -82,11 +82,11 @@ await page.mouse.click(cx, cy);
 await page.locator("#cinematic-back").click();
 if (await cinematic()) throw Error("Back should leave cinematic mode");
 if (await page.locator("#settings-back").isVisible()) throw Error("Back should stay on the board, not open Settings");
-await openMenu(page); await page.locator("#auto-settings").click();
+await openMenu(page); await page.locator("#auto-settings").click(); await page.locator("#visuals-open").click();
 if (!(await page.locator("#cinematic-idle").isVisible())) throw Error("The idle option should show while Cinematic mode is on");
 await page.locator("#cinematic").uncheck();
 if (await page.locator("#cinematic-idle").isVisible()) throw Error("The idle option should hide with Cinematic mode off");
-await page.locator("#settings-back").click();
+await page.locator("#visuals-back").click(); await page.locator("#settings-back").click();
 await pinch(200, 60);
 await expect(false, "pinched with the setting off");
 

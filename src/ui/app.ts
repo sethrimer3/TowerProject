@@ -35,6 +35,8 @@ export interface AppContext {
   navigate(tab: string): void;
   /** Shows a confirm dialog that runs `action` if the player confirms. */
   confirm(prompt: ConfirmPrompt, action: () => void): void;
+  /** Shows the welcome's choice of hero avatar, as a new profile does. */
+  welcomeHero?(): void;
   /** An ad button pressed: the Ads Watch dialog offers `shown`, and `grant`
    * pays it once the ad is watched; with Ad-Disable owned, `grant` pays at
    * once (ui/ads-watch.ts). */

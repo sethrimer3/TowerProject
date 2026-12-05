@@ -29,7 +29,7 @@ try {
       if (fixture) { localStorage.setItem('towerdelve.v1', fixture); sessionStorage.removeItem('__borderFixture'); }
     }, atlas);
     const ready = async () => { await page.locator('#hp').waitFor({ timeout: 120000 }); await page.evaluate(() => document.fonts.ready); };
-    const settings = async () => { await openMenu(page); await page.locator('#auto-settings').click(); };
+    const settings = async () => { await openMenu(page); await page.locator('#auto-settings').click(); await page.locator('#visuals-open').click(); };
     const seed = async (extra = {}) => {
       await page.evaluate(async ({ atlas, extra }) => {
         const { defaults } = await import('/src/save/save.ts'), { Game } = await import('/src/state.ts');
@@ -62,17 +62,21 @@ try {
     assert.equal(await toggle.isChecked(), false);
     await toggle.check();
     await checkFrame(true);
+    await page.locator('#visuals-back').click();
     await page.locator('#devlog-open').click();
     assert.ok((await page.locator('.devlog-dialog').innerText()).includes('Choose LEGACY BORDERS in Visual Settings'));
     await page.locator('#devlog-close').click();
-    assert.equal(await toggle.isChecked(), true);
     assert.equal(await page.locator('#stats-open').evaluate(e => getComputedStyle(e).borderTopWidth), '6px', 'old ordinary button sizing returns immediately');
+    await page.locator('#visuals-open').click();
+    assert.equal(await toggle.isChecked(), true);
+    await page.locator('#visuals-back').click();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('towerdelve.v1')).settings.legacyBorders), true);
     await page.locator('#settings-back').click();
     await page.screenshot({ path: `test-results/legacy-borders/legacy-${width}-${atlas}.png`, fullPage: true });
     await page.reload(); await ready(); await checkFrame(true); await settings();
     assert.ok(await toggle.isChecked(), 'preference survives reload');
     await toggle.uncheck(); await checkFrame(false);
+    await page.locator('#visuals-back').click();
     assert.equal(await page.locator('#stats-open').evaluate(e => getComputedStyle(e).borderTopWidth), '3px');
     await page.locator('#settings-back').click();
     await page.screenshot({ path: `test-results/legacy-borders/continuous-${width}-${atlas}.png`, fullPage: true });
