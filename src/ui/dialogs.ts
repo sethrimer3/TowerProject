@@ -222,12 +222,13 @@ export class RunEndDialog {
   }
 
   /** While the Gold ad's boost ran during the run, the Gold it found then
-   * and what the boost made of it: 50 Gold × 1.5 boost = 75 Gold. */
+   * and what the boost made of it, each amount after the Gold icon:
+   * 50 × 1.5 boost = 75. */
   private boostLine() {
     const found = this.ctx.game.save[this.ctx.game.mode].runBoostGold;
     if (found === null) return "";
     const gold = uiSprite("gold");
-    return `<p class="summary-boost">${gold}${wholeChange(found)} Gold × ${GOLD_BOOST_FACTOR} boost = ${gold}<b>${wholeChange(found * GOLD_BOOST_FACTOR)} Gold</b></p>`;
+    return `<p class="summary-boost">${gold}${wholeChange(found)} × ${GOLD_BOOST_FACTOR} boost = ${gold}<b>${wholeChange(found * GOLD_BOOST_FACTOR)}</b></p>`;
   }
 
   /** The Retry button, when a new run on this run's starting floor can

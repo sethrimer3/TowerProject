@@ -42,7 +42,7 @@ Inside a run a **×1.5 Gold** ad button stands beside it: each claim (again, no 
 Permanent Ad-Disable's ×1.5 Gold takes the same slot: while the boost runs, the boost counts instead, so the two never stack.
 Inside a run the height column shows every Gold multiplier multiplied together, and pressing it lists them in the *All Gold Bonuses* box: the tower's, the ads' slot, the [Level-up Boost](runs.md) while it lasts, a [Golden Scarab](boosts.md)'s Gold boost while it runs, each Gold bundle, the Carnival Collection, the Relics (every Gold Bonus relic owned, their percents added), the equipment's Gold found, the Shrine boons and, once Golden Floors is owned, the Golden Floor line (the hero's floor's [Golden Floor Multiplier](environments.md#golden-floor), Inactive off one); every Gold the run banks is what it found times that total.
 The box never fills the screen: when its list is too long, it scrolls.
-When the boost ran during a run, its end dialog adds a line for it, such as *50 Gold × 1.5 boost = 75 Gold*.
+When the boost ran during a run, its end dialog adds a line for it, such as *50 × 1.5 boost = 75*, each amount after the Gold icon.
 
 ### Ads Watch
 
