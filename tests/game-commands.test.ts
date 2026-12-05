@@ -593,6 +593,41 @@ test("reaching floor 4 before Auto-Climb holds the climb and says ending it unlo
   assert.notEqual(owned.boardLesson, "autoClimbHint", "not once Auto-Climb is owned");
 });
 
+test("the first climb entered with a Traveler's elixir holds the hero and points at the elixir until its note is tapped or the elixir pressed", () => {
+  const g = new Game(taught());
+  g.newRun({ outside: true });
+  g.enterRun();
+  g.save.provisions.heal = 1;
+  assert.notEqual(g.boardLesson, "elixir", "an elixir bought mid-climb waits for the next climb");
+  g.newRun({ outside: true });
+  assert.notEqual(g.boardLesson, "elixir", "not in the forest");
+  g.enterRun();
+  assert.deepEqual([g.boardLesson, g.lessonHolds], ["elixir", true]);
+  assert.equal(g.focus(g.hand.indexOf("stairs")), "unavailable", "the hero holds still");
+  assert.ok(g.dismissLesson());
+  assert.deepEqual([g.boardLesson, g.lessonHolds], [null, false], "tapping the note ends it");
+  assert.ok(decode(JSON.stringify(g.save)).tutorials.elixir, "done for good");
+  g.newRun({ outside: true });
+  g.enterRun();
+  assert.notEqual(g.boardLesson, "elixir", "once only");
+
+  const pressed = new Game(taught());
+  pressed.save.provisions.heal = 1;
+  pressed.newRun({ outside: true });
+  pressed.enterRun();
+  assert.equal(pressed.boardLesson, "elixir");
+  pressed.useProvision("heal");
+  assert.equal(pressed.boardLesson, null, "pressing the elixir ends it");
+
+  const delve = new Game(taught());
+  delve.save.provisions.heal = 1;
+  delve.save.upgrades.breakthrough = 1;
+  delve.switchMode("delve");
+  delve.newRun({ outside: true });
+  delve.enterRun();
+  assert.equal(delve.boardLesson, null, "the Tower's alone");
+});
+
 test("in the Tower's forest, a Goal ready to claim points to the Goals button until the Goals page is opened", () => {
   const s = taught();
   s.tutorials.enter = true;

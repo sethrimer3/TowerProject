@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-04", text: "Your first elixir gets a lesson in the next climb, and the All Gold Bonuses box scrolls instead of overflowing." },
   { date: "2026-12-04", text: "The Story's Intro is reworded." },
   { date: "2026-12-04", text: "Short of a skill's points reads in grey with the number in red, and the Codex's Story tab dots each new chapter." },
   { date: "2026-12-04", text: "Night falls outside from 10 pm to 6 am, a speed boon applies at top speed, and card level-ups name the card." },

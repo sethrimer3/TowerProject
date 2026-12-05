@@ -153,7 +153,7 @@ import type { Coin, Dash, Drop, Facing, Gain, GainArt, GainStrike, GameCue, Heal
  * which seed (rolled from the game's randomness when left out). */
 export type RunStart = { outside?: boolean; seed?: number; height?: number };
 /** A lesson shown on the board (`Game.boardLesson`). */
-export type BoardLesson = "story" | "climb" | "keys" | "autoClimbHint" | "autoClimb" | "stuck" | "enemy" | "upgrades" | "enter" | "trainingPoints" | "delve" | "provisions" | "research" | "trainers" | "hire" | "goals" | "arcana";
+export type BoardLesson = "story" | "climb" | "keys" | "autoClimbHint" | "autoClimb" | "stuck" | "enemy" | "upgrades" | "enter" | "trainingPoints" | "delve" | "provisions" | "research" | "trainers" | "hire" | "goals" | "arcana" | "elixir";
 /** The first skills the lessons lead to on the Inspiration tree, in order. */
 export type IntroSkill = "cardDoorKey" | "cardEnemy";
 export type RouteEffects = {
@@ -626,7 +626,10 @@ export class Game {
    * KEY, until one of them is pressed; `autoClimbHint`, on reaching floor 4
    * before Auto-Climb is owned, which holds the hero still (`lessonHolds`)
    * and says ending the climb unlocks it, until its note is tapped or the
-   * climb ends; and `autoClimb`, the first run
+   * climb ends; `elixir`, in the first climb entered from the forest
+   * since a Traveler's elixir was bought (`elixirLessonDue`), which holds
+   * the hero still and points at the elixir's button until its note is
+   * tapped or the elixir pressed; and `autoClimb`, the first run
    * inside once Auto-Climb is owned, saying the hero heads for the first
    * card's target with an open path and a pressed card goes first, until
    * its note is tapped or a card pressed. In the Tower's forest: `story`,
@@ -659,6 +662,7 @@ export class Game {
       if (this.inDivineRoom) return null;
       // One lesson at a time: the speed lesson's hand and line come first.
       if (this.teachesSpeed) return null;
+      if (this.elixirLessonDue && !t.elixir && this.provisionsLeft("heal") > 0) return "elixir";
       // Until the first climb can end, nothing points at End Climb.
       const locked = this.endLocked;
       if (this.handStuck && !t.stuck && !locked) return "stuck";
@@ -726,10 +730,16 @@ export class Game {
     if (lesson === "autoClimbHint") this.save.tutorials.autoClimbHint = true;
   }
   /** Whether the waiting lesson holds the hero still: `autoClimbHint`
-   * pauses the route walked until its note is dismissed. */
+   * and `elixir` pause the route walked until their notes are dismissed. */
   get lessonHolds() {
-    return this.boardLesson === "autoClimbHint";
+    const lesson = this.boardLesson;
+    return lesson === "autoClimbHint" || lesson === "elixir";
   }
+  /** Whether this climb was entered from the forest with a Traveler's
+   * elixir owned and its lesson not yet taught: the `elixir` lesson then
+   * shows, so an elixir bought mid-climb waits for the next climb. Not
+   * saved: a climb reloaded part way waits for the next one too. */
+  private elixirLessonDue = false;
   /** Whether the Archives lesson waits on the Research page: the page opened
    * since the Archives skill was bought (`research`, the board lesson that
    * leads there), until its note on the Archives tab is dismissed. */
@@ -754,11 +764,11 @@ export class Game {
     this.save.tutorials.training = true;
     return true;
   }
-  /** Dismisses the `story` (its last note tapped), `enter`, `autoClimbHint`
-   * and `autoClimb` lessons (the others wait on what they ask for). */
+  /** Dismisses the `story` (its last note tapped), `enter`, `autoClimbHint`,
+   * `autoClimb` and `elixir` lessons (the others wait on what they ask for). */
   dismissLesson() {
     const lesson = this.boardLesson;
-    if (lesson === "story" || lesson === "autoClimb" || lesson === "autoClimbHint") {
+    if (lesson === "story" || lesson === "autoClimb" || lesson === "autoClimbHint" || lesson === "elixir") {
       this.save.tutorials[lesson] = true;
       return true;
     }
@@ -2134,6 +2144,8 @@ export class Game {
   useProvision(id: UsedProvision): "used" | "full" | "active" | "spent" | "unavailable" {
     if (!this.save.provisions[id] || this.run.outside || this.fallen) return "unavailable";
     if (this.provisionsLeft(id) < 1) return "spent";
+    // A press of the elixir answers its lesson, as a tap on the note does.
+    if (id === "heal" && this.boardLesson === "elixir") this.save.tutorials.elixir = true;
     this.fights.finish();
     if (this.fallen) return "unavailable";
     const run = this.run, p = run.player;
@@ -2410,6 +2422,7 @@ export class Game {
     this.save.gemDrop.extra = this.save.gemDrop.extra.filter((gem) => gem.mode !== this.mode);
     this.armed = null;
     this.heldPlay = null;
+    this.elixirLessonDue = false;
     this.slice.fall = null;
     this.slice.runGold = 0;
     this.slice.runBoostGold = null;
@@ -3456,6 +3469,7 @@ export class Game {
     if (this.mode === "tower" && (this.run.tier ?? 1) >= 2 && !this.run.preview) this.save.tutorials.towerTwo = true;
     this.save.tutorials.enter = true;
     this.save.tutorials.enemy = false;
+    this.elixirLessonDue = this.mode === "tower" && this.save.provisions.heal > 0 && !this.save.tutorials.elixir;
     this.dealHand();
     p.x = this.rules.entranceX;
     p.y = 0;

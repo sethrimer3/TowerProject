@@ -16,7 +16,9 @@ import { TRAINER_GEMS } from "../progression/training-jobs.ts";
 // Back in the forest after the first climb, `story` tells the world's
 // premise (`STORY`) a note at a time, each tap drawing more of the time
 // loop's infinity trace in its header, before any other forest lesson.
-// Only `story`, `enter`, `autoClimbHint` and `autoClimb` are dismissed by tapping their notes; the others wait
+// The first climb after a Traveler's elixir is bought, `elixir` holds the
+// hero and points at the elixir's button, saying each climb carries it.
+// Only `story`, `enter`, `autoClimbHint`, `autoClimb` and `elixir` are dismissed by tapping their notes; the others wait
 // on what they ask for (`cards` on the Deck page, which takes the lesson on).
 // Each hand sits inside what it points at.
 
@@ -80,7 +82,10 @@ const NOTES: Record<Exclude<BoardLesson, "story">, { greeting?: string; title: s
   goals: { title: "Tower Goals are ready to claim.", text: "Every ten floors climbed pays a Goal reward. Tap Goals to claim yours." },
   provisions: PROVISIONS_NOTE,
   arcana: { title: "Spend Arcanite to obtain and upgrade Arcana - mighty spells that unlock new powers." },
+  elixir: { title: "You have 1 elixir to use each climb.", text: "Tap it to restore your HP." },
 };
+/** The elixir lesson's title, by the elixirs each climb carries. */
+const elixirTitle = (owned: number) => owned === 1 ? NOTES.elixir.title : `You have ${owned} elixirs to use each climb.`;
 
 /** What each lesson's pointing hands point at, and from where (the
  * pointer's class): the hand cards from above, Enter from below, the tabs
@@ -91,7 +96,7 @@ function targets(lesson: BoardLesson | "back"): HTMLElement[] {
   const tab = (id: string) => document.querySelector<HTMLElement>(`nav [data-tab="${id}"]`);
   const found = {
     story: [], climb: [card("stairs")], keys: [card("key"), card("door")], autoClimbHint: [], autoClimb: [], stuck: [], enemy: [],
-    upgrades: [tab("upgrades")], enter: [el("enter-run")], research: [tab("research")], trainers: [tab("research")], hire: [tab("research")], trainingPoints: [tab("research")], cards: [tab("deck")], goals: [el("section-pick")], delve: [el("forest-sign")], provisions: [tab("gear")], arcana: [tab("gear")], back: [tab("board")],
+    upgrades: [tab("upgrades")], enter: [el("enter-run")], research: [tab("research")], trainers: [tab("research")], hire: [tab("research")], trainingPoints: [tab("research")], cards: [tab("deck")], goals: [el("section-pick")], delve: [el("forest-sign")], provisions: [tab("gear")], arcana: [tab("gear")], back: [tab("board")], elixir: [el("heal-stat")],
   }[lesson] as (HTMLElement | null)[];
   return found.filter((t): t is HTMLElement => !!t);
 }
@@ -199,8 +204,8 @@ function drawLesson(game: Game, onBoard: boolean, dismissed: () => void, onUpgra
     return;
   }
   if (!note && lesson !== "story") {
-    const { greeting, title, text } = NOTES[lesson], body = `${greeting ? `<b>${greeting}</b>` : ""}<b>${title}</b>${text ? `<p>${text}</p>` : ""}`;
-    frame.insertAdjacentHTML("beforeend", lesson !== "enter" && lesson !== "autoClimb" && lesson !== "autoClimbHint"
+    const { greeting, text } = NOTES[lesson], title = lesson === "elixir" ? elixirTitle(game.save.provisions.heal) : NOTES[lesson].title, body = `${greeting ? `<b>${greeting}</b>` : ""}<b>${title}</b>${text ? `<p>${text}</p>` : ""}`;
+    frame.insertAdjacentHTML("beforeend", lesson !== "enter" && lesson !== "autoClimb" && lesson !== "autoClimbHint" && lesson !== "elixir"
       ? `<div class="board-tip" role="status" data-lesson="${lesson}">${body}</div>`
       : `<button type="button" class="board-tip dismissable" data-lesson="${lesson}">${body}<small>Tap to dismiss</small></button>`);
     note = frame.querySelector<HTMLElement>(".board-tip:not(.catacomb-lesson)")!;

@@ -223,7 +223,7 @@ export type Save = {
    * forest once a reward waits; and `autoClimbHint`, the note on floor 4
    * before Auto-Climb is owned, dismissed (or the climb ended); and
    * `story`, the forest's story told through, after the first climb. */
-  tutorials: { story: boolean; arcana: boolean; deck: boolean; removeCard: boolean; addCard: boolean; upgrades: boolean; gear: boolean; onTheJob: boolean; speed: boolean; climb: boolean; keys: boolean; autoClimb: boolean; stuck: boolean; enemy: boolean; enter: boolean; training: boolean; delve: boolean; chamber: boolean; research: boolean; archives: boolean; goals: boolean; autoClimbHint: boolean; trainerGift: boolean; trainers: boolean; towerTwo: boolean; caravan: boolean };
+  tutorials: { story: boolean; arcana: boolean; deck: boolean; removeCard: boolean; addCard: boolean; upgrades: boolean; gear: boolean; onTheJob: boolean; speed: boolean; climb: boolean; keys: boolean; autoClimb: boolean; stuck: boolean; enemy: boolean; enter: boolean; training: boolean; delve: boolean; chamber: boolean; research: boolean; archives: boolean; goals: boolean; autoClimbHint: boolean; trainerGift: boolean; trainers: boolean; towerTwo: boolean; caravan: boolean; elixir: boolean };
   /** The top speed the run's speed arrows reached for good (Movement Speed
    * skills and research, not a run's boons) when the › arrow was last
    * pointed out: once it rises past this, a run points at › again. */

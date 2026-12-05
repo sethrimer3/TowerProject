@@ -76,6 +76,7 @@ Within a kind they add (the Event Collection's shares, the equipment's Gold foun
 `RunPurse.gold` takes Gold found and banks it through `goldBanked`; its callers never apply the tier themselves, and the kill and chest previews read the same path.
 A find on a Golden Floor passes its Golden Floor Multiplier as `golden`, the context's last factor, so it counts once per find (see environments.md).
 Inside a run the HUD's height column shows the total on a line of its own below a divider under the base enemy's stats, which sit nearer the floor they belong to (`#gold-bonus`, `renderGoldBonus` in `ui/hud.ts`); pressed, it opens the *All Gold Bonuses* box (`ui/gold-bonus-box.ts`), a plain layer rather than the shared dialog, so the game plays on behind it, and a press anywhere closes it.
+It keeps a 40px margin above and below, and its list scrolls when every bonus can't fit.
 In the forest, once a second tower is open, `drawEntrance` draws the tier's Gold coin, × and multiplier in a line under the numeral over the arch.
 With the Sprites tower (its PNG drawn), the numeral and that line sit up by the board's top edge instead, clear of its taller arch.
 

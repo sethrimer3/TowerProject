@@ -110,7 +110,7 @@ export function defaults(): Save {
     manualHand: [],
     manualSlots: 0,
     badges: defaultBadges(),
-    tutorials: { story: false, arcana: false, deck: false, removeCard: false, addCard: false, upgrades: false, gear: false, onTheJob: false, speed: false, climb: false, keys: false, autoClimb: false, stuck: false, enemy: false, enter: false, training: false, delve: false, chamber: false, research: false, archives: false, goals: false, autoClimbHint: false, trainerGift: false, trainers: false, towerTwo: false, caravan: false },
+    tutorials: { story: false, arcana: false, deck: false, removeCard: false, addCard: false, upgrades: false, gear: false, onTheJob: false, speed: false, climb: false, keys: false, autoClimb: false, stuck: false, enemy: false, enter: false, training: false, delve: false, chamber: false, research: false, archives: false, goals: false, autoClimbHint: false, trainerGift: false, trainers: false, towerTwo: false, caravan: false, elixir: false },
     // A new hero has been shown the top speed it starts with.
     speedTaught: RESEARCH_TARGETS.moveSpeed.base,
     treeNotices: { inspiration: false, breakthrough: false },
@@ -597,7 +597,7 @@ export function decode(raw: string | null): Save {
     d.cardXp = decodeCardXp(s.cardXp);
     d.cardAscension = decodeCardAscension(s.cardAscension);
     d.badges = decodeBadges(s.badges, d.upgrades, researched(d.archives, "badgeSlots"), d.goals);
-    for (const k of ["story", "arcana", "deck", "removeCard", "addCard", "upgrades", "gear", "onTheJob", "speed", "climb", "keys", "autoClimb", "stuck", "enemy", "enter", "training", "delve", "chamber", "research", "archives", "goals", "autoClimbHint", "trainerGift", "trainers", "towerTwo", "caravan"] as const) d.tutorials[k] = s.tutorials?.[k] === true;
+    for (const k of ["story", "arcana", "deck", "removeCard", "addCard", "upgrades", "gear", "onTheJob", "speed", "climb", "keys", "autoClimb", "stuck", "enemy", "enter", "training", "delve", "chamber", "research", "archives", "goals", "autoClimbHint", "trainerGift", "trainers", "towerTwo", "caravan", "elixir"] as const) d.tutorials[k] = s.tutorials?.[k] === true;
     // A player whose first climb ended before the Divine Portal has looped through time already: they hold the Chrono Anchor.
     if (d.tutorials.chamber && !hasAnchor(d)) d.divineRelics = decodeDivineRelics([...d.divineRelics, "chronoAnchor"]);
     // A player who already has a trainer from before the gift needs no lesson on hiring one.
