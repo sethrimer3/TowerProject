@@ -12,6 +12,7 @@ import {
   SUBSTAT_SLOT_LEVELS, substatCap, UNIQUE_SALVAGE, upgradeBars, upgradeGold, WELCOME_TICKETS, type EquipRarity,
 } from "./balance.ts";
 import { decodeForge, defaultForge, type ForgeSave } from "./forge.ts";
+import { reforgeMana } from "./furnace.ts";
 import { inPool, rollsAt, slotEffectDef } from "./slot-effects.ts";
 
 /** An effect a slot holds or is offered: its id (slot-effects.ts) and rarity. */
@@ -179,6 +180,10 @@ export function mergePlan(target: Pick<EquipItem, "def" | "rarity" | "stars">): 
   if (!recipe || (!isUnique(target) && rarityRank(target.rarity) >= rarityRank(STANDARD_TOP))) return null;
   return { kind: "rarity", next: recipe.next, same: recipe.same, any: recipe.any, need: recipe.same - 1 + recipe.any };
 }
+/** The Mana a merge by `plan` costs (`reforgeMana`), by what it makes. */
+export const mergeMana = (plan: MergePlan) => (plan.kind === "star" ? reforgeMana("ancestral", plan.stars) : reforgeMana(plan.next));
+/** Whether `plan`'s Mana is held. */
+export const manaFor = (e: EquipmentSave, plan: MergePlan) => e.forge.mana >= mergeMana(plan);
 /** Whether `piece` matches `target`'s definition (and so fills a `same` place). */
 const sameDef = (target: EquipItem, piece: EquipItem) => piece.def === target.def;
 /** Whether `piece` may go into `target`'s merge at all: at the rarity the
@@ -228,29 +233,33 @@ export interface AutoMerge { target: string; fodder: string[] }
  * here). Worn pieces take no part. A locked piece may be kept but never
  * used up. Each merge keeps the best piece left (locked first, then the
  * highest level, then the oldest) and uses up `defaultFodder`'s pieces.
- * Best rarity first, then the order the pieces were found. */
+ * Best rarity first, then the order the pieces were found; a merge whose
+ * Mana the ones before it leave short is left out. */
 export function autoMerges(e: EquipmentSave): AutoMerge[] {
   const byId = (a: EquipItem, b: EquipItem) => a.id.localeCompare(b.id, "en", { numeric: true });
   const keepers = e.items.filter((i) => mergePlan(i)?.kind === "rarity" && !isEquipped(e, i.id))
     .sort((a, b) => rarityRank(b.rarity) - rarityRank(a.rarity) || Number(!!b.locked) - Number(!!a.locked) || b.level - a.level || byId(a, b));
   const used = new Set<string>(), merges: AutoMerge[] = [];
+  let mana = e.forge.mana;
   for (const keeper of keepers) {
     if (used.has(keeper.id)) continue;
     const plan = mergePlan(keeper)!, fodder = defaultFodder(e, keeper, new Set([...used, keeper.id]));
-    if (!fodderFits(keeper, plan, fodder)) continue;
+    if (!fodderFits(keeper, plan, fodder) || mana < mergeMana(plan)) continue;
+    mana -= mergeMana(plan);
     for (const i of [keeper, ...fodder]) used.add(i.id);
     merges.push({ target: keeper.id, fodder: fodder.map((i) => i.id) });
   }
   return merges;
 }
 /** Why a merge was refused. */
-export type MergeRefusal = "missing" | "unmergeable" | "count" | "mismatch" | "protected";
+export type MergeRefusal = "missing" | "unmergeable" | "count" | "mismatch" | "protected" | "mana";
 /** Merges `fodder` into `targetId` (`mergePlan`): none locked or worn. The
  * target moves up one rarity, or gains a Star, keeping its level, lock,
  * loadouts, investment and substat slots (their effects and Refinement
  * untouched: the new rarity only raises its cap, so leveling on opens more
- * slots); the fodder is gone, with what leveling it cost. */
-export function merge(e: EquipmentSave, targetId: string, fodder: string[]): EquipItem | MergeRefusal {
+ * slots); the fodder is gone, with what leveling it cost, and the Forge's
+ * Mana pays what the new rarity or Star costs (`mergeMana`). */
+export function merge(e: EquipmentSave, targetId: string, fodder: string[], free = false): EquipItem | MergeRefusal {
   const target = findItem(e, targetId);
   if (!target) return "missing";
   const plan = mergePlan(target);
@@ -261,6 +270,8 @@ export function merge(e: EquipmentSave, targetId: string, fodder: string[]): Equ
   if (pieces.some((c) => !c)) return "missing";
   if (!fodderFits(target, plan, pieces as EquipItem[])) return "mismatch";
   if (pieces.some((c) => isProtected(e, c!))) return "protected";
+  if (!free && !manaFor(e, plan)) return "mana";
+  if (!free) e.forge.mana -= mergeMana(plan);
   e.items = e.items.filter((i) => !unique.has(i.id));
   if (plan.kind === "star") target.stars = plan.stars;
   else target.rarity = plan.next;

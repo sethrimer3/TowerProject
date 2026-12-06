@@ -35,21 +35,21 @@ test("a hall is a pinched corridor with the entrance, Lore and stairs on its mid
 test("treasure rooms open by hall, each reachable from the corridor's middle", () => {
   const ingotsOn = (hall: number) => ["brass", "iron", "steel", "nickel"].filter((i) => Array.from({ length: 17 * 17 }, (_, k) => hallCell(hall, k % 17, Math.floor(k / 17))).includes(i as never));
   assert.deepEqual(ingotsOn(1), []);
-  assert.deepEqual(ingotsOn(5), ["brass"]);
-  assert.deepEqual(ingotsOn(10), ["brass", "iron"]);
-  assert.deepEqual(ingotsOn(15), ["brass", "steel"]);
-  assert.deepEqual(ingotsOn(20), ["brass", "iron", "nickel"]);
-  assert.deepEqual(ingotsOn(60), ["brass", "iron", "steel", "nickel"]);
+  assert.deepEqual(ingotsOn(25), ["brass"]);
+  assert.deepEqual(ingotsOn(50), ["brass", "iron"]);
+  assert.deepEqual(ingotsOn(75), ["brass", "steel"]);
+  assert.deepEqual(ingotsOn(100), ["brass", "iron", "nickel"]);
+  assert.deepEqual(ingotsOn(300), ["brass", "iron", "steel", "nickel"]);
   // Each room's torch stands inside it, on its far edge; every hall has one up and right of the Lore.
-  assert.equal(hallCell(5, 8, 3), "torch");
-  assert.equal(hallCell(10, 8, 13), "torch");
-  assert.equal(hallCell(15, 2, 4), "torch");
-  assert.equal(hallCell(20, 2, 12), "torch");
-  assert.equal(hallCell(5, 8, 2), "wall");
-  for (const hall of [1, 5, 60]) assert.equal(hallCell(hall, 9, 7), "torch");
+  assert.equal(hallCell(25, 8, 3), "torch");
+  assert.equal(hallCell(50, 8, 13), "torch");
+  assert.equal(hallCell(75, 2, 4), "torch");
+  assert.equal(hallCell(100, 2, 12), "torch");
+  assert.equal(hallCell(25, 8, 2), "wall");
+  for (const hall of [1, 25, 300]) assert.equal(hallCell(hall, 9, 7), "torch");
   assert.ok(!SIDE_TILES.some(([x, y]) => x === 9 && y === 7), "no potion lies on the Lore's torch");
   // Walking only the corridor's middle and the rooms, every Ingot is in reach.
-  const open = (x: number, y: number) => { const k = hallCell(60, x, y); return k !== "wall" && k !== "torch" && k !== "slot"; };
+  const open = (x: number, y: number) => { const k = hallCell(300, x, y); return k !== "wall" && k !== "torch" && k !== "slot"; };
   const seen = new Set<string>(), todo: [number, number][] = [[8, 8]];
   while (todo.length) {
     const [x, y] = todo.pop()!, key = `${x},${y}`;
@@ -61,16 +61,16 @@ test("treasure rooms open by hall, each reachable from the corridor's middle", (
 });
 
 test("an Ingot holds its nth room in the run times the number", () => {
-  assert.equal(ingotAmount("brass", 5, 1), 1);
-  assert.equal(ingotAmount("brass", 15, 1), 3);
-  assert.equal(ingotAmount("iron", 30, 4), 12);
-  assert.equal(ingotAmount("steel", 45, 2), 6);
-  assert.equal(ingotAmount("nickel", 20, 9), 9);
+  assert.equal(ingotAmount("brass", 25, 1), 1);
+  assert.equal(ingotAmount("brass", 75, 1), 3);
+  assert.equal(ingotAmount("iron", 150, 4), 12);
+  assert.equal(ingotAmount("steel", 225, 2), 6);
+  assert.equal(ingotAmount("nickel", 100, 9), 9);
 });
 
 test("targets run E1 to E3, Lore, the Ingots, E4 to E6, stairs, empty slots left out", () => {
   const slots = [slot("wisp"), null, slot("ghost"), null, null, slot("wisp")];
-  assert.deepEqual(hallTargets(60, 2, slots).map((t) => t.kind === "enemy" ? `E${t.slot + 1}` : t.kind === "ingot" ? t.ingot : t.kind),
+  assert.deepEqual(hallTargets(300, 2, slots).map((t) => t.kind === "enemy" ? `E${t.slot + 1}` : t.kind === "ingot" ? t.ingot : t.kind),
     ["E1", "E3", "lore", "brass", "steel", "iron", "nickel", "E6", "stairs"]);
   assert.equal(loreOnTile(1), 1);
   assert.equal(loreOnTile(3), 3.1);
@@ -189,7 +189,7 @@ test("a turn dashes to the enemy and strikes it, then fights rounds with the her
 
 test("Ingots are taken after E3, one turn each", () => {
   const c = fresh(3);
-  c.run!.hall = 20;
+  c.run!.hall = 100;
   c.run!.slots = [null, null, null, null, null, null];
   const kinds = Array.from({ length: 5 }, () => { const e = catacombTurn(c)!; return e.kind === "pickup" ? (e.target.kind === "ingot" ? e.target.ingot : "lore") : e.kind; });
   assert.deepEqual(kinds, ["lore", "brass", "iron", "nickel", "descend"]);

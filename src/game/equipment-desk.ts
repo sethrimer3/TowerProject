@@ -8,6 +8,7 @@ import {
   addItem, categoryOpen, categoryOf, dismantle, equip, findItem, levelUp, merge, roomLeft, salvageOf, setLocked, unequip,
   type EquipItem, type PullKey,
 } from "../equipment/inventory.ts";
+import { forgeStats, settleForge } from "../equipment/forge.ts";
 import { firstRoll, improve, keepCurrent, refine, spendChoice, takeCandidate } from "../equipment/slots.ts";
 import { changeLoadout } from "./hero-sync.ts";
 import { affordsGems, type DeskHost } from "./desk.ts";
@@ -66,12 +67,14 @@ export class EquipmentDesk {
     return result;
   }
 
-  /** Merges `fodder` into `targetId`, raising its rarity (`merge`). */
+  /** Merges `fodder` into `targetId`, raising its rarity (`merge`), the
+   * Forge's Mana counted up to now first. */
   merge(targetId: string, fodder: string[]) {
     if (!this.open) return "missing" as const;
+    settleForge(this.e, this.host.clock(), forgeStats(this.e.forge.level));
     let result: ReturnType<typeof merge> = "missing";
     changeLoadout(this.save, () => {
-      result = merge(this.e, targetId, fodder);
+      result = merge(this.e, targetId, fodder, this.host.free);
       return typeof result !== "string";
     });
     if (typeof result !== "string") this.host.eventDone("merges", 1);

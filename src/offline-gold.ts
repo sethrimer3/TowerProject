@@ -112,10 +112,15 @@ export function arrive(save: Save, now: number, climbing: boolean): OfflineGrant
   return o.grant;
 }
 
+/** The offline limit: the most time away that pays (Offline Gold, the
+ * Forge's Mana), by Offline Gold Duration and Champion Status. */
+export const offlineCapMs = (save: Save) =>
+  researched(save.archives, "offlineGoldMinutes") * 60_000 * (isChampion(save) ? CHAMPION_OFFLINE_TIME : 1);
+
 /** What `awayMs` offline pays now. */
 export function offlineGrant(save: Save, awayMs: number): OfflineGrant {
   const champion = isChampion(save);
-  const capMs = researched(save.archives, "offlineGoldMinutes") * 60_000 * (champion ? CHAMPION_OFFLINE_TIME : 1), rgph = recentGoldPerHour(save.offline);
+  const capMs = offlineCapMs(save), rgph = recentGoldPerHour(save.offline);
   // Champion Status adds its rate (here in tenths of a percent), with or
   // without the skill; relics raise the multiplier by their percent.
   // The worn Idle Hands substats raise it, a kind of their own.

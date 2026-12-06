@@ -13,7 +13,7 @@ export type SpiritRarity = (typeof SPIRIT_RARITIES)[number];
 export const INGOTS = ["brass", "iron", "steel", "nickel"] as const;
 export type IngotId = (typeof INGOTS)[number];
 /** Every how many halls each Ingot's treasure room is built. */
-export const INGOT_EVERY: Record<IngotId, number> = { brass: 5, iron: 10, steel: 15, nickel: 20 };
+export const INGOT_EVERY: Record<IngotId, number> = { brass: 25, iron: 50, steel: 75, nickel: 100 };
 
 export const UNDEAD_IDS = ["wisp", "ghost", "skeleton", "ghoul", "vampire", "lich", "demon"] as const;
 export type UndeadId = (typeof UNDEAD_IDS)[number];

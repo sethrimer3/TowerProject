@@ -1064,6 +1064,7 @@ export const SPRITE_ASSETS = [
   "assets/style/ui-food.png",
   "assets/style/ui-hand-swap.png",
   "assets/style/ui-link.png",
+  "assets/style/ui-mana.png",
   "assets/style/ui-mastered.png",
   "assets/style/ui-menu-close.png",
   "assets/style/ui-menu.png",
@@ -1159,5 +1160,6 @@ export const LOOSE_SPRITES: readonly string[] = [
   "assets/style/card-ranger.png",
   "assets/style/card-rogue.png",
   "assets/style/card-scarab.png",
-  "assets/style/ui-food.png"
+  "assets/style/ui-food.png",
+  "assets/style/ui-mana.png"
 ];

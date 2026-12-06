@@ -204,7 +204,7 @@ Legacy remains a skill-tree upgrade and no longer advertises another game mode.
 
 Equipment's Equip view reserves a 3×3 grid with Helmet/Chestplate/Boots down the center and Shield/Sword left/right.
 Future corners render empty until open; a preserved legacy Ring sits below the grid.
-Its three views are Equip, Assemble and Buy Equipment (the Craft view's code stays, hidden from `VIEWS` for now), their tabs under each view's fixed-height area and over the inventory every view shares; Buy Equipment and the Type dropdown list only open categories.
+Its three views are Equip, Reforge (`assemble` in code) and Buy Equipment (the Craft view's code stays, hidden from `VIEWS` for now), their tabs under each view's fixed-height area and over the inventory every view shares; Buy Equipment and the Type dropdown list only open categories.
 
 ## Raster interface migration
 

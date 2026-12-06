@@ -117,8 +117,9 @@ stampProfile(game.save, game.clock());
 // The time since the app was last open is time offline, before anything
 // saves (and marks the app open now): it may owe Offline Gold.
 const offlineGrant = game.arriveOffline();
-// The Forge smelted while the app was closed: shown with Offline Gold.
-const forgedAway = game.forge.settle();
+// The Forge smelted while the app was closed: shown with Offline Gold. Its
+// idle workers' Mana counts up to the offline limit.
+const forgedAway = game.forge.settleAway();
 // The Catacombs bank time away now and report it when their screen opens.
 const catacombBanked = game.catacombs.arrive(game.clock());
 applyUiTheme(game.save);

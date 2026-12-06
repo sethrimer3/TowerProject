@@ -43,7 +43,7 @@ export function playSlagMerge(inputs: Spec[], result: Spec, reduceMotion: boolea
   const layer = document.createElement("div");
   layer.className = "slag-merge";
   layer.setAttribute("role", "dialog");
-  layer.setAttribute("aria-label", "Assembling");
+  layer.setAttribute("aria-label", "Reforging");
   const from = RARITY_TIERS[inputs[0].rarity], to = RARITY_TIERS[result.rarity];
   layer.innerHTML = `<p class="slag-caption"><b>${inputs.length} × ${from.name}</b> melt into <b style="color:${to.color}">1 × ${to.name}</b></p><span class="slag-skip">Tap to skip</span>`;
   layer.prepend(canvas);

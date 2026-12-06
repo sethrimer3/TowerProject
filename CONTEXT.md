@@ -128,12 +128,26 @@ How far the Forge has been built up, from 1 to 40, bought with Brass **Ingots**:
 Some furnace upgrades will need a minimum Forge Level.
 _Avoid_: furnace level, tier
 
+**Furnace Upgrade**:
+A permanent Forge bonus bought a level at a time on the Forge tab once the Catacombs are open, each with a level cap that later unlocks may raise to its most: the Mana Forge (one level) and Mana Production so far.
+_Avoid_: forge skill, forge research
+
+**Mana**:
+The Forge's own currency, shown as a blue star: once the **Mana Forge** stands, each **worker** not smelting makes 0.01 a second (more with Mana Production), counted together on each second of the wall clock, and in time away up to the offline limit.
+The Forge holds at most its workers × 1000 × the Mana Capacity Multiplier (1 so far); more is lost.
+Mana pays Furnace Upgrades and a **Merge** into Legendary or higher, or a Star.
+_Avoid_: magic, energy, MP
+
+**Mana Forge**:
+The first Furnace Upgrade: 10,000 Gold and 100 of each element's **Bars**, bought once, which sets the idle workers making **Mana**.
+_Avoid_: mana furnace
+
 **Craft**:
 Making a Common Standard piece by spending every upgrade material in its recipe.
-_Avoid_: Assemble (raising rarity by consuming copies)
+_Avoid_: Reforge (raising rarity by consuming copies)
 
 **Merge**:
-Copies of a piece at one rarity becoming one of the next rarity (Uncommon or above; Common pieces never merge): three copies to make a Rare or an Epic, two and one more piece of the category to make a Legendary or a Mythic, two to make an Ancestral; the chosen target keeps its level. The Equipment screen calls it **Assemble**.
+Copies of a piece at one rarity becoming one of the next rarity (Uncommon or above; Common pieces never merge): three copies to make a Rare or an Epic, two and one more piece of the category to make a Legendary or a Mythic, two to make an Ancestral; the chosen target keeps its level. The Equipment screen calls it **Reforge** (Assemble before), and one into Legendary or higher, or a Star, also costs **Mana**.
 _Avoid_: fuse, combine
 
 **Dismantle**:

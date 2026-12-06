@@ -13,7 +13,7 @@ Most tests here are characterization goldens (`tests/fixtures/*.golden.json`): t
 | Native terrain art (`sprites/dungeon.ts`) | `render-calls`, `render.golden.json` |
 | World or content generation (Tower floors, Delve labyrinth, decor plans) | the generation golden (`tower-layout`, `tower-planning`, `delve-labyrinth`, `decor-plan`, `world-boards`), then every golden that plays on those boards (`step-trace`, `spark-clear-trace`, `tower-automation`, `delve-automove`, `render-calls`, `render.golden.json`); saved maps change, so also bump `LAYOUT_VERSION` |
 | Gameplay rules or balance (`progression/upgrades.ts`, `progression/training.ts`, `economy/kill-pay.ts`, `step-effects.ts`, enemies, pickups) | `step-trace`, `spark-clear-trace`, `tower-automation`, `delve-automove`, `tournament-trace` as they fail |
-| The assemble's melt (`ui/slag-merge.ts`) | `slag-merge` |
+| The Reforge's melt (`ui/slag-merge.ts`) | `slag-merge` |
 | UI text, pages, HUD or dialogs | `ui.golden.json` (`npm run test:ui`) |
 | Save format | `save-decode` |
 

@@ -2905,6 +2905,37 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 .forge-ingots > span { display: inline-flex; align-items: center; gap: 2px; }
 .forge-ingots .ingot-icon { width: 16px; height: 16px; margin-right: 0; }
 .forge-ingots b { font-weight: 500; color: #e6dcc6; }
+.forge-ingots .mana-icon, .furnace-price .mana-icon, .eq-slot-mana .mana-icon, .eq-mana .mana-icon { display: inline-block; width: 16px; height: 16px; vertical-align: middle; image-rendering: pixelated; }
+.forge-mana[hidden] { display: none !important; }
+/* Smelting folds away under its heading, to leave room for the upgrades. */
+.forge-smelting > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.forge-smelting > summary::-webkit-details-marker { display: none; }
+.forge-smelting > summary::before { content: "▾"; color: #9aaabd; font-size: 12px; }
+.forge-smelting:not([open]) > summary::before { content: "▸"; }
+#gear .forge-smelting .forge-head { margin: 8px 0; }
+/* An idle worker's bar glows a dim blue as each second's Mana lands (--mana: 0 to 1). */
+.forge-progress.mana::before { content: ""; position: absolute; inset: 0; background: #2f5fb0; opacity: calc(var(--mana, 0) * .45); pointer-events: none; }
+/* The Furnace Upgrades: a block each on dark grey, its icon, name and what a level does, its level, its buy button. */
+.furnace-list { display: grid; gap: 6px; margin-top: 8px; }
+.furnace-up { display: grid; grid-template-columns: 32px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 8px; background: #26282c; border: 1px solid #3a3d43; border-radius: 5px; }
+.furnace-art { display: grid; place-items: center; }
+.furnace-icon { display: inline-block; width: 28px; height: 28px; image-rendering: pixelated; }
+.furnace-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.furnace-text b { font-size: 12px; color: #e6dcc6; font-weight: 600; }
+.furnace-text small, .furnace-level small { font-size: 10px; color: #9aaabd; }
+.furnace-level { display: grid; justify-items: center; gap: 2px; font-size: 11px; color: #e6dcc6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.furnace-buy { display: grid; justify-items: start; gap: 2px; min-width: 70px; min-height: 38px; padding: 4px 8px; font-size: 11px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.furnace-buy.many { grid-template-columns: auto auto; column-gap: 8px; }
+.furnace-price { display: inline-flex; align-items: center; gap: 3px; }
+.furnace-price .sprite-icon, .furnace-price .ui-sprite, .furnace-price .ingot-icon { width: 14px; height: 14px; margin-right: 0; }
+.furnace-price.short b { color: #ff7a6a; }
+/* Dimmed, outline and words, while it can't be bought; gold MAX at its cap, like the Forge's Upgrade. */
+.furnace-buy.dim:not(.maxed):not(#_):not(#__) { opacity: .45; cursor: default; }
+.furnace-buy.maxed:not(#_):not(#__) { justify-items: center; align-content: center; opacity: 1; filter: none; border: 2px solid #d9a632; border-image: none; border-radius: 3px; background: linear-gradient(#8a6418, #4a340c); color: #fff3cf; font-size: 13px; letter-spacing: 1px; cursor: default; }
+/* Mana under the loadout's Chestplate, and a Reforge's Mana price. */
+.eq-slot-mana { display: inline-flex; align-items: center; gap: 2px; }
+.eq-mana { margin: 4px 0 0; font-size: 12px; }
+.eq-mana.short b { color: #ff7a6a; }
 /* A bar's amount sparkles as an order of it completes. */
 .forge-sparkle { position: absolute; inset: -6px; pointer-events: none; }
 .forge-sparkle i { position: absolute; left: 50%; top: 50%; animation: forge-glint .5s ease-out forwards; }

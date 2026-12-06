@@ -34,6 +34,9 @@ export const uiSprite = (name: UiSprite, className = "ui-sprite") =>
 /** An apple: Food, taken from crates and kept for the run. */
 export const foodIcon = (className = "food-icon") =>
   kitIcon("ui-food", "", className);
+/** A blue five-pointed star: Mana, made by the Forge's idle workers. */
+export const manaIcon = (className = "mana-icon") =>
+  kitIcon("ui-mana", "", className);
 /** A golden arrow pointing up: training points, earned each level. */
 export const pointsIcon = (className = "points-icon") =>
   kitIcon("arrow-up", "", className);

@@ -9,7 +9,7 @@ import {
   STARS, starPercent, type EquipRarity, type PullCount,
 } from "../equipment/balance.ts";
 import {
-  autoMerges, availableCategories, categoryOpen, categoryOf, defaultFodder, findItem, fodderFits, isProtected, isUnique, levelCap, levelCost, maxLevel, mergeFodder, mergePlan,
+  autoMerges, availableCategories, categoryOpen, categoryOf, defaultFodder, findItem, fodderFits, isProtected, isUnique, levelCap, levelCost, manaFor, maxLevel, mergeFodder, mergeMana, mergePlan,
   openSlotCount, salvageTotals, wornIn, type EffectChoice, type EffectSlot, type EquipItem, type MergePlan,
 } from "../equipment/inventory.ts";
 import { effectParts, effectText, equipmentEffects, pieceEfficiency, pieceMain } from "../equipment/effects.ts";
@@ -22,7 +22,8 @@ import {
 } from "../equipment/slots.ts";
 import type { AppContext } from "./app.ts";
 import { askForGems } from "./dialogs.ts";
-import { el, equipTicketIcon, gemIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
+import { el, equipTicketIcon, gemIcon, manaIcon, onePieceIcon, riseFrom, uiSprite } from "./dom.ts";
+import { shortAmount } from "../whole.ts";
 import { onePieceChoices, redeemTicket } from "../shop/champion.ts";
 import { currencyAmount, priceAmount } from "./hud.ts";
 import { ACTION_ICONS, barIcon, categoryIcon, itemIcon, materialIcon } from "./equipment-icons.ts";
@@ -35,10 +36,10 @@ import { isPowerKind } from "../equipment/catalog.ts";
 import { kitIcon } from "../sprites/kit.ts";
 
 /** The Equipment screen's views, chosen by the tabs along its bottom: the
- * loadout (Equip), Assemble (merging) and Buy Equipment
+ * loadout (Equip), Reforge (merging, the code's "assemble") and Buy Equipment
  * (Gem pulls). Craft is not in the interface: pieces are bought or found in a climb. */
 type View = "list" | "assemble" | "pulls";
-const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "Equip" }, { id: "assemble", name: "Assemble" }, { id: "pulls", name: "Buy Equipment" }];
+const VIEWS: { id: View; name: string }[] = [{ id: "list", name: "Equip" }, { id: "assemble", name: "Reforge" }, { id: "pulls", name: "Buy Equipment" }];
 type SortKey = "rarity" | "level" | "category" | "newest" | "name";
 const SORTS: { id: SortKey; name: string }[] = [
   { id: "rarity", name: "Rarity" }, { id: "level", name: "Level" }, { id: "category", name: "Category" }, { id: "newest", name: "Newest" }, { id: "name", name: "Name" },
@@ -118,14 +119,18 @@ export class EquipmentPanel {
     // the inventory below them stay in place.
     return `<div class="eq-screen"><div class="eq-top eq-top-${this.view}">${top}</div>
       <div class="eq-views" role="group" aria-label="Equipment views">${VIEWS.map((v) =>
-        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" data-tip="A piece is ready to assemble">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" data-tip="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>
+        `<button data-eq-view="${v.id}" aria-pressed="${this.view === v.id}">${v.name}${v.id === "assemble" && ready ? `<span class="eq-new" data-tip="A piece is ready to reforge">N</span>` : ""}${v.id === "pulls" && this.e.tickets ? `<span class="eq-new" data-tip="Equipment Tickets to spend">${this.e.tickets}</span>` : ""}</button>`).join("")}</div>
       ${this.inventoryHtml()}</div>`;
   }
 
   /** The balance of the bars a starting outer piece levels with, centred
-   * under its place on the loadout (none under the Chestplate, which uses
-   * all four, or a future corner). */
+   * under its place on the loadout (none under a future corner), and under
+   * the Chestplate, which uses all four, the Forge's Mana once it makes any. */
   private oreHtml(category: CategoryId) {
+    if (category === "chestplate") {
+      const forge = this.game.forge;
+      return forge.manaOn ? `<span class="mat-balance eq-slot-ore eq-slot-mana" data-tip="Mana: made by idle Forge workers, spent to Reforge" aria-label="Mana: ${Math.floor(forge.mana)}">${manaIcon()}${shortAmount(Math.floor(forge.mana), 1000)}</span>` : "";
+    }
     const ores = materialsOf(category);
     if (ores.length !== 1) return "";
     const m = ores[0], name = BAR_NAMES[m];
@@ -240,7 +245,7 @@ export class EquipmentPanel {
 
   /** Every piece with enough unprotected pieces to assemble, best first. */
   private mergeable() {
-    return this.e.items.filter((i) => { const plan = mergePlan(i); return !!plan && fodderFits(i, plan, defaultFodder(this.e, i)); })
+    return this.e.items.filter((i) => { const plan = mergePlan(i); return !!plan && fodderFits(i, plan, defaultFodder(this.e, i)) && manaFor(this.e, plan); })
       .sort((a, b) => rarityRank(b.rarity) - rarityRank(a.rarity) || b.level - a.level || idNumber(a) - idNumber(b));
   }
 
@@ -283,7 +288,7 @@ export class EquipmentPanel {
       const none = this.mergeable().length ? "" : `<p class="hint">None are ready yet.</p>`;
       const empty = `<span class="eq-tile eq-ghost" aria-hidden="true"></span>`;
       return `<div class="eq-assemble"><div class="eq-recipe"><span class="eq-inputs">${this.inputsHtml([empty, empty, empty])}</span><span class="eq-arrow" aria-hidden="true">${controlIcon("forward", "▶")}</span><span class="eq-tile eq-ghost eq-result-slot" aria-hidden="true">?</span></div>
-        <div class="eq-need-row"><p class="eq-need">Choose the piece to keep below</p><button id="eq-auto-asm"${autoMerges(this.e).length ? "" : " disabled"}>${ACTION_ICONS.merge} Auto-assemble</button></div></div>${none}${this.assembleActions(false)}`;
+        <div class="eq-need-row"><p class="eq-need">Choose the piece to keep below</p><button id="eq-auto-asm"${autoMerges(this.e).length ? "" : " disabled"}>${ACTION_ICONS.merge} Auto-reforge</button></div></div>${none}${this.assembleActions(false)}`;
     }
     const need = plan.need, category = categoryOf(target);
     const fodder = mergeFodder(this.e, target), copies = this.copies.map((id) => fodder.find((i) => i.id === id)).filter((i): i is EquipItem => !!i);
@@ -292,14 +297,16 @@ export class EquipmentPanel {
       ...Array.from({ length: need }, (_, k) => copies[k] ? this.tile(copies[k], "eq-unpick") : this.ghost(category))]);
     const lost = copies.filter((i) => i.spent);
     const warning = lost.length ? `<p class="warning">⚠ ${lost.length === 1 ? "One piece has" : `${lost.length} pieces have`} been leveled. Everything put into ${lost.length === 1 ? "it" : "them"} (${currencyAmount(lost.reduce((n, i) => n + (i.spent?.gold ?? 0), 0))} Gold, ${lost.reduce((n, i) => n + (i.spent?.bars ?? 0), 0)} bars) is lost.</p>` : "";
-    const ready = fodderFits(target, plan, copies);
+    const mana = mergeMana(plan), manaShort = !this.game.free && !manaFor(this.e, plan);
+    const ready = fodderFits(target, plan, copies) && !manaShort;
+    const manaLine = mana ? `<p class="eq-mana${manaShort ? " short" : ""}" aria-label="Costs ${mana} Mana, ${Math.floor(this.e.forge.mana)} held">Costs ${manaIcon()} <b>${shortAmount(mana, 1000)}</b> Mana · ${shortAmount(Math.floor(this.e.forge.mana), 1000)} held</p>` : "";
     const blocked = this.e.items.filter((i) => i.id !== target.id && isProtected(this.e, i) && (plan.kind === "star"
       ? i.def === target.def && i.rarity === STARS.fodder
       : i.rarity === target.rarity && (plan.any ? categoryOf(i) === category : i.def === target.def)));
     const sameNote = plan.kind === "rarity" && plan.any && copies.length === need && !ready ? `: ${plan.same - 1} must be ${nameOf(target)}` : "";
     return `<div class="eq-assemble"><p class="eq-formula">${this.formulaHtml(target, plan)}</p>
       <div class="eq-recipe"><span class="eq-inputs">${inputs}</span><span class="eq-arrow" aria-hidden="true">${controlIcon("forward", "▶")}</span>${this.tile(result, "eq-result", " eq-result-slot")}</div>
-      <p class="eq-need">${copies.length + 1} of ${need + 1} pieces chosen${ready ? ": ready to assemble" : copies.length < need ? `: choose ${need - copies.length} more below` : sameNote}</p></div>
+      <p class="eq-need">${copies.length + 1} of ${need + 1} pieces chosen${ready ? ": ready to reforge" : copies.length < need ? `: choose ${need - copies.length} more below` : manaShort && copies.length === need ? ": not enough Mana" : sameNote}</p>${manaLine}</div>
       <p class="hint">${this.mergeHint(target, plan)}</p>
       ${warning}${blocked.length ? `<p class="hint">Not offered (locked or worn): ${blocked.map((i) => `${nameOf(i)} Lv ${i.level}`).join(", ")}.</p>` : ""}
       ${this.assembleActions(ready)}`;
@@ -311,7 +318,7 @@ export class EquipmentPanel {
   }
 
   private assembleActions(ready: boolean) {
-    return `<div class="eq-assemble-actions"><button id="eq-asm-go" class="eq-go"${ready ? "" : " disabled"}>${ACTION_ICONS.merge} Assemble</button></div>`;
+    return `<div class="eq-assemble-actions"><button id="eq-asm-go" class="eq-go"${ready ? "" : " disabled"}>${ACTION_ICONS.merge} Reforge</button></div>`;
   }
 
   /** Assembles the chosen piece, melts the three into the new one, then
@@ -327,7 +334,7 @@ export class EquipmentPanel {
     this.copies = [];
     this.changed();
     const item = findItem(this.e, id);
-    if (item) playSlagMerge(going, { def: item.def, rarity: item.rarity }, this.game.save.settings.reduceMotion, () => this.showResult("Assemble Complete!", [item]));
+    if (item) playSlagMerge(going, { def: item.def, rarity: item.rarity }, this.game.save.settings.reduceMotion, () => this.showResult("Reforge Complete!", [item]));
   }
 
   /** Auto-assemble: every merge the inventory makes at once (`autoMerges`),
@@ -351,7 +358,7 @@ export class EquipmentPanel {
       <small>${ACTION_ICONS.merge} ASSEMBLE</small><h2>Auto-assemble</h2>
       <p class="eq-auto-note">Every merge your pieces make. Worn pieces take no part; locked ones are only kept. Uncheck any to leave it out.</p>
       <ul class="eq-auto-list">${rows}</ul>
-      <div class="dialog-actions"><button id="eq-auto-go" class="eq-go">${ACTION_ICONS.merge} Assemble (<span id="eq-auto-count">${chosen.size}</span>)</button></div></div>`;
+      <div class="dialog-actions"><button id="eq-auto-go" class="eq-go">${ACTION_ICONS.merge} Reforge (<span id="eq-auto-count">${chosen.size}</span>)</button></div></div>`;
     const go = el("eq-auto-go") as HTMLButtonElement;
     modal.querySelectorAll<HTMLInputElement>("[data-eq-auto]").forEach((box) => (box.onchange = () => {
       const k = Number(box.dataset.eqAuto);
@@ -375,7 +382,7 @@ export class EquipmentPanel {
       this.target = null;
       this.copies = [];
       this.changed();
-      if (made.length) this.showResult("Assemble Complete!", made);
+      if (made.length) this.showResult("Reforge Complete!", made);
       else modal.close();
     };
     modal.showModal();
@@ -610,8 +617,9 @@ export class EquipmentPanel {
         "Chestplates use all four ores.",
         "Rarer pieces can reach higher levels.",
       ])}
-      ${part("Assembling", [
-        "In Assemble, combine copies of a piece to raise it to the next rarity. Common pieces can't be assembled.",
+      ${part("Reforging", [
+        "In Reforge, combine copies of a piece to raise it to the next rarity. Common pieces can't be reforged.",
+        "Reforging into Legendary or higher, and adding a Star, also costs Mana, made at the Forge.",
         "The piece you keep keeps its level and upgrades. The copies are used up.",
         "Once a piece is Ancestral, more copies add Stars, and each Star makes it stronger.",
       ])}
@@ -744,14 +752,14 @@ export class EquipmentPanel {
     return invested + protectedNote;
   }
 
-  /** Equip or take off in each loadout, Lock, Assemble and Dismantle. */
+  /** Equip or take off in each loadout, Lock, Reforge and Dismantle. */
   private itemActionsHtml(item: EquipItem) {
     const worn = wornIn(this.e, item.id);
     const equipButtons = (this.game.tournament.unlocked ? (["tower", "delve"] as const) : (["tower"] as const)).map((m) => worn.includes(m)
       ? `<button data-eq-off="${m}">Take off (${MODE_NAMES[m]})</button>`
       : `<button data-eq-on="${m}">Equip (${MODE_NAMES[m]})</button>`).join("");
     const plan = mergePlan(item), chosen = plan ? defaultFodder(this.e, item) : [];
-    const mergeButton = plan ? `<button id="eq-merge"${fodderFits(item, plan, chosen) ? "" : " disabled"} data-tip="Needs ${plan.need} more unlocked, unworn pieces">${ACTION_ICONS.merge} ${plan.kind === "star" ? "Add a Star" : "Assemble"} (${chosen.length}/${plan.need})</button>` : "";
+    const mergeButton = plan ? `<button id="eq-merge"${fodderFits(item, plan, chosen) ? "" : " disabled"} data-tip="Needs ${plan.need} more unlocked, unworn pieces">${ACTION_ICONS.merge} ${plan.kind === "star" ? "Add a Star" : "Reforge"} (${chosen.length}/${plan.need})</button>` : "";
     const dismantle = isProtected(this.e, item) ? "" : `<button id="eq-dismantle" class="danger">${ACTION_ICONS.dismantle} Dismantle</button>`;
     return `<div class="equip-actions"><div class="equip-actions-row">${equipButtons}</div><div class="equip-actions-row"><button id="eq-lock">${ACTION_ICONS.lock} ${item.locked ? "Unlock" : "Lock"}</button>${mergeButton}${dismantle}</div></div>`;
   }

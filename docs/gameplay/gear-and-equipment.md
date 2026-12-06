@@ -30,7 +30,7 @@ Bombs used come back only with the next run.
 
 **Equipment** opens by claiming Tower II's floor 60 checkpoint on the Goals screen, whose dialog offers to visit the Blacksmith.
 A **Blacksmith** then stands in the forest, up and left of the path; tapping it (or the Gear tab, which opens with Equipment even with no provision open) opens the Equipment screen.
-Its tabs are Equip (the hero's starting slots in a plus-shaped grid, with the Tower/Delve switch at its top left), Assemble and Buy Equipment.
+Its tabs are Equip (the hero's starting slots in a plus-shaped grid, with the Tower/Delve switch at its top left), Reforge and Buy Equipment.
 Under the tabs, every tab shows the same grid of every piece owned, with Type, Rarity and Sort dropdowns and Select to its left.
 The i beside the loadout's heading shows the welcome again.
 Its More Details explains how Equipment works, and its Bonuses lists what your worn pieces add up to.
@@ -61,11 +61,22 @@ Supply Chests and mission rewards pay only the four base resources, and Equipmen
 Old material balances convert into the corresponding base resources without losing units.
 A boss or Greater Boss has a 1.5% chance to drop upgrade materials and a 0.5% chance to drop a Standard piece; other kills drop neither (without an enemy card's tree).
 The Archives' Common Drop Chance research (Tower IV's floor 70 Goal) gives each boss a further chance, 0.1% a level up to 1%, to drop a Common piece. With the Chest card in the hand, a treasure chest may be a Supply Chest (upgrade materials) or an Equipment Chest (a Standard piece, up to Rare); see [The hand and cards](hand-and-cards.md#card-bonuses).
-Pieces assemble into the next rarity, keeping the level of the one you choose: three copies of an Uncommon or Rare piece; two copies of an Epic or Legendary piece and one more piece of its category at that rarity (a Standard piece serves, and is chosen first); two Mythic copies make an Ancestral; and an Ancestral piece with a Legendary copy of itself gains a Star.
+Pieces are reforged into the next rarity, keeping the level of the one you choose: three copies of an Uncommon or Rare piece; two copies of an Epic or Legendary piece and one more piece of its category at that rarity (a Standard piece serves, and is chosen first); two Mythic copies make an Ancestral; and an Ancestral piece with a Legendary copy of itself gains a Star.
 Common pieces never merge (wear them as they are or salvage them), and Standard pieces go no higher than Legendary.
-Assemble shows the recipe in words with the pieces going in, numbered, beside the result, and you choose them from the pieces below (those that can't take part are dimmed; tap the kept piece again to start over); pressing Assemble melts them into glowing pixel slag that flows together and rises into the new piece, then *Assemble Complete!*.
-**Auto-assemble**, beside *Choose the piece to keep below*, lists every rarity merge your pieces make at once (never a Star), each checked: worn pieces take no part, a locked piece is only ever the one kept, and each merge keeps the highest-level piece and uses up the lowest-level copies and the cheapest third piece.
-Uncheck any to leave them out, then Assemble makes the rest at once, without the melt; the ✕ or a press outside the list cancels.
+Reforge shows the recipe in words with the pieces going in, numbered, beside the result, and you choose them from the pieces below (those that can't take part are dimmed; tap the kept piece again to start over); pressing Reforge melts them into glowing pixel slag that flows together and rises into the new piece, then *Reforge Complete!*.
+Reforging into Legendary or higher, or adding a Star, also costs Mana from the Forge, shown under the pieces with the Mana you hold:
+
+| Makes | Mana |
+|---|---|
+| Epic or lower | none |
+| Legendary | 10,000 |
+| Mythic | 30,000 |
+| Ancestral | 100,000 |
+| Ancestral ★1 to ★5 | 120,000, then 20,000 more a Star |
+
+**Auto-reforge**, beside *Choose the piece to keep below*, lists every rarity merge your pieces make at once (never a Star), each checked: worn pieces take no part, a locked piece is only ever the one kept, and each merge keeps the highest-level piece and uses up the lowest-level copies and the cheapest third piece.
+It leaves out a merge your Mana can't pay after the ones before it.
+Uncheck any to leave them out, then Reforge makes the rest at once, without the melt; the ✕ or a press outside the list cancels.
 Dismantling breaks unwanted pieces into their recipe's first base resource, never returning what leveling cost.
 Locked and worn pieces are never dismantled or merged away.
 Each piece also has **substats**, in slots its level opens: at levels 1, 41, 61, 81, 121, 161, 201 and 241 (a Standard piece reaches four, a Unique all eight), each holding a substat from its category's pool, Uncommon to Ancestral but never rarer than the piece: Swords roll offense (ATK %, crits, Super Crits, Piercing, Armor Break, Combo ATK and the Archer's shots), Shields defense (DEF, shroud, max HP and Regen %, Thorns, Parry, Lifesteal, healing and the Aether Shield), Helmets arcana (Arcanum Damage and every attribute of every arcanum), Boots utility (Gold and Silver, Interest, Key Efficiency by colour, Free Upgrade and Enemy Level Skip chances) and Chestplates efficiency (XP, speed, trainers, research, drops, chests, Offline Gold, Dash and End Rush tiles).
@@ -99,6 +110,7 @@ The Forge opens with Equipment, and its tab sits between Provisions and Equipmen
 It smelts each element's ore into its bar: Fire Bars, Water Bars, Air Bars and Earth Bars.
 The Forge bars carry their element's symbol. Catacomb ingots instead carry a rank stamp.
 Leveling a piece pays in bars.
+**Smelting** holds a row for each element; tap its heading to fold the rows away and leave room for the upgrades.
 Each row shows an element's orders in the queue out of its slots, the ore and bars you hold, and the recipe: 10 ore make 1 bar.
 **+1** queues one order, and holding it queues three a second; **Max** queues as many as your ore and the free slots allow.
 An order takes its ore when you queue it.
@@ -118,6 +130,18 @@ Each level costs more: 1 Brass Ingot for level 2, then 2, 4, 6, 9 and on up, hal
 Once the Forge is fully built, Upgrade turns gold and reads MAX.
 Up to five workers stand in one column; with more they split into columns of five or fewer, shared out evenly.
 
-**Furnace Upgrades** sit under the queue, with your Ingots listed beside the heading once the Catacombs are open.
-They will come with the Catacombs: faster smelting, better ratios and an Auto toggle that keeps an element's orders queued.
-Some will need a minimum Forge Level.
+**Furnace Upgrades** sit under the queue once the Catacombs are open, with your Mana and Ingots listed beside the heading.
+Each is a block of its own: its icon, its name and what a level does, its level, and a buy button showing what the next level costs, a currency a row.
+The button dims while you can't buy it, and turns gold and reads MAX once the upgrade is at its highest level.
+
+| Upgrade | Levels | Each level | Costs |
+|---|---|---|---|
+| Mana Forge | 1 | Idle workers make Mana | 10,000 Gold and 100 of each bar |
+| Mana Production | 20 (25 later) | +2% Mana per idle worker | 500 Mana more each level, with Brass, then Iron, then Steel Ingots |
+
+**Mana** is the Forge's own currency, a blue star.
+Once the Mana Forge stands, each worker with no order to smelt makes 0.01 Mana a second, all together on each tick of the clock, and its progress bar glows a dim blue as it lands.
+Mana is made while the game is closed too, up to your Offline Gold Duration.
+The Forge holds 1,000 Mana for each worker; past that, Mana made is lost and the bars stop glowing.
+Your Mana and its limit show beside Furnace Upgrades, and your Mana under the Chestplate on the Equip loadout.
+It pays Mana Production's levels and reforging rare pieces (above).

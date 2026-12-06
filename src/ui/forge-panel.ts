@@ -1,14 +1,15 @@
 import type { EquipMaterialId } from "../equipment/catalog.ts";
 import { EQUIP_MATERIALS } from "../equipment/catalog.ts";
 import { BAR_NAMES, ELEMENT_NAMES, FORGE_ORES, msLeft, progressOf, queuedOf, type ForgeStats } from "../equipment/forge.ts";
-import { INGOTS } from "../catacombs/catalog.ts";
+import { FURNACE_UPGRADES, furnaceCap, furnaceUpgrade, type FurnaceCurrency, type FurnaceUpgradeId } from "../equipment/furnace.ts";
+import { INGOTS, type IngotId } from "../catacombs/catalog.ts";
 import { catacombsOpen } from "../catacombs/open.ts";
 import { stream } from "../random.ts";
 import { pngIcon } from "../sprites/kit.ts";
 import { shortAmount } from "../whole.ts";
 import type { AppContext } from "./app.ts";
-import { ingotIcon } from "./dom.ts";
-import { barIcon, materialIcon } from "./equipment-icons.ts";
+import { goldIcon, ingotIcon, manaIcon } from "./dom.ts";
+import { barIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
 
 /** Orders a held +1 adds each second. */
 const HOLD_PER_SECOND = 3;
@@ -23,6 +24,19 @@ const WORKER_ROWS = 5;
 const LEVEL_SPARKS = 18, LEVEL_SPARK_MS = 1100;
 const effects = stream("effects");
 const titled = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** How long an idle worker's bar glows blue after each second's Mana (ms). */
+const MANA_PULSE_MS = 400;
+/** Each Furnace Upgrade's icon, at the left of its block. */
+const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
+  manaForge: () => forgeIcon("furnace-icon"),
+  manaProduction: () => manaIcon("furnace-icon"),
+};
+const isIngot = (c: FurnaceCurrency): c is IngotId => (INGOTS as readonly string[]).includes(c);
+/** A currency's icon and its name, for a price. */
+const currencyIcon = (c: FurnaceCurrency) =>
+  c === "mana" ? manaIcon() : c === "gold" ? goldIcon() : isIngot(c) ? ingotIcon(c) : barIcon(c);
+const currencyName = (c: FurnaceCurrency) =>
+  c === "mana" ? "Mana" : c === "gold" ? "Gold" : isIngot(c) ? `${titled(c)} Ingots` : `${BAR_NAMES[c]}s`;
 
 /** The workers' grid: as many columns as keep them to WORKER_ROWS rows or
  * fewer, filled top to bottom and as evenly as they share out. */
@@ -45,6 +59,8 @@ export class ForgePanel {
   private shownBars: Partial<Record<EquipMaterialId, number>> = {};
   /** The held +1's repeat timer, while one is held. */
   private holding: ReturnType<typeof setInterval> | null = null;
+  /** Whether Smelting is folded away, to leave room for the upgrades. */
+  private smeltingClosed = false;
 
   constructor(private ctx: AppContext) {}
 
@@ -69,19 +85,27 @@ export class ForgePanel {
       </div>`;
     }).join("");
     const slots = Array.from({ length: stats.slots }, (_, i) => `<i class="forge-slot" data-forge-slot="${i}"></i>`).join("");
-    // TODO: define the furnace upgrades' tables (queue slots, smelting
-    // time, ore to bar ratios, Auto-queue, some needing a Forge level) and
-    // show them here once the Catacombs are revealed.
     const open = catacombsOpen(this.game.save);
-    const upgrades = open ? "" : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
-    const ingots = open ? `<div class="forge-ingots">${INGOTS.map((i) =>
+    const upgrades = open ? `<div class="furnace-list">${FURNACE_UPGRADES.map((u) => this.upgradeHtml(u.id)).join("")}</div>` : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
+    const mana = `<span class="forge-mana" data-tip="Mana: made by idle workers, up to the Forge's capacity" hidden>${manaIcon()}<b data-forge-mana></b></span>`;
+    const ingots = open ? `<div class="forge-ingots">${mana}${INGOTS.map((i) =>
       `<span data-tip="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("")}</div>` : "";
     return `<div class="forge-screen"><p class="hint">Smelt ore into bars. Leveling Equipment costs bars.</p>
-      <h3 class="forge-head">Smelting</h3><div class="forge-rows">${rows}</div>
+      <details class="forge-smelting"${this.smeltingClosed ? "" : " open"}><summary><h3 class="forge-head">Smelting</h3></summary><div class="forge-rows">${rows}</div></details>
       <div class="forge-level-head"><h3>Forge Level <b class="forge-level" data-forge-level>${this.game.forge.level}</b></h3>
         <button class="forge-level-up" data-forge-level-up></button></div>
       <div class="forge-works" aria-label="Smelting queue"><div class="forge-queue">${slots}</div>${this.workersHtml(stats)}</div>
       <section class="forge-upgrades"><div class="forge-upgrades-head"><h3>Furnace Upgrades</h3>${ingots}</div>${upgrades}</section></div>`;
+  }
+
+  /** A Furnace Upgrade's block: its icon, its name and what a level does,
+   * its level, and its buy button (filled in by `frame`). */
+  private upgradeHtml(id: FurnaceUpgradeId) {
+    const u = furnaceUpgrade(id);
+    return `<div class="furnace-up" data-furnace="${id}"><span class="furnace-art">${UPGRADE_ICONS[id]()}</span>
+      <span class="furnace-text"><b>${u.name}</b><small>${u.each}</small></span>
+      <span class="furnace-level"><span data-furnace-level="${id}"></span><small data-furnace-total="${id}"></small></span>
+      <button class="furnace-buy" data-furnace-buy="${id}"></button></div>`;
   }
 
   /** A progress bar for each worker, in columns of WORKER_ROWS or fewer. */
@@ -96,6 +120,11 @@ export class ForgePanel {
     const root = document.getElementById("gear")!;
     const up = root.querySelector<HTMLButtonElement>("[data-forge-level-up]");
     if (up) up.onclick = () => this.levelUp();
+    const smelting = root.querySelector<HTMLDetailsElement>(".forge-smelting");
+    if (smelting) smelting.ontoggle = () => { this.smeltingClosed = !smelting.open; };
+    root.querySelectorAll<HTMLButtonElement>("[data-furnace-buy]").forEach((b) => (b.onclick = () => {
+      if (this.game.forge.buyUpgrade(b.dataset.furnaceBuy as FurnaceUpgradeId)) this.changed();
+    }));
     root.querySelectorAll<HTMLButtonElement>("[data-forge-max]").forEach((b) => (b.onclick = () => this.queue(b.dataset.forgeMax as EquipMaterialId, Infinity)));
     root.querySelectorAll<HTMLButtonElement>("[data-forge-auto]").forEach((b) => (b.onclick = () => {
       const ore = b.dataset.forgeAuto as EquipMaterialId;
@@ -184,17 +213,54 @@ export class ForgePanel {
       up.disabled = !this.game.forge.canLevelUp;
     }
     for (const i of INGOTS) set(`[data-forge-ingot="${i}"]`, short(this.game.save.catacombs.ingots[i]));
+    const forge = this.game.forge, manaShown = root.querySelector<HTMLElement>(".forge-mana");
+    if (manaShown) manaShown.hidden = !forge.manaOn;
+    set("[data-forge-mana]", `${short(forge.mana)} / ${short(forge.manaCapacity)}`);
+    this.upgradesFrame(root);
     // Narrower bars say less: split, a short idle word; four columns or more, whole seconds.
     const waiting = stats.auto && f.auto.length > 0, { columns } = workerGrid(stats.workers), narrow = columns > 1;
     const timer = (ms: number) => (columns >= 4 ? `${Math.ceil(ms / 1000)}s` : forgeTimer(ms));
     const idle = narrow ? (waiting ? "Waiting" : "Idle") : waiting ? "Auto: Waiting for ore" : "Idle - No active jobs";
+    // An idle worker's bar glows a dim blue as each second's Mana lands,
+    // all together on the wall clock's second; not while Mana is full.
+    const making = forge.manaOn && !forge.manaFull;
+    const glow = this.game.save.settings.reduceMotion ? 0.5 : Math.max(0, 1 - (now % 1000) / MANA_PULSE_MS);
     root.querySelectorAll<HTMLElement>("[data-forge-work]").forEach((w, i) => {
       const done = progressOf(f, i, now, stats), left = msLeft(f, i, now, stats), fill = w.firstElementChild as HTMLElement;
-      const cls = `forge-progress${done === null ? " idle" : ` ore-${f.queue[i].ore}`}`;
+      const cls = `forge-progress${done === null ? ` idle${making ? " mana" : ""}` : ` ore-${f.queue[i].ore}`}`;
       if (w.className !== cls) w.className = cls;
+      if (done === null && making) w.style.setProperty("--mana", glow.toFixed(2));
       fill.style.width = `${((done ?? 0) * 100).toFixed(2)}%`;
       set(`[data-forge-work="${i}"] .forge-timer`, left === null ? idle : timer(left));
     });
+  }
+
+  /** Moves each Furnace Upgrade's level and buy button on: its price, a
+   * currency a row, dimmed while it can't be bought, gold MAX at its cap. */
+  private upgradesFrame(root: HTMLElement) {
+    const forge = this.game.forge;
+    for (const u of FURNACE_UPGRADES) {
+      const button = root.querySelector<HTMLButtonElement>(`[data-furnace-buy="${u.id}"]`);
+      if (!button) continue;
+      const level = forge.upgradeLevel(u.id), cap = furnaceCap(u.id), price = forge.upgradePrice(u.id);
+      const set = (sel: string, text: string) => { const n = root.querySelector(sel); if (n && n.textContent !== text) n.textContent = text; };
+      set(`[data-furnace-level="${u.id}"]`, `Lv ${level}/${cap}`);
+      set(`[data-furnace-total="${u.id}"]`, u.total(level));
+      const label = price ? price.map((p) => `<span class="furnace-price${forge.held(p.currency) < p.amount ? " short" : ""}">${currencyIcon(p.currency)}<b>${short(p.amount)}</b></span>`).join("") : "MAX";
+      if (button.dataset.shown !== label) {
+        button.dataset.shown = label;
+        button.innerHTML = label;
+        const locked = u.needs && forge.upgradeLocked(u.id) ? `, once the ${furnaceUpgrade(u.needs).name} is bought` : "";
+        button.setAttribute("aria-label", price ? `Buy ${u.name} level ${level + 1} for ${price.map((p) => `${p.amount} ${currencyName(p.currency)}`).join(", ")}${locked}` : `${u.name} is at its highest level`);
+      }
+      const can = forge.canBuyUpgrade(u.id);
+      button.classList.toggle("maxed", !price);
+      button.classList.toggle("many", !!price && price.length > 2);
+      button.classList.toggle("dim", !!price && !can);
+      button.setAttribute("aria-disabled", String(!can));
+      if (u.needs && forge.upgradeLocked(u.id)) button.dataset.tip = `Needs the ${furnaceUpgrade(u.needs).name}`;
+      else delete button.dataset.tip;
+    }
   }
 
   /** The new level's number flashes, and (motion allowed) sparks shower

@@ -1,0 +1,145 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { decode, defaults } from "../src/save/save.ts";
+import { Game } from "../src/state.ts";
+import { addItem, autoMerges, defaultEquipment, merge } from "../src/equipment/inventory.ts";
+import { decodeForge } from "../src/equipment/forge.ts";
+import { FURNACE_UPGRADES, furnaceUpgrade, manaCapacity, reforgeMana } from "../src/equipment/furnace.ts";
+import { offlineCapMs } from "../src/offline-gold.ts";
+
+/** A game with the Forge and the Catacombs open, its clock at `at` ms. */
+function forgeGame(at = 1_000_000) {
+  const g = new Game(defaults());
+  g.save.equipment.unlocked = true;
+  g.save.upgrades.catacombs = 1;
+  let now = at;
+  g.clock = () => now;
+  return { g, e: g.save.equipment, setClock: (t: number) => { now = t; } };
+}
+/** Pays for the Mana Forge and buys it. */
+function withManaForge(g: Game) {
+  g.save.gold += 10_000;
+  for (const m of ["fire", "water", "air", "earth"] as const) g.save.equipment.bars[m] += 100;
+  assert.ok(g.forge.buyUpgrade("manaForge"));
+}
+
+test("the Mana Forge opens with the Catacombs and costs 10K Gold and 100 of each bar, once", () => {
+  const { g, e } = forgeGame();
+  g.save.upgrades.catacombs = 0;
+  g.save.gold = 20_000;
+  for (const m of ["fire", "water", "air", "earth"] as const) e.bars[m] = 150;
+  assert.equal(g.forge.canBuyUpgrade("manaForge"), false, "closed until the Catacombs are");
+  g.save.upgrades.catacombs = 1;
+  const price = g.forge.upgradePrice("manaForge")!;
+  assert.deepEqual(price[0], { currency: "gold", amount: 10_000 });
+  assert.deepEqual(price.slice(1).map((p) => p.currency).sort(), ["air", "earth", "fire", "water"]);
+  assert.ok(price.slice(1).every((p) => p.amount === 100));
+  assert.ok(g.forge.buyUpgrade("manaForge"));
+  assert.equal(g.save.gold, 10_000);
+  assert.deepEqual(e.bars, { fire: 50, water: 50, air: 50, earth: 50 });
+  assert.equal(g.forge.upgradeLevel("manaForge"), 1);
+  assert.equal(g.forge.upgradePrice("manaForge"), null, "MAX once bought");
+  assert.equal(g.forge.buyUpgrade("manaForge"), false);
+});
+
+test("each idle worker makes 0.01 Mana on each whole second of the wall clock; a smelting one makes none", () => {
+  const { g, e, setClock } = forgeGame(1_000_500);
+  withManaForge(g);
+  setClock(1_010_400);
+  g.forge.settle();
+  assert.ok(Math.abs(e.forge.mana - 0.1) < 1e-9, "ten second ticks, half-seconds left over");
+  // A second worker, then one order smelting for 600 s: one idle worker.
+  e.forge.level = 2;
+  e.materials.fire = 10;
+  assert.equal(g.forge.queue("fire", 1), 1);
+  setClock(1_010_400 + 100_000);
+  g.forge.settle();
+  assert.ok(Math.abs(e.forge.mana - 0.1 - 100 * 0.01) < 1e-9);
+  // The order ends 500 s later; both are idle after.
+  setClock(1_010_400 + 700_000);
+  assert.deepEqual(g.forge.settle(), { fire: 1 });
+  assert.ok(Math.abs(e.forge.mana - (0.1 + 600 * 0.01 + 100 * 0.02)) < 1e-9);
+});
+
+test("Mana stops at the workers × 1000 capacity; the rest is lost", () => {
+  const { g, e, setClock } = forgeGame(0);
+  withManaForge(g);
+  assert.equal(g.forge.manaCapacity, 1000);
+  assert.equal(manaCapacity(3), 3000);
+  setClock(200_000_000);
+  g.forge.settle();
+  assert.equal(e.forge.mana, 1000);
+  assert.ok(g.forge.manaFull);
+});
+
+test("time away makes Mana only up to the offline limit", () => {
+  const { g, e, setClock } = forgeGame(0);
+  withManaForge(g);
+  const cap = offlineCapMs(g.save);
+  assert.equal(cap, 120 * 60_000);
+  setClock(cap * 3);
+  g.forge.settleAway();
+  assert.ok(Math.abs(e.forge.mana - (cap / 1000) * 0.01) < 1e-9);
+  assert.equal(e.forge.manaAt, cap * 3);
+});
+
+test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ingots, 20 levels open of 25", () => {
+  const u = furnaceUpgrade("manaProduction");
+  assert.equal(u.cap, 20);
+  assert.equal(u.max, 25);
+  assert.deepEqual([1, 4, 5, 20, 21, 25].map(u.price), [
+    [{ currency: "mana", amount: 500 }, { currency: "brass", amount: 5 }],
+    [{ currency: "mana", amount: 2000 }, { currency: "brass", amount: 40 }],
+    [{ currency: "mana", amount: 2500 }, { currency: "iron", amount: 5 }],
+    [{ currency: "mana", amount: 10_000 }, { currency: "iron", amount: 80 }],
+    [{ currency: "mana", amount: 10_500 }, { currency: "steel", amount: 10 }],
+    [{ currency: "mana", amount: 12_500 }, { currency: "steel", amount: 50 }],
+  ]);
+  const { g, e, setClock } = forgeGame(0);
+  g.save.catacombs.ingots.brass = 100;
+  e.forge.mana = 600;
+  assert.equal(g.forge.canBuyUpgrade("manaProduction"), false, "needs the Mana Forge");
+  withManaForge(g);
+  assert.ok(g.forge.buyUpgrade("manaProduction"));
+  assert.equal(e.forge.mana, 100);
+  assert.equal(g.save.catacombs.ingots.brass, 95);
+  e.forge.mana = 0;
+  setClock(100_000);
+  g.forge.settle();
+  assert.ok(Math.abs(e.forge.mana - 100 * 0.01 * 1.02) < 1e-9);
+  e.forge.upgrades.manaProduction = 20;
+  assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
+  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "manaProduction"]);
+});
+
+test("a Reforge costs Mana by what it makes: none below Legendary, then 10K, 30K, 100K and 20K more a Star", () => {
+  assert.deepEqual(["common", "uncommon", "rare", "epic"].map((r) => reforgeMana(r as never)), [0, 0, 0, 0]);
+  assert.deepEqual([reforgeMana("legendary"), reforgeMana("mythic"), reforgeMana("ancestral")], [10_000, 30_000, 100_000]);
+  assert.deepEqual([1, 2, 3, 4, 5].map((s) => reforgeMana("ancestral", s)), [120_000, 140_000, 160_000, 180_000, 200_000]);
+  const e = defaultEquipment();
+  e.unlocked = true;
+  const epic = () => addItem(e, "raptorBlade", "epic")!;
+  const a = epic(), b = epic(), c = epic();
+  assert.equal(merge(e, a.id, [b.id, c.id]), "mana");
+  assert.equal(autoMerges(e).length, 0, "Auto-reforge leaves out a merge its Mana falls short of");
+  e.forge.mana = 10_500;
+  assert.equal(autoMerges(e).length, 1);
+  assert.equal(typeof merge(e, a.id, [b.id, c.id]), "object");
+  assert.equal(e.forge.mana, 500);
+  const r1 = addItem(e, "raptorBlade", "rare")!, r2 = addItem(e, "raptorBlade", "rare")!, r3 = addItem(e, "raptorBlade", "rare")!;
+  assert.equal(typeof merge(e, r1.id, [r2.id, r3.id]), "object", "below Legendary costs no Mana");
+});
+
+test("the Furnace's levels, Mana and its clock survive a save; bad values are dropped", () => {
+  const { g, e, setClock } = forgeGame(0);
+  withManaForge(g);
+  setClock(50_000);
+  g.forge.settle();
+  const back = decode(JSON.stringify(g.save)).equipment.forge;
+  assert.deepEqual(back.upgrades, { manaForge: 1 });
+  assert.equal(back.mana, e.forge.mana);
+  assert.equal(back.manaAt, 50_000);
+  assert.deepEqual(decodeForge({ upgrades: { manaForge: 2, manaProduction: 3, nope: 1 }, mana: 5000, manaAt: 7 }),
+    { level: 1, queue: [], auto: [], upgrades: { manaProduction: 3 }, mana: 1000 }, "over the cap, over capacity, no clock without the Mana Forge");
+  assert.equal(decodeForge({ mana: -3 }).mana, 0);
+});

@@ -120,7 +120,7 @@ try {
     await expect(page.locator(".forge-progress")).toHaveCount(level);
     const grid=await page.locator(".forge-workers").evaluate(w=>({columns:getComputedStyle(w).gridTemplateColumns.split(" ").length,rows:getComputedStyle(w).gridTemplateRows.split(" ").length}));
     assert.deepEqual(grid,{columns,rows},`level ${level}'s workers`);
-    await expect(page.locator(".forge-ingots b")).toHaveText(["12","3.45K","0","7"]);
+    await expect(page.locator("[data-forge-ingot]")).toHaveText(["12","3.45K","0","7"]);
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no sideways scroll at ${width}, level ${level}`);
@@ -129,6 +129,31 @@ try {
   }
   await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
   await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
+  // The Furnace Upgrades: a block each; Mana Production waits, dimmed, on
+  // the Mana Forge, which buys with Gold and bars, then reads MAX in gold.
+  // Its Mana then shows over the capacity, and the idle workers glow blue.
+  await expect(page.locator(".furnace-up")).toHaveCount(2);
+  await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
+  await expect(page.locator(".forge-mana")).toBeHidden();
+  await page.evaluate(()=>{
+    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.gold=20000;Object.assign(s.equipment.bars,{fire:100,water:100,air:100,earth:100});
+    s.equipment.forge.queue=[];sessionStorage.setItem("forgeFixture",JSON.stringify(s));
+  });
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await page.locator('[data-tab="gear"]').click();await page.locator('[data-geartab="forge"]').click();
+  await expect(page.locator("[data-furnace-buy=manaForge] .furnace-price")).toHaveCount(5);
+  await page.locator("[data-furnace-buy=manaForge]").click();
+  await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveText("MAX");
+  await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveClass(/maxed/);
+  await expect(page.locator(".forge-mana")).toBeVisible();
+  await expect(page.locator("[data-forge-mana]")).toHaveText("0 / 40K");
+  await expect(page.locator(".forge-progress.mana")).toHaveCount(40);
+  // Smelting folds away, leaving the upgrades higher on the screen.
+  const before=await page.locator(".furnace-list").boundingBox();
+  await page.locator(".forge-smelting > summary").click();
+  await expect(page.locator(".forge-rows")).toBeHidden();
+  assert.ok((await page.locator(".furnace-list").boundingBox()).y<before.y,"the upgrades move up as Smelting folds");
+  await page.locator("#gear").screenshot({path:"test-results/forge/furnace.png"});
   assert.deepEqual(errors,[]);
   console.log("Forge browser checks passed.");
 } finally {

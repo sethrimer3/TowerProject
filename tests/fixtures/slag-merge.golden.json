@@ -1,18 +1,18 @@
 {
   "swords": {
-    "hash": "05191e4ace309ab611c1e27e33993c1dd4ffa1cc7af13b19f6a1f5faf8b83315",
+    "hash": "d0d139542b30bb783d69797552410f473b9454be51caa2c2c961ee0531ec4fba",
     "frames": 270
   },
   "rings": {
-    "hash": "6848b7bf07af9bba0a38eeb90c4445176f79627794f8382426c05ee930f8c922",
+    "hash": "c48dd0098661b6ea7af054ac69a7aa1cc02af301aad2f6ed3333ad9447156889",
     "frames": 270
   },
   "swordIntoPlate": {
-    "hash": "81d51fa660a9c8eceb5f30e6dc104068f1d04c438a0043ed9c6d263815ec942e",
+    "hash": "5c0a37e0e3444eeb10b75daaec026a9ddfdad04a19abecf97d4612bdf6a5fb9d",
     "frames": 270
   },
   "skipped": {
-    "hash": "57f37f49e3f484b767a60a9af39f0b3c6f3d51a0798f617d6fd12095e054705d",
+    "hash": "08981836496b08aa45b530748aa8d48496a4242247c50f7ce90a042cd3fccf45",
     "frames": 101
   }
 }

@@ -1,5 +1,5 @@
 import { controlIcon } from "./control-icon.ts";
-import { cellIcon, el, ingotIcon, spiritIcon, equipTicketIcon, gemIcon, goldIcon, medalIcon, onePieceIcon, pointsIcon, arcaniteIcon, rubyIcon, ticketIcon, uiSprite, vipIcon } from "./dom.ts";
+import { cellIcon, el, ingotIcon, manaIcon, spiritIcon, equipTicketIcon, gemIcon, goldIcon, medalIcon, onePieceIcon, pointsIcon, arcaniteIcon, rubyIcon, ticketIcon, uiSprite, vipIcon } from "./dom.ts";
 import { isChampion } from "../shop/champion.ts";
 import { barIcon, materialIcon } from "./equipment-icons.ts";
 import { BAR_NAMES, FORGE_ORES } from "../equipment/forge.ts";
@@ -9,6 +9,7 @@ import { shortAmount, whole } from "../whole.ts";
 import type { Game } from "../state.ts";
 import { INGOTS, SPIRIT_RARITIES } from "../catacombs/catalog.ts";
 import { catacombsOpen } from "../catacombs/open.ts";
+import { manaOn } from "../equipment/furnace.ts";
 
 const titled = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
@@ -22,7 +23,7 @@ export type CurrencyRow = { id: string; icon: string; name: string; value: strin
 
 /** Every currency the player holds, in the dialog's order: Gold, Gems,
  * Rubies (once one is had), Arcanite, Medals, VIP Points (for a Champion), the run's Silver, Training Points, Inspiration
- * and Breakthrough, then Lore, the Catacombs' seven Spirits and four Ingots (once they are open), Tournament, Equipment and One Piece Tickets (once one is had) and each Equipment material. Each shows
+ * and Breakthrough, then Lore, the Catacombs' seven Spirits and four Ingots (once they are open), the Forge's Mana (once the Mana Forge stands), Tournament, Equipment and One Piece Tickets (once one is had) and each Equipment material. Each shows
  * once the system behind it is open (all of them in Dev mode), so the list
  * never names what the player hasn't reached. */
 export function currencyRows(game: Game): CurrencyRow[] {
@@ -45,6 +46,8 @@ export function currencyRows(game: Game): CurrencyRow[] {
       [catacombsOpen(save), `spirit-${r}`, spiritIcon(r), `${titled(r)} Spirit`, save.catacombs.spirit[r]]),
     ...INGOTS.map((i): [boolean, string, string, string, number] =>
       [catacombsOpen(save), `ingot-${i}`, ingotIcon(i), `${titled(i)} Ingots`, save.catacombs.ingots[i]]),
+    // The Forge's Mana, once the Mana Forge makes it.
+    [manaOn(save.equipment.forge.upgrades), "mana", manaIcon(), "Mana", Math.floor(save.equipment.forge.mana)],
     [game.tournament.unlocked, "tickets", ticketIcon(), "Delve Tickets", save.tournament.tickets],
     [save.equipment.unlocked, "equip-tickets", equipTicketIcon(), "Equipment Tickets", save.equipment.tickets],
     [save.champion.ticketsClaimed > 0, "one-piece", onePieceIcon(), "One Piece Tickets", save.champion.tickets],

@@ -7,14 +7,17 @@
 import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { EQUIP_MATERIAL_IDS, elementOf, type EquipMaterialId } from "./catalog.ts";
+import { FURNACE_UPGRADES, furnaceCap, manaCapacity, manaOn, manaRate, type FurnaceLevels } from "./furnace.ts";
 
 /** One smelting order: the ore it was paid in, and when it began smelting
  * (wall clock ms), absent while it waits its turn. */
 export type ForgeOrder = { ore: EquipMaterialId; startedAt?: number };
 /** What the save keeps of the Forge: its level, the queue, oldest first,
- * and the ores whose Auto is on. */
-export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[] };
-export const defaultForge = (): ForgeSave => ({ level: 1, queue: [], auto: [] });
+ * the ores whose Auto is on, the Furnace Upgrades' levels, the Mana held,
+ * and the wall clock (ms) Mana was last counted to, once the Mana Forge
+ * stands. */
+export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[]; upgrades: FurnaceLevels; mana: number; manaAt?: number };
+export const defaultForge = (): ForgeSave => ({ level: 1, queue: [], auto: [], upgrades: {}, mana: 0 });
 
 /** The Forge's highest level. Shown nowhere but as MAX once reached. */
 export const FORGE_MAX_LEVEL = 40;
@@ -102,12 +105,34 @@ export function msLeft(f: ForgeSave, i: number, now: number, stats = forgeStats(
   return Math.max(0, order.startedAt + orderMs(stats) - now);
 }
 
+/** The working places with an order smelting at `at`. */
+const busyAt = (f: ForgeSave, at: number, stats: ForgeStats) =>
+  f.queue.slice(0, stats.workers).filter((o) => o.startedAt !== undefined && o.startedAt <= at).length;
+
+/** Counts the Mana the idle workers made from `f.manaAt` to `to`: each
+ * whole second the wall clock ticks over, every idle worker makes
+ * `manaRate`, so all of them make it together, on the second, in time away
+ * as in time present, though no tick after `until` (time away past the
+ * offline limit) counts. Nothing past `manaCapacity`: the rest is lost. */
+function countMana(f: ForgeSave, to: number, stats: ForgeStats, until: number) {
+  if (!manaOn(f.upgrades)) return;
+  const from = f.manaAt ?? to;
+  f.manaAt = Math.max(from, to);
+  if (to <= from) return;
+  const ticks = Math.floor(Math.min(to, until) / 1000) - Math.floor(Math.min(from, until) / 1000), idle = stats.workers - busyAt(f, from, stats);
+  const cap = manaCapacity(stats.workers);
+  if (ticks > 0 && idle > 0 && f.mana < cap) f.mana = Math.min(cap, f.mana + ticks * idle * manaRate(f.upgrades));
+}
+/** Whether the Forge's Mana is at its capacity. */
+export const manaFull = (f: ForgeSave, stats = forgeStats()) => f.mana >= manaCapacity(stats.workers);
+
 /** Completes every order whose time is up by `now`, earliest first: its
  * bars are banked, the queue moves up, and the next order starts the
- * moment the last finished (Auto filling the queue then too). Returns the
- * bars made. */
-export function settleForge(e: ForgeHeld, now: number, stats = forgeStats()): BarsMade {
-  const made: BarsMade = {}, ms = orderMs(stats);
+ * moment the last finished (Auto filling the queue then too). The idle
+ * workers' Mana is counted between them, for at most `manaMs` since it was
+ * last counted (time away, by the offline limit). Returns the bars made. */
+export function settleForge(e: ForgeHeld, now: number, stats = forgeStats(), manaMs = Infinity): BarsMade {
+  const made: BarsMade = {}, ms = orderMs(stats), until = (e.forge.manaAt ?? now) + manaMs;
   // A working place left waiting (a save from elsewhere) starts now.
   startWaiting(e.forge, now, stats);
   autoQueue(e, now, stats);
@@ -117,12 +142,15 @@ export function settleForge(e: ForgeHeld, now: number, stats = forgeStats()): Ba
       if (o.startedAt !== undefined && o.startedAt + ms <= now && (next < 0 || o.startedAt < e.forge.queue[next].startedAt!)) next = i;
     });
     if (next < 0) break;
-    const [done] = e.forge.queue.splice(next, 1), at = done.startedAt! + ms;
+    const at = e.forge.queue[next].startedAt! + ms;
+    countMana(e.forge, at, stats, until);
+    const [done] = e.forge.queue.splice(next, 1);
     e.bars[done.ore] += stats.bars;
     made[done.ore] = (made[done.ore] ?? 0) + stats.bars;
     startWaiting(e.forge, at, stats);
     autoQueue(e, at, stats);
   }
+  countMana(e.forge, now, stats, until);
   return made;
 }
 
@@ -142,5 +170,12 @@ export function decodeForge(raw: unknown): ForgeSave {
       f.queue.push({ ore, ...(working && wholeIn(o.startedAt, 0, Number.MAX_SAFE_INTEGER) ? { startedAt: o.startedAt } : {}) });
     }
   if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).some((a) => elementOf(a) === o));
+  if (isRecord(raw.upgrades))
+    for (const u of FURNACE_UPGRADES) {
+      const level = (raw.upgrades as Record<string, unknown>)[u.id];
+      if (wholeIn(level, 1, furnaceCap(u.id))) f.upgrades[u.id] = level;
+    }
+  if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers));
+  if (manaOn(f.upgrades) && wholeIn(raw.manaAt, 0, Number.MAX_SAFE_INTEGER)) f.manaAt = raw.manaAt;
   return f;
 }

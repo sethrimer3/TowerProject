@@ -115,6 +115,7 @@ At ×0 no turn is played, and each second goes to the bank instead.
 Leaving the Catacomb screen while paused sets it playing at ×1; a faster speed keeps spending the bank while you are away.
 
 **Spirit and Ingots.** Each undead beaten drops Spirit of its rarity, and treasure rooms hold Ingots; both are kept for good and listed in the currencies table once the Catacombs are open.
+A treasure room opens every 25th hall with Brass, every 50th with Iron, every 75th with Steel and every 100th with Nickel.
 
 The Mausoleum, undead, Spirit, Ingots and menu tabs use native pixel artwork matching the main game.
 An undead's active Drops have distinct marks beside it: a purple crystal for MXP, green pouch for Loot, gold boot for Speed and red heart for MHP.

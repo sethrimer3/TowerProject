@@ -396,6 +396,7 @@ test("the draw rates divide each rarity among the named pieces, and a Unique lef
 test("the first five-Star copy of a Unique leaves it out of draws; toggles show once a five-Star piece is owned; every Unique left out refuses the pulls", () => {
   const g = new Game(defaults());
   const e = g.save.equipment;
+  e.forge.mana = 1e9; // Reforging into Legendary and up costs Mana (tests/furnace.test.ts).
   e.unlocked = true;
   g.save.gems = 1000;
   assert.equal(g.equipment.setDrawn("raptorBlade", false), false, "no toggles before a five-Star piece");
@@ -470,6 +471,7 @@ test("merging takes exactly two other copies, raises the chosen target's rarity 
 
 test("Epic and Legendary take two copies and one more piece of the category; Mythic two copies; Ancestral takes Stars", () => {
   const e = open();
+  e.forge.mana = 1e9; // Reforging into Legendary and up costs Mana (tests/furnace.test.ts).
   const [a, b] = [0, 1].map(() => addItem(e, "raptorBlade", "epic")!);
   const other = addItem(e, "soulReaper", "epic")!, std = addItem(e, "knightsSword", "epic")!, shield = addItem(e, "amberPrison", "epic")!;
   addItem(e, "raptorBlade", "legendary");
@@ -502,6 +504,7 @@ test("Epic and Legendary take two copies and one more piece of the category; Myt
 
 test("Standard pieces merge up to Legendary and no higher; Rare takes three copies into Epic", () => {
   const e = open();
+  e.forge.mana = 1e9; // Reforging into Legendary and up costs Mana (tests/furnace.test.ts).
   const [a, b, c] = [0, 1, 2].map(() => addItem(e, "knightsSword", "rare")!);
   assert.ok(typeof merge(e, a.id, [b.id, c.id]) !== "string");
   assert.equal(a.rarity, "epic");
@@ -532,6 +535,7 @@ test("Auto-assemble offers every merge at once, none sharing a piece, leaving wo
 
 test("Auto-assemble fills an Epic recipe's third place with the category's cheapest piece, and never offers a Star", () => {
   const e = open();
+  e.forge.mana = 1e9; // Reforging into Legendary and up costs Mana (tests/furnace.test.ts).
   const [a, b] = [0, 1].map(() => addItem(e, "raptorBlade", "epic")!);
   const std = addItem(e, "knightsSword", "epic")!;
   a.level = 9;

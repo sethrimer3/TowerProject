@@ -133,7 +133,7 @@ test("bars and the queue survive a save, and leveling pays bars, not ore", () =>
   assert.deepEqual(back.forge, e.forge);
   assert.equal(back.bars.earth, 7);
   assert.deepEqual(decodeEquipment({ forge: { queue: [{ ore: "nope" }, { ore: "air", startedAt: -1 }, 5], auto: ["air", "x"] } }).forge,
-    { level: 1, queue: [{ ore: "air" }], auto: ["air"] }, "unknown ores and bad starts are dropped");
+    { level: 1, queue: [{ ore: "air" }], auto: ["air"], upgrades: {}, mana: 0 }, "unknown ores and bad starts are dropped");
   g.clock = () => 10_000 + MIN;
   assert.deepEqual(g.forge.settle(), { air: 1 });
 });

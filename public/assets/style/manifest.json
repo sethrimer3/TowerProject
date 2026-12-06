@@ -5569,6 +5569,11 @@
       "file": "card-paladin.png",
       "width": 48,
       "height": 64
+    },
+    "ui-mana": {
+      "file": "ui-mana.png",
+      "width": 24,
+      "height": 24
     }
   }
 }
