@@ -6,7 +6,7 @@ import type { IngotId } from "../catacombs/catalog.ts";
 import type { EquipRarity } from "./balance.ts";
 import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
 
-export type FurnaceUpgradeId = "manaForge" | "forgeCapacity" | "manaProduction";
+export type FurnaceUpgradeId = "manaForge" | "forgeCapacity" | "manaProduction" | "manaCapacity";
 /** What a Furnace Upgrade can cost: Mana, Gold, a Catacombs Ingot or an
  * element's bars. */
 export type FurnaceCurrency = "mana" | "gold" | IngotId | EquipMaterialId;
@@ -37,6 +37,8 @@ const PRODUCTION_INGOTS: readonly [IngotId, number][] = [
 ];
 /** Forge Capacity's queue slots a level, on the queue's 20. */
 export const FORGE_CAPACITY_STEP = 1;
+/** Mana Capacity's bonus a level: +10% of the base capacity. */
+export const MANA_CAPACITY_STEP = 0.1;
 /** Mana Production's bonus a level: +2% Mana from each idle worker. */
 export const MANA_PRODUCTION_STEP = 0.02;
 
@@ -62,6 +64,12 @@ export const FURNACE_UPGRADES: readonly FurnaceUpgrade[] = [
       return [{ currency: "mana", amount: 500 * level }, { currency: ingot, amount }];
     },
   },
+  {
+    id: "manaCapacity", name: "Mana Capacity", cap: 25, max: 25, needs: "manaForge",
+    each: "+10% Mana capacity",
+    total: (level) => (level ? `+${level * 10}%` : ""),
+    price: (level) => [{ currency: "mana", amount: 1000 * level }],
+  },
 ];
 export const furnaceUpgrade = (id: FurnaceUpgradeId) => FURNACE_UPGRADES.find((u) => u.id === id)!;
 
@@ -85,8 +93,10 @@ export const manaOn = (levels: FurnaceLevels) => furnaceLevel(levels, "manaForge
 /** The Mana each idle worker makes a second. */
 export const manaRate = (levels: FurnaceLevels) =>
   MANA_PER_SECOND * (1 + MANA_PRODUCTION_STEP * furnaceLevel(levels, "manaProduction"));
-/** The most Mana the Forge holds: its workers × 1000 × the capacity multiplier. */
-export const manaCapacity = (workers: number) => workers * MANA_PER_WORKER * MANA_CAPACITY_MULTIPLIER;
+/** The most Mana the Forge holds: its workers × 1000 × the capacity
+ * multiplier, which Mana Capacity raises by 10% of the base a level. */
+export const manaCapacity = (workers: number, levels: FurnaceLevels = {}) =>
+  Math.round(workers * MANA_PER_WORKER * (MANA_CAPACITY_MULTIPLIER + MANA_CAPACITY_STEP * furnaceLevel(levels, "manaCapacity")));
 
 /** The Mana a Reforge costs, by the rarity (and Stars) it makes: none below
  * Legendary. */

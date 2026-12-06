@@ -129,12 +129,13 @@ try {
   }
   await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
   await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
-  // The Furnace Upgrades: a block each; Forge Capacity and Mana Production
+  // The Furnace Upgrades: a block each; Forge Capacity, Mana Production and Mana Capacity
   // wait, dimmed, on the Mana Forge, which buys with Gold and bars, then
   // reads MAX in gold. Forge Capacity's level then adds a queue slot. Its
   // Mana then shows over the capacity, and the idle workers glow blue.
-  await expect(page.locator(".furnace-up")).toHaveCount(3);
+  await expect(page.locator(".furnace-up")).toHaveCount(4);
   await expect(page.locator("[data-furnace-buy=forgeCapacity]")).toHaveClass(/dim/);
+  await expect(page.locator("[data-furnace-buy=manaCapacity]")).toHaveClass(/dim/);
   await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
   await expect(page.locator(".forge-mana")).toBeHidden();
   await page.evaluate(()=>{
@@ -149,6 +150,8 @@ try {
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveClass(/maxed/);
   await page.locator("[data-furnace-buy=forgeCapacity]").click();
   await expect(page.locator(".forge-slot")).toHaveCount(21);
+  // The queue lays its cells 25 a row, so 100 slots make four rows.
+  assert.equal(await page.locator(".forge-queue").evaluate((q)=>getComputedStyle(q).gridTemplateColumns.split(" ").length),25);
   await expect(page.locator(".forge-mana")).toBeVisible();
   await expect(page.locator("[data-forge-mana]")).toHaveText("0 / 40K");
   await expect(page.locator(".forge-progress.mana")).toHaveCount(40);

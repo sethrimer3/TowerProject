@@ -125,11 +125,11 @@ function countMana(f: ForgeSave, to: number, stats: ForgeStats, until: number) {
   f.manaAt = Math.max(from, to);
   if (to <= from) return;
   const ticks = Math.floor(Math.min(to, until) / 1000) - Math.floor(Math.min(from, until) / 1000), idle = stats.workers - busyAt(f, from, stats);
-  const cap = manaCapacity(stats.workers);
+  const cap = manaCapacity(stats.workers, f.upgrades);
   if (ticks > 0 && idle > 0 && f.mana < cap) f.mana = Math.min(cap, f.mana + ticks * idle * manaRate(f.upgrades));
 }
 /** Whether the Forge's Mana is at its capacity. */
-export const manaFull = (f: ForgeSave, stats = forgeStats()) => f.mana >= manaCapacity(stats.workers);
+export const manaFull = (f: ForgeSave, stats = forgeStats()) => f.mana >= manaCapacity(stats.workers, f.upgrades);
 
 /** Completes every order whose time is up by `now`, earliest first: its
  * bars are banked, the queue moves up, and the next order starts the
@@ -181,7 +181,7 @@ export function decodeForge(raw: unknown): ForgeSave {
       f.queue.push({ ore, ...(working && wholeIn(o.startedAt, 0, Number.MAX_SAFE_INTEGER) ? { startedAt: o.startedAt } : {}) });
     }
   if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).some((a) => elementOf(a) === o));
-  if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers));
+  if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers, f.upgrades));
   if (manaOn(f.upgrades) && wholeIn(raw.manaAt, 0, Number.MAX_SAFE_INTEGER)) f.manaAt = raw.manaAt;
   return f;
 }

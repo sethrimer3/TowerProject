@@ -2858,8 +2858,9 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 .forge-buttons button { min-width: 48px; min-height: 26px; padding: 3px 6px; font-size: 11px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .forge-buttons button.dim { opacity: .4; }
 .forge-works { display: grid; gap: 6px; margin-top: 12px; padding: 6px; border: 1px solid #4a5566; border-radius: 3px; }
-.forge-queue { display: flex; flex-wrap: wrap; gap: 3px; }
-.forge-slot { width: 12px; height: 12px; background: #2a2f37; border: 1px solid #1a1e24; }
+/* 25 cells a row, so 100 slots make four rows; the cells shrink on a narrow screen. */
+.forge-queue { display: grid; grid-template-columns: repeat(25, minmax(0, 14px)); gap: 3px; }
+.forge-slot { box-sizing: border-box; aspect-ratio: 1; min-width: 0; background: #2a2f37; border: 1px solid #1a1e24; }
 .forge-slot[class*="ore-"] { background: var(--ore); }
 .forge-slot.working { animation: forge-pulse 1.6s ease-in-out infinite; }
 @keyframes forge-pulse { 50% { filter: brightness(.45); } }

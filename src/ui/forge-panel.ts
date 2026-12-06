@@ -31,6 +31,7 @@ const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
   manaForge: () => forgeIcon("furnace-icon"),
   forgeCapacity: () => forgeCapacityIcon("furnace-icon"),
   manaProduction: () => manaIcon("furnace-icon"),
+  manaCapacity: () => manaIcon("furnace-icon"),
 };
 /** The queue's `n` slots, each an order's cell. */
 const slotsHtml = (n: number) => Array.from({ length: n }, (_, i) => `<i class="forge-slot" data-forge-slot="${i}"></i>`).join("");

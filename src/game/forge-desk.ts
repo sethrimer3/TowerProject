@@ -95,7 +95,7 @@ export class ForgeDesk {
   }
   /** The most Mana the Forge holds. */
   get manaCapacity() {
-    return manaCapacity(this.stats.workers);
+    return manaCapacity(this.stats.workers, this.e.forge.upgrades);
   }
   /** Whether the Mana is at capacity, so idle workers' Mana is lost. */
   get manaFull() {

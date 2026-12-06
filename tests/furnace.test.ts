@@ -109,7 +109,28 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   assert.ok(Math.abs(e.forge.mana - 100 * 0.01 * 1.02) < 1e-9);
   e.forge.upgrades.manaProduction = 20;
   assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
-  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction"]);
+  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction", "manaCapacity"]);
+});
+
+test("Mana Capacity: 25 levels after the Mana Forge, each +10% of the base capacity, priced 1K Mana a level", () => {
+  const u = furnaceUpgrade("manaCapacity");
+  assert.deepEqual([u.cap, u.max, u.needs], [25, 25, "manaForge"]);
+  assert.deepEqual([1, 2, 25].map(u.price), [[{ currency: "mana", amount: 1000 }], [{ currency: "mana", amount: 2000 }], [{ currency: "mana", amount: 25_000 }]]);
+  assert.deepEqual([0, 1, 3, 25].map((level) => manaCapacity(1, { manaCapacity: level })), [1000, 1100, 1300, 3500]);
+  assert.equal(manaCapacity(40, { manaCapacity: 7 }), 68_000);
+  const { g, e, setClock } = forgeGame(0);
+  e.forge.mana = 1000;
+  assert.equal(g.forge.canBuyUpgrade("manaCapacity"), false, "needs the Mana Forge");
+  withManaForge(g);
+  assert.ok(g.forge.buyUpgrade("manaCapacity"));
+  assert.equal(e.forge.mana, 0);
+  assert.equal(g.forge.manaCapacity, 1100);
+  setClock(200_000_000);
+  g.forge.settle();
+  assert.equal(e.forge.mana, 1100, "Mana fills to the raised capacity");
+  assert.equal(decodeForge({ upgrades: { manaForge: 1, manaCapacity: 1 }, mana: 5000 }).mana, 1100);
+  e.forge.upgrades.manaCapacity = 25;
+  assert.equal(g.forge.upgradePrice("manaCapacity"), null, "at its cap");
 });
 
 test("Forge Capacity: 80 levels after the Mana Forge, each a queue slot on the 20, priced 100 Mana and 1K Gold a level", () => {

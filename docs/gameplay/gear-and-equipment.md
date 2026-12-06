@@ -116,6 +116,7 @@ Each row shows an element's orders in the queue out of its slots, the ore and ba
 An order takes its ore when you queue it.
 The buttons dim when an element's ore or the queue's slots run out.
 The queue holds 20 orders, and up to 100 with Forge Capacity, each glowing in its element's colour.
+Its slots sit 25 to a row, so a full 100 fill four rows.
 Each worker smelts one order at a time, for 600 seconds under its own progress bar, and the orders being smelted pulse.
 When one finishes, the bar is yours, the queue moves up and the next order starts.
 Smelting goes on while you play elsewhere and while the game is closed; the bars smelted while away show when you return, under any Offline Gold.
@@ -139,10 +140,11 @@ The button dims while you can't buy it, and turns gold and reads MAX once the up
 | Mana Forge | 1 | Idle workers make Mana | 10,000 Gold and 100 of each bar |
 | Forge Capacity | 80 | +1 queue slot | 100 Mana and 1,000 Gold for level 1, rising by as much each level |
 | Mana Production | 20 (25 later) | +2% Mana per idle worker | 500 Mana more each level, with Brass, then Iron, then Steel Ingots |
+| Mana Capacity | 25 | +10% Mana capacity | 1,000 Mana for level 1, rising by as much each level |
 
 **Mana** is the Forge's own currency, a blue star.
 Once the Mana Forge stands, each worker with no order to smelt makes 0.01 Mana a second, all together on each tick of the clock, and its progress bar glows a dim blue as it lands.
 Mana is made while the game is closed too, up to your Offline Gold Duration.
-The Forge holds 1,000 Mana for each worker; past that, Mana made is lost and the bars stop glowing.
+The Forge holds 1,000 Mana for each worker, and 100 more for each level of Mana Capacity; past that, Mana made is lost and the bars stop glowing.
 Your Mana and its limit show beside Furnace Upgrades, and your Mana under the Chestplate on the Equip loadout.
-It pays Forge Capacity's and Mana Production's levels and reforging rare pieces (above).
+It pays the Mana upgrades' levels and reforging rare pieces (above).
