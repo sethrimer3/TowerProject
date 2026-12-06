@@ -9,7 +9,7 @@ import { pngIcon } from "../sprites/kit.ts";
 import { shortAmount } from "../whole.ts";
 import type { AppContext } from "./app.ts";
 import { goldIcon, ingotIcon, manaIcon } from "./dom.ts";
-import { barIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
+import { barIcon, forgeCapacityIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
 
 /** Orders a held +1 adds each second. */
 const HOLD_PER_SECOND = 3;
@@ -29,8 +29,11 @@ const MANA_PULSE_MS = 400;
 /** Each Furnace Upgrade's icon, at the left of its block. */
 const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
   manaForge: () => forgeIcon("furnace-icon"),
+  forgeCapacity: () => forgeCapacityIcon("furnace-icon"),
   manaProduction: () => manaIcon("furnace-icon"),
 };
+/** The queue's `n` slots, each an order's cell. */
+const slotsHtml = (n: number) => Array.from({ length: n }, (_, i) => `<i class="forge-slot" data-forge-slot="${i}"></i>`).join("");
 const isIngot = (c: FurnaceCurrency): c is IngotId => (INGOTS as readonly string[]).includes(c);
 /** A currency's icon and its name, for a price. */
 const currencyIcon = (c: FurnaceCurrency) =>
@@ -84,7 +87,7 @@ export class ForgePanel {
         <div class="forge-buttons"><button data-forge-add="${m}" aria-label="Queue one ${ELEMENT_NAMES[m]} order">+1</button><button data-forge-max="${m}" aria-label="Queue as many ${ELEMENT_NAMES[m]} orders as fit">Max</button></div>
       </div>`;
     }).join("");
-    const slots = Array.from({ length: stats.slots }, (_, i) => `<i class="forge-slot" data-forge-slot="${i}"></i>`).join("");
+    const slots = slotsHtml(stats.slots);
     const open = catacombsOpen(this.game.save);
     const upgrades = open ? `<div class="furnace-list">${FURNACE_UPGRADES.map((u) => this.upgradeHtml(u.id)).join("")}</div>` : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
     const mana = `<span class="forge-mana" data-tip="Mana: made by idle workers, up to the Forge's capacity" hidden>${manaIcon()}<b data-forge-mana></b></span>`;
@@ -197,6 +200,9 @@ export class ForgePanel {
       const auto = root.querySelector<HTMLButtonElement>(`[data-forge-auto="${m}"]`);
       if (auto) auto.setAttribute("aria-pressed", String(f.auto.includes(m)));
     }
+    // Forge Capacity bought: the queue grows to its new slots.
+    const queue = root.querySelector(".forge-queue");
+    if (queue && queue.childElementCount !== stats.slots) queue.innerHTML = slotsHtml(stats.slots);
     root.querySelectorAll<HTMLElement>("[data-forge-slot]").forEach((s, i) => {
       const order = f.queue[i], cls = `forge-slot${order ? ` ore-${order.ore}` : ""}${order?.startedAt !== undefined ? " working" : ""}`;
       if (s.className !== cls) s.className = cls;

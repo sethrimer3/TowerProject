@@ -22,7 +22,7 @@ export class ForgeDesk {
     return this.e.unlocked;
   }
   get stats() {
-    return forgeStats(this.level);
+    return forgeStats(this.level, this.e.forge.upgrades);
   }
   /** The Forge's level, from 1: a worker for each. Furnace upgrades may ask
    * for a minimum level. */

@@ -109,7 +109,33 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   assert.ok(Math.abs(e.forge.mana - 100 * 0.01 * 1.02) < 1e-9);
   e.forge.upgrades.manaProduction = 20;
   assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
-  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "manaProduction"]);
+  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction"]);
+});
+
+test("Forge Capacity: 80 levels after the Mana Forge, each a queue slot on the 20, priced 100 Mana and 1K Gold a level", () => {
+  const u = furnaceUpgrade("forgeCapacity");
+  assert.deepEqual([u.cap, u.max, u.needs], [80, 80, "manaForge"]);
+  assert.deepEqual([1, 2, 80].map(u.price), [
+    [{ currency: "mana", amount: 100 }, { currency: "gold", amount: 1000 }],
+    [{ currency: "mana", amount: 200 }, { currency: "gold", amount: 2000 }],
+    [{ currency: "mana", amount: 8000 }, { currency: "gold", amount: 80_000 }],
+  ]);
+  const { g, e } = forgeGame();
+  assert.equal(g.forge.stats.slots, 20);
+  e.forge.mana = 100;
+  g.save.gold = 1000;
+  assert.equal(g.forge.canBuyUpgrade("forgeCapacity"), false, "needs the Mana Forge");
+  withManaForge(g);
+  assert.ok(g.forge.buyUpgrade("forgeCapacity"));
+  assert.deepEqual([e.forge.mana, g.save.gold, g.forge.stats.slots], [0, 0, 21]);
+  e.materials.fire = 1000;
+  assert.equal(g.forge.queue("fire", Infinity), 21, "the queue takes 21 orders");
+  e.forge.upgrades.forgeCapacity = 80;
+  assert.equal(g.forge.stats.slots, 100, "the most the queue holds");
+  assert.equal(g.forge.upgradePrice("forgeCapacity"), null, "at its cap");
+  // A saved queue past 20 is kept up to the slots Forge Capacity gives.
+  const saved = decodeForge({ level: 1, queue: Array.from({ length: 30 }, () => ({ ore: "fire" })), upgrades: { manaForge: 1, forgeCapacity: 5 } });
+  assert.equal(saved.queue.length, 25);
 });
 
 test("a Reforge costs Mana by what it makes: none below Legendary, then 10K, 30K, 100K and 20K more a Star", () => {

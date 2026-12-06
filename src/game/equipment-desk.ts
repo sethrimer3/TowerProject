@@ -71,7 +71,7 @@ export class EquipmentDesk {
    * Forge's Mana counted up to now first. */
   merge(targetId: string, fodder: string[]) {
     if (!this.open) return "missing" as const;
-    settleForge(this.e, this.host.clock(), forgeStats(this.e.forge.level));
+    settleForge(this.e, this.host.clock(), forgeStats(this.e.forge.level, this.e.forge.upgrades));
     let result: ReturnType<typeof merge> = "missing";
     changeLoadout(this.save, () => {
       result = merge(this.e, targetId, fodder, this.host.free);

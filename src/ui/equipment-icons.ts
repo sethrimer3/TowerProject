@@ -319,6 +319,9 @@ export const barIcon = (id: EquipMaterialId, className = "mat-icon bar-icon") =>
 /** The Forge's furnace door, its grate aglow. */
 export const forgeIcon = (className = "forge-icon") => kitIcon("equip-forge", "", className);
 
+/** Forge Capacity's icon: the arrow up, for a longer queue. */
+export const forgeCapacityIcon = (className = "forge-icon") => kitIcon("arrow-up", "", className);
+
 /** The action icons: a hammer (dismantle), three arrows into one (merge), an
  * arrow up (level up), a padlock (locked). */
 export const ACTION_ICONS = {

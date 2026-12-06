@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-06", text: "New Furnace Upgrade: Forge Capacity, 80 levels that each add a slot to the Forge queue, up to 100." },
   { date: "2026-12-06", text: "Trader and smelter cards work in the Proving Grounds, and say why when they can't act, as on a climb." },
   { date: "2026-12-06", text: "A trader or smelter card that can't act now says why: the keys it needs, or HP too high to smelt." },
   { date: "2026-12-05", text: "Forge Mana: the Mana Forge and Mana Production, Assemble renamed Reforge, and Ingot rooms every 25 to 100 halls." },

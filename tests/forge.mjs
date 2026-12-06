@@ -129,14 +129,16 @@ try {
   }
   await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
   await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
-  // The Furnace Upgrades: a block each; Mana Production waits, dimmed, on
-  // the Mana Forge, which buys with Gold and bars, then reads MAX in gold.
-  // Its Mana then shows over the capacity, and the idle workers glow blue.
-  await expect(page.locator(".furnace-up")).toHaveCount(2);
+  // The Furnace Upgrades: a block each; Forge Capacity and Mana Production
+  // wait, dimmed, on the Mana Forge, which buys with Gold and bars, then
+  // reads MAX in gold. Forge Capacity's level then adds a queue slot. Its
+  // Mana then shows over the capacity, and the idle workers glow blue.
+  await expect(page.locator(".furnace-up")).toHaveCount(3);
+  await expect(page.locator("[data-furnace-buy=forgeCapacity]")).toHaveClass(/dim/);
   await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
   await expect(page.locator(".forge-mana")).toBeHidden();
   await page.evaluate(()=>{
-    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.gold=20000;Object.assign(s.equipment.bars,{fire:100,water:100,air:100,earth:100});
+    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.gold=20000;s.equipment.forge.mana=100;Object.assign(s.equipment.bars,{fire:100,water:100,air:100,earth:100});
     s.equipment.forge.queue=[];sessionStorage.setItem("forgeFixture",JSON.stringify(s));
   });
   await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
@@ -145,6 +147,8 @@ try {
   await page.locator("[data-furnace-buy=manaForge]").click();
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveText("MAX");
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveClass(/maxed/);
+  await page.locator("[data-furnace-buy=forgeCapacity]").click();
+  await expect(page.locator(".forge-slot")).toHaveCount(21);
   await expect(page.locator(".forge-mana")).toBeVisible();
   await expect(page.locator("[data-forge-mana]")).toHaveText("0 / 40K");
   await expect(page.locator(".forge-progress.mana")).toHaveCount(40);

@@ -6,7 +6,7 @@ import type { IngotId } from "../catacombs/catalog.ts";
 import type { EquipRarity } from "./balance.ts";
 import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
 
-export type FurnaceUpgradeId = "manaForge" | "manaProduction";
+export type FurnaceUpgradeId = "manaForge" | "forgeCapacity" | "manaProduction";
 /** What a Furnace Upgrade can cost: Mana, Gold, a Catacombs Ingot or an
  * element's bars. */
 export type FurnaceCurrency = "mana" | "gold" | IngotId | EquipMaterialId;
@@ -35,6 +35,8 @@ const PRODUCTION_INGOTS: readonly [IngotId, number][] = [
   ...Array.from({ length: 16 }, (_, k): [IngotId, number] => ["iron", 5 * (k + 1)]),
   ...Array.from({ length: 5 }, (_, k): [IngotId, number] => ["steel", 10 * (k + 1)]),
 ];
+/** Forge Capacity's queue slots a level, on the queue's 20. */
+export const FORGE_CAPACITY_STEP = 1;
 /** Mana Production's bonus a level: +2% Mana from each idle worker. */
 export const MANA_PRODUCTION_STEP = 0.02;
 
@@ -44,6 +46,12 @@ export const FURNACE_UPGRADES: readonly FurnaceUpgrade[] = [
     each: "Idle workers make Mana",
     total: () => "",
     price: () => [{ currency: "gold", amount: 10_000 }, ...EQUIP_MATERIAL_IDS.map((m) => ({ currency: m, amount: 100 }))],
+  },
+  {
+    id: "forgeCapacity", name: "Forge Capacity", cap: 80, max: 80, needs: "manaForge",
+    each: "+1 queue slot",
+    total: (level) => (level ? `+${level * FORGE_CAPACITY_STEP}` : ""),
+    price: (level) => [{ currency: "mana", amount: 100 * level }, { currency: "gold", amount: 1000 * level }],
   },
   {
     id: "manaProduction", name: "Mana Production", cap: 20, max: 25, needs: "manaForge",

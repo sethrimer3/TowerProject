@@ -7,7 +7,7 @@
 import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { EQUIP_MATERIAL_IDS, elementOf, type EquipMaterialId } from "./catalog.ts";
-import { FURNACE_UPGRADES, furnaceCap, manaCapacity, manaOn, manaRate, type FurnaceLevels } from "./furnace.ts";
+import { FORGE_CAPACITY_STEP, FURNACE_UPGRADES, furnaceCap, furnaceLevel, manaCapacity, manaOn, manaRate, type FurnaceLevels } from "./furnace.ts";
 
 /** One smelting order: the ore it was paid in, and when it began smelting
  * (wall clock ms), absent while it waits its turn. */
@@ -32,10 +32,15 @@ export const forgeLevelCost = (level: number) =>
  * Auto-queue is open. */
 export type ForgeStats = { slots: number; workers: number; seconds: number; ore: number; bars: number; auto: boolean };
 export const FORGE_BASE: ForgeStats = { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: false };
-// TODO: the furnace upgrades (more slots, faster smelting, better ratios,
-// Auto-queue) raise these too; some will need a Forge level.
-/** The furnace at Forge level `level`: a worker for each level. */
-export const forgeStats = (level = 1): ForgeStats => ({ ...FORGE_BASE, workers: FORGE_BASE.workers + level - 1 });
+// TODO: more furnace upgrades (faster smelting, better ratios, Auto-queue)
+// raise these too; some will need a Forge level.
+/** The furnace at Forge level `level` with Furnace Upgrades `upgrades`: a
+ * worker for each level, and a queue slot for each level of Forge Capacity. */
+export const forgeStats = (level = 1, upgrades: FurnaceLevels = {}): ForgeStats => ({
+  ...FORGE_BASE,
+  slots: FORGE_BASE.slots + FORGE_CAPACITY_STEP * furnaceLevel(upgrades, "forgeCapacity"),
+  workers: FORGE_BASE.workers + level - 1,
+});
 
 /** The Forge's rows, in the order the screen shows them, each element's
  * name, its bar's name and the colour its orders glow in the queue. */
@@ -161,7 +166,13 @@ export function decodeForge(raw: unknown): ForgeSave {
   const f = defaultForge();
   if (!isRecord(raw)) return f;
   if (wholeIn(raw.level, 1, FORGE_MAX_LEVEL)) f.level = raw.level;
-  const stats = forgeStats(f.level);
+  // The upgrades first: Forge Capacity sets how many orders the queue keeps.
+  if (isRecord(raw.upgrades))
+    for (const u of FURNACE_UPGRADES) {
+      const level = (raw.upgrades as Record<string, unknown>)[u.id];
+      if (wholeIn(level, 1, furnaceCap(u.id))) f.upgrades[u.id] = level;
+    }
+  const stats = forgeStats(f.level, f.upgrades);
   if (Array.isArray(raw.queue))
     for (const o of raw.queue.slice(0, stats.slots)) {
       const ore = isRecord(o) ? elementOf(o.ore) : undefined;
@@ -170,11 +181,6 @@ export function decodeForge(raw: unknown): ForgeSave {
       f.queue.push({ ore, ...(working && wholeIn(o.startedAt, 0, Number.MAX_SAFE_INTEGER) ? { startedAt: o.startedAt } : {}) });
     }
   if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).some((a) => elementOf(a) === o));
-  if (isRecord(raw.upgrades))
-    for (const u of FURNACE_UPGRADES) {
-      const level = (raw.upgrades as Record<string, unknown>)[u.id];
-      if (wholeIn(level, 1, furnaceCap(u.id))) f.upgrades[u.id] = level;
-    }
   if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers));
   if (manaOn(f.upgrades) && wholeIn(raw.manaAt, 0, Number.MAX_SAFE_INTEGER)) f.manaAt = raw.manaAt;
   return f;
