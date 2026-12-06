@@ -213,6 +213,19 @@ test("Smelt GK trades a gold key for 10% of max HP, only while that much is miss
   assert.equal(g.handRules.canAct("keyToHp"), false, "no key");
 });
 
+test("a trader or smelt that can't act says what it lacks", () => {
+  const g = floor({});
+  const p = g.run.player;
+  Object.assign(p.keys, { yellow: 1, blue: 0, red: 0 });
+  p.hp = p.maxHp;
+  assert.equal(g.handRules.refusal("blueTrader"), "Needs 3 gold keys to trade.");
+  assert.equal(g.handRules.refusal("redTrader"), "Needs 3 blue keys to trade.");
+  assert.equal(g.handRules.refusal("keyToHp"), "HP is too high to smelt.");
+  assert.equal(g.handRules.refusal("smeltRed"), "Needs a red key to smelt.");
+  p.hp = p.maxHp * 0.5;
+  assert.equal(g.handRules.refusal("keyToHp"), "", "it can act");
+});
+
 for (const [card, color, percent] of [["smeltBlue", "blue", 30], ["smeltRed", "red", 90]] as const) {
   test(`${card === "smeltBlue" ? "Smelt BK" : "Smelt RK"} trades a ${color} key for ${percent}% of max HP, only while that much is missing`, () => {
     const g = floor({});

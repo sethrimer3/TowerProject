@@ -1,8 +1,9 @@
 import { BADGES, badgeOn, badgesOn, badgeValue, type RunBadge } from "./badges.ts";
 import type { Board } from "../board.ts";
-import type { DoorDiscounts } from "../doors.ts";
+import { keyWord, type DoorDiscounts } from "../doors.ts";
+import { keyCount } from "../whole.ts";
 import { CARD_IDS, SMELTS, TRADERS, isSmelt, isTrader, linkedToNext, walkAll, type CardId, type CardRules, type HandAt, type SmeltCard, type TraderCard } from "./cards.ts";
-import type { Mode } from "../entities.ts";
+import type { KeyColor, Mode } from "../entities.ts";
 import type { Run } from "../runs.ts";
 import type { Save } from "../save/shape.ts";
 import { snap } from "../exact.ts";
@@ -277,6 +278,21 @@ export class HandRules implements HandAt {
     if (isTrader(card)) return p.keys[TRADERS[card].from] >= this.tradeCost(card);
     if (isSmelt(card)) return p.keys[SMELTS[card].color] >= this.smeltCost(card) && snap(this.hpCeiling - p.hp) >= this.smeltHeal(card);
     return false;
+  }
+  /** Why card `card`, one that acts in place, can't act now (`canAct`), in
+   * the player's words: the keys a trade or smelt still needs, or HP too
+   * high for a smelt's whole heal; "" when it can. */
+  refusal(card: CardId) {
+    if (this.canAct(card)) return "";
+    const p = this.run.player;
+    const needs = (color: KeyColor, n: number, act: string) =>
+      `Needs ${n === 1 ? `a ${keyWord(color)}` : `${keyCount(n)} ${keyWord(color)}s`} to ${act}.`;
+    if (isTrader(card)) return needs(TRADERS[card].from, this.tradeCost(card), "trade");
+    if (isSmelt(card)) {
+      const { color } = SMELTS[card], cost = this.smeltCost(card);
+      return p.keys[color] < cost ? needs(color, cost, "smelt") : "HP is too high to smelt.";
+    }
+    return "";
   }
   /** Times card `card`, one that acts in place, has acted this run. */
   cardUses(card: CardId) {
