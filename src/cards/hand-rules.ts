@@ -36,6 +36,8 @@ export interface HandHost {
   readonly gemFinder: { readonly gems: readonly { x: number; y: number }[] };
   /** The Golden Scarabs lying on the hero's floor: SCARAB's targets. */
   readonly scarabFinder: { readonly scarabs: readonly { x: number; y: number }[] };
+  /** The key colours no lock here takes (a trial's): a trader of one can't act. */
+  readonly keyless?: ReadonlySet<KeyColor>;
 }
 
 /** What the hand's cards may do now (the hand rules): their badges' rules
@@ -271,23 +273,27 @@ export class HandRules implements HandAt {
    * inside a run only: a trader (GK -> BK, BK -> RK) while the keys
    * it trades are held (`tradeCost`), and a smelt (Smelt GK, BK, RK) while
    * the key it takes is held (`smeltCost`) and its whole heal would land
-   * under the Overheal ceiling. */
+   * under the Overheal ceiling. A trader is refused whose key no lock here
+   * takes (a trial's, `HandHost.keyless`). */
   canAct(card: CardId) {
     if (this.run.outside) return false;
     const p = this.run.player;
-    if (isTrader(card)) return p.keys[TRADERS[card].from] >= this.tradeCost(card);
+    if (isTrader(card)) return !this.host.keyless?.has(TRADERS[card].to) && p.keys[TRADERS[card].from] >= this.tradeCost(card);
     if (isSmelt(card)) return p.keys[SMELTS[card].color] >= this.smeltCost(card) && snap(this.hpCeiling - p.hp) >= this.smeltHeal(card);
     return false;
   }
   /** Why card `card`, one that acts in place, can't act now (`canAct`), in
-   * the player's words: the keys a trade or smelt still needs, or HP too
-   * high for a smelt's whole heal; "" when it can. */
+   * the player's words: no lock here for a trade's key, the keys a trade or
+   * smelt still needs, or HP too high for a smelt's whole heal; "" when it can. */
   refusal(card: CardId) {
     if (this.canAct(card)) return "";
     const p = this.run.player;
     const needs = (color: KeyColor, n: number, act: string) =>
       `Needs ${n === 1 ? `a ${keyWord(color)}` : `${keyCount(n)} ${keyWord(color)}s`} to ${act}.`;
-    if (isTrader(card)) return needs(TRADERS[card].from, this.tradeCost(card), "trade");
+    if (isTrader(card)) {
+      const { from, to } = TRADERS[card];
+      return this.host.keyless?.has(to) ? `No lock here takes a ${keyWord(to)}.` : needs(from, this.tradeCost(card), "trade");
+    }
     if (isSmelt(card)) {
       const { color } = SMELTS[card], cost = this.smeltCost(card);
       return p.keys[color] < cost ? needs(color, cost, "smelt") : "HP is too high to smelt.";

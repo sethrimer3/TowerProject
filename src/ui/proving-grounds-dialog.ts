@@ -15,9 +15,9 @@ import type {TrainingId} from "../progression/training.ts";
 import {researched} from "../progression/archives.ts";
 import {TrialSession,TRIAL_TRAINING} from "../proving-grounds/session.ts";
 import {TrialRenderer} from "../proving-grounds/render.ts";
-import {focusTrialCard,pressTrialCard,trialPlan} from "../proving-grounds/autoplay.ts";
+import {focusTrialCard,pressTrialCard,trialPlan,type TrialInPlace} from "../proving-grounds/autoplay.ts";
 import {hasTap,refusalWords} from "../cards/class-taps.ts";
-import {CARDS} from "../cards/cards.ts";
+import {CARDS,IN_PLACE} from "../cards/cards.ts";
 import {el} from "./dom.ts";
 import {setEndRunLabel} from "./run-menu.ts";
 import {usesGameSprites} from "../sprites/style.ts";
@@ -209,7 +209,7 @@ export class ProvingGroundsDialog {
     this.lastFrame=now;
     if(!this.modal.open && s.status==="active" && now>=this.nextAutoAt && (this.navigation.target || (s.mode!=="manual" && s.playing))) {
       this.session.sync();
-      const manual=!!this.navigation.target,turn=advanceTrial(s,this.navigation);
+      const manual=!!this.navigation.target,turn=advanceTrial(s,this.navigation,this.inPlace);
       this.nextAutoAt=now+1000/Math.max(manual?4:1,g.stepsPerSecond);g.activeCard=turn.card;
       this.apply(turn.outcome);
     }
@@ -217,7 +217,7 @@ export class ProvingGroundsDialog {
     const pathKey=`${s.room}:${s.status}:${s.steps}:${s.player.x},${s.player.y}:${s.player.hp}:${s.player.attack}:${s.player.defense}:${s.mode}:${s.playing}:${target?.x},${target?.y}:${s.elemental.x},${s.elemental.y}:${s.elemental.incorporeal}:${s.bossVariant?.focusedCard}:${s.pressed}`;
     if(pathKey!==this.cameraPathKey) {
       this.cameraPathKey=pathKey;
-      this.cameraPath=target?this.navigation.path(s):s.mode!=="manual" && s.playing?trialPlan(s)?.path??[]:[];
+      this.cameraPath=target?this.navigation.path(s):s.mode!=="manual" && s.playing?trialPlan(s,this.inPlace)?.path??[]:[];
     }
     this.renderer!.draw(s,now,this.firedAt,this.base.save.settings.reduceMotion,
       {styledSprites:usesGameSprites(this.base.save),spriteAnimations:this.base.save.settings.spriteAnimations,heroSkin:this.base.save.settings.heroSkin,destination:target,
@@ -225,6 +225,14 @@ export class ProvingGroundsDialog {
     const view=this.renderer!.view(s),hero=this.renderer!.hero(s);
     Object.assign(this.canvas.dataset,{trialViewLeft:String(view.left),trialViewBottom:String(view.bottom),trialViewRoom:s.room,trialHeroX:String(hero.x),trialHeroY:String(hero.y),trialCameraMoving:String(!this.renderer!.settled)});
     return true;
+  }
+  /** The trial's cards that act in place, as a run's: whether one can act
+   * (`HandRules.canAct` on the session's Game) and acting it, what it paid
+   * rising on the board. */
+  private get inPlace():TrialInPlace|undefined {
+    const session=this.session;if(!session)return undefined;
+    return {canAct:card=>session.game.handRules.canAct(card),
+      act:slot=>{const line=session.actInPlace(slot);this.paid(session.settle());return line;}};
   }
   toggleAuto() {
     const s=this.session?.state;if(!s || s.mode==="manual" || s.status!=="active")return;
@@ -263,8 +271,11 @@ export class ProvingGroundsDialog {
       this.message=session.game.message;this.paid(session.settle());
       this.save();this.changed();return tapped;
     }
+    // A press refused says why as a run's does (Game.pressRefusal): a trade or smelt what it lacks.
+    session.sync();
+    if(IN_PLACE.has(id) && !session.game.handRules.canAct(id))return session.game.pressRefusal(id);
     if(slot<s.hand.length)return this.focusCard(slot)?"focused":"";
-    if(!pressTrialCard(s,slot))return "No open path exists.";
+    if(!pressTrialCard(s,slot,this.inPlace))return session.game.pressRefusal(id);
     this.navigation.clear();session.game.activeCard=slot;
     if(this.base.save.settings.speed===0)this.base.save.settings.speed=1;
     this.nextAutoAt=performance.now()+150;this.message=`${CARDS[id].name} leads the way.`;

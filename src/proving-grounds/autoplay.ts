@@ -1,5 +1,5 @@
 import type { Board } from "../board.ts";
-import { CARDS, planHand } from "../cards/cards.ts";
+import { CARDS, IN_PLACE, planHand, type CardId, type CardPlan } from "../cards/cards.ts";
 import type { Tile } from "../entities.ts";
 import {TRIALS} from "./catalog.ts";
 import {keymasterDoorAt,mimicDamage} from "./keymaster.ts";
@@ -108,23 +108,31 @@ export function focusTrialCard(s: TrialState, slot: number | null): boolean {
  * run's does, and the hand plays on. Refused in a trial without cards, for
  * a slot that isn't a Manual card's, and for a card with no path to a
  * target. */
-export function pressTrialCard(s: TrialState, slot: number): boolean {
+export function pressTrialCard(s: TrialState, slot: number, inPlace?: TrialInPlace): boolean {
   if (s.mode === "manual" || s.status !== "active") return false;
   const held = trialHeld(s);
   if (!Number.isInteger(slot) || slot < s.hand.length || slot >= held.length) return false;
-  if (!planHand(trialPosition(s), held, "tower", slot)?.path.length) return false;
+  if (!leads(planHand(trialPosition(s, inPlace), held, "tower", slot), held)) return false;
   s.pressed = slot;
   s.playing = true;
   return true;
 }
 
-export function trialPlan(s: TrialState) {
+/** How a trial's cards that act in place (the trades and smelts) work: whether
+ * one can act now, and acting it (card `slot` of the cards held), which
+ * answers the status line's words. `TrialSession.inPlace` gives them; without
+ * them the trial's planning leaves those cards out. */
+export type TrialInPlace = { canAct(card: CardId): boolean; act(slot: number): string };
+/** Whether `plan` leads anywhere: a step to take, or a card acting in place. */
+const leads = (plan: CardPlan | null, held: readonly CardId[]): plan is CardPlan => !!plan && (plan.path.length > 0 || IN_PLACE.has(held[plan.card]!));
+
+export function trialPlan(s: TrialState, inPlace?: TrialInPlace) {
   if (s.mode === "manual" || s.status !== "active") return null;
-  const pos = trialPosition(s);
+  const pos = trialPosition(s, inPlace);
   // A Manual card pressed leads until it arrives, or can no longer reach a target.
   if (s.pressed !== undefined) {
     const pressedPlan = planHand(pos, trialHeld(s), "tower", s.pressed);
-    if (pressedPlan?.path.length) return pressedPlan;
+    if (leads(pressedPlan, trialHeld(s))) return pressedPlan;
     delete s.pressed;
   }
   const focused = s.bossVariant?.focusedCard ?? null;
@@ -135,14 +143,21 @@ export function trialPlan(s: TrialState) {
   }
   return planHand(pos,s.hand,"tower");
 }
-export function trialPosition(s:TrialState) {
+export function trialPosition(s:TrialState,inPlace?:Pick<TrialInPlace,"canAct">) {
   const run: TowerRun = { seed:s.seed, player:{...s.player, keys:{yellow:s.keymaster?.keys??0,blue:0,red:0}},
     height:1,kills:0,treasures:0,changes:{},floor:1,damaged:false };
-  return {world:trialBoard(s),run};
+  return {world:trialBoard(s),run,...(inPlace?{canAct:(card:CardId)=>inPlace.canAct(card)}:{})};
 }
 
-export function autoplayTrial(s: TrialState, plan=trialPlan(s)) {
+export function autoplayTrial(s: TrialState, plan=trialPlan(s), inPlace?: TrialInPlace) {
   if (s.mode === "manual" || !s.playing || s.status !== "active") return { changed:false,message:"",fired:false };
+  // A card that acts in place takes the turn without a step, as a run's does (Game.actInPlace).
+  if (plan && !plan.path.length && inPlace && IN_PLACE.has(trialHeld(s)[plan.card]!)) {
+    const acted=inPlace.act(plan.card);
+    if (plan.card === s.pressed) delete s.pressed;
+    const outcome=trialStep(s,0,0,"cards");
+    return {...outcome,changed:true,message:outcome.message || acted};
+  }
   const next = plan?.path[0];
   if (!next && s.room==="arena" && s.elemental.incorporeal) {
     const outcome=trialStep(s,0,0,"cards");

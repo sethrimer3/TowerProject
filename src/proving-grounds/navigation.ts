@@ -1,5 +1,5 @@
 import {routeTo} from "../pathfinding.ts";
-import {autoplayTrial,trialPosition,trialPlan} from "./autoplay.ts";
+import {autoplayTrial,trialPosition,trialPlan,type TrialInPlace} from "./autoplay.ts";
 import {trialFloor,trialStep,type Spot,type TrialState} from "./trial.ts";
 
 /** A click means a destination, not a direction. Replan each step because
@@ -29,8 +29,8 @@ export class TrialNavigation {
 }
 /** Card planning happens first; an active player command replaces that
  * proposal in hybrid mode, spending exactly one turn rather than both turns. */
-export function advanceTrial(s:TrialState,navigation:TrialNavigation) {
-  const plan=trialPlan(s);
+export function advanceTrial(s:TrialState,navigation:TrialNavigation,inPlace?:TrialInPlace) {
+  const plan=trialPlan(s,inPlace);
   if(navigation.target && s.mode!=="cards")return {outcome:navigation.advance(s),card:null};
-  return {outcome:autoplayTrial(s,plan),card:plan?.card??null};
+  return {outcome:autoplayTrial(s,plan,inPlace),card:plan?.card??null};
 }

@@ -83,7 +83,7 @@ import { bindFloorTip } from "./ui/floor-tip.ts";
 import { showCardTip } from "./ui/card-tip.ts";
 import { installTips, registerTip } from "./ui/tips.ts";
 import { hasTap, refusalWords } from "./cards/class-taps.ts";
-import { IN_PLACE, type CardId } from "./cards/cards.ts";
+import type { CardId } from "./cards/cards.ts";
 import { MailClient } from "./mail/client.ts";
 import { postStubMail, stubMail } from "./mail/server.ts";
 import { MailDialog } from "./ui/mail-dialog.ts";
@@ -490,8 +490,8 @@ el("hand").onclick = (e) => {
   }
   const result = game.focus(Number(card.dataset.handSlot));
   if (result === "noPath" || result === "busy") flashRed(card);
-  // A card that acts in place has no path to miss: say what it lacks instead.
-  if (result === "noPath") showCardTip(card, (IN_PLACE.has(id) && game.handRules.refusal(id)) || "No open path exists.");
+  // Why it was refused, in the words a trial uses too (Game.pressRefusal).
+  if (result === "noPath") showCardTip(card, game.pressRefusal(id));
   update();
 };
 // With no scrollbar shown, a mouse wheel scrolls a hand wider than the screen sideways.

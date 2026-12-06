@@ -143,6 +143,19 @@ export class TrialSession {
     if(state.keymaster)state.keymaster.keys=run.player.keys.yellow;
     return result;
   }
+  /** Card `slot` of the cards held, one that acts in place (a trade or
+   * smelt), acts as a run's does (`Game.actInPlace`): the Gold Keys it takes
+   * written back to the Keymaster's, and its heal and Silver to the attempt.
+   * Answers the line it leaves in the status. */
+  actInPlace(slot: number) {
+    const {game,state}=this;
+    this.sync();
+    game.gains.length=0;game.cues.length=0;
+    game.actInPlace(slot);
+    this.capture();
+    if(state.keymaster)state.keymaster.keys=game.run.player.keys.yellow;
+    return game.message;
+  }
   /** Hands what the session's Game paid back to the player's own: its Gold,
    * Gems and their fraction, and the card level-ups to show. Returns what
    * rose and sounded meanwhile, for the trial's board to raise. */

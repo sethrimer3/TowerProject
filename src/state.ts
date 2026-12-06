@@ -7,7 +7,7 @@ import { CHAMPION_XP, championValue, extraStellarFloor, isChampion } from "./sho
 import { entrance, floorFor } from "./delve/labyrinth.ts";
 import { chooseStep } from "./automation.ts";
 import { cost } from "./progression/upgrades.ts";
-import { CARDS, cardText, classOf, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
+import { CARDS, IN_PLACE, cardText, classOf, deckCards, explainStuck, handBonus, keptLinks, planHand, planTarget, shootsWith, stillOpen, wingedWith, type CardId, type CardPlan, type HandBonus, type StuckReport } from "./cards/cards.ts";
 import { addCardXp, cardMaxLevel, levelIn, PASSIVE_CARDS } from "./cards/levels.ts";
 import { CLASS_TAPS, CONSECRATE_TURNS, TAP_KEYS, hasTap, isSiphonTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
 import { PYRE_TURNS, TRANCE_TURNS, berserkAttack, miracleBars, miracleCooldown, miraclesReady, rechargeMiracles, smiteEvery, spendMiracles } from "./cards/class-powers.ts";
@@ -1290,11 +1290,7 @@ export class Game {
     // A card that acts in place takes the turn without a step.
     if (!plan.path.length) {
       this.cardPlan = null;
-      const p = this.run.player, key = `${this.rules.lootKey(this.run, p.x, p.y)}:${id}${this.handRules.cardUses(id)}`;
-      this.activation.actInPlace(id, this.handRules.scaleOf(id));
-      if (id === this.run.focused) this.run.focused = undefined;
-      this.activation.activate(plan.card, key);
-      return;
+      return this.actInPlace(plan.card);
     }
     const goal = plan.path[plan.path.length - 1], key = this.rules.lootKey(this.run, goal.x, goal.y);
     const step = plan.path.shift()!, p = this.run.player, from = { x: p.x, y: p.y };
@@ -2650,6 +2646,22 @@ export class Game {
    * Target More count it, and each charge regained shows. */
   private regainCharges(at: { x: number; y: number }) {
     for (const c of climbFloor(this.save, this.run)) this.gain(at.x, at.y, `+1 ${c === "ignore" ? "Ignore" : "Target"}`);
+  }
+  /** Card `slot` of `held`, one that acts in place (a trade or smelt), acts
+   * where the hero stands: the turn a run's hand plays it, and a trial's
+   * (`TrialSession.actInPlace`). A press on it is done. */
+  actInPlace(slot: number) {
+    const id = this.held[slot], p = this.run.player;
+    const key = `${this.rules.lootKey(this.run, p.x, p.y)}:${id}${this.handRules.cardUses(id)}`;
+    this.activation.actInPlace(id, this.handRules.scaleOf(id));
+    if (id === this.run.focused) this.run.focused = undefined;
+    this.activation.activate(slot, key);
+  }
+  /** What a press on card `id` that has nothing to do says over it, in a run
+   * and a trial alike: a card that acts in place names what it lacks
+   * (`HandRules.refusal`), any other that no path reaches a target. */
+  pressRefusal(id: CardId) {
+    return (IN_PLACE.has(id) && this.handRules.refusal(id)) || "No open path exists.";
   }
   /** A hand card pressed inside a run (the slot `card` of `held`, so past
    * the hand's slots a Manual hand card): it leads the

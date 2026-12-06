@@ -101,3 +101,38 @@ test("decoding keeps the Manual hand, a press, a Luck Potion and the Elixirs spe
   const manual = startTrial({ maxHp: 10, attack: 1, defense: 0 }, "manual", [], 1);
   assert.equal(decodeTrial({ ...structuredClone(manual), manual: ["key"] }), undefined, "no Manual hand without cards");
 });
+
+/** The session's in-place hooks, as the trial dialog gives them. */
+const inPlaceOf = (session: TrialSession) => ({ canAct: (card: CardId) => session.game.handRules.canAct(card), act: (slot: number) => session.actInPlace(slot) });
+
+test("a trial's smelt acts as a run's: Smelt GK takes a Keymaster's Gold Key and heals, taking the turn", () => {
+  const s = startTrial({ maxHp: 1000, attack: 10, defense: 0 }, "cards", ["keyToHp"], 12, 1, "keymaster");
+  for (let i = 0; i < 4; i++) trialStep(s, 0, 1, "cards");
+  assert.equal(s.room, "arena");
+  const session = new TrialSession(new Game(defaults(), random(5)), s), inPlace = inPlaceOf(session);
+  s.keymaster!.keys = 3;
+  s.player.hp = 100;
+  session.sync();
+  const plan = trialPlan(s, inPlace);
+  assert.deepEqual(plan && { card: plan.card, path: plan.path }, { card: 0, path: [] });
+  assert.equal(trialPlan(s), null, "without the hooks the trial leaves it out");
+  const steps = s.steps;
+  autoplayTrial(s, plan, inPlace);
+  assert.equal(s.keymaster!.keys, 2);
+  assert.ok(s.player.hp > 100, "it healed");
+  assert.ok(s.steps > steps, "it took the turn");
+});
+
+test("a press on a trial's trade or smelt that can't act says why, in a run's words", () => {
+  const s = startTrial({ maxHp: 1000, attack: 10, defense: 0 }, "cards", [], 12, 1, "keymaster", { manual: ["blueTrader", "keyToHp"] });
+  const session = new TrialSession(new Game(defaults(), random(5)), s), inPlace = inPlaceOf(session);
+  s.keymaster!.keys = 5;
+  session.sync();
+  assert.equal(pressTrialCard(s, 0, inPlace), false);
+  assert.equal(session.game.pressRefusal("blueTrader"), "No lock here takes a blue key.");
+  assert.equal(session.game.pressRefusal("keyToHp"), "HP is too high to smelt.");
+  s.player.hp = 100;
+  session.sync();
+  assert.equal(pressTrialCard(s, 1, inPlace), true, "a smelt that can act is pressed");
+  assert.equal(s.pressed, 1);
+});
