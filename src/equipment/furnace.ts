@@ -10,16 +10,17 @@ import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
 
 export type FurnaceUpgradeId =
   | "manaForge" | "forgeCapacity" | "manaProduction" | "manaCapacity"
-  | "fireAutoQueue" | "waterAutoQueue" | "earthAutoQueue" | "airAutoQueue";
+  | "fireAutoQueue" | "waterAutoQueue" | "earthAutoQueue" | "airAutoQueue"
+  | "rarityCap";
 /** What reveals a Forge Upgrade: a Goal's unlock claimed, or another
  * upgrade raised to a level. Until then the list shows it as "???" with a
  * hint saying how to reveal it (`revealHint` in ui/forge-panel.ts), and it
  * can't be bought. */
-export type FurnaceReveal = { goal: GoalUnlock } | { upgrade: FurnaceUpgradeId; level: number };
+export type FurnaceReveal = { goal: GoalUnlock } | { upgrade: FurnaceUpgradeId; level: number } | { catacombs: true };
 
-/** What a Forge Upgrade can cost: Mana, Gold, a Catacombs Ingot or an
- * element's bars. */
-export type FurnaceCurrency = "mana" | "gold" | IngotId | EquipMaterialId;
+/** What a Forge Upgrade can cost: Mana, Gold, Gems, a Catacombs Ingot or
+ * an element's bars. */
+export type FurnaceCurrency = "mana" | "gold" | "gems" | IngotId | EquipMaterialId;
 export type FurnacePrice = { currency: FurnaceCurrency; amount: number }[];
 
 export type FurnaceUpgrade = {
@@ -61,6 +62,27 @@ const autoQueue = (id: FurnaceUpgradeId, ore: EquipMaterialId, name: string): Fu
   price: () => [{ currency: ore, amount: 250 }, { currency: "mana", amount: 1000 }],
   reveal: { upgrade: "forgeCapacity", level: FORGE_CAPACITY_MAX },
 });
+/** Equipment Rarity Cap's levels, each the rarity (and Stars) it lets a
+ * Reforge make and its price: Mana, Gold, Gems and Ingots. */
+export const RARITY_CAP_LEVELS: readonly { rarity: EquipRarity; stars: number; mana: number; gold: number; gems: number; ingot: IngotId; ingots: number }[] = [
+  { rarity: "legendary", stars: 0, mana: 8000, gold: 1e6, gems: 500, ingot: "brass", ingots: 100 },
+  { rarity: "mythic", stars: 0, mana: 25_000, gold: 1e7, gems: 1000, ingot: "brass", ingots: 1000 },
+  { rarity: "ancestral", stars: 0, mana: 75_000, gold: 1e8, gems: 1500, ingot: "iron", ingots: 100 },
+  { rarity: "ancestral", stars: 1, mana: 100_000, gold: 1e9, gems: 2000, ingot: "iron", ingots: 1000 },
+  { rarity: "ancestral", stars: 2, mana: 120_000, gold: 1e10, gems: 2500, ingot: "steel", ingots: 100 },
+  { rarity: "ancestral", stars: 3, mana: 140_000, gold: 1e11, gems: 3000, ingot: "steel", ingots: 1000 },
+  { rarity: "ancestral", stars: 4, mana: 160_000, gold: 1e12, gems: 3500, ingot: "nickel", ingots: 100 },
+  { rarity: "ancestral", stars: 5, mana: 180_000, gold: 1e13, gems: 4000, ingot: "nickel", ingots: 1000 },
+];
+/** The Equipment Rarity Cap level a Reforge into `rarity` with `stars`
+ * needs: 1 for Legendary, 2 for Mythic, 3 for Ancestral and one more for
+ * each Star; 0 below Legendary. */
+export const rarityCapNeeded = (rarity: EquipRarity, stars = 0) => {
+  const at = RARITY_CAP_LEVELS.findIndex((l) => l.rarity === rarity && l.stars === stars);
+  return at < 0 ? 0 : at + 1;
+};
+const RARITY_NAMES: Partial<Record<EquipRarity, string>> = { legendary: "Legendary", mythic: "Mythic", ancestral: "Ancestral" };
+
 /** Forge Work Queue Capacity's levels: 30, for 50 queue slots. */
 const FORGE_CAPACITY_MAX = 30;
 
@@ -100,6 +122,19 @@ export const FURNACE_UPGRADES: readonly FurnaceUpgrade[] = [
   autoQueue("waterAutoQueue", "water", "Water"),
   autoQueue("earthAutoQueue", "earth", "Earth"),
   autoQueue("airAutoQueue", "air", "Air"),
+  {
+    id: "rarityCap", name: "Equipment Rarity Cap", cap: RARITY_CAP_LEVELS.length, max: RARITY_CAP_LEVELS.length,
+    each: "Reforge one rarity or Star higher",
+    total: (level) => {
+      const top = RARITY_CAP_LEVELS[level - 1];
+      return top ? `${RARITY_NAMES[top.rarity]}${top.stars ? ` ${top.stars}★` : ""}` : "";
+    },
+    price: (level) => {
+      const l = RARITY_CAP_LEVELS[level - 1];
+      return [{ currency: "mana", amount: l.mana }, { currency: "gold", amount: l.gold }, { currency: "gems", amount: l.gems }, { currency: l.ingot, amount: l.ingots }];
+    },
+    reveal: { catacombs: true },
+  },
 ];
 export const furnaceUpgrade = (id: FurnaceUpgradeId) => FURNACE_UPGRADES.find((u) => u.id === id)!;
 
@@ -110,11 +145,11 @@ export const furnaceLevel = (levels: FurnaceLevels, id: FurnaceUpgradeId) => lev
 export const furnaceCap = (id: FurnaceUpgradeId) => furnaceUpgrade(id).cap;
 /** Whether `id` is at its cap. */
 export const furnaceMaxed = (levels: FurnaceLevels, id: FurnaceUpgradeId) => furnaceLevel(levels, id) >= furnaceCap(id);
-/** Whether `id` is revealed: its Goal claimed (`goal` asks), or the upgrade
- * it waits on at its level. */
-export const furnaceRevealed = (id: FurnaceUpgradeId, levels: FurnaceLevels, goal: (what: GoalUnlock) => boolean) => {
+/** Whether `id` is revealed: its Goal claimed (`goal` asks), the upgrade it
+ * waits on at its level, or the Catacombs open (`catacombs`). */
+export const furnaceRevealed = (id: FurnaceUpgradeId, levels: FurnaceLevels, goal: (what: GoalUnlock) => boolean, catacombs = false) => {
   const r = furnaceUpgrade(id).reveal;
-  return "goal" in r ? goal(r.goal) : furnaceLevel(levels, r.upgrade) >= r.level;
+  return "goal" in r ? goal(r.goal) : "catacombs" in r ? catacombs : furnaceLevel(levels, r.upgrade) >= r.level;
 };
 
 /** Each element's Ore Auto-Queue. */

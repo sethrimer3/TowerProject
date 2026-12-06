@@ -2,6 +2,7 @@ import { INGOTS, type IngotId } from "../catacombs/catalog.ts";
 import type { EquipMaterialId } from "../equipment/catalog.ts";
 import { autoOres, canQueue, forgeLevelCost, forgeStats, manaFull, queueOrders, setAuto, settleForge, type BarsMade } from "../equipment/forge.ts";
 import { goalUnlocked } from "../goals.ts";
+import { catacombsOpen } from "../catacombs/open.ts";
 import { FURNACE_UPGRADES, furnaceCap, furnaceLevel, furnaceMaxed, furnaceRevealed, furnaceUpgrade, manaCapacity, manaOn, type FurnaceCurrency, type FurnacePrice, type FurnaceUpgradeId } from "../equipment/furnace.ts";
 import { offlineCapMs } from "../offline-gold.ts";
 import type { DeskHost } from "./desk.ts";
@@ -119,19 +120,20 @@ export class ForgeDesk {
   /** How much of `currency` is held. */
   held(currency: FurnaceCurrency) {
     const save = this.host.save;
-    return currency === "mana" ? this.e.forge.mana : currency === "gold" ? save.gold : isIngot(currency) ? save.catacombs.ingots[currency] : this.e.bars[currency];
+    return currency === "mana" ? this.e.forge.mana : currency === "gold" ? save.gold : currency === "gems" ? save.gems : isIngot(currency) ? save.catacombs.ingots[currency] : this.e.bars[currency];
   }
   private pay(currency: FurnaceCurrency, amount: number) {
     const save = this.host.save;
     if (currency === "mana") this.e.forge.mana -= amount;
     else if (currency === "gold") save.gold -= amount;
+    else if (currency === "gems") save.gems -= amount;
     else if (isIngot(currency)) save.catacombs.ingots[currency] -= amount;
     else this.e.bars[currency] -= amount;
   }
   /** Whether `id` is revealed: its Goal claimed, or the upgrade it waits on
    * at its level. */
   upgradeRevealed(id: FurnaceUpgradeId) {
-    return furnaceRevealed(id, this.e.forge.upgrades, (what) => goalUnlocked(this.host.save, what));
+    return furnaceRevealed(id, this.e.forge.upgrades, (what) => goalUnlocked(this.host.save, what), catacombsOpen(this.host.save));
   }
   /** Whether `id` is at its cap. */
   upgradeMaxed(id: FurnaceUpgradeId) {
@@ -150,10 +152,11 @@ export class ForgeDesk {
     else delete this.e.forge.hideDone;
   }
   /** Whether `id`'s next level can be bought now: open, revealed, below its
-   * cap and every price held. */
-  canBuyUpgrade(id: FurnaceUpgradeId) {
+   * cap and every price held (but the Gems, with `gemsAside`, so the
+   * button can stay bright while only Gems are short). */
+  canBuyUpgrade(id: FurnaceUpgradeId, gemsAside = false) {
     const price = this.upgradePrice(id);
-    return this.upgradesOpen && !!price && this.upgradeRevealed(id) && price.every((p) => this.held(p.currency) >= p.amount);
+    return this.upgradesOpen && !!price && this.upgradeRevealed(id) && price.every((p) => (gemsAside && p.currency === "gems") || this.held(p.currency) >= p.amount);
   }
   /** Buys `id`'s next level. The Mana Forge starts the idle workers' Mana
    * from now. Whether it was bought. */

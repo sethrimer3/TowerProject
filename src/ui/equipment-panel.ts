@@ -9,7 +9,7 @@ import {
   STARS, starPercent, type EquipRarity, type PullCount,
 } from "../equipment/balance.ts";
 import {
-  autoMerges, availableCategories, categoryOpen, categoryOf, defaultFodder, findItem, fodderFits, isProtected, isUnique, levelCap, levelCost, manaFor, maxLevel, mergeFodder, mergeMana, mergePlan,
+  autoMerges, availableCategories, categoryOpen, categoryOf, defaultFodder, findItem, fodderFits, isProtected, isUnique, levelCap, levelCost, manaFor, maxLevel, mergeFodder, mergeMana, mergePlan, overRarityCap,
   openSlotCount, salvageTotals, wornIn, type EffectChoice, type EffectSlot, type EquipItem, type MergePlan,
 } from "../equipment/inventory.ts";
 import { effectParts, effectText, equipmentEffects, pieceEfficiency, pieceMain } from "../equipment/effects.ts";
@@ -216,7 +216,7 @@ export class EquipmentPanel {
     if (this.selecting) return this.tile(item, "eq-item", this.selected.has(item.id) ? " selected" : isProtected(this.e, item) ? " eq-blocked" : "");
     if (this.view !== "assemble") return this.tile(item, "eq-item");
     const target = this.target ? findItem(this.e, this.target) : undefined, plan = target && mergePlan(target);
-    if (!target || !plan) return this.mergeable().includes(item) ? this.tile(item, "eq-target") : this.tile(item, "eq-item", " eq-blocked");
+    if (!target || !plan) return this.mergeable(true).includes(item) ? this.tile(item, "eq-target") : this.tile(item, "eq-item", " eq-blocked");
     if (item.id === target.id) return this.tile(item, "eq-untarget", " eq-kept");
     if (this.copies.includes(item.id)) return this.tile(item, "eq-unpick", " selected");
     return mergeFodder(this.e, target).some((i) => i.id === item.id) ? this.tile(item, "eq-pick") : this.tile(item, "eq-item", " eq-blocked");
@@ -243,9 +243,11 @@ export class EquipmentPanel {
 
   // --- Assemble: pieces alike into the next rarity, or a Star ---
 
-  /** Every piece with enough unprotected pieces to assemble, best first. */
-  private mergeable() {
-    return this.e.items.filter((i) => { const plan = mergePlan(i); return !!plan && fodderFits(i, plan, defaultFodder(this.e, i)) && manaFor(this.e, plan); })
+  /** Every piece with enough unprotected pieces to assemble, best first:
+   * within the Forge's Equipment Rarity Cap, or (`evenCapped`, the pieces
+   * that may be chosen, to say why) past it too. */
+  private mergeable(evenCapped = false) {
+    return this.e.items.filter((i) => { const plan = mergePlan(i); return !!plan && fodderFits(i, plan, defaultFodder(this.e, i)) && manaFor(this.e, plan) && (evenCapped || !overRarityCap(this.e, plan)); })
       .sort((a, b) => rarityRank(b.rarity) - rarityRank(a.rarity) || b.level - a.level || idNumber(a) - idNumber(b));
   }
 
@@ -298,15 +300,18 @@ export class EquipmentPanel {
     const lost = copies.filter((i) => i.spent);
     const warning = lost.length ? `<p class="warning">⚠ ${lost.length === 1 ? "One piece has" : `${lost.length} pieces have`} been leveled. Everything put into ${lost.length === 1 ? "it" : "them"} (${currencyAmount(lost.reduce((n, i) => n + (i.spent?.gold ?? 0), 0))} Gold, ${lost.reduce((n, i) => n + (i.spent?.bars ?? 0), 0)} bars) is lost.</p>` : "";
     const mana = mergeMana(plan), manaShort = !this.game.free && !manaFor(this.e, plan);
-    const ready = fodderFits(target, plan, copies) && !manaShort;
+    // Past the Forge's Equipment Rarity Cap the Reforge can't happen, free purchases or not.
+    const capped = overRarityCap(this.e, plan);
+    const ready = fodderFits(target, plan, copies) && !manaShort && !capped;
+    const capLine = capped ? `<p class="eq-capped">Upgrade the Forge's Equipment Rarity Cap to reforge equipment to this rarity tier.</p>` : "";
     const manaLine = mana ? `<p class="eq-mana${manaShort ? " short" : ""}" aria-label="Costs ${mana} Mana, ${Math.floor(this.e.forge.mana)} held">Costs ${manaIcon()} <b>${shortAmount(mana, 1000)}</b> Mana · ${shortAmount(Math.floor(this.e.forge.mana), 1000)} held</p>` : "";
     const blocked = this.e.items.filter((i) => i.id !== target.id && isProtected(this.e, i) && (plan.kind === "star"
       ? i.def === target.def && i.rarity === STARS.fodder
       : i.rarity === target.rarity && (plan.any ? categoryOf(i) === category : i.def === target.def)));
-    const sameNote = plan.kind === "rarity" && plan.any && copies.length === need && !ready ? `: ${plan.same - 1} must be ${nameOf(target)}` : "";
+    const sameNote = plan.kind === "rarity" && plan.any && copies.length === need && !fodderFits(target, plan, copies) ? `: ${plan.same - 1} must be ${nameOf(target)}` : "";
     return `<div class="eq-assemble"><p class="eq-formula">${this.formulaHtml(target, plan)}</p>
       <div class="eq-recipe"><span class="eq-inputs">${inputs}</span><span class="eq-arrow" aria-hidden="true">${controlIcon("forward", "▶")}</span>${this.tile(result, "eq-result", " eq-result-slot")}</div>
-      <p class="eq-need">${copies.length + 1} of ${need + 1} pieces chosen${ready ? ": ready to reforge" : copies.length < need ? `: choose ${need - copies.length} more below` : manaShort && copies.length === need ? ": not enough Mana" : sameNote}</p>${manaLine}</div>
+      <p class="eq-need">${copies.length + 1} of ${need + 1} pieces chosen${ready ? ": ready to reforge" : copies.length < need ? `: choose ${need - copies.length} more below` : manaShort && copies.length === need ? ": not enough Mana" : sameNote}</p>${manaLine}${capLine}</div>
       <p class="hint">${this.mergeHint(target, plan)}</p>
       ${warning}${blocked.length ? `<p class="hint">Not offered (locked or worn): ${blocked.map((i) => `${nameOf(i)} Lv ${i.level}`).join(", ")}.</p>` : ""}
       ${this.assembleActions(ready)}`;

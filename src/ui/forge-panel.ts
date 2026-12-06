@@ -7,10 +7,11 @@ import { tierNumeral } from "../tiers.ts";
 import { INGOTS, type IngotId } from "../catacombs/catalog.ts";
 import { catacombsOpen } from "../catacombs/open.ts";
 import { stream } from "../random.ts";
-import { pngIcon } from "../sprites/kit.ts";
+import { kitIcon, pngIcon } from "../sprites/kit.ts";
 import { shortAmount } from "../whole.ts";
 import type { AppContext } from "./app.ts";
-import { goldIcon, ingotIcon, manaIcon } from "./dom.ts";
+import { gemIcon, goldIcon, ingotIcon, manaIcon } from "./dom.ts";
+import { askForGems } from "./dialogs.ts";
 import { ACTION_ICONS, barIcon, forgeCapacityIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
 
 /** Orders a held +1 adds each second. */
@@ -38,6 +39,7 @@ const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
   waterAutoQueue: () => materialIcon("water", "furnace-icon"),
   earthAutoQueue: () => materialIcon("earth", "furnace-icon"),
   airAutoQueue: () => materialIcon("air", "furnace-icon"),
+  rarityCap: () => kitIcon("merge", "", "furnace-icon"),
 };
 /** What an unrevealed upgrade's "???" block says reveals it: "Unlock in
  * Tower IV" for a Goal's, "Unlock by purchasing the Mana Forge" for a
@@ -46,6 +48,7 @@ const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
 export const revealHint = (id: FurnaceUpgradeId) => {
   const r = furnaceUpgrade(id).reveal;
   if ("goal" in r) return `Unlock in Tower ${tierNumeral(unlockAt(r.goal).tower)}`;
+  if ("catacombs" in r) return "Unlock by opening the Catacombs";
   const before = furnaceUpgrade(r.upgrade);
   return before.max === 1 && r.level === 1 ? `Unlock by purchasing the ${before.name}` : `Unlock by upgrading ${before.name} to level ${r.level}`;
 };
@@ -54,9 +57,9 @@ const slotsHtml = (n: number) => Array.from({ length: n }, (_, i) => `<i class="
 const isIngot = (c: FurnaceCurrency): c is IngotId => (INGOTS as readonly string[]).includes(c);
 /** A currency's icon and its name, for a price. */
 const currencyIcon = (c: FurnaceCurrency) =>
-  c === "mana" ? manaIcon() : c === "gold" ? goldIcon() : isIngot(c) ? ingotIcon(c) : barIcon(c);
+  c === "mana" ? manaIcon() : c === "gold" ? goldIcon() : c === "gems" ? gemIcon() : isIngot(c) ? ingotIcon(c) : barIcon(c);
 const currencyName = (c: FurnaceCurrency) =>
-  c === "mana" ? "Mana" : c === "gold" ? "Gold" : isIngot(c) ? `${titled(c)} Ingots` : `${BAR_NAMES[c]}s`;
+  c === "mana" ? "Mana" : c === "gold" ? "Gold" : c === "gems" ? "Gems" : isIngot(c) ? `${titled(c)} Ingots` : `${BAR_NAMES[c]}s`;
 
 /** The workers' grid: as many columns as keep them to WORKER_ROWS rows or
  * fewer, filled top to bottom and as evenly as they share out. */
@@ -169,7 +172,11 @@ export class ForgePanel {
     const smelting = root.querySelector<HTMLDetailsElement>(".forge-smelting");
     if (smelting) smelting.ontoggle = () => { this.smeltingClosed = !smelting.open; };
     root.querySelectorAll<HTMLButtonElement>("[data-furnace-buy]").forEach((b) => (b.onclick = () => {
-      if (!this.game.forge.buyUpgrade(b.dataset.furnaceBuy as FurnaceUpgradeId)) return;
+      const id = b.dataset.furnaceBuy as FurnaceUpgradeId, forge = this.game.forge;
+      // Short of Gems alone: say how many more, and offer the Shop.
+      const gems = forge.upgradePrice(id)?.find((p) => p.currency === "gems");
+      if (gems && forge.held("gems") < gems.amount && forge.canBuyUpgrade(id, true)) return askForGems(this.ctx, gems.amount);
+      if (!forge.buyUpgrade(id)) return;
       this.ctx.save();
       this.redraw();
     }));
@@ -309,11 +316,12 @@ export class ForgePanel {
         button.innerHTML = label;
         button.setAttribute("aria-label", price ? `Buy ${u.name} level ${level + 1} for ${price.map((p) => `${p.amount} ${currencyName(p.currency)}`).join(", ")}` : `${u.name} is at its highest level`);
       }
-      const can = forge.canBuyUpgrade(u.id);
+      // A Gem price never dims the button: only what else is short does.
+      const can = forge.canBuyUpgrade(u.id), bright = forge.canBuyUpgrade(u.id, true);
       button.classList.toggle("maxed", !price);
       button.classList.toggle("many", !!price && price.length > 2);
-      button.classList.toggle("dim", !!price && !can);
-      button.setAttribute("aria-disabled", String(!can));
+      button.classList.toggle("dim", !!price && !bright);
+      button.setAttribute("aria-disabled", String(!bright));
     }
   }
 

@@ -2943,6 +2943,8 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 .eq-slot-mana { display: inline-flex; align-items: center; gap: 2px; }
 .eq-mana { margin: 4px 0 0; font-size: 12px; }
 .eq-mana.short b { color: #ff7a6a; }
+/* The Reforge past the Forge's Equipment Rarity Cap: why it can't go ahead. */
+.eq-capped { margin: 4px 0 0; font-size: 12px; color: #ff7a6a; }
 /* A bar's amount sparkles as an order of it completes. */
 .forge-sparkle { position: absolute; inset: -6px; pointer-events: none; }
 .forge-sparkle i { position: absolute; left: 50%; top: 50%; animation: forge-glint .5s ease-out forwards; }

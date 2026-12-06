@@ -136,8 +136,10 @@ try {
   await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
   await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
   // The Goal claimed, the Mana Forge shows, and Forge Work Queue Capacity
-  // after it as "???" until the Mana Forge is bought.
-  await expect(page.locator(".furnace-up")).toHaveCount(2);
+  // after it as "???" until the Mana Forge is bought. The Catacombs being
+  // open, Equipment Rarity Cap shows too, at the end.
+  await expect(page.locator(".furnace-up")).toHaveCount(3);
+  await expect(page.locator(".furnace-up").last()).toHaveAttribute("data-furnace","rarityCap");
   await expect(page.locator("[data-furnace=forgeCapacity]")).toHaveText(/\?\?\?\s*Unlock by purchasing the Mana Forge/);
   await expect(page.locator(".forge-mana")).toBeHidden();
   await page.evaluate(()=>{
@@ -158,7 +160,7 @@ try {
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveClass(/maxed/);
   // Bought, it reveals Forge Work Queue Capacity and Mana Production, with
   // Forge Mana Capacity next as "???"; Hide Completed Upgrades appears.
-  await expect(page.locator(".furnace-up")).toHaveCount(4);
+  await expect(page.locator(".furnace-up")).toHaveCount(5);
   await expect(page.locator("[data-furnace=manaCapacity]")).toHaveText(/\?\?\?\s*Unlock by upgrading Forge Work Queue Capacity to level 10/);
   await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
   await expect(page.locator(".forge-hide-done")).toHaveCount(1);
@@ -200,6 +202,23 @@ try {
   await expect(page.locator("[data-forge-auto=fire]")).toHaveCount(1);
   await expect(page.locator("[data-forge-auto]")).toHaveCount(1);
   await page.locator("#gear").screenshot({path:"test-results/forge/auto-queue.png"});
+  // The Catacombs open, Equipment Rarity Cap shows last, priced in Mana,
+  // Gold, Gems and Ingots, a currency a row past two.
+  await expect(page.locator("[data-furnace-buy=rarityCap] .furnace-price")).toHaveCount(4);
+  // On the Reforge screen, three Epics kept toward a Legendary with the cap
+  // at 0: a red message, and Reforge stays off.
+  await page.evaluate(()=>{
+    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.equipment.forge.mana=1e6;
+    for(const id of ["e901","e902","e903"]) s.equipment.items.push({id,def:"raptorBlade",rarity:"epic",level:0});
+    sessionStorage.setItem("forgeFixture",JSON.stringify(s));
+  });
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await page.locator('[data-tab="gear"]').click();await page.locator('[data-geartab="equipment"]').click();
+  await page.locator('[data-eq-view="assemble"]').click();await page.locator('[data-eq-target="e901"]').click();
+  await expect(page.locator(".eq-capped")).toHaveText("Upgrade the Forge's Equipment Rarity Cap to reforge equipment to this rarity tier.");
+  assert.equal(await page.locator(".eq-capped").evaluate(e=>getComputedStyle(e).color),"rgb(255, 122, 106)");
+  await expect(page.locator("#eq-asm-go")).toBeDisabled();
+  await page.locator("#gear").screenshot({path:"test-results/forge/reforge-capped.png"});
   assert.deepEqual(errors,[]);
   console.log("Forge browser checks passed.");
 } finally {

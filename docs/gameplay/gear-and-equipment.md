@@ -74,8 +74,11 @@ Reforging into Legendary or higher, or adding a Star, also costs Mana from the F
 | Ancestral | 100,000 |
 | Ancestral ★1 to ★5 | 120,000, then 20,000 more a Star |
 
+Reforging into Legendary or higher, or adding a Star, also needs the Forge's **Equipment Rarity Cap** at that rarity's level (below).
+Below it, choosing the piece to keep shows in red: *Upgrade the Forge's Equipment Rarity Cap to reforge equipment to this rarity tier.*, and Reforge stays off.
+
 **Auto-reforge**, beside *Choose the piece to keep below*, lists every rarity merge your pieces make at once (never a Star), each checked: worn pieces take no part, a locked piece is only ever the one kept, and each merge keeps the highest-level piece and uses up the lowest-level copies and the cheapest third piece.
-It leaves out a merge your Mana can't pay after the ones before it.
+It leaves out a merge past your Equipment Rarity Cap, or one your Mana can't pay after the ones before it.
 Uncheck any to leave them out, then Reforge makes the rest at once, without the melt; the ✕ or a press outside the list cancels.
 Dismantling breaks unwanted pieces into their recipe's first base resource, never returning what leveling cost.
 Locked and worn pieces are never dismantled or merged away.
@@ -144,6 +147,7 @@ The next one waiting shows as **???**, with what reveals it, and the ones after 
 | ??? · Unlock in Tower IV | Claiming a Goal in Tower IV |
 | ??? · Unlock by purchasing the Mana Forge | Buying the Mana Forge |
 | ??? · Unlock by upgrading Forge Work Queue Capacity to level 10 | Reaching that level |
+| ??? · Unlock by opening the Catacombs | Opening the Catacombs |
 
 | Upgrade | Levels | Each level | Costs | Revealed by |
 |---|---|---|---|---|
@@ -152,6 +156,22 @@ The next one waiting shows as **???**, with what reveals it, and the ones after 
 | Mana Production | 20 (25 later) | +2% Mana per idle worker | 500 Mana more each level, with Brass, then Iron, then Steel Ingots | The Mana Forge |
 | Forge Mana Capacity | 25 | +10% Mana capacity | 1,000 Mana for level 1, rising by as much each level | Forge Work Queue Capacity level 10 |
 | Fire, Water, Earth and Air Ore Auto-Queue | 1 each | Opens that ore's Auto | 250 of its bars and 1,000 Mana | Forge Work Queue Capacity level 30 |
+| Equipment Rarity Cap | 8 | Reforge one rarity or Star higher | Mana, Gold, Gems and Ingots (below) | Opening the Catacombs |
+
+Equipment Rarity Cap opens one rarity a level.
+Being revealed by the Catacombs, it can show before the upgrades above it.
+A Gem price never dims its button; short of Gems alone, pressing it offers the Shop.
+
+| Level | Reforge up to | Mana | Gold | Gems | Ingots |
+|---|---|---|---|---|---|
+| 1 | Legendary | 8,000 | 1M | 500 | 100 Brass |
+| 2 | Mythic | 25,000 | 10M | 1,000 | 1,000 Brass |
+| 3 | Ancestral | 75,000 | 100M | 1,500 | 100 Iron |
+| 4 | Ancestral ★1 | 100,000 | 1B | 2,000 | 1,000 Iron |
+| 5 | Ancestral ★2 | 120,000 | 10B | 2,500 | 100 Steel |
+| 6 | Ancestral ★3 | 140,000 | 100B | 3,000 | 1,000 Steel |
+| 7 | Ancestral ★4 | 160,000 | 1T | 3,500 | 100 Nickel |
+| 8 | Ancestral ★5 | 180,000 | 10T | 4,000 | 1,000 Nickel |
 
 An Ore Auto-Queue puts an **Auto** button on its ore's row.
 While it is on, the Forge queues that ore by itself whenever a slot and the ore are there.

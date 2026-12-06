@@ -4,7 +4,7 @@ import { decode, defaults } from "../src/save/save.ts";
 import { Game } from "../src/state.ts";
 import { addItem, autoMerges, defaultEquipment, merge } from "../src/equipment/inventory.ts";
 import { decodeForge, forgeStats } from "../src/equipment/forge.ts";
-import { FURNACE_UPGRADES, furnaceRevealed, furnaceUpgrade, manaCapacity, reforgeMana } from "../src/equipment/furnace.ts";
+import { RARITY_CAP_LEVELS, rarityCapNeeded, FURNACE_UPGRADES, furnaceRevealed, furnaceUpgrade, manaCapacity, reforgeMana } from "../src/equipment/furnace.ts";
 import { unlockAt } from "../src/goals.ts";
 import { offlineCapMs } from "../src/offline-gold.ts";
 
@@ -115,7 +115,7 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   e.forge.upgrades.manaProduction = 20;
   assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
   assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction", "manaCapacity",
-    "fireAutoQueue", "waterAutoQueue", "earthAutoQueue", "airAutoQueue"]);
+    "fireAutoQueue", "waterAutoQueue", "earthAutoQueue", "airAutoQueue", "rarityCap"]);
 });
 
 test("Forge Mana Capacity: 25 levels, revealed at Forge Work Queue Capacity 10, each +10% of the base capacity, priced 1K Mana a level", () => {
@@ -213,6 +213,7 @@ test("a Reforge costs Mana by what it makes: none below Legendary, then 10K, 30K
   assert.deepEqual([1, 2, 3, 4, 5].map((s) => reforgeMana("ancestral", s)), [120_000, 140_000, 160_000, 180_000, 200_000]);
   const e = defaultEquipment();
   e.unlocked = true;
+  e.forge.upgrades.rarityCap = 1;
   const epic = () => addItem(e, "raptorBlade", "epic")!;
   const a = epic(), b = epic(), c = epic();
   assert.equal(merge(e, a.id, [b.id, c.id]), "mana");
@@ -239,4 +240,44 @@ test("the Furnace's levels, Mana and its clock survive a save; bad values are dr
   assert.equal(decodeForge({ mana: -3 }).mana, 0);
   assert.equal(decodeForge({ hideDone: true }).hideDone, true, "Hide Completed Upgrades is kept");
   assert.equal(decodeForge({ hideDone: "yes" }).hideDone, undefined);
+});
+
+test("Equipment Rarity Cap: revealed by the Catacombs, 8 levels from Legendary to Ancestral five Stars, priced in Mana, Gold, Gems and Ingots", () => {
+  const u = furnaceUpgrade("rarityCap");
+  assert.deepEqual([u.name, u.cap, u.reveal], ["Equipment Rarity Cap", 8, { catacombs: true }]);
+  assert.deepEqual(u.price(1), [{ currency: "mana", amount: 8000 }, { currency: "gold", amount: 1e6 }, { currency: "gems", amount: 500 }, { currency: "brass", amount: 100 }]);
+  assert.deepEqual(u.price(8), [{ currency: "mana", amount: 180_000 }, { currency: "gold", amount: 1e13 }, { currency: "gems", amount: 4000 }, { currency: "nickel", amount: 1000 }]);
+  assert.deepEqual(RARITY_CAP_LEVELS.map((l) => [l.ingot, l.ingots]), [["brass", 100], ["brass", 1000], ["iron", 100], ["iron", 1000], ["steel", 100], ["steel", 1000], ["nickel", 100], ["nickel", 1000]]);
+  assert.deepEqual([rarityCapNeeded("epic"), rarityCapNeeded("legendary"), rarityCapNeeded("mythic"), rarityCapNeeded("ancestral"), rarityCapNeeded("ancestral", 5)], [0, 1, 2, 3, 8]);
+  assert.deepEqual([0, 1, 4, 8].map(u.total), ["", "Legendary", "Ancestral 1★", "Ancestral 5★"]);
+  const { g, e } = forgeGame();
+  Object.assign(g.save, { gold: 2e6, gems: 499 });
+  e.forge.mana = 8000;
+  g.save.catacombs.ingots.brass = 100;
+  assert.equal(g.forge.upgradeRevealed("rarityCap"), false, "hidden until the Catacombs open");
+  g.save.upgrades.catacombs = 1;
+  assert.equal(g.forge.upgradeRevealed("rarityCap"), true);
+  assert.equal(g.forge.canBuyUpgrade("rarityCap"), false, "a Gem short");
+  assert.equal(g.forge.canBuyUpgrade("rarityCap", true), true, "short of Gems alone");
+  g.save.gems = 500;
+  assert.ok(g.forge.buyUpgrade("rarityCap"));
+  assert.deepEqual([e.forge.mana, g.save.gold, g.save.gems, g.save.catacombs.ingots.brass], [0, 1e6, 0, 0]);
+});
+
+test("a Reforge past the Equipment Rarity Cap is refused, free purchases too, and Auto-reforge leaves it out", () => {
+  const e = defaultEquipment();
+  e.unlocked = true;
+  e.forge.mana = 1e9;
+  const piece = (r: "epic" | "mythic") => addItem(e, "raptorBlade", r)!;
+  const a = piece("epic"), b = piece("epic"), c = piece("epic");
+  assert.equal(merge(e, a.id, [b.id, c.id]), "rarityCap", "Legendary needs level 1");
+  assert.equal(merge(e, a.id, [b.id, c.id], true), "rarityCap", "free purchases don't skip it");
+  assert.equal(autoMerges(e).length, 0);
+  e.forge.upgrades.rarityCap = 1;
+  assert.equal(autoMerges(e).length, 1);
+  assert.equal(typeof merge(e, a.id, [b.id, c.id]), "object");
+  const m1 = piece("mythic"), m2 = piece("mythic");
+  assert.equal(merge(e, m1.id, [m2.id]), "rarityCap", "Ancestral needs level 3");
+  e.forge.upgrades.rarityCap = 3;
+  assert.equal(typeof merge(e, m1.id, [m2.id]), "object");
 });

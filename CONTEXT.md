@@ -129,13 +129,17 @@ Some Forge Upgrades will need a minimum Forge Level.
 _Avoid_: furnace level, tier
 
 **Forge Upgrade**:
-A permanent Forge bonus bought a level at a time on the Forge tab, each with a level cap that later unlocks may raise to its most, each revealed by a Goal or by an earlier upgrade's level and shown as "???" until then: the Mana Forge, Forge Work Queue Capacity, Mana Production, Forge Mana Capacity and the four Ore Auto-Queues so far.
+A permanent Forge bonus bought a level at a time on the Forge tab, each with a level cap that later unlocks may raise to its most, each revealed by a Goal or by an earlier upgrade's level and shown as "???" until then: the Mana Forge, Forge Work Queue Capacity, Mana Production, Forge Mana Capacity, the four Ore Auto-Queues and Equipment Rarity Cap so far.
 The code calls them furnace upgrades.
 _Avoid_: Furnace Upgrade (its old name), forge skill, forge research
 
 **Ore Auto-Queue**:
 A one-level Forge Upgrade for each element that opens its row's **Auto**, which queues that ore's orders by itself while the slots and the ore last.
 _Avoid_: auto-smelt
+
+**Equipment Rarity Cap**:
+The Forge Upgrade, revealed by the Catacombs, whose eight levels each let a **Merge** reach one rarity or Star higher: Legendary at 1, Mythic at 2, Ancestral at 3, then each Ancestral Star.
+_Avoid_: rarity limit, reforge cap
 
 **Mana**:
 The Forge's own currency, shown as a blue star: once the **Mana Forge** stands, each **worker** not smelting makes 0.01 a second (more with Mana Production), counted together on each second of the wall clock, and in time away up to the offline limit.
