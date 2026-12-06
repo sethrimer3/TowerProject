@@ -7,16 +7,16 @@
 import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { EQUIP_MATERIAL_IDS, elementOf, type EquipMaterialId } from "./catalog.ts";
-import { FORGE_CAPACITY_STEP, FURNACE_UPGRADES, furnaceCap, furnaceLevel, manaCapacity, manaOn, manaRate, type FurnaceLevels } from "./furnace.ts";
+import { FORGE_CAPACITY_STEP, FURNACE_UPGRADES, autoQueueOres, furnaceCap, furnaceLevel, manaCapacity, manaOn, manaRate, type FurnaceLevels } from "./furnace.ts";
 
 /** One smelting order: the ore it was paid in, and when it began smelting
  * (wall clock ms), absent while it waits its turn. */
 export type ForgeOrder = { ore: EquipMaterialId; startedAt?: number };
 /** What the save keeps of the Forge: its level, the queue, oldest first,
- * the ores whose Auto is on, the Furnace Upgrades' levels, the Mana held,
- * and the wall clock (ms) Mana was last counted to, once the Mana Forge
- * stands. */
-export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[]; upgrades: FurnaceLevels; mana: number; manaAt?: number };
+ * the ores whose Auto is on, the Forge Upgrades' levels, the Mana held,
+ * the wall clock (ms) Mana was last counted to, once the Mana Forge
+ * stands, and whether Hide Completed Upgrades is checked. */
+export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[]; upgrades: FurnaceLevels; mana: number; manaAt?: number; hideDone?: boolean };
 export const defaultForge = (): ForgeSave => ({ level: 1, queue: [], auto: [], upgrades: {}, mana: 0 });
 
 /** The Forge's highest level. Shown nowhere but as MAX once reached. */
@@ -28,18 +28,20 @@ export const forgeLevelCost = (level: number) =>
   level >= FORGE_MAX_LEVEL ? null : Math.floor(level - 1 + intPow(1.5, level - 1));
 
 /** How the furnace works: queue slots, orders smelted at once, seconds an
- * order takes, the ore an order costs and the bars it makes, and whether
- * Auto-queue is open. */
-export type ForgeStats = { slots: number; workers: number; seconds: number; ore: number; bars: number; auto: boolean };
-export const FORGE_BASE: ForgeStats = { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: false };
-// TODO: more furnace upgrades (faster smelting, better ratios, Auto-queue)
-// raise these too; some will need a Forge level.
-/** The furnace at Forge level `level` with Furnace Upgrades `upgrades`: a
- * worker for each level, and a queue slot for each level of Forge Capacity. */
+ * order takes, the ore an order costs and the bars it makes, and the ores
+ * whose Auto-Queue is open. */
+export type ForgeStats = { slots: number; workers: number; seconds: number; ore: number; bars: number; auto: readonly EquipMaterialId[] };
+export const FORGE_BASE: ForgeStats = { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: [] };
+// TODO: more Forge Upgrades (faster smelting, better ratios) raise these
+// too; some will need a Forge level.
+/** The furnace at Forge level `level` with Forge Upgrades `upgrades`: a
+ * worker for each level, a queue slot for each level of Forge Work Queue
+ * Capacity, and Auto for each ore whose Ore Auto-Queue is owned. */
 export const forgeStats = (level = 1, upgrades: FurnaceLevels = {}): ForgeStats => ({
   ...FORGE_BASE,
   slots: FORGE_BASE.slots + FORGE_CAPACITY_STEP * furnaceLevel(upgrades, "forgeCapacity"),
   workers: FORGE_BASE.workers + level - 1,
+  auto: autoQueueOres(upgrades),
 });
 
 /** The Forge's rows, in the order the screen shows them, each element's
@@ -85,14 +87,15 @@ export function setAuto(f: ForgeSave, ore: EquipMaterialId, on: boolean) {
   f.auto = FORGE_ORES.filter((o) => (o === ore ? on : f.auto.includes(o)));
 }
 
+/** The ores Auto queues: on, and their Ore Auto-Queue owned. */
+export const autoOres = (f: ForgeSave, stats: ForgeStats) => f.auto.filter((o) => stats.auto.includes(o));
 /** Queues what Auto asks for at `at`: one order at a time for each ore whose
- * Auto is on, in turn, while there is room and ore. Nothing while Auto-queue
- * is closed. */
+ * Auto is on and open, in turn, while there is room and ore. */
 function autoQueue(e: ForgeHeld, at: number, stats: ForgeStats) {
-  if (!stats.auto) return;
-  for (let added = true; added; ) {
+  const ores = autoOres(e.forge, stats);
+  for (let added = ores.length > 0; added; ) {
     added = false;
-    for (const ore of e.forge.auto) if (queueOrders(e, ore, 1, at, stats)) added = true;
+    for (const ore of ores) if (queueOrders(e, ore, 1, at, stats)) added = true;
   }
 }
 
@@ -159,18 +162,20 @@ export function settleForge(e: ForgeHeld, now: number, stats = forgeStats(), man
   return made;
 }
 
-/** The saved Forge: its level (1 when missing or out of range), orders of
- * known ores up to the slots, a start only on an order in a working place
- * (one missing it starts at the next settle), and Auto on known ores. */
+/** The saved Forge: its level (1 when missing or out of range), each
+ * upgrade's level up to its cap, orders of known ores up to the slots, a
+ * start only on an order in a working place (one missing it starts at the
+ * next settle), and Auto on known ores. */
 export function decodeForge(raw: unknown): ForgeSave {
   const f = defaultForge();
   if (!isRecord(raw)) return f;
   if (wholeIn(raw.level, 1, FORGE_MAX_LEVEL)) f.level = raw.level;
-  // The upgrades first: Forge Capacity sets how many orders the queue keeps.
+  // The upgrades first: Forge Work Queue Capacity sets how many orders the
+  // queue keeps. A level past a lowered cap comes down to it.
   if (isRecord(raw.upgrades))
     for (const u of FURNACE_UPGRADES) {
       const level = (raw.upgrades as Record<string, unknown>)[u.id];
-      if (wholeIn(level, 1, furnaceCap(u.id))) f.upgrades[u.id] = level;
+      if (wholeIn(level, 1, Number.MAX_SAFE_INTEGER)) f.upgrades[u.id] = Math.min(level, furnaceCap(u.id));
     }
   const stats = forgeStats(f.level, f.upgrades);
   if (Array.isArray(raw.queue))
@@ -183,5 +188,6 @@ export function decodeForge(raw: unknown): ForgeSave {
   if (Array.isArray(raw.auto)) f.auto = FORGE_ORES.filter((o) => (raw.auto as unknown[]).some((a) => elementOf(a) === o));
   if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers, f.upgrades));
   if (manaOn(f.upgrades) && wholeIn(raw.manaAt, 0, Number.MAX_SAFE_INTEGER)) f.manaAt = raw.manaAt;
+  if (raw.hideDone === true) f.hideDone = true;
   return f;
 }

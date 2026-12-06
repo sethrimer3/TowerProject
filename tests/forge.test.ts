@@ -13,7 +13,7 @@ const MIN = 600_000;
 const forge = (ore = 0) => { const e = defaultEquipment(); e.unlocked = true; e.materials.fire = ore; return e; };
 
 test("the furnace's base: 20 slots, one order at a time, 600 seconds, 10 ore a bar", () => {
-  assert.deepEqual(FORGE_BASE, { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: false });
+  assert.deepEqual(FORGE_BASE, { slots: 20, workers: 1, seconds: 600, ore: 10, bars: 1, auto: [] });
 });
 
 test("each Forge level adds a worker, up to level 40", () => {
@@ -105,12 +105,12 @@ test("more working places smelt side by side, and a freed place takes the next o
   assert.deepEqual(e.forge.queue.map((o) => o.startedAt), [MIN, MIN + 5], "an idle place starts a new order at once");
 });
 
-test("Auto keeps the queue filled while its ore lasts, once Auto-queue is open", () => {
+test("Auto keeps the queue filled while its ore lasts, once its Ore Auto-Queue is owned", () => {
   const closed = forge(100);
   setAuto(closed.forge, "fire", true);
   assert.deepEqual(settleForge(closed, 0), {}, "nothing while Auto-queue is closed");
   assert.equal(closed.forge.queue.length, 0);
-  const stats: ForgeStats = { ...FORGE_BASE, auto: true, slots: 3 }, e = forge(50);
+  const stats: ForgeStats = { ...FORGE_BASE, auto: ["fire"], slots: 3 }, e = forge(50);
   setAuto(e.forge, "fire", true);
   settleForge(e, 0, stats);
   assert.equal(e.forge.queue.length, 3, "filled to the slots");

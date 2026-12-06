@@ -28,4 +28,5 @@ export const GOAL_SPRITES = {
   bossPotion: "potion-blue", dropResearch: "goal-equipment",
   esotericResearch: "hourglass", familiarResearch: "familiar-egg-dragon", catacombs: "torch",
   assassinResearch: "combat-assassin", venomResearch: "combat-venom", snareResearch: "combat-snare",
+  manaForge: "equip-forge",
 } satisfies Record<GoalUnlock, string>;

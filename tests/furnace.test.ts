@@ -3,15 +3,17 @@ import assert from "node:assert/strict";
 import { decode, defaults } from "../src/save/save.ts";
 import { Game } from "../src/state.ts";
 import { addItem, autoMerges, defaultEquipment, merge } from "../src/equipment/inventory.ts";
-import { decodeForge } from "../src/equipment/forge.ts";
-import { FURNACE_UPGRADES, furnaceUpgrade, manaCapacity, reforgeMana } from "../src/equipment/furnace.ts";
+import { decodeForge, forgeStats } from "../src/equipment/forge.ts";
+import { FURNACE_UPGRADES, furnaceRevealed, furnaceUpgrade, manaCapacity, reforgeMana } from "../src/equipment/furnace.ts";
+import { unlockAt } from "../src/goals.ts";
 import { offlineCapMs } from "../src/offline-gold.ts";
 
-/** A game with the Forge and the Catacombs open, its clock at `at` ms. */
+/** A game with the Forge open and Tower IV floor 20's Goal claimed (the
+ * Mana Forge revealed), its clock at `at` ms. */
 function forgeGame(at = 1_000_000) {
   const g = new Game(defaults());
   g.save.equipment.unlocked = true;
-  g.save.upgrades.catacombs = 1;
+  g.save.goals.claimed[4] = [20];
   let now = at;
   g.clock = () => now;
   return { g, e: g.save.equipment, setClock: (t: number) => { now = t; } };
@@ -23,17 +25,20 @@ function withManaForge(g: Game) {
   assert.ok(g.forge.buyUpgrade("manaForge"));
 }
 
-test("the Mana Forge opens with the Catacombs and costs 10K Gold and 100 of each bar, once", () => {
+test("the Mana Forge is revealed by Tower IV floor 20's Goal and costs 100 of each bar and 10K Gold, once", () => {
+  assert.deepEqual(unlockAt("manaForge"), { tower: 4, floor: 20 });
   const { g, e } = forgeGame();
-  g.save.upgrades.catacombs = 0;
+  g.save.goals.claimed[4] = [];
   g.save.gold = 20_000;
   for (const m of ["fire", "water", "air", "earth"] as const) e.bars[m] = 150;
-  assert.equal(g.forge.canBuyUpgrade("manaForge"), false, "closed until the Catacombs are");
-  g.save.upgrades.catacombs = 1;
+  assert.equal(g.forge.upgradeRevealed("manaForge"), false);
+  assert.equal(g.forge.canBuyUpgrade("manaForge"), false, "hidden until the Goal is claimed");
+  g.save.goals.claimed[4] = [20];
+  assert.equal(g.save.upgrades.catacombs, 0, "the Catacombs needn't be open");
   const price = g.forge.upgradePrice("manaForge")!;
-  assert.deepEqual(price[0], { currency: "gold", amount: 10_000 });
-  assert.deepEqual(price.slice(1).map((p) => p.currency).sort(), ["air", "earth", "fire", "water"]);
-  assert.ok(price.slice(1).every((p) => p.amount === 100));
+  assert.deepEqual(price.slice(0, 4).map((p) => p.currency).sort(), ["air", "earth", "fire", "water"]);
+  assert.ok(price.slice(0, 4).every((p) => p.amount === 100));
+  assert.deepEqual(price[4], { currency: "gold", amount: 10_000 }, "the Gold after the bars");
   assert.ok(g.forge.buyUpgrade("manaForge"));
   assert.equal(g.save.gold, 10_000);
   assert.deepEqual(e.bars, { fire: 50, water: 50, air: 50, earth: 50 });
@@ -98,7 +103,7 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   const { g, e, setClock } = forgeGame(0);
   g.save.catacombs.ingots.brass = 100;
   e.forge.mana = 600;
-  assert.equal(g.forge.canBuyUpgrade("manaProduction"), false, "needs the Mana Forge");
+  assert.equal(g.forge.canBuyUpgrade("manaProduction"), false, "revealed by the Mana Forge");
   withManaForge(g);
   assert.ok(g.forge.buyUpgrade("manaProduction"));
   assert.equal(e.forge.mana, 100);
@@ -109,19 +114,22 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   assert.ok(Math.abs(e.forge.mana - 100 * 0.01 * 1.02) < 1e-9);
   e.forge.upgrades.manaProduction = 20;
   assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
-  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction", "manaCapacity"]);
+  assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction", "manaCapacity",
+    "fireAutoQueue", "waterAutoQueue", "earthAutoQueue", "airAutoQueue"]);
 });
 
-test("Mana Capacity: 25 levels after the Mana Forge, each +10% of the base capacity, priced 1K Mana a level", () => {
+test("Forge Mana Capacity: 25 levels, revealed at Forge Work Queue Capacity 10, each +10% of the base capacity, priced 1K Mana a level", () => {
   const u = furnaceUpgrade("manaCapacity");
-  assert.deepEqual([u.cap, u.max, u.needs], [25, 25, "manaForge"]);
+  assert.deepEqual([u.name, u.cap, u.max, u.reveal], ["Forge Mana Capacity", 25, 25, { upgrade: "forgeCapacity", level: 10 }]);
   assert.deepEqual([1, 2, 25].map(u.price), [[{ currency: "mana", amount: 1000 }], [{ currency: "mana", amount: 2000 }], [{ currency: "mana", amount: 25_000 }]]);
   assert.deepEqual([0, 1, 3, 25].map((level) => manaCapacity(1, { manaCapacity: level })), [1000, 1100, 1300, 3500]);
   assert.equal(manaCapacity(40, { manaCapacity: 7 }), 68_000);
   const { g, e, setClock } = forgeGame(0);
   e.forge.mana = 1000;
-  assert.equal(g.forge.canBuyUpgrade("manaCapacity"), false, "needs the Mana Forge");
   withManaForge(g);
+  e.forge.upgrades.forgeCapacity = 9;
+  assert.equal(g.forge.canBuyUpgrade("manaCapacity"), false, "hidden below Forge Work Queue Capacity 10");
+  e.forge.upgrades.forgeCapacity = 10;
   assert.ok(g.forge.buyUpgrade("manaCapacity"));
   assert.equal(e.forge.mana, 0);
   assert.equal(g.forge.manaCapacity, 1100);
@@ -133,30 +141,70 @@ test("Mana Capacity: 25 levels after the Mana Forge, each +10% of the base capac
   assert.equal(g.forge.upgradePrice("manaCapacity"), null, "at its cap");
 });
 
-test("Forge Capacity: 80 levels after the Mana Forge, each a queue slot on the 20, priced 100 Mana and 1K Gold a level", () => {
+test("Forge Work Queue Capacity: 30 levels after the Mana Forge, each a queue slot on the 20, priced 100 Mana and 1K Gold a level", () => {
   const u = furnaceUpgrade("forgeCapacity");
-  assert.deepEqual([u.cap, u.max, u.needs], [80, 80, "manaForge"]);
-  assert.deepEqual([1, 2, 80].map(u.price), [
+  assert.deepEqual([u.name, u.cap, u.max, u.reveal], ["Forge Work Queue Capacity", 30, 30, { upgrade: "manaForge", level: 1 }]);
+  assert.deepEqual([1, 2, 30].map(u.price), [
     [{ currency: "mana", amount: 100 }, { currency: "gold", amount: 1000 }],
     [{ currency: "mana", amount: 200 }, { currency: "gold", amount: 2000 }],
-    [{ currency: "mana", amount: 8000 }, { currency: "gold", amount: 80_000 }],
+    [{ currency: "mana", amount: 3000 }, { currency: "gold", amount: 30_000 }],
   ]);
   const { g, e } = forgeGame();
   assert.equal(g.forge.stats.slots, 20);
   e.forge.mana = 100;
   g.save.gold = 1000;
-  assert.equal(g.forge.canBuyUpgrade("forgeCapacity"), false, "needs the Mana Forge");
+  assert.equal(g.forge.canBuyUpgrade("forgeCapacity"), false, "revealed by the Mana Forge");
   withManaForge(g);
   assert.ok(g.forge.buyUpgrade("forgeCapacity"));
   assert.deepEqual([e.forge.mana, g.save.gold, g.forge.stats.slots], [0, 0, 21]);
   e.materials.fire = 1000;
   assert.equal(g.forge.queue("fire", Infinity), 21, "the queue takes 21 orders");
-  e.forge.upgrades.forgeCapacity = 80;
-  assert.equal(g.forge.stats.slots, 100, "the most the queue holds");
+  e.forge.upgrades.forgeCapacity = 30;
+  assert.equal(g.forge.stats.slots, 50, "the most the queue holds");
   assert.equal(g.forge.upgradePrice("forgeCapacity"), null, "at its cap");
   // A saved queue past 20 is kept up to the slots Forge Capacity gives.
   const saved = decodeForge({ level: 1, queue: Array.from({ length: 30 }, () => ({ ore: "fire" })), upgrades: { manaForge: 1, forgeCapacity: 5 } });
   assert.equal(saved.queue.length, 25);
+  assert.equal(decodeForge({ upgrades: { manaForge: 1, forgeCapacity: 80 } }).upgrades.forgeCapacity, 30, "a level past the cap comes down to it");
+});
+
+test("each Ore Auto-Queue: one level, 250 of its bars and 1K Mana, revealed at Forge Work Queue Capacity 30, opens its ore's Auto", () => {
+  for (const [id, ore, name] of [["fireAutoQueue", "fire", "Fire"], ["waterAutoQueue", "water", "Water"], ["earthAutoQueue", "earth", "Earth"], ["airAutoQueue", "air", "Air"]] as const) {
+    const u = furnaceUpgrade(id);
+    assert.deepEqual([u.name, u.cap, u.reveal], [`${name} Ore Auto-Queue`, 1, { upgrade: "forgeCapacity", level: 30 }]);
+    assert.deepEqual(u.price(1), [{ currency: ore, amount: 250 }, { currency: "mana", amount: 1000 }]);
+  }
+  const { g, e, setClock } = forgeGame(0);
+  withManaForge(g);
+  e.bars.water = 250;
+  e.forge.mana = 1000;
+  e.forge.upgrades.forgeCapacity = 29;
+  assert.equal(g.forge.upgradeRevealed("waterAutoQueue"), false);
+  assert.equal(g.forge.canBuyUpgrade("waterAutoQueue"), false);
+  e.forge.upgrades.forgeCapacity = 30;
+  assert.deepEqual(g.forge.stats.auto, []);
+  g.forge.setAuto("water", true);
+  assert.deepEqual(e.forge.auto, [], "no Auto before the upgrade");
+  assert.ok(g.forge.buyUpgrade("waterAutoQueue"));
+  assert.deepEqual([e.bars.water, e.forge.mana], [0, 0]);
+  assert.deepEqual(g.forge.stats.auto, ["water"]);
+  g.forge.setAuto("fire", true);
+  g.forge.setAuto("water", true);
+  assert.deepEqual(e.forge.auto, ["water"], "only the owned ore's Auto turns on");
+  e.materials.water = 30;
+  setClock(1);
+  g.forge.settle();
+  assert.equal(e.forge.queue.length, 3, "Auto queues the water ore");
+  assert.deepEqual(forgeStats(1, { fireAutoQueue: 1, airAutoQueue: 1 }).auto.slice().sort(), ["air", "fire"]);
+});
+
+test("each upgrade's reveal: the Goal, then the Mana Forge, then Forge Work Queue Capacity's levels", () => {
+  const none = () => false, claimed = () => true;
+  assert.equal(furnaceRevealed("manaForge", {}, none), false);
+  assert.equal(furnaceRevealed("manaForge", {}, claimed), true);
+  assert.deepEqual(["forgeCapacity", "manaProduction"].map((id) => furnaceRevealed(id as never, { manaForge: 1 }, none)), [true, true]);
+  assert.equal(furnaceRevealed("manaCapacity", { manaForge: 1, forgeCapacity: 10 }, none), true);
+  assert.equal(furnaceRevealed("airAutoQueue", { manaForge: 1, forgeCapacity: 29 }, none), false);
 });
 
 test("a Reforge costs Mana by what it makes: none below Legendary, then 10K, 30K, 100K and 20K more a Star", () => {
@@ -186,7 +234,9 @@ test("the Furnace's levels, Mana and its clock survive a save; bad values are dr
   assert.deepEqual(back.upgrades, { manaForge: 1 });
   assert.equal(back.mana, e.forge.mana);
   assert.equal(back.manaAt, 50_000);
-  assert.deepEqual(decodeForge({ upgrades: { manaForge: 2, manaProduction: 3, nope: 1 }, mana: 5000, manaAt: 7 }),
-    { level: 1, queue: [], auto: [], upgrades: { manaProduction: 3 }, mana: 1000 }, "over the cap, over capacity, no clock without the Mana Forge");
+  assert.deepEqual(decodeForge({ upgrades: { manaForge: 0, manaProduction: 30, nope: 1 }, mana: 5000, manaAt: 7 }),
+    { level: 1, queue: [], auto: [], upgrades: { manaProduction: 20 }, mana: 1000 }, "down to the cap, over capacity, no clock without the Mana Forge");
   assert.equal(decodeForge({ mana: -3 }).mana, 0);
+  assert.equal(decodeForge({ hideDone: true }).hideDone, true, "Hide Completed Upgrades is kept");
+  assert.equal(decodeForge({ hideDone: "yes" }).hideDone, undefined);
 });

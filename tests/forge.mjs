@@ -1,6 +1,8 @@
 // The Forge tab in a real browser: its icons and tabs, the four rows, +1,
 // a held +1, Max, the queue's slots and the progress bar, the Forge level's
-// Upgrade, its workers in columns and the Ingots held, at phone widths.
+// Upgrade, its workers in columns and the Ingots held, at phone widths, and
+// the Forge Upgrades: revealed one after another, Hide Completed Upgrades,
+// and an Ore Auto-Queue opening its row's Auto.
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { startPreview, bounded } from "./snapshot-preview.mjs";
@@ -62,8 +64,12 @@ try {
   assert.ok(held>=4&&held<=6,`a held +1 queued ${held - 1} more`);
   await page.waitForTimeout(500);
   assert.equal(Number((await page.locator('[data-forge-count="fire"]').textContent()).split("/")[0]),held,"letting go stops it");
-  await expect(page.locator(".forge-upgrades")).toContainText("Visit the Catacombs to unlock upgrades");
-  await expect(page.locator(".forge-ingots")).toHaveCount(0);
+  // Before Tower IV floor 20's Goal, the only upgrade shown is the Mana
+  // Forge as "???", saying where it unlocks; no Ingots before the Catacombs.
+  await expect(page.locator(".forge-upgrades h3")).toHaveText("Forge Upgrades");
+  await expect(page.locator(".furnace-up")).toHaveCount(1);
+  await expect(page.locator(".furnace-up.unrevealed")).toHaveText(/\?\?\?\s*Unlock in Tower IV/);
+  await expect(page.locator("[data-forge-ingot]")).toHaveCount(0);
   // The Forge's level: Upgrade costs 1 Brass Ingot, then 2; each level adds a
   // worker, which takes the next order at once; the number flashes and sparks.
   await expect(page.locator(".forge-level-head h3")).toHaveText("Forge Level 1");
@@ -111,7 +117,7 @@ try {
   // five, and the Upgrade reads MAX in gold.
   for(const [level,columns,rows] of [[11,3,4],[40,8,5]]){
     await page.evaluate(level=>{
-      const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.equipment.forge.level=level;s.upgrades.catacombs=1;
+      const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.equipment.forge.level=level;s.upgrades.catacombs=1;s.goals.claimed[4]=[20];
       Object.assign(s.catacombs.ingots,{brass:12,iron:3456,steel:0,nickel:7});
       sessionStorage.setItem("forgeFixture",JSON.stringify(s));
     },level);
@@ -129,14 +135,10 @@ try {
   }
   await expect(page.locator("[data-forge-level-up]")).toHaveText("MAX");
   await expect(page.locator("[data-forge-level-up]")).toHaveClass(/maxed/);
-  // The Furnace Upgrades: a block each; Forge Capacity, Mana Production and Mana Capacity
-  // wait, dimmed, on the Mana Forge, which buys with Gold and bars, then
-  // reads MAX in gold. Forge Capacity's level then adds a queue slot. Its
-  // Mana then shows over the capacity, and the idle workers glow blue.
-  await expect(page.locator(".furnace-up")).toHaveCount(4);
-  await expect(page.locator("[data-furnace-buy=forgeCapacity]")).toHaveClass(/dim/);
-  await expect(page.locator("[data-furnace-buy=manaCapacity]")).toHaveClass(/dim/);
-  await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
+  // The Goal claimed, the Mana Forge shows, and Forge Work Queue Capacity
+  // after it as "???" until the Mana Forge is bought.
+  await expect(page.locator(".furnace-up")).toHaveCount(2);
+  await expect(page.locator("[data-furnace=forgeCapacity]")).toHaveText(/\?\?\?\s*Unlock by purchasing the Mana Forge/);
   await expect(page.locator(".forge-mana")).toBeHidden();
   await page.evaluate(()=>{
     const s=JSON.parse(localStorage.getItem("towerdelve.v1"));s.gold=20000;s.equipment.forge.mana=100;Object.assign(s.equipment.bars,{fire:100,water:100,air:100,earth:100});
@@ -144,10 +146,22 @@ try {
   });
   await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
   await page.locator('[data-tab="gear"]').click();await page.locator('[data-geartab="forge"]').click();
+  // The Mana Forge's price: the four bars two a row, then the Gold centred on its own row.
   await expect(page.locator("[data-furnace-buy=manaForge] .furnace-price")).toHaveCount(5);
+  const [buyBox,goldBox,barBox]=await Promise.all([page.locator("[data-furnace-buy=manaForge]").boundingBox(),
+    page.locator("[data-furnace-buy=manaForge] .furnace-price").nth(4).boundingBox(),page.locator("[data-furnace-buy=manaForge] .furnace-price").nth(3).boundingBox()]);
+  assert.ok(goldBox.y>barBox.y,"the Gold sits below the bars");
+  assert.ok(Math.abs(goldBox.x+goldBox.width/2-(buyBox.x+buyBox.width/2))<3,"the Gold is centred");
+  await expect(page.locator(".forge-hide-done")).toHaveCount(0);
   await page.locator("[data-furnace-buy=manaForge]").click();
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveText("MAX");
   await expect(page.locator("[data-furnace-buy=manaForge]")).toHaveClass(/maxed/);
+  // Bought, it reveals Forge Work Queue Capacity and Mana Production, with
+  // Forge Mana Capacity next as "???"; Hide Completed Upgrades appears.
+  await expect(page.locator(".furnace-up")).toHaveCount(4);
+  await expect(page.locator("[data-furnace=manaCapacity]")).toHaveText(/\?\?\?\s*Unlock by upgrading Forge Work Queue Capacity to level 10/);
+  await expect(page.locator("[data-furnace-buy=manaProduction]")).toHaveClass(/dim/);
+  await expect(page.locator(".forge-hide-done")).toHaveCount(1);
   await page.locator("[data-furnace-buy=forgeCapacity]").click();
   await expect(page.locator(".forge-slot")).toHaveCount(21);
   // The queue lays its cells 25 a row, so 100 slots make four rows.
@@ -161,6 +175,31 @@ try {
   await expect(page.locator(".forge-rows")).toBeHidden();
   assert.ok((await page.locator(".furnace-list").boundingBox()).y<before.y,"the upgrades move up as Smelting folds");
   await page.locator("#gear").screenshot({path:"test-results/forge/furnace.png"});
+  // Hide Completed Upgrades takes the Mana Forge out of the list, and stays checked.
+  await page.locator("[data-forge-hide-done]").check();
+  await expect(page.locator("[data-furnace=manaForge]")).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1")).equipment.forge.hideDone),true);
+  // Forge Work Queue Capacity at 30: 50 slots in two rows, and the four Ore
+  // Auto-Queues, each a currency a row. Buying Fire's opens Fire's Auto.
+  await page.evaluate(()=>{
+    const s=JSON.parse(localStorage.getItem("towerdelve.v1"));Object.assign(s.equipment.forge.upgrades,{forgeCapacity:30});
+    s.equipment.forge.mana=5000;s.equipment.bars.fire=300;sessionStorage.setItem("forgeFixture",JSON.stringify(s));
+  });
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});await booted();
+  await page.locator('[data-tab="gear"]').click();await page.locator('[data-geartab="forge"]').click();
+  await expect(page.locator(".forge-slot")).toHaveCount(50);
+  const slotRows=await page.locator(".forge-slot").evaluateAll(es=>new Set(es.map(e=>Math.round(e.getBoundingClientRect().y))).size);
+  assert.equal(slotRows,2,"50 slots make two rows");
+  await expect(page.locator("[data-furnace=forgeCapacity]")).toHaveCount(0);
+  for(const ore of ["fire","water","earth","air"]) await expect(page.locator(`[data-furnace-buy=${ore}AutoQueue]`)).toHaveCount(1);
+  const prices=page.locator("[data-furnace-buy=fireAutoQueue] .furnace-price");
+  assert.ok((await prices.nth(1).boundingBox()).y>(await prices.nth(0).boundingBox()).y,"a currency a row");
+  await expect(page.locator("[data-forge-auto]")).toHaveCount(0);
+  await page.locator("[data-furnace-buy=fireAutoQueue]").click();
+  await expect(page.locator("[data-furnace=fireAutoQueue]")).toHaveCount(0);
+  await expect(page.locator("[data-forge-auto=fire]")).toHaveCount(1);
+  await expect(page.locator("[data-forge-auto]")).toHaveCount(1);
+  await page.locator("#gear").screenshot({path:"test-results/forge/auto-queue.png"});
   assert.deepEqual(errors,[]);
   console.log("Forge browser checks passed.");
 } finally {

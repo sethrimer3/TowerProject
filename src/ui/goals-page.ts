@@ -60,6 +60,9 @@ function keyTable(rows: [kind: string, sample: string, meaning: string][], class
 
 /** What each unlock does, shown once it is claimed and again whenever its claimed reward is pressed. */
 const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
+  manaForge: `<p>The Mana Forge joins the Forge Upgrades, on the Gear page's Forge tab.</p>` +
+    `<p>Buy it with Bars and Gold, and workers without an order make Mana.</p>` +
+    `<p class="hint">Mana pays for later Forge Upgrades, and for a Reforge into Legendary or higher.</p>`,
   assassinResearch: `<p>Assassin Critical Chance and Assassin Critical Factor open in the Archives.</p>` +
     `<p>Each level of Chance takes 1% off an Assassin's chance to crit you. Each level of Factor takes 1% off what its crits add to the damage.</p>` +
     `<p class="hint">Each has 75 levels, so both stop at a 75% cut.</p>`,

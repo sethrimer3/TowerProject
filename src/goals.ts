@@ -69,14 +69,16 @@ import type { ClassCard } from "./cards/cards.ts";
  * Critical Chance and Factor, enemies/assassin.ts) and Tower VIII's Venomous
  * Debuff Reduction (floor 40: the Archives' Venomous Effect and Duration,
  * enemies/venomous.ts), and Tower IX's Snare Debuff Reduction (floor 40: the
- * Archives' Snare Chance and Duration, enemies/ensnaring.ts). */
+ * Archives' Snare Chance and Duration, enemies/ensnaring.ts), and Tower IV's
+ * Mana Forge (floor 20: reveals the Forge Upgrade, equipment/furnace.ts). */
 export type GoalUnlock =
   | "damagePrediction" | "combatForecast" | "attackLore" | "warp" | "damageVisual" | "relativeDamageColor" | "equipment" | "tournament" | "events" | "researchSpeed"
   | "shardAttack" | "shardDefense" | "parryPercent"
   | "shrines" | "firstBoonChoice" | "improveTradeoffs" | "autoPickBoons" | "boonOptions" | "banBoons" | "autoPickRanking"
   | "badgeSlots" | "noteTaking" | "archerCard" | "attackRange" | "attackSpeed" | "attackPerTile" | "chargedShot" | "multishot" | "rapidFire"
   | "trainingDiscount" | "cardGroups" | "rangerCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
-  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch" | "snareResearch";
+  | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch" | "snareResearch"
+  | "manaForge";
 export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   damagePrediction: "Damage Prediction", combatForecast: "Combat Forecast", attackLore: "Attack Lore", warp: "Warp", damageVisual: "Damage Visual",
   relativeDamageColor: "Relative Damage Color", equipment: "Equipment", tournament: "Delve", events: "Carnival",
@@ -91,6 +93,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
   assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction", snareResearch: "Snare Debuff Reduction",
+  manaForge: "Mana Forge",
 };
 /** What a checkpoint pays: an unlock, the next tower opened, an amount of a
  * currency or of Breakthrough points, or a relic. A `breakthrough` reward is
@@ -202,7 +205,7 @@ const TOWER_THREE: Record<number, CheckpointSet> = {
 /** Tower IV's checkpoints. */
 const TOWER_FOUR: Record<number, CheckpointSet> = {
   10: { reward: gold(100_000), premium: gold(150_000) },
-  20: { reward: gems(25), premium: gems(30) },
+  20: { reward: unlock("manaForge"), premium: gems(30) },
   30: { reward: unlock("rerollMission"), premium: gold(150_000) },
   40: { reward: gems(30), premium: gems(40) },
   50: { reward: unlock("autoPickBoons"), premium: gold(300_000) },

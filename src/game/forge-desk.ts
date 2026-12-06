@@ -1,8 +1,8 @@
-import { catacombsOpen } from "../catacombs/open.ts";
 import { INGOTS, type IngotId } from "../catacombs/catalog.ts";
 import type { EquipMaterialId } from "../equipment/catalog.ts";
-import { canQueue, forgeLevelCost, forgeStats, manaFull, queueOrders, setAuto, settleForge, type BarsMade } from "../equipment/forge.ts";
-import { furnaceCap, furnaceLevel, furnaceUpgrade, manaCapacity, manaOn, type FurnaceCurrency, type FurnacePrice, type FurnaceUpgradeId } from "../equipment/furnace.ts";
+import { autoOres, canQueue, forgeLevelCost, forgeStats, manaFull, queueOrders, setAuto, settleForge, type BarsMade } from "../equipment/forge.ts";
+import { goalUnlocked } from "../goals.ts";
+import { FURNACE_UPGRADES, furnaceCap, furnaceLevel, furnaceMaxed, furnaceRevealed, furnaceUpgrade, manaCapacity, manaOn, type FurnaceCurrency, type FurnacePrice, type FurnaceUpgradeId } from "../equipment/furnace.ts";
 import { offlineCapMs } from "../offline-gold.ts";
 import type { DeskHost } from "./desk.ts";
 
@@ -62,9 +62,9 @@ export class ForgeDesk {
     this.settle();
     return queueOrders(this.e, ore, count, this.host.clock(), this.stats);
   }
-  /** Turns Auto on or off for `ore`, once Auto-queue is open. */
+  /** Turns Auto on or off for `ore`, once its Ore Auto-Queue is owned. */
   setAuto(ore: EquipMaterialId, on: boolean) {
-    if (!this.open || !this.stats.auto) return;
+    if (!this.open || !this.stats.auto.includes(ore)) return;
     setAuto(this.e.forge, ore, on);
     this.settle();
   }
@@ -79,11 +79,17 @@ export class ForgeDesk {
     return this.open ? settleForge(this.e, this.host.clock(), this.stats, offlineCapMs(this.host.save)) : {};
   }
 
-  // --- Furnace Upgrades and Mana ---
+  /** Whether any ore's Auto is on and open, so an idle worker waits for ore. */
+  get autoWaiting() {
+    return autoOres(this.e.forge, this.stats).length > 0;
+  }
 
-  /** Whether the Furnace Upgrades are open: the Forge, and the Catacombs revealed. */
+  // --- Forge Upgrades and Mana ---
+
+  /** Whether the Forge Upgrades are open: with the Forge. Each upgrade is
+   * revealed on its own (`upgradeRevealed`). */
   get upgradesOpen() {
-    return this.open && catacombsOpen(this.host.save);
+    return this.open;
   }
   /** Whether idle workers make Mana: the Mana Forge bought. */
   get manaOn() {
@@ -101,7 +107,7 @@ export class ForgeDesk {
   get manaFull() {
     return manaFull(this.e.forge, this.stats);
   }
-  /** Furnace Upgrade `id`'s level. */
+  /** Forge Upgrade `id`'s level. */
   upgradeLevel(id: FurnaceUpgradeId) {
     return furnaceLevel(this.e.forge.upgrades, id);
   }
@@ -122,16 +128,32 @@ export class ForgeDesk {
     else if (isIngot(currency)) save.catacombs.ingots[currency] -= amount;
     else this.e.bars[currency] -= amount;
   }
-  /** Whether `id` waits on another upgrade still unbought. */
-  upgradeLocked(id: FurnaceUpgradeId) {
-    const needs = furnaceUpgrade(id).needs;
-    return !!needs && this.upgradeLevel(needs) === 0;
+  /** Whether `id` is revealed: its Goal claimed, or the upgrade it waits on
+   * at its level. */
+  upgradeRevealed(id: FurnaceUpgradeId) {
+    return furnaceRevealed(id, this.e.forge.upgrades, (what) => goalUnlocked(this.host.save, what));
   }
-  /** Whether `id`'s next level can be bought now: open, below its cap, what
-   * it needs owned and every price held. */
+  /** Whether `id` is at its cap. */
+  upgradeMaxed(id: FurnaceUpgradeId) {
+    return furnaceMaxed(this.e.forge.upgrades, id);
+  }
+  /** Whether any upgrade is at its cap, which shows Hide Completed Upgrades. */
+  get anyUpgradeMaxed() {
+    return FURNACE_UPGRADES.some((u) => this.upgradeMaxed(u.id));
+  }
+  /** Whether Hide Completed Upgrades is checked. */
+  get hideDone() {
+    return this.e.forge.hideDone === true;
+  }
+  set hideDone(on: boolean) {
+    if (on) this.e.forge.hideDone = true;
+    else delete this.e.forge.hideDone;
+  }
+  /** Whether `id`'s next level can be bought now: open, revealed, below its
+   * cap and every price held. */
   canBuyUpgrade(id: FurnaceUpgradeId) {
     const price = this.upgradePrice(id);
-    return this.upgradesOpen && !!price && !this.upgradeLocked(id) && price.every((p) => this.held(p.currency) >= p.amount);
+    return this.upgradesOpen && !!price && this.upgradeRevealed(id) && price.every((p) => this.held(p.currency) >= p.amount);
   }
   /** Buys `id`'s next level. The Mana Forge starts the idle workers' Mana
    * from now. Whether it was bought. */

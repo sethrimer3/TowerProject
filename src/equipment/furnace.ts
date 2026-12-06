@@ -1,13 +1,23 @@
-// The Forge's Furnace Upgrades: permanent bonuses bought a level at a time
-// on the Forge tab once the Catacombs are open, and Mana, the currency idle
-// workers make once the Mana Forge stands. Pure data and arithmetic, so the
+// The Forge Upgrades (the code's "furnace" upgrades): permanent bonuses
+// bought a level at a time on the Forge tab, each revealed by a Goal or by
+// an earlier upgrade's level, and Mana, the currency idle workers make once
+// the Mana Forge stands. Pure data and arithmetic, so the
 // Forge's settle, the desk and the panel all read the same numbers.
 import type { IngotId } from "../catacombs/catalog.ts";
+import type { GoalUnlock } from "../goals.ts";
 import type { EquipRarity } from "./balance.ts";
 import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
 
-export type FurnaceUpgradeId = "manaForge" | "forgeCapacity" | "manaProduction" | "manaCapacity";
-/** What a Furnace Upgrade can cost: Mana, Gold, a Catacombs Ingot or an
+export type FurnaceUpgradeId =
+  | "manaForge" | "forgeCapacity" | "manaProduction" | "manaCapacity"
+  | "fireAutoQueue" | "waterAutoQueue" | "earthAutoQueue" | "airAutoQueue";
+/** What reveals a Forge Upgrade: a Goal's unlock claimed, or another
+ * upgrade raised to a level. Until then the list shows it as "???" with a
+ * hint saying how to reveal it (`revealHint` in ui/forge-panel.ts), and it
+ * can't be bought. */
+export type FurnaceReveal = { goal: GoalUnlock } | { upgrade: FurnaceUpgradeId; level: number };
+
+/** What a Forge Upgrade can cost: Mana, Gold, a Catacombs Ingot or an
  * element's bars. */
 export type FurnaceCurrency = "mana" | "gold" | IngotId | EquipMaterialId;
 export type FurnacePrice = { currency: FurnaceCurrency; amount: number }[];
@@ -24,8 +34,8 @@ export type FurnaceUpgrade = {
   total: (level: number) => string;
   /** The price of level `level` (from 1). */
   price: (level: number) => FurnacePrice;
-  /** An upgrade that must be owned first. */
-  needs?: FurnaceUpgradeId;
+  /** What reveals it, and lets it be bought. */
+  reveal: FurnaceReveal;
 };
 
 /** Mana Production's Ingots by level: 5 to 40 Brass, then Iron from 5 by
@@ -35,41 +45,61 @@ const PRODUCTION_INGOTS: readonly [IngotId, number][] = [
   ...Array.from({ length: 16 }, (_, k): [IngotId, number] => ["iron", 5 * (k + 1)]),
   ...Array.from({ length: 5 }, (_, k): [IngotId, number] => ["steel", 10 * (k + 1)]),
 ];
-/** Forge Capacity's queue slots a level, on the queue's 20. */
+/** Forge Work Queue Capacity's queue slots a level, on the queue's 20. */
 export const FORGE_CAPACITY_STEP = 1;
-/** Mana Capacity's bonus a level: +10% of the base capacity. */
+/** Forge Mana Capacity's bonus a level: +10% of the base capacity. */
 export const MANA_CAPACITY_STEP = 0.1;
 /** Mana Production's bonus a level: +2% Mana from each idle worker. */
 export const MANA_PRODUCTION_STEP = 0.02;
+
+/** An element's Ore Auto-Queue: one level, 250 of its bars and 1,000 Mana,
+ * revealed once Forge Work Queue Capacity is at its most. */
+const autoQueue = (id: FurnaceUpgradeId, ore: EquipMaterialId, name: string): FurnaceUpgrade => ({
+  id, name: `${name} Ore Auto-Queue`, cap: 1, max: 1,
+  each: `Auto-queue ${name} ore`,
+  total: () => "",
+  price: () => [{ currency: ore, amount: 250 }, { currency: "mana", amount: 1000 }],
+  reveal: { upgrade: "forgeCapacity", level: FORGE_CAPACITY_MAX },
+});
+/** Forge Work Queue Capacity's levels: 30, for 50 queue slots. */
+const FORGE_CAPACITY_MAX = 30;
 
 export const FURNACE_UPGRADES: readonly FurnaceUpgrade[] = [
   {
     id: "manaForge", name: "Mana Forge", cap: 1, max: 1,
     each: "Idle workers make Mana",
     total: () => "",
-    price: () => [{ currency: "gold", amount: 10_000 }, ...EQUIP_MATERIAL_IDS.map((m) => ({ currency: m, amount: 100 }))],
+    price: () => [...EQUIP_MATERIAL_IDS.map((m) => ({ currency: m, amount: 100 })), { currency: "gold", amount: 10_000 }],
+    reveal: { goal: "manaForge" },
   },
   {
-    id: "forgeCapacity", name: "Forge Capacity", cap: 80, max: 80, needs: "manaForge",
+    id: "forgeCapacity", name: "Forge Work Queue Capacity", cap: FORGE_CAPACITY_MAX, max: FORGE_CAPACITY_MAX,
     each: "+1 queue slot",
     total: (level) => (level ? `+${level * FORGE_CAPACITY_STEP}` : ""),
     price: (level) => [{ currency: "mana", amount: 100 * level }, { currency: "gold", amount: 1000 * level }],
+    reveal: { upgrade: "manaForge", level: 1 },
   },
   {
-    id: "manaProduction", name: "Mana Production", cap: 20, max: 25, needs: "manaForge",
+    id: "manaProduction", name: "Mana Production", cap: 20, max: 25,
     each: "+2% Mana per idle worker",
     total: (level) => (level ? `+${level * 2}%` : ""),
     price: (level) => {
       const [ingot, amount] = PRODUCTION_INGOTS[level - 1];
       return [{ currency: "mana", amount: 500 * level }, { currency: ingot, amount }];
     },
+    reveal: { upgrade: "manaForge", level: 1 },
   },
   {
-    id: "manaCapacity", name: "Mana Capacity", cap: 25, max: 25, needs: "manaForge",
+    id: "manaCapacity", name: "Forge Mana Capacity", cap: 25, max: 25,
     each: "+10% Mana capacity",
     total: (level) => (level ? `+${level * 10}%` : ""),
     price: (level) => [{ currency: "mana", amount: 1000 * level }],
+    reveal: { upgrade: "forgeCapacity", level: 10 },
   },
+  autoQueue("fireAutoQueue", "fire", "Fire"),
+  autoQueue("waterAutoQueue", "water", "Water"),
+  autoQueue("earthAutoQueue", "earth", "Earth"),
+  autoQueue("airAutoQueue", "air", "Air"),
 ];
 export const furnaceUpgrade = (id: FurnaceUpgradeId) => FURNACE_UPGRADES.find((u) => u.id === id)!;
 
@@ -78,6 +108,22 @@ export type FurnaceLevels = Partial<Record<FurnaceUpgradeId, number>>;
 export const furnaceLevel = (levels: FurnaceLevels, id: FurnaceUpgradeId) => levels[id] ?? 0;
 /** The levels `id` can reach now. Later unlocks will raise it to `max`. */
 export const furnaceCap = (id: FurnaceUpgradeId) => furnaceUpgrade(id).cap;
+/** Whether `id` is at its cap. */
+export const furnaceMaxed = (levels: FurnaceLevels, id: FurnaceUpgradeId) => furnaceLevel(levels, id) >= furnaceCap(id);
+/** Whether `id` is revealed: its Goal claimed (`goal` asks), or the upgrade
+ * it waits on at its level. */
+export const furnaceRevealed = (id: FurnaceUpgradeId, levels: FurnaceLevels, goal: (what: GoalUnlock) => boolean) => {
+  const r = furnaceUpgrade(id).reveal;
+  return "goal" in r ? goal(r.goal) : furnaceLevel(levels, r.upgrade) >= r.level;
+};
+
+/** Each element's Ore Auto-Queue. */
+export const AUTO_QUEUE_UPGRADES: Record<EquipMaterialId, FurnaceUpgradeId> = {
+  fire: "fireAutoQueue", water: "waterAutoQueue", earth: "earthAutoQueue", air: "airAutoQueue",
+};
+/** The ores whose Auto-Queue is owned, in `EQUIP_MATERIAL_IDS` order. */
+export const autoQueueOres = (levels: FurnaceLevels) =>
+  EQUIP_MATERIAL_IDS.filter((m) => furnaceLevel(levels, AUTO_QUEUE_UPGRADES[m]) > 0);
 
 // --- Mana ---
 
@@ -94,7 +140,7 @@ export const manaOn = (levels: FurnaceLevels) => furnaceLevel(levels, "manaForge
 export const manaRate = (levels: FurnaceLevels) =>
   MANA_PER_SECOND * (1 + MANA_PRODUCTION_STEP * furnaceLevel(levels, "manaProduction"));
 /** The most Mana the Forge holds: its workers × 1000 × the capacity
- * multiplier, which Mana Capacity raises by 10% of the base a level. */
+ * multiplier, which Forge Mana Capacity raises by 10% of the base a level. */
 export const manaCapacity = (workers: number, levels: FurnaceLevels = {}) =>
   Math.round(workers * MANA_PER_WORKER * (MANA_CAPACITY_MULTIPLIER + MANA_CAPACITY_STEP * furnaceLevel(levels, "manaCapacity")));
 

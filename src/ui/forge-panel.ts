@@ -2,6 +2,8 @@ import type { EquipMaterialId } from "../equipment/catalog.ts";
 import { EQUIP_MATERIALS } from "../equipment/catalog.ts";
 import { BAR_NAMES, ELEMENT_NAMES, FORGE_ORES, msLeft, progressOf, queuedOf, type ForgeStats } from "../equipment/forge.ts";
 import { FURNACE_UPGRADES, furnaceCap, furnaceUpgrade, type FurnaceCurrency, type FurnaceUpgradeId } from "../equipment/furnace.ts";
+import { unlockAt } from "../goals.ts";
+import { tierNumeral } from "../tiers.ts";
 import { INGOTS, type IngotId } from "../catacombs/catalog.ts";
 import { catacombsOpen } from "../catacombs/open.ts";
 import { stream } from "../random.ts";
@@ -9,7 +11,7 @@ import { pngIcon } from "../sprites/kit.ts";
 import { shortAmount } from "../whole.ts";
 import type { AppContext } from "./app.ts";
 import { goldIcon, ingotIcon, manaIcon } from "./dom.ts";
-import { barIcon, forgeCapacityIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
+import { ACTION_ICONS, barIcon, forgeCapacityIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
 
 /** Orders a held +1 adds each second. */
 const HOLD_PER_SECOND = 3;
@@ -26,12 +28,26 @@ const effects = stream("effects");
 const titled = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** How long an idle worker's bar glows blue after each second's Mana (ms). */
 const MANA_PULSE_MS = 400;
-/** Each Furnace Upgrade's icon, at the left of its block. */
+/** Each Forge Upgrade's icon, at the left of its block. */
 const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
   manaForge: () => forgeIcon("furnace-icon"),
   forgeCapacity: () => forgeCapacityIcon("furnace-icon"),
   manaProduction: () => manaIcon("furnace-icon"),
   manaCapacity: () => manaIcon("furnace-icon"),
+  fireAutoQueue: () => materialIcon("fire", "furnace-icon"),
+  waterAutoQueue: () => materialIcon("water", "furnace-icon"),
+  earthAutoQueue: () => materialIcon("earth", "furnace-icon"),
+  airAutoQueue: () => materialIcon("air", "furnace-icon"),
+};
+/** What an unrevealed upgrade's "???" block says reveals it: "Unlock in
+ * Tower IV" for a Goal's, "Unlock by purchasing the Mana Forge" for a
+ * one-level upgrade's purchase, else "Unlock by upgrading X to level N".
+ * Every new upgrade's hint follows from its `reveal`. */
+export const revealHint = (id: FurnaceUpgradeId) => {
+  const r = furnaceUpgrade(id).reveal;
+  if ("goal" in r) return `Unlock in Tower ${tierNumeral(unlockAt(r.goal).tower)}`;
+  const before = furnaceUpgrade(r.upgrade);
+  return before.max === 1 && r.level === 1 ? `Unlock by purchasing the ${before.name}` : `Unlock by upgrading ${before.name} to level ${r.level}`;
 };
 /** The queue's `n` slots, each an order's cell. */
 const slotsHtml = (n: number) => Array.from({ length: n }, (_, i) => `<i class="forge-slot" data-forge-slot="${i}"></i>`).join("");
@@ -80,7 +96,7 @@ export class ForgePanel {
     this.shownBars = { ...this.e.bars };
     const rows = ROW_ORDER.filter((m) => FORGE_ORES.includes(m)).map((m) => {
       const ore = EQUIP_MATERIALS[m].name, bar = BAR_NAMES[m];
-      const auto = stats.auto ? `<button class="forge-auto" data-forge-auto="${m}" aria-pressed="false" aria-label="Auto-queue ${ELEMENT_NAMES[m]}">Auto</button>` : "";
+      const auto = stats.auto.includes(m) ? `<button class="forge-auto" data-forge-auto="${m}" aria-pressed="false" aria-label="Auto-queue ${ELEMENT_NAMES[m]}">Auto</button>` : "";
       return `<div class="forge-row ore-${m}" data-forge-row="${m}">
         <div class="forge-name"><b>${ELEMENT_NAMES[m]}</b><span class="forge-count" data-forge-count="${m}"></span></div>${auto}
         <div class="forge-held"><span data-tip="${ore}">${materialIcon(m)}<b data-forge-ore="${m}"></b></span><span class="forge-bars" data-tip="${bar}">${barIcon(m)}<b data-forge-bar="${m}"></b></span></div>
@@ -90,19 +106,32 @@ export class ForgePanel {
     }).join("");
     const slots = slotsHtml(stats.slots);
     const open = catacombsOpen(this.game.save);
-    const upgrades = open ? `<div class="furnace-list">${FURNACE_UPGRADES.map((u) => this.upgradeHtml(u.id)).join("")}</div>` : `<p class="hint">Visit the Catacombs to unlock upgrades</p>`;
     const mana = `<span class="forge-mana" data-tip="Mana: made by idle workers, up to the Forge's capacity" hidden>${manaIcon()}<b data-forge-mana></b></span>`;
-    const ingots = open ? `<div class="forge-ingots">${mana}${INGOTS.map((i) =>
-      `<span data-tip="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("")}</div>` : "";
+    const ingots = `<div class="forge-ingots">${mana}${open ? INGOTS.map((i) =>
+      `<span data-tip="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("") : ""}</div>`;
     return `<div class="forge-screen"><p class="hint">Smelt ore into bars. Leveling Equipment costs bars.</p>
       <details class="forge-smelting"${this.smeltingClosed ? "" : " open"}><summary><h3 class="forge-head">Smelting</h3></summary><div class="forge-rows">${rows}</div></details>
       <div class="forge-level-head"><h3>Forge Level <b class="forge-level" data-forge-level>${this.game.forge.level}</b></h3>
         <button class="forge-level-up" data-forge-level-up></button></div>
       <div class="forge-works" aria-label="Smelting queue"><div class="forge-queue">${slots}</div>${this.workersHtml(stats)}</div>
-      <section class="forge-upgrades"><div class="forge-upgrades-head"><h3>Furnace Upgrades</h3>${ingots}</div>${upgrades}</section></div>`;
+      <section class="forge-upgrades"><div class="forge-upgrades-head"><h3>Forge Upgrades</h3>${ingots}</div>${this.upgradesHtml()}</section></div>`;
   }
 
-  /** A Furnace Upgrade's block: its icon, its name and what a level does,
+  /** The Forge Upgrades: Hide Completed Upgrades once one is at its cap,
+   * then every revealed upgrade (less the completed ones while hidden) and
+   * the first unrevealed one as "???", in the list's order. Later
+   * unrevealed ones stay out of sight. */
+  private upgradesHtml() {
+    const forge = this.game.forge;
+    const hide = forge.anyUpgradeMaxed
+      ? `<label class="forge-hide-done"><input type="checkbox" data-forge-hide-done${forge.hideDone ? " checked" : ""}> Hide Completed Upgrades</label>` : "";
+    const next = FURNACE_UPGRADES.find((u) => !forge.upgradeRevealed(u.id));
+    const blocks = FURNACE_UPGRADES.filter((u) => u === next || (forge.upgradeRevealed(u.id) && !(forge.hideDone && forge.upgradeMaxed(u.id))))
+      .map((u) => (u === next ? this.hiddenHtml(u.id) : this.upgradeHtml(u.id))).join("");
+    return `<div class="furnace-list">${hide}${blocks}</div>`;
+  }
+
+  /** A Forge Upgrade's block: its icon, its name and what a level does,
    * its level, and its buy button (filled in by `frame`). */
   private upgradeHtml(id: FurnaceUpgradeId) {
     const u = furnaceUpgrade(id);
@@ -110,6 +139,19 @@ export class ForgePanel {
       <span class="furnace-text"><b>${u.name}</b><small>${u.each}</small></span>
       <span class="furnace-level"><span data-furnace-level="${id}"></span><small data-furnace-total="${id}"></small></span>
       <button class="furnace-buy" data-furnace-buy="${id}"></button></div>`;
+  }
+  /** An unrevealed upgrade's block: a padlock, "???" and what reveals it. */
+  private hiddenHtml(id: FurnaceUpgradeId) {
+    return `<div class="furnace-up unrevealed" data-furnace="${id}"><span class="furnace-art">${ACTION_ICONS.lock}</span>
+      <span class="furnace-text"><b>???</b><small>${revealHint(id)}</small></span></div>`;
+  }
+  /** Draws the upgrades again: a purchase may reveal more, complete one, or
+   * open an ore's Auto. */
+  private redraw() {
+    const screen = document.querySelector("#gear .forge-screen");
+    if (!screen) return;
+    screen.outerHTML = this.html();
+    this.bind();
   }
 
   /** A progress bar for each worker, in columns of WORKER_ROWS or fewer. */
@@ -127,8 +169,16 @@ export class ForgePanel {
     const smelting = root.querySelector<HTMLDetailsElement>(".forge-smelting");
     if (smelting) smelting.ontoggle = () => { this.smeltingClosed = !smelting.open; };
     root.querySelectorAll<HTMLButtonElement>("[data-furnace-buy]").forEach((b) => (b.onclick = () => {
-      if (this.game.forge.buyUpgrade(b.dataset.furnaceBuy as FurnaceUpgradeId)) this.changed();
+      if (!this.game.forge.buyUpgrade(b.dataset.furnaceBuy as FurnaceUpgradeId)) return;
+      this.ctx.save();
+      this.redraw();
     }));
+    const hide = root.querySelector<HTMLInputElement>("[data-forge-hide-done]");
+    if (hide) hide.onchange = () => {
+      this.game.forge.hideDone = hide.checked;
+      this.ctx.save();
+      this.redraw();
+    };
     root.querySelectorAll<HTMLButtonElement>("[data-forge-max]").forEach((b) => (b.onclick = () => this.queue(b.dataset.forgeMax as EquipMaterialId, Infinity)));
     root.querySelectorAll<HTMLButtonElement>("[data-forge-auto]").forEach((b) => (b.onclick = () => {
       const ore = b.dataset.forgeAuto as EquipMaterialId;
@@ -225,7 +275,7 @@ export class ForgePanel {
     set("[data-forge-mana]", `${short(forge.mana)} / ${short(forge.manaCapacity)}`);
     this.upgradesFrame(root);
     // Narrower bars say less: split, a short idle word; four columns or more, whole seconds.
-    const waiting = stats.auto && f.auto.length > 0, { columns } = workerGrid(stats.workers), narrow = columns > 1;
+    const waiting = forge.autoWaiting, { columns } = workerGrid(stats.workers), narrow = columns > 1;
     const timer = (ms: number) => (columns >= 4 ? `${Math.ceil(ms / 1000)}s` : forgeTimer(ms));
     const idle = narrow ? (waiting ? "Waiting" : "Idle") : waiting ? "Auto: Waiting for ore" : "Idle - No active jobs";
     // An idle worker's bar glows a dim blue as each second's Mana lands,
@@ -242,7 +292,7 @@ export class ForgePanel {
     });
   }
 
-  /** Moves each Furnace Upgrade's level and buy button on: its price, a
+  /** Moves each Forge Upgrade's level and buy button on: its price, a
    * currency a row, dimmed while it can't be bought, gold MAX at its cap. */
   private upgradesFrame(root: HTMLElement) {
     const forge = this.game.forge;
@@ -257,16 +307,13 @@ export class ForgePanel {
       if (button.dataset.shown !== label) {
         button.dataset.shown = label;
         button.innerHTML = label;
-        const locked = u.needs && forge.upgradeLocked(u.id) ? `, once the ${furnaceUpgrade(u.needs).name} is bought` : "";
-        button.setAttribute("aria-label", price ? `Buy ${u.name} level ${level + 1} for ${price.map((p) => `${p.amount} ${currencyName(p.currency)}`).join(", ")}${locked}` : `${u.name} is at its highest level`);
+        button.setAttribute("aria-label", price ? `Buy ${u.name} level ${level + 1} for ${price.map((p) => `${p.amount} ${currencyName(p.currency)}`).join(", ")}` : `${u.name} is at its highest level`);
       }
       const can = forge.canBuyUpgrade(u.id);
       button.classList.toggle("maxed", !price);
       button.classList.toggle("many", !!price && price.length > 2);
       button.classList.toggle("dim", !!price && !can);
       button.setAttribute("aria-disabled", String(!can));
-      if (u.needs && forge.upgradeLocked(u.id)) button.dataset.tip = `Needs the ${furnaceUpgrade(u.needs).name}`;
-      else delete button.dataset.tip;
     }
   }
 

@@ -2927,6 +2927,12 @@ button.buy-trainer:has(> .hire-pointer) { position: relative; overflow: visible;
 .furnace-level { display: grid; justify-items: center; gap: 2px; font-size: 11px; color: #e6dcc6; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .furnace-buy { display: grid; justify-items: start; gap: 2px; min-width: 70px; min-height: 38px; padding: 4px 8px; font-size: 11px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .furnace-buy.many { grid-template-columns: auto auto; column-gap: 8px; }
+/* A price is a currency a row; past two, two a row, and an odd last one (the Mana Forge's Gold after its four bars) centred on a row of its own. */
+.furnace-buy.many .furnace-price:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+/* An unrevealed upgrade: "???" and what reveals it, no level or button. */
+.furnace-up.unrevealed { grid-template-columns: 32px 1fr; opacity: .8; }
+.furnace-up.unrevealed .act-icon { width: 22px; height: 22px; image-rendering: pixelated; }
+.forge-hide-done { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #c9c2b0; cursor: pointer; }
 .furnace-price { display: inline-flex; align-items: center; gap: 3px; }
 .furnace-price .sprite-icon, .furnace-price .ui-sprite, .furnace-price .ingot-icon { width: 14px; height: 14px; margin-right: 0; }
 .furnace-price.short b { color: #ff7a6a; }

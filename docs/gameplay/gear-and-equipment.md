@@ -115,8 +115,8 @@ Each row shows an element's orders in the queue out of its slots, the ore and ba
 **+1** queues one order, and holding it queues three a second; **Max** queues as many as your ore and the free slots allow.
 An order takes its ore when you queue it.
 The buttons dim when an element's ore or the queue's slots run out.
-The queue holds 20 orders, and up to 100 with Forge Capacity, each glowing in its element's colour.
-Its slots sit 25 to a row, so a full 100 fill four rows.
+The queue holds 20 orders, and up to 50 with Forge Work Queue Capacity, each glowing in its element's colour.
+Its slots sit 25 to a row, so a full 50 fill two rows.
 Each worker smelts one order at a time, for 600 seconds under its own progress bar, and the orders being smelted pulse.
 When one finishes, the bar is yours, the queue moves up and the next order starts.
 Smelting goes on while you play elsewhere and while the game is closed; the bars smelted while away show when you return, under any Offline Gold.
@@ -131,20 +131,37 @@ Each level costs more: 1 Brass Ingot for level 2, then 2, 4, 6, 9 and on up, hal
 Once the Forge is fully built, Upgrade turns gold and reads MAX.
 Up to five workers stand in one column; with more they split into columns of five or fewer, shared out evenly.
 
-**Furnace Upgrades** sit under the queue once the Catacombs are open, with your Mana and Ingots listed beside the heading.
+**Forge Upgrades** sit under the queue, with your Mana listed beside the heading, and your Ingots once the Catacombs are open.
 Each is a block of its own: its icon, its name and what a level does, its level, and a buy button showing what the next level costs, a currency a row.
+The Mana Forge's four bars sit two a row, with the Gold centred under them.
 The button dims while you can't buy it, and turns gold and reads MAX once the upgrade is at its highest level.
 
-| Upgrade | Levels | Each level | Costs |
-|---|---|---|---|
-| Mana Forge | 1 | Idle workers make Mana | 10,000 Gold and 100 of each bar |
-| Forge Capacity | 80 | +1 queue slot | 100 Mana and 1,000 Gold for level 1, rising by as much each level |
-| Mana Production | 20 (25 later) | +2% Mana per idle worker | 500 Mana more each level, with Brass, then Iron, then Steel Ingots |
-| Mana Capacity | 25 | +10% Mana capacity | 1,000 Mana for level 1, rising by as much each level |
+Upgrades are revealed one at a time.
+The next one waiting shows as **???**, with what reveals it, and the ones after it stay out of sight.
+
+| Shows as | Reveals it |
+|---|---|
+| ??? · Unlock in Tower IV | Claiming a Goal in Tower IV |
+| ??? · Unlock by purchasing the Mana Forge | Buying the Mana Forge |
+| ??? · Unlock by upgrading Forge Work Queue Capacity to level 10 | Reaching that level |
+
+| Upgrade | Levels | Each level | Costs | Revealed by |
+|---|---|---|---|---|
+| Mana Forge | 1 | Idle workers make Mana | 100 of each bar and 10,000 Gold | Tower IV's floor 20 Goal |
+| Forge Work Queue Capacity | 30 | +1 queue slot | 100 Mana and 1,000 Gold for level 1, rising by as much each level | The Mana Forge |
+| Mana Production | 20 (25 later) | +2% Mana per idle worker | 500 Mana more each level, with Brass, then Iron, then Steel Ingots | The Mana Forge |
+| Forge Mana Capacity | 25 | +10% Mana capacity | 1,000 Mana for level 1, rising by as much each level | Forge Work Queue Capacity level 10 |
+| Fire, Water, Earth and Air Ore Auto-Queue | 1 each | Opens that ore's Auto | 250 of its bars and 1,000 Mana | Forge Work Queue Capacity level 30 |
+
+An Ore Auto-Queue puts an **Auto** button on its ore's row.
+While it is on, the Forge queues that ore by itself whenever a slot and the ore are there.
+
+Once an upgrade reaches its highest level, a **Hide Completed Upgrades** box appears above the list.
+Check it to leave the finished upgrades out and see only the ones still to buy.
 
 **Mana** is the Forge's own currency, a blue star.
 Once the Mana Forge stands, each worker with no order to smelt makes 0.01 Mana a second, all together on each tick of the clock, and its progress bar glows a dim blue as it lands.
 Mana is made while the game is closed too, up to your Offline Gold Duration.
-The Forge holds 1,000 Mana for each worker, and 100 more for each level of Mana Capacity; past that, Mana made is lost and the bars stop glowing.
-Your Mana and its limit show beside Furnace Upgrades, and your Mana under the Chestplate on the Equip loadout.
+The Forge holds 1,000 Mana for each worker, and 100 more for each level of Forge Mana Capacity; past that, Mana made is lost and the bars stop glowing.
+Your Mana and its limit show beside Forge Upgrades, and your Mana under the Chestplate on the Equip loadout.
 It pays the Mana upgrades' levels and reforging rare pieces (above).

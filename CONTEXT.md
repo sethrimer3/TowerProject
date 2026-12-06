@@ -125,21 +125,26 @@ _Avoid_: smelter, furnace (the furnace is the Forge's machine, named only by its
 
 **Forge Level**:
 How far the Forge has been built up, from 1 to 40, bought with Brass **Ingots**: each level adds a **worker**, one more order smelting at once.
-Some furnace upgrades will need a minimum Forge Level.
+Some Forge Upgrades will need a minimum Forge Level.
 _Avoid_: furnace level, tier
 
-**Furnace Upgrade**:
-A permanent Forge bonus bought a level at a time on the Forge tab once the Catacombs are open, each with a level cap that later unlocks may raise to its most: the Mana Forge (one level) and Mana Production so far.
-_Avoid_: forge skill, forge research
+**Forge Upgrade**:
+A permanent Forge bonus bought a level at a time on the Forge tab, each with a level cap that later unlocks may raise to its most, each revealed by a Goal or by an earlier upgrade's level and shown as "???" until then: the Mana Forge, Forge Work Queue Capacity, Mana Production, Forge Mana Capacity and the four Ore Auto-Queues so far.
+The code calls them furnace upgrades.
+_Avoid_: Furnace Upgrade (its old name), forge skill, forge research
+
+**Ore Auto-Queue**:
+A one-level Forge Upgrade for each element that opens its row's **Auto**, which queues that ore's orders by itself while the slots and the ore last.
+_Avoid_: auto-smelt
 
 **Mana**:
 The Forge's own currency, shown as a blue star: once the **Mana Forge** stands, each **worker** not smelting makes 0.01 a second (more with Mana Production), counted together on each second of the wall clock, and in time away up to the offline limit.
-The Forge holds at most its workers × 1000 × the Mana Capacity Multiplier (1 so far); more is lost.
-Mana pays Furnace Upgrades and a **Merge** into Legendary or higher, or a Star.
+The Forge holds at most its workers × 1000 × the Mana Capacity Multiplier (1, and 0.1 more for each level of Forge Mana Capacity); more is lost.
+Mana pays Forge Upgrades and a **Merge** into Legendary or higher, or a Star.
 _Avoid_: magic, energy, MP
 
 **Mana Forge**:
-The first Furnace Upgrade: 10,000 Gold and 100 of each element's **Bars**, bought once, which sets the idle workers making **Mana**.
+The first Forge Upgrade, revealed by Tower IV's floor 20 Goal: 100 of each element's **Bars** and 10,000 Gold, bought once, which sets the idle workers making **Mana**.
 _Avoid_: mana furnace
 
 **Craft**:

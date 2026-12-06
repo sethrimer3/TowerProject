@@ -233,7 +233,7 @@ The Item view levels by 1, by 10, or as far as the Gold and bars allow (Max).
 
 **Bars** come from the **Forge** (`equipment/forge.ts`, the Gear page's Forge tab): an order pays `FORGE_BASE.ore` (10) of an element's ore as it is queued and makes `bars` (1) of its bar after `seconds` (300) on the wall clock.
 The queue holds `slots` (20) orders, the first `workers` (1) smelting at once; each completion starts the next order the moment it ended, so time with the app closed smelts exactly what time open would have.
-Future furnace upgrades raise those numbers (`forgeStats`), and one opens Auto-queue, which keeps queuing an element's orders while its ore and the slots last.
+Forge Upgrades raise those numbers (`forgeStats`), and each element's Ore Auto-Queue opens its Auto, which keeps queuing its orders while its ore and the slots last.
 
 **Investment** is recorded on each piece (`spent`: the Gold and bars leveling it cost) for a future equipment reset; there is no reset yet.
 Dismantling never returns it, and a merge's used-up pieces lose theirs (the merge dialog warns when one was leveled).
