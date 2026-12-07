@@ -25,6 +25,11 @@ New Year, Blizzard, Lunar New Year, Heartbloom, Aurora, Spring Rain, Jester's Re
 - A holiday's event holds its day in most years, a few days either side in the rest.
 - The first public event is New Year 2027, from 28 December 2026; events before it count back through the cycle, so none is ever without a theme.
 
+The 27 native 192 × 64 banner scenes are in `public/assets/style/event-banner-<themeId>.png`.
+`tools/prepare-event-banners.py` draws them by calendar order and writes the source and review sheets in `assets/game-sprites/`.
+The art uses the shared palette and the additional swatches in `assets/game-sprites/event-banner-palette.ppm`.
+The scenes keep the middle quiet for the Carnival title, countdown and Medals.
+
 ## Missions
 
 Every mission has **3 tiers**, each a higher target paying more Medals: **10, 15 and 20** (`TIER_MEDALS`).

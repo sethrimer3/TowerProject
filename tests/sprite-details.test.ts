@@ -22,6 +22,10 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
   const desertPalette = new Set(sandstonePalette);
   for (const hex of "f0d79a d2a865 b88d52 946e40 8a9068 ece0c0 cdbb94 9c8a68 3c4a78".split(" "))
     desertPalette.add([...Buffer.from(hex, "hex")].join(","));
+  const bannerSwatches = readFileSync(new URL("../assets/game-sprites/event-banner-palette.ppm", import.meta.url), "utf8")
+    .replace(/#[^\n]*/g, "").trim().split(/\s+/).slice(4).map(Number);
+  const bannerPalette = new Set(palette);
+  for (let i = 0; i < bannerSwatches.length; i += 3) bannerPalette.add(bannerSwatches.slice(i, i + 3).join(","));
   const manifest = JSON.parse(readFileSync(spriteUrl("assets/style/manifest.json"), "utf8"));
   for (const [id, asset] of Object.entries(manifest.assets) as [string, { width: number; height: number; tile?: boolean }][]) {
     const png = readFileSync(spriteUrl(`assets/style/${id}.png`));
@@ -29,7 +33,9 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
     assert.equal(width, asset.width, id);
     assert.equal(height, asset.height, id);
     const detail = (DETAIL_SPRITES as readonly string[]).indexOf(id);
+    const banner = id.startsWith("event-banner-");
     const container = /^(crate|barrel)-(\d+)$/.exec(id);
+    if (banner) assert.deepEqual([width, height], [192, 64], id);
     if (container) {
       const size = Number(container[2]);
       assert.deepEqual([width, height], [size, size + (container[1] === "barrel" ? 2 : 0)], id);
@@ -53,7 +59,7 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
       assert.ok(filter <= 4);
       pixels[y * stride + x] = raw[y * (stride + 1) + x + 1] + [0, left, up, Math.floor((left + up) / 2), predictor][filter];
     }
-    const colors = desertIds.has(id) ? desertPalette : sandstoneIds.has(id) ? sandstonePalette : palette;
+    const colors = banner ? bannerPalette : desertIds.has(id) ? desertPalette : sandstoneIds.has(id) ? sandstonePalette : palette;
     let opaque = 0, transparent = 0;
     let left = width, right = -1, top = height, bottom = -1;
     for (let i = 0; i < pixels.length; i += 4) {
@@ -95,7 +101,8 @@ test("all shared PNGs obey the shared palette, binary transparency and native gr
         else assert.deepEqual([...pixels.subarray(at, at + 4)], [27, 36, 48, 255], "Equipment centers stay flat slate behind item art");
       }
     }
-    assert.ok(opaque > 10 && (asset.tile || container || transparent > 10), `${id}: visible subject on transparency`);
+    if (banner) assert.equal(transparent, 0, `${id}: banner must be fully opaque`);
+    else assert.ok(opaque > 10 && (asset.tile || container || transparent > 10), `${id}: visible subject on transparency`);
   }
 });
 

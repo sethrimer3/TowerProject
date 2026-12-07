@@ -5574,6 +5574,141 @@
       "file": "ui-mana.png",
       "width": 24,
       "height": 24
+    },
+    "event-banner-newYear": {
+      "file": "event-banner-newYear.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-blizzard": {
+      "file": "event-banner-blizzard.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-lunarNewYear": {
+      "file": "event-banner-lunarNewYear.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-heartbloom": {
+      "file": "event-banner-heartbloom.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-aurora": {
+      "file": "event-banner-aurora.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-springRain": {
+      "file": "event-banner-springRain.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-jestersRevel": {
+      "file": "event-banner-jestersRevel.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-dragonsHatchery": {
+      "file": "event-banner-dragonsHatchery.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-cherryBlossom": {
+      "file": "event-banner-cherryBlossom.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-honeycomb": {
+      "file": "event-banner-honeycomb.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-fairyRing": {
+      "file": "event-banner-fairyRing.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-sunkenKingdom": {
+      "file": "event-banner-sunkenKingdom.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-midsummer": {
+      "file": "event-banner-midsummer.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-ember": {
+      "file": "event-banner-ember.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-sandstorm": {
+      "file": "event-banner-sandstorm.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-neon": {
+      "file": "event-banner-neon.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-orbit": {
+      "file": "event-banner-orbit.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-tempest": {
+      "file": "event-banner-tempest.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-crystalCaverns": {
+      "file": "event-banner-crystalCaverns.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-autumnWood": {
+      "file": "event-banner-autumnWood.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-spidersLair": {
+      "file": "event-banner-spidersLair.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-hauntedKeep": {
+      "file": "event-banner-hauntedKeep.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-arcade": {
+      "file": "event-banner-arcade.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-harvestFeast": {
+      "file": "event-banner-harvestFeast.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-wizardsTower": {
+      "file": "event-banner-wizardsTower.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-longestNight": {
+      "file": "event-banner-longestNight.png",
+      "width": 192,
+      "height": 64
+    },
+    "event-banner-blueMoon": {
+      "file": "event-banner-blueMoon.png",
+      "width": 192,
+      "height": 64
     }
   }
 }
