@@ -1,6 +1,7 @@
 import { renderTilesetLab } from "./tileset-lab.ts";
 import { renderArcanaLab } from "./arcana-lab.ts";
 import { renderEnemyLab } from "./enemy-lab.ts";
+import { renderEnemyCards } from "./enemy-cards.ts";
 import { controlIcon } from "./control-icon.ts";
 import { drawKit, kitImage } from "../sprites/kit.ts";
 import { SPRITE_ASSETS } from "../sprites/assets.ts";
@@ -11,6 +12,7 @@ export const SPRITES_LAB_TABS = [
   { id: "tilesets", name: "Tilesets" },
   { id: "arcana", name: "Arcana Effects" },
   { id: "enemies", name: "Enemies" },
+  { id: "cards", name: "Enemy Cards" },
   { id: "status", name: "Status Effects" },
   { id: "codex", name: "Codex Art" },
 ] as const;
@@ -130,7 +132,7 @@ function renderCodexArt(root: HTMLElement, back: () => void) {
 }
 
 /** The Developer Sprites Lab (the Settings page's Dev menu): the Tileset Lab, the Arcana
- * Effects Lab, every enemy, the status effects and the Codex artwork. */
+ * Effects Lab, every enemy, the enemy trading cards, the status effects and the Codex artwork. */
 export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void) {
   root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Dev</button>
     <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Developer Sprites Lab</h2></div>
@@ -151,6 +153,7 @@ export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: bo
     if (next === "tilesets") renderTilesetLab(body, back);
     else if (next === "arcana") renderArcanaLab(body, settings.reduceMotion, back);
     else if (next === "enemies") renderEnemyLab(body, back);
+    else if (next === "cards") renderEnemyCards(body, back);
     else if (next === "status") renderStatusLab(body, settings.reduceMotion, settings.statusHalfPixels, back);
     else renderCodexArt(body, back);
   };

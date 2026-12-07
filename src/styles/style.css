@@ -6677,4 +6677,34 @@ canvas[data-codex-art] + figcaption { overflow-wrap: anywhere; }
 .enemy-lab-cell figcaption { display: grid; gap: 2px; padding: 6px; color: #eee0b7; font-size: .75rem; }
 .enemy-lab-cell figcaption span { color: #b8c2bb; overflow-wrap: anywhere; }
 html:has(#settings.active .enemy-lab) .shell > nav,
-html:has(#settings.active .enemy-lab) #training-bar { display: none !important; }
+html:has(#settings.active .enemy-lab) #training-bar,
+html:has(#settings.active .enemy-cards) .shell > nav,
+html:has(#settings.active .enemy-cards) #training-bar { display: none !important; }
+/* The Sprites Lab's Enemy Cards tab (ui/enemy-cards.ts): trading cards with
+ * square pixel frames, coloured by profile. */
+.enemy-cards { max-width: 1100px; margin: 0 auto; }
+.enemy-cards .hint { line-height: 1.6; }
+.enemy-card-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.enemy-card { --rim: #c9a75b; --ink: #f3e6c2; --panel: #241d12; flex: none; display: flex; flex-direction: column; width: 232px; min-height: 380px; padding: 8px; background: var(--panel); border: 4px solid var(--rim); box-shadow: 0 0 0 2px #000, 4px 4px 0 2px #000; color: var(--ink); font-size: .78rem; }
+.enemy-card.attackHeavy { --rim: #b8463e; --panel: #2a1414; }
+.enemy-card.defenseHeavy { --rim: #5f8fbf; --panel: #131c28; }
+.enemy-card header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; background: #0008; border: 2px solid var(--rim); }
+.enemy-card h3 { margin: 0; font-size: .9rem; line-height: 1.2; }
+.enemy-card-pips { display: inline-flex; gap: 3px; flex: none; }
+.enemy-card-pips i { width: 8px; height: 8px; background: #f0d36b; box-shadow: 0 0 0 2px #000; }
+.enemy-card-pips i.down { background: #9aa3ab; }
+.enemy-card canvas { display: block; width: 204px; height: 168px; margin: 6px auto; border: 2px solid var(--rim); image-rendering: pixelated; }
+.enemy-card-type { margin: 0; padding: 3px 6px; background: #0008; border: 2px solid var(--rim); font-weight: bold; }
+.enemy-card-text { flex: 1; margin: 6px 0; padding: 6px 8px; background: #e9dcbc; color: #2a2216; line-height: 1.35; }
+.enemy-card-text p { margin: 0 0 6px; }
+.enemy-card-text p:last-child { margin: 0; }
+.enemy-card-flavor { font-style: italic; color: #4b3f2c; }
+.enemy-card-text p + .enemy-card-flavor { padding-top: 6px; border-top: 1px solid #b8a580; }
+.enemy-card footer small { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; color: #b8ad92; font-size: .65rem; white-space: nowrap; }
+.enemy-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.enemy-card-stats div { padding: 2px 0; background: #0008; border: 2px solid var(--rim); text-align: center; }
+.enemy-card-stats dt { font-size: .6rem; opacity: .8; }
+.enemy-card-stats dd { margin: 0; font-size: .95rem; font-weight: bold; }
+.enemy-card-stats .atk dd { color: #ff9a8a; }
+.enemy-card-stats .def dd { color: #9ccaff; }
+.enemy-card-stats .hp dd { color: #9be39b; }

@@ -227,7 +227,7 @@ The packer, the archive and the tests are documented in [Sprite atlases](../art/
 ## Developer Sprites Lab
 
 The Settings page's Dev menu always offers the Developer Sprites Lab (`#sprites-lab-open`), including to players without Dev Mode.
-`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and five tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Enemies, Status Effects and Codex Art, remembering the last tab shown until reload.
+`settings-page.ts` keeps its `spritesLab` submenu transient; `ui/sprites-lab.ts` draws the page's Back (`#sprites-lab-back`), title and six tabs (`#sprites-lab-tab-<id>`, `SPRITES_LAB_TABS`): Tilesets, Arcana Effects, Enemies, Enemy Cards, Status Effects and Codex Art, remembering the last tab shown until reload.
 Each tab renders into `#sprites-lab-body`; switching tabs replaces it, which stops the tab before (the Arcana tab's observer sees its canvases leave).
 Escape in any tab returns to the Dev menu.
 
@@ -236,6 +236,12 @@ Its Enemies, Profile and Rank pickers (`#enemy-lab-view`, `#enemy-lab-profile`, 
 The roster grid shows all 180 named appearances, including Assassin, Ensnaring and Venomous species.
 It draws a few dozen cells a frame, so a long grid never stalls the page, and builds plain `Enemy` values without touching a Game.
 `tests/enemy-lab.test.ts` checks that the roster grid covers every roster sprite.
+
+The Enemy Cards tab (`ui/enemy-cards.ts`, its deck in `src/enemy-cards.ts`) shows a few roster enemies as trading cards (`ENEMY_CARD_SPECS`).
+Each card draws its enemy with `paintEnemy` in an art box, framed in its profile's colour, with its rank as pips like the board's chevrons.
+Its stats are the real ones: `getTowerGateEnemy` and `tierTile` on the floor named at its foot (the rank's first floor in that Tower unless the spec names one), with Fast's ATK carry and Armored's DEF applied.
+Each card's trait is one its Tower really has, with a one-sentence rule, and a one-sentence line of lore.
+`tests/enemy-lab.test.ts` checks the names match the roster and that each line of lore is one sentence.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and has its own 1-pixel / 0.5-pixel switch (`#status-lab-full`, `#status-lab-half`, `statusIconIn`), starting from the Dev setting `statusHalfPixels` and kept until reload without changing the board's set.

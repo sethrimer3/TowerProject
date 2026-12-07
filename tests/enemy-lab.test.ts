@@ -24,3 +24,24 @@ test("the legacy grid filters its enemies by their profile", () => {
   assert.equal(rows.length, LEGACY_LAB_ENEMIES.filter(e => e.profile === "defenseHeavy").length);
   assert.ok(rows.every(row => row.heading.includes("Defense-heavy")));
 });
+
+test("each enemy card shows its roster art, its real stats and a line of lore", async () => {
+  const { enemyCards } = await import("../src/enemy-cards.ts");
+  const { rosterEntry } = await import("../src/enemies/roster.ts");
+  const cards = enemyCards();
+  assert.ok(cards.length >= 5);
+  assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
+  for (const card of cards) {
+    assert.equal(rosterEntry(card.enemy)?.name, card.name, `${card.id} is drawn as its roster species`);
+    assert.ok(card.stats.attack > 0 && card.stats.hp > 0, `${card.id} has stats`);
+    assert.ok(card.flavor.length <= 140 && !card.flavor.includes("—"), `${card.id}'s lore is one short line`);
+    assert.equal(card.flavor.split(/[.!?](\s|$)/).filter(s => s && s.trim()).length, 1, `${card.id}'s lore is one sentence`);
+  }
+});
+
+test("a Fast card's ATK is the Fast carry, as on the board", async () => {
+  const { enemyCards } = await import("../src/enemy-cards.ts");
+  const { fastCarry } = await import("../src/enemies/fast.ts");
+  const fast = enemyCards().find(c => c.enemy.fast)!;
+  assert.ok(fast.stats.attack >= fastCarry("tower", 2));
+});
