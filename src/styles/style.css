@@ -6680,31 +6680,127 @@ html:has(#settings.active .enemy-lab) .shell > nav,
 html:has(#settings.active .enemy-lab) #training-bar,
 html:has(#settings.active .enemy-cards) .shell > nav,
 html:has(#settings.active .enemy-cards) #training-bar { display: none !important; }
-/* The Sprites Lab's Enemy Cards tab (ui/enemy-cards.ts): trading cards with
- * square pixel frames, coloured by profile. */
+/* The Sprites Lab's Enemy Cards tab (ui/enemy-cards.ts): trading cards whose
+ * frame metal and effects rise with the tier, F to SSS, and whose panel is
+ * tinted by the profile. Corners and the tier sash are cut in pixel stairs
+ * (clip-path), so every edge stays orthogonal. */
 .enemy-cards { max-width: 1100px; margin: 0 auto; }
 .enemy-cards .hint { line-height: 1.6; }
-.enemy-card-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-.enemy-card { --rim: #c9a75b; --ink: #f3e6c2; --panel: #241d12; flex: none; display: flex; flex-direction: column; width: 232px; min-height: 380px; padding: 8px; background: var(--panel); border: 4px solid var(--rim); box-shadow: 0 0 0 2px #000, 4px 4px 0 2px #000; color: var(--ink); font-size: .78rem; }
-.enemy-card.attackHeavy { --rim: #b8463e; --panel: #2a1414; }
-.enemy-card.defenseHeavy { --rim: #5f8fbf; --panel: #131c28; }
-.enemy-card header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; background: #0008; border: 2px solid var(--rim); }
-.enemy-card h3 { margin: 0; font-size: .9rem; line-height: 1.2; }
-.enemy-card-pips { display: inline-flex; gap: 3px; flex: none; }
-.enemy-card-pips i { width: 8px; height: 8px; background: #f0d36b; box-shadow: 0 0 0 2px #000; }
-.enemy-card-pips i.down { background: #9aa3ab; }
-.enemy-card canvas { display: block; width: 204px; height: 168px; margin: 6px auto; border: 2px solid var(--rim); image-rendering: pixelated; }
-.enemy-card-type { margin: 0; padding: 3px 6px; background: #0008; border: 2px solid var(--rim); font-weight: bold; }
-.enemy-card-text { flex: 1; margin: 6px 0; padding: 6px 8px; background: #e9dcbc; color: #2a2216; line-height: 1.35; }
-.enemy-card-text p { margin: 0 0 6px; }
-.enemy-card-text p:last-child { margin: 0; }
+.enemy-card-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.ec-slot { flex: none; filter: drop-shadow(4px 4px 0 #000); }
+.enemy-card {
+  /* Pixel-rounded corners: two stair steps of --u. */
+  --u: 4px;
+  --round: polygon(0 calc(var(--u) * 2), var(--u) calc(var(--u) * 2), var(--u) var(--u), calc(var(--u) * 2) var(--u), calc(var(--u) * 2) 0,
+    calc(100% - var(--u) * 2) 0, calc(100% - var(--u) * 2) var(--u), calc(100% - var(--u)) var(--u), calc(100% - var(--u)) calc(var(--u) * 2), 100% calc(var(--u) * 2),
+    100% calc(100% - var(--u) * 2), calc(100% - var(--u)) calc(100% - var(--u) * 2), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u) * 2) calc(100% - var(--u)), calc(100% - var(--u) * 2) 100%,
+    calc(var(--u) * 2) 100%, calc(var(--u) * 2) calc(100% - var(--u)), var(--u) calc(100% - var(--u)), var(--u) calc(100% - var(--u) * 2), 0 calc(100% - var(--u) * 2));
+  /* The tier's metal: highlight, body, shadow. Stone by default. */
+  --hi: #b4aea4; --m: #807a71; --lo: #4a4641;
+  --metal: linear-gradient(135deg, var(--hi), var(--m) 30%, var(--lo) 52%, var(--m) 70%, var(--hi));
+  --panel: #241d12; --ink: #f3e6c2;
+  --mx: 30%; --my: 20%;
+  position: relative; display: block; width: 244px; padding: 3px; background: #000; clip-path: var(--round); color: var(--ink); font-size: .78rem;
+}
+.enemy-card.attackHeavy { --panel: #2a1414; }
+.enemy-card.defenseHeavy { --panel: #131c28; }
+.ec-rim { padding: 6px; background: var(--metal); clip-path: var(--round); }
+.ec-body { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 468px; padding: 7px; background: var(--panel); clip-path: var(--round); box-shadow: inset 0 0 0 2px #0009; }
+/* The tiers' metals. */
+.enemy-card.tier-F .ec-rim { background: repeating-conic-gradient(#0002 0 25%, #0000 0 50%) 0 0 / 4px 4px, var(--metal); }
+.enemy-card.tier-E { --hi: #ffb487; --m: #c06a3a; --lo: #6b3015; }
+.enemy-card.tier-D { --hi: #ffffff; --m: #b9c1ca; --lo: #66717d; }
+.enemy-card.tier-C { --hi: #fff3a6; --m: #e2b13c; --lo: #86560e; }
+.enemy-card.tier-B { --hi: #ffffff; --m: #d9dcec; --lo: #8a8fa8; }
+.enemy-card.tier-A { --hi: #f2ffff; --m: #9ae6ff; --lo: #2f80ad; }
+.enemy-card.tier-S, .enemy-card.tier-SS, .enemy-card.tier-SSS { --hi: #ffffff; --m: #c9f3ff; --lo: #6f86c8; }
+.enemy-card.tier-S .ec-rim, .enemy-card.tier-SS .ec-rim {
+  background: linear-gradient(135deg, #ff7a9c, #ffd36e 18%, #8cff9e 36%, #6fd7ff 54%, #b48cff 72%, #ff7a9c) 0 0 / 300% 300%;
+  animation: ec-holo 6s linear infinite;
+}
+.enemy-card.tier-SS .ec-rim { animation-duration: 3s; }
+.enemy-card.tier-SSS { --hi: #fff6d0; --m: #f2c652; --lo: #4b2a8c; }
+.enemy-card.tier-SSS .ec-rim {
+  background: radial-gradient(#fff 1px, #0000 1.5px) 0 0 / 14px 14px, linear-gradient(135deg, #2a1660, #6b3cc8 25%, #f2c652 50%, #6b3cc8 75%, #2a1660) 0 0 / 300% 300%;
+  animation: ec-holo 4s linear infinite;
+}
+.ec-slot.tier-SSS { animation: ec-glow 2.4s ease-in-out infinite; }
+/* The frame round each part: the same pattern on every card, a black line,
+ * the tier's metal and a dark inner line, its corners stepped. */
+.ec-frame {
+  --u: 1px;
+  position: relative; margin: 0; padding: 5px 7px; background: #000a;
+  clip-path: var(--round);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 3px var(--m), inset 0 0 0 4px var(--lo), inset 0 0 0 5px #000;
+}
+.ec-name { padding-right: 76px; }
+.ec-name h3 { margin: 0; font-size: .95rem; line-height: 1.25; }
+.ec-art { padding: 5px; line-height: 0; }
+.ec-art canvas { display: block; width: 204px; height: 168px; margin: 0 auto; image-rendering: pixelated; }
+.ec-type { display: flex; justify-content: space-between; gap: 6px; font-weight: bold; }
+.ec-type small { color: var(--hi); font-weight: normal; opacity: .85; }
+.ec-text { flex: 1; padding: 8px 10px; background: #e9dcbc; color: #2a2216; line-height: 1.35; }
+.ec-text p { margin: 0 0 6px; }
+.ec-text p:last-child { margin: 0; }
 .enemy-card-flavor { font-style: italic; color: #4b3f2c; }
-.enemy-card-text p + .enemy-card-flavor { padding-top: 6px; border-top: 1px solid #b8a580; }
-.enemy-card footer small { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; color: #b8ad92; font-size: .65rem; white-space: nowrap; }
+.ec-text p + .enemy-card-flavor { padding-top: 6px; border-top: 1px solid #b8a580; }
 .enemy-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
-.enemy-card-stats div { padding: 2px 0; background: #0008; border: 2px solid var(--rim); text-align: center; }
+.enemy-card-stats .ec-frame { padding: 4px 2px; text-align: center; }
 .enemy-card-stats dt { font-size: .6rem; opacity: .8; }
 .enemy-card-stats dd { margin: 0; font-size: .95rem; font-weight: bold; }
 .enemy-card-stats .atk dd { color: #ff9a8a; }
 .enemy-card-stats .def dd { color: #9ccaff; }
 .enemy-card-stats .hp dd { color: #9be39b; }
+.ec-progress { margin: 0; font-size: .62rem; color: #cfc4a6; }
+.ec-progress i { display: block; height: 4px; margin-top: 2px; background: linear-gradient(90deg, var(--m) var(--p), #0008 var(--p)); box-shadow: 0 0 0 1px #000; }
+.enemy-card footer { display: flex; justify-content: space-between; gap: 6px; color: #b8ad92; font-size: .62rem; white-space: nowrap; }
+/* The tier sash: a stepped diagonal band over the top right corner with the
+ * tier's letter in its middle (a placeholder for Codex's letter art). */
+.ec-sash { position: absolute; top: 0; right: 0; width: 112px; height: 112px; pointer-events: none; z-index: 2; }
+.ec-sash i { position: absolute; inset: 0; }
+.ec-sash-line { background: #000; }
+.ec-sash-edge { background: var(--metal); }
+.ec-sash-band { background: linear-gradient(135deg, #1a1410, #000 60%); }
+.enemy-card.tier-S .ec-sash-edge, .enemy-card.tier-SS .ec-sash-edge {
+  background: linear-gradient(135deg, #ff7a9c, #ffd36e 18%, #8cff9e 36%, #6fd7ff 54%, #b48cff 72%, #ff7a9c) 0 0 / 300% 300%; animation: ec-holo 6s linear infinite;
+}
+.enemy-card.tier-SSS .ec-sash-edge { background: linear-gradient(135deg, #6b3cc8, #f2c652 50%, #6b3cc8) 0 0 / 300% 300%; animation: ec-holo 4s linear infinite; }
+.ec-sash b {
+  position: absolute; left: 88px; top: 24px; transform: translate(-50%, -50%);
+  font: 26px/1 "Tower Pixel", monospace; color: var(--hi); letter-spacing: 1px;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 0 4px #0008;
+}
+.ec-sash b.len-2 { font-size: 19px; }
+.ec-sash b.len-3 { font-size: 14px; }
+/* Effects: a passing sheen from Platinum, twinkles from Diamond, holographic
+ * foil over the art from Holo Diamond and over the whole card from Prismatic. */
+.ec-sheen, .ec-foil, .ec-twinkles { position: absolute; inset: 0; pointer-events: none; }
+.ec-sheen { z-index: 3; background: linear-gradient(115deg, #0000 40%, #fff7 48%, #fff3 52%, #0000 60%) 0 0 / 300% 100%; mix-blend-mode: overlay; animation: ec-sheen 5s ease-in-out infinite; }
+.ec-foil {
+  z-index: 1;
+  background:
+    repeating-linear-gradient(115deg, #ff5f8f 0, #ffd36e 8%, #7dff9c 16%, #5fd0ff 24%, #b07cff 32%, #ff5f8f 40%) var(--mx) var(--my) / 220% 220%,
+    repeating-linear-gradient(25deg, #fff3 0 2px, #0000 2px 6px);
+  mix-blend-mode: overlay; opacity: .3;
+  animation: ec-foil 8s linear infinite;
+}
+.ec-art .ec-foil { inset: 5px; }
+.ec-foil-card { z-index: 3; opacity: .16; }
+.enemy-card.tier-SSS .ec-foil-card { opacity: .24; }
+.ec-twinkles { z-index: 4; }
+.ec-twinkles b { position: absolute; width: 2px; height: 2px; background: #fff; box-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff; opacity: 0; animation: ec-twinkle 3.5s steps(1) infinite; }
+.enemy-card.tier-SSS .ec-twinkles b { background: #fff6c8; box-shadow: 2px 0 #f2c652, -2px 0 #f2c652, 0 2px #f2c652, 0 -2px #f2c652, 4px 0 #f2c65288, -4px 0 #f2c65288, 0 4px #f2c65288, 0 -4px #f2c65288; }
+@keyframes ec-holo { to { background-position: 300% 300%; } }
+@keyframes ec-sheen { 0%, 30% { background-position: 100% 0; } 70%, 100% { background-position: -50% 0; } }
+@keyframes ec-foil { 50% { background-position: calc(var(--mx) + 60%) calc(var(--my) + 40%), 0 0; } }
+@keyframes ec-twinkle { 0% { opacity: 0; } 8% { opacity: .6; } 14% { opacity: 1; } 22% { opacity: .5; } 28%, 100% { opacity: 0; } }
+@keyframes ec-glow {
+  0%, 100% { filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 -2px 0 #f2c65266) drop-shadow(2px 0 0 #f2c65266) drop-shadow(0 2px 0 #f2c65266) drop-shadow(-2px 0 0 #f2c65266); }
+  50% { filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 -2px 0 #f2c652) drop-shadow(2px 0 0 #b48cff) drop-shadow(0 2px 0 #f2c652) drop-shadow(-2px 0 0 #b48cff); }
+}
+.enemy-cards.still *, .enemy-cards.still .ec-slot { animation: none !important; }
+.enemy-cards.still .ec-twinkles b { opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  .enemy-cards *, .enemy-cards .ec-slot { animation: none !important; }
+  .enemy-cards .ec-twinkles b { opacity: .8; }
+}

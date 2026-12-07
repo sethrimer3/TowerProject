@@ -70,9 +70,33 @@ const RANK_RULES: Partial<Record<EnemyStrength, string>> = {
 
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
+/** A card's tier, F to SSS, from the kills of its species: each raises the
+ * card's metal and its effects. The kills are lifetime totals of that roster
+ * species (`profile.kills`), so a tier, once reached, is never lost. */
+export const CARD_TIERS = [
+  { id: "F", metal: "Stone", kills: 0 },
+  { id: "E", metal: "Copper", kills: 100 },
+  { id: "D", metal: "Silver", kills: 1_000 },
+  { id: "C", metal: "Gold", kills: 10_000 },
+  { id: "B", metal: "Platinum", kills: 50_000 },
+  { id: "A", metal: "Diamond", kills: 250_000 },
+  { id: "S", metal: "Holo Diamond", kills: 1_000_000 },
+  { id: "SS", metal: "Prismatic", kills: 5_000_000 },
+  { id: "SSS", metal: "Celestial", kills: 25_000_000 },
+] as const;
+export type CardTier = (typeof CARD_TIERS)[number];
+export type CardTierId = CardTier["id"];
+
+/** The tier `kills` of a species reach. */
+export const cardTier = (kills: number): CardTier => CARD_TIERS.reduce<CardTier>((at, t) => (kills >= t.kills ? t : at), CARD_TIERS[0]);
+/** The tier after `tier`, if any. */
+export const nextCardTier = (tier: CardTier): CardTier | undefined => CARD_TIERS[CARD_TIERS.indexOf(tier) + 1];
+
 /** A finished card: everything its face shows. */
 export type EnemyCard = {
   id: string;
+  /** The roster species whose kills raise its tier. */
+  species: string;
   enemy: Enemy;
   name: string;
   /** The type line: rank and profile. */
@@ -107,6 +131,7 @@ export function enemyCard(spec: EnemyCardSpec): EnemyCard {
   const profile = ENEMY_LAB_PROFILES.find(p => p.id === spec.profile)!.name;
   return {
     id: spec.id,
+    species: rosterEntry(enemy)?.id ?? spec.id,
     enemy,
     // The roster's name alone: rank and trait have their own lines.
     name: rosterEntry(enemy)?.name ?? base.name,

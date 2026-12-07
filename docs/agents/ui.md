@@ -238,10 +238,15 @@ It draws a few dozen cells a frame, so a long grid never stalls the page, and bu
 `tests/enemy-lab.test.ts` checks that the roster grid covers every roster sprite.
 
 The Enemy Cards tab (`ui/enemy-cards.ts`, its deck in `src/enemy-cards.ts`) shows a few roster enemies as trading cards (`ENEMY_CARD_SPECS`).
-Each card draws its enemy with `paintEnemy` in an art box, framed in its profile's colour, with its rank as pips like the board's chevrons.
+Each card draws its enemy with `paintEnemy` in an art box.
 Its stats are the real ones: `getTowerGateEnemy` and `tierTile` on the floor named at its foot (the rank's first floor in that Tower unless the spec names one), with Fast's ATK carry and Armored's DEF applied.
 Each card's trait is one its Tower really has, with a one-sentence rule, and a one-sentence line of lore.
-`tests/enemy-lab.test.ts` checks the names match the roster and that each line of lore is one sentence.
+Its tier, F to SSS (`CARD_TIERS`, `cardTier`), comes from `save.profile.kills` for its roster entry, counted in `Finds.kill`; each tier is a metal (Stone, Copper, Silver, Gold, Platinum, Diamond, Holo Diamond, Prismatic, Celestial) that colours the frame.
+Effects stack from Platinum: a passing sheen, then twinkles (Diamond), holographic foil over the art (Holo Diamond, following the pointer) and over the whole card (Prismatic), and a pulsing glow (Celestial); all hold still under Reduce motion.
+The card's corners and every part's frame are cut in pixel stairs (`clip-path`), and the tier letter sits in a stepped diagonal sash (`sashPolygon`), so every edge stays orthogonal.
+The letter, sash and frames are CSS placeholders until Codex's art lands (SethNextSteps.md).
+Its pickers (`#enemy-cards-view`, `#enemy-cards-tier`) show every card at the tier its kills reach or at any one tier, or one card at all nine.
+`tests/enemy-lab.test.ts` checks the names match the roster and each line of lore is one sentence; `tests/enemy-cards.test.ts` covers the tiers, the kill count and the sash's stairs.
 
 The Status Effects tab draws every status effect's icon (`STATUS_LAB_ROWS`: burning, stunned, shocked, venom and snared) eight times larger, each breathing with its coloured outline on the board's clock (rendering.md), with its colour beside it.
 It repaints about 15 times a second, holds still under Reduce motion or the system preference, and has its own 1-pixel / 0.5-pixel switch (`#status-lab-full`, `#status-lab-half`, `statusIconIn`), starting from the Dev setting `statusHalfPixels` and kept until reload without changing the board's set.

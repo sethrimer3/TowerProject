@@ -324,6 +324,13 @@ An enemy's displayed identity in the default bestiary, chosen by its profile and
 Its rank determines the version of the species' name and artwork.
 _Avoid_: enemy type, class, archetype
 
+**Enemy card**:
+A trading card for one roster entry (a species at one rank, such as the Dread Vampire Bat): its art, real stats, trait rule and a line of lore. Shown in the Sprites Lab so far.
+
+**Card tier**:
+An enemy card's grade, F to SSS, raised by lifetime kills of its roster entry (10,000 takes D to C). Each tier is a metal, Stone up to Celestial, and higher tiers add sheen, twinkles and holographic foil.
+_Avoid_: card rarity, card level
+
 **Enemy schedule**:
 How many enemies a floor should hold and the share of each strength and profile, by tower and floor: weak enemies fading, strong and elite ones coming earlier each tower and growing, balanced ones giving way to attack- and defense-heavy ones, and the count growing from the floor's **baseline** (what its patterns, gates and rooms place) to three times it by floor 6,000. Bosses stand outside it. The Delve follows the tower of its number by equivalent floor. It decides who stands on a floor; the enemy curve decides how strong each is.
 _Avoid_: enemy budget, spawn rate, enemy quota

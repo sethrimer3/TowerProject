@@ -257,7 +257,7 @@ const themeButtons = (game: PageGame) =>
 export function renderSettingsPage(ctx: AppContext, overlay: BoardOverlay) {
   const { game } = ctx;
   if (menu === "spritesLab") {
-    renderSpritesLab(el("settings"), game.save.settings, () => back(ctx));
+    renderSpritesLab(el("settings"), game.save.settings, () => back(ctx), game.save.profile.kills);
     return;
   }
   if (menu === "visuals") return renderVisuals(ctx, overlay);

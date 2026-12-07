@@ -19,6 +19,8 @@ import type { DeskHost } from "./desk.ts";
 import type { ChestRoll, EquipmentLoot, RunPurse } from "./run-purse.ts";
 import type { CardId } from "../cards/cards.ts";
 import { FOOD_COLOR } from "../crates.ts";
+import { countKill } from "../save/profile.ts";
+import { rosterEntry } from "../enemies/roster.ts";
 /** A crate's own rolls (`Game.crateRoll`): how many times over it pays, and whether it holds materials and a piece. */
 export type CrateRoll = { times: number; supply: boolean; equipment: boolean };
 
@@ -85,6 +87,9 @@ export class Finds {
     run.kills++;
     const purse = this.host.purse, killKey = purse.killKey(enemy, at.x, at.y), key = `${mode}:${killKey}`;
     this.countKill(enemy, key);
+    // The enemy cards' tiers count each roster species' kills for good.
+    const species = rosterEntry(enemy);
+    if (species) countKill(this.host.save, species.id);
     // GEM's Boss Gem Drop.
     this.host.gemFinder.bossDrop(enemy, at, killKey);
     const floor = rules.equivalentFloor(rules.progressAt(run, at.y));

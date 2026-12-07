@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-07", text: "Enemy cards now have tiers from F to SSS, rising with kills, from Stone frames up to holographic Celestial foil." },
   { date: "2026-12-07", text: "The Sprites Lab has a new Enemy Cards tab: seven enemies as trading cards, with their real stats and a line of lore." },
   { date: "2026-12-06", text: "New Forge Upgrade: Equipment Rarity Cap. Reforging into Legendary and up now needs its level." },
   { date: "2026-12-06", text: "Forge Upgrades reveal one by one, from Tower IV's floor 20. New Ore Auto-Queues, and Hide Completed Upgrades." },

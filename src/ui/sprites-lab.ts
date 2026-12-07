@@ -133,7 +133,7 @@ function renderCodexArt(root: HTMLElement, back: () => void) {
 
 /** The Developer Sprites Lab (the Settings page's Dev menu): the Tileset Lab, the Arcana
  * Effects Lab, every enemy, the enemy trading cards, the status effects and the Codex artwork. */
-export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void) {
+export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: boolean; statusHalfPixels: boolean }, back: () => void, kills: Readonly<Record<string, number>> = {}) {
   root.innerHTML = `<button class="back" id="sprites-lab-back">${controlIcon("back")} Dev</button>
     <div class="page-title"><small>DEVELOPMENT SHOWCASE</small><h2>Developer Sprites Lab</h2></div>
     <div class="sprites-lab-tabs" role="tablist" aria-label="Sprites Lab sections">${SPRITES_LAB_TABS.map((t) =>
@@ -153,7 +153,7 @@ export function renderSpritesLab(root: HTMLElement, settings: { reduceMotion: bo
     if (next === "tilesets") renderTilesetLab(body, back);
     else if (next === "arcana") renderArcanaLab(body, settings.reduceMotion, back);
     else if (next === "enemies") renderEnemyLab(body, back);
-    else if (next === "cards") renderEnemyCards(body, back);
+    else if (next === "cards") renderEnemyCards(body, kills, settings.reduceMotion, back);
     else if (next === "status") renderStatusLab(body, settings.reduceMotion, settings.statusHalfPixels, back);
     else renderCodexArt(body, back);
   };
