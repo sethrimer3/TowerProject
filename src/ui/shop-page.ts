@@ -2,7 +2,7 @@ import { controlIcon } from "./control-icon.ts";
 import { whole } from "../whole.ts";
 import { CURRENCIES, type CurrencyId } from "../shop/currency.ts";
 import { estimatedServerTime } from "../shop/clock.ts";
-import { CATEGORIES, OFFERS, offer, premiumOffers, requirementText, unmet, type CategoryId, type OfferId, type Price, type ShopOffer } from "../shop/offers.ts";
+import { CATEGORIES, OFFERS, limitedShown, offer, premiumOffers, premiumShown, requirementText, unmet, type CategoryId, type OfferId, type Price, type ShopOffer } from "../shop/offers.ts";
 import { CHAMPION_ENTITLEMENT, CHAMPION_PREMIUM_SHOWN, isChampion } from "../shop/champion.ts";
 import { championBanner, showChampionClub } from "./champion-club.ts";
 import { RELICS } from "../economy/relics.ts";
@@ -77,7 +77,8 @@ export function countdown(ms: number) {
 /** An offer's button: its label, whether it is closed, and the line under it. */
 type OfferAction = { label: string; disabled: boolean; why: string };
 
-/** The Shop page: limited offers, then one-time offers not yet owned, then
+/** The Shop page: limited offers (once every Premium Offer is bought), the
+ * Premium Offers (once Permanent Ad-Disable is owned), then one-time offers not yet owned, then
  * the Gem offers in two columns, then the one-time offers owned. Each card
  * opens its details; its button buys it. Free claims and purchases count
  * on the server's time, asked for at that moment. */
@@ -136,8 +137,8 @@ export class ShopPage {
       `<button class="back" id="shop-back">${controlIcon("back")} Back</button><div class="page-title"><h2>Shop</h2></div>` +
       `<p class="shop-message" id="shop-message" aria-live="polite">${this.message}</p>` +
       championBanner(save) +
-      section("limited", of("limited")) +
-      this.premium() +
+      (limitedShown(save) ? section("limited", of("limited")) : "") +
+      (premiumShown(save) ? this.premium() : "") +
       section("special", of("special").filter((o) => !owned(o))) +
       section("gems", of("gems"), "shop-columns") +
       (ownedOffers.length ? `<section class="shop-section shop-owned"><h3>Owned</h3><div class="shop-grid">${ownedOffers.map((o) => this.card(o)).join("")}</div></section>` : "") +

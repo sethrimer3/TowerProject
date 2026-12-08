@@ -5,7 +5,7 @@ import { PASSES } from "../goals.ts";
 import type { CurrencyId } from "./currency.ts";
 import type { ShopItem } from "./items.ts";
 import type { RarityId } from "./rarity.ts";
-import { EVENT_BOOST_GEMS, EVENT_BOOST_GIFTS, EVENT_BOOST_TRAINING } from "./entitlements.ts";
+import { EVENT_BOOST_GEMS, EVENT_BOOST_GIFTS, EVENT_BOOST_TRAINING, owns } from "./entitlements.ts";
 
 // Every thing the Shop sells is an Offer: data naming the item it grants,
 // its price and its limits. The page draws offers, never hard-coded buttons.
@@ -166,6 +166,13 @@ export const premiumOffers = (save: Pick<Save, "shop">, shown = 1) =>
   OFFERS.filter((o) => o.category === "premium" && !bought(save, o.id)).slice(0, shown);
 /** The first Premium Offer not yet bought, if any. */
 export const premiumOffer = (save: Pick<Save, "shop">) => premiumOffers(save)[0];
+/** Whether the Shop shows the Premium Offers: only once Permanent
+ * Ad-Disable is owned. */
+export const premiumShown = (save: Pick<Save, "entitlements">) => owns(save, "adFree");
+/** Whether the Shop shows the limited offers: only once every Premium
+ * Offer is bought (so never before Permanent Ad-Disable). */
+export const limitedShown = (save: Pick<Save, "shop" | "entitlements">) =>
+  premiumShown(save) && OFFERS.every((o) => o.category !== "premium" || bought(save, o.id));
 
 /** Whether `save` meets `r`. */
 export const requirementMet = (save: Save, r: Requirement) => save[r.mode].tiersOpen >= r.tier;

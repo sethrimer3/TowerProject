@@ -10,7 +10,7 @@ This document is the reference for the Shop's design: what Version 1 does, how i
 
 1. **Currencies**: the pages' currencies bar (Gold, Gems and Arcanite held), as on the other pages that spend them; its chevron opens every currency held.
    For a Champion, **Champion Status** follows (see [Champion Status](#champion-status-and-the-champions-club)): a green banner reading *Champion Status* between two gold stars, *Thanks for your support! Enjoy!* under it, the Champion's tier and VIP Points earned (the crown icon), and the **Champion's Club** button.
-2. **Limited Offers**, in two columns: the Arcanite packs, each bought at most once every two weeks (14 Shop days from the day of its last purchase; until then its button reads *Purchased* with *Next in 13d hh:mm:ss* under it):
+2. **Limited Offers**, shown only once every Premium Offer is bought (`limitedShown`), in two columns: the Arcanite packs, each bought at most once every two weeks (14 Shop days from the day of its last purchase; until then its button reads *Purchased* with *Next in 13d hh:mm:ss* under it):
 
    | Offer | Grants | Default price |
    |---|---|---|
@@ -18,7 +18,7 @@ This document is the reference for the Shop's design: what Version 1 does, how i
    | 750 Arcanite Pack | 750 Arcanite + 600 Gems | $59.99 |
 
    **Arcanite** are a limited currency, kept between runs (`save.arcanite`), with a green crystal icon wherever they are shown: after Gems in the currencies bar of the Upgrades, Research, Deck and Gear pages, in the Shop's currencies, and in the forest's purse under Gems (the purse's lines close up there to make room). Nothing spends them yet. An offer can also be a banner that only opens the store (*Go to store*), and an offer with an end time shows *Expires in hh:mm:ss*, and it can't be bought once that time has passed, whatever the page still shows.
-3. **Premium Offers**: one offer at a time (two for a Champion), the next appearing once one is bought (`premiumOffers`); once all are, the section reads *Thanks for your support! More offers to come in the future.* Each is bought once, and what it gives is kept by Erase All and given again on every load (`settlePerks` in `shop/perks.ts`):
+3. **Premium Offers**, shown only once Permanent Ad-Disable is owned (`premiumShown`): one offer at a time (two for a Champion), the next appearing once one is bought (`premiumOffers`); once all are, the section reads *Thanks for your support! More offers to come in the future.* Each is bought once, and what it gives is kept by Erase All and given again on every load (`settlePerks` in `shop/perks.ts`):
 
    | Offer | Grants | Default price |
    |---|---|---|

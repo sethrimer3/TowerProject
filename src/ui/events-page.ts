@@ -1,12 +1,12 @@
 import { controlIcon } from "./control-icon.ts";
-import { kitIcon } from "../sprites/kit.ts";
+import { kitIcon, kitUrl } from "../sprites/kit.ts";
 import { EVENT_MISSION_COUNT, EVENT_MISSIONS, TIER_MEDALS, TIERS, type RelicMilestone } from "../events/catalog.ts";
 import { isFinished, milestoneReached, unclaimedTiers, type EventMission } from "../events/progress.ts";
 import { offer } from "../shop/offers.ts";
 import { stubServer, type ShopServer } from "../shop/server.ts";
 import { shortCountdown } from "../tournament/schedule.ts";
 import type { AppContext } from "./app.ts";
-import { arcaniteIcon, checkIcon, el, eventIcon, gemIcon, goldIcon, medalIcon, relicIcon, uiSprite } from "./dom.ts";
+import { arcaniteIcon, checkIcon, el, gemIcon, goldIcon, medalIcon, relicIcon, uiSprite } from "./dom.ts";
 import { askForGems } from "./dialogs.ts";
 import { flyToPurse } from "./flourish.ts";
 import { currencyAmount } from "./hud.ts";
@@ -123,7 +123,7 @@ export class EventsPage {
     const order = [...events.missions].sort((a, b) => Number(e.moved.includes(a.id)) - Number(e.moved.includes(b.id)) || a.id - b.id);
     el("events").innerHTML =
       `<button class="missions-close" id="events-close" aria-label="Close" data-tip="Close">${controlIcon("close")}</button>` +
-      `<header class="event-banner"><span class="event-banner-art" aria-hidden="true">${eventIcon("event-icon event-banner-icon")}</span>` +
+      `<header class="event-banner"><img class="event-banner-art" src="${kitUrl(`event-banner-${info.theme}`)}" alt="" aria-hidden="true">` +
       `<span class="carnival-stars" aria-hidden="true">${BANNER_STARS}</span>` +
       `<div class="page-title"><small>STARLIT CARNIVAL</small><h2>${info.name}</h2></div><div class="event-banner-foot"><p class="event-ends" id="event-ends">${this.endsText()}</p>${this.heldHtml()}</div></header>` +
       `<div class="tree-tabs page-tabs event-tabs" role="group" aria-label="Carnival tabs">${TABS.map((t) => `<button data-event-tab="${t}" aria-pressed="${this.tab === t}">${TAB_NAMES[t]}</button>`).join("")}</div>` +

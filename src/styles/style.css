@@ -5627,9 +5627,18 @@ html.reduce-motion .rise-pop { animation-name: rise-pop-still; }
 /* The Events screen (events-page.ts): the banner, the relic track, the
    booster's offer and the missions. */
 .page#events, .page#relics { position: relative; }
-.event-banner { position: relative; display: grid; justify-items: center; margin: 4px 40px 12px; padding: 14px 12px 10px; border: 1px solid #6b4a8a; border-radius: 10px; background: radial-gradient(circle at 50% 0%, #4a2a5e, #1a1424 70%); overflow: hidden; }
-.event-banner-art { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0.16; pointer-events: none; }
-.event-banner-icon { width: 120px; height: 120px; }
+/* The event's own 192 × 64 scene (public/assets/style/event-banner-<theme>.png)
+   fills the banner behind its title, in a square-cornered frame; the stars
+   twinkle over it. `clip`, not `hidden`, so the 3 : 1 shape still grows to
+   fit its text. */
+.event-banner { position: relative; display: grid; justify-items: center; align-content: center; aspect-ratio: 3 / 1; margin: 4px 40px 12px; padding: 14px 12px 10px; border: 2px solid #c9a86a; border-radius: 0; background: #1a1424; overflow: clip; }
+.event-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
+/* The title stands on the scene itself in every theme (the art keeps its
+   middle quiet for it), not on a theme's title plate. */
+.event-banner .page-title:not(#_):not(#_) { border: 0; border-image: none; background: none; box-shadow: none; padding-block: 0; }
+.event-banner :is(.page-title h2, .page-title small, .event-ends):not(#_):not(#_) { color: #fff3cf; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 8px #000; }
+html.system .event-banner:not(#_) > .event-banner-art,
+html.system .event-banner:not(#_) > .carnival-stars { display: block; margin: 0; padding: 0; background: none; }
 /* Stars twinkling on each side of the Starlit Carnival's banner
    (events-page.ts BANNER_STARS), each at its own place and moment. */
 .carnival-stars { position: absolute; inset: 0; pointer-events: none; }

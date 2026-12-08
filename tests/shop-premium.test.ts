@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Game } from "../src/state.ts";
 import { decode, defaults } from "../src/save/save.ts";
 import { DAY_MS } from "../src/shop/clock.ts";
-import { OFFERS, offer, premiumOffer, type OfferId } from "../src/shop/offers.ts";
+import { OFFERS, limitedShown, offer, premiumOffer, premiumShown, type OfferId } from "../src/shop/offers.ts";
 import { priceOf } from "../src/shop/discounts.ts";
 import { ARCHIVISTS, nextArchivistPrice } from "../src/progression/archives.ts";
 import { trainingSlots } from "../src/progression/training-jobs.ts";
@@ -60,6 +60,24 @@ test("the Premium Offers come one at a time, in order, until none is left", () =
   assert.equal(premiumOffer(g.save), undefined);
   assert.equal(g.shop.buy("stellar", NOON, true), "limit", "each is bought once");
   assert.equal(g.save.vip, 480);
+});
+
+test("the Premium Offers show once Ad-Disable is owned, the limited offers once every Premium Offer is bought", () => {
+  const g = new Game(defaults());
+  assert.equal(premiumShown(g.save), false);
+  assert.equal(limitedShown(g.save), false);
+  buy(g, "researcher");
+  buy(g, "trainer");
+  buy(g, "stellar");
+  assert.equal(limitedShown(g.save), false, "not before Ad-Disable, even with every Premium Offer bought");
+  buy(g, "adFree");
+  assert.equal(premiumShown(g.save), true);
+  assert.equal(limitedShown(g.save), true);
+  const h = new Game(defaults());
+  buy(h, "adFree");
+  buy(h, "researcher");
+  assert.equal(premiumShown(h.save), true);
+  assert.equal(limitedShown(h.save), false, "a Premium Offer is left");
 });
 
 test("Extra Researcher adds an archivist beside those Gems hire, and its relic speeds research", () => {
