@@ -133,7 +133,7 @@ function arrowBoard(s: TrialState, lines: string[], hits: (Spot & { foe: object 
  * begun it on `from` (none: it stood still, or came up from staging), under
  * `rules` and the worn Uniques (`TrialState.uniques`): none unless the hero is
  * an Archer in an active arena. The Warden's Ember and Battle Trance raise the arrows' ATK
- * as they raise a blow's. Lifesteal's heal stays within max HP. Keeps the
+ * as they raise a blow's. Lifesteal heals into its Overheal, as in a run. Keeps the
  * clock, Charged Quiver, Amber Prison and Retribution on `s` and the turn's
  * arrows in `s.arrows`; returns the status's line ("" for none). */
 export function trialVolley(s: TrialState, rules: ArcherRules, from?: Spot) {
@@ -158,7 +158,7 @@ export function trialVolley(s: TrialState, rules: ArcherRules, from?: Spot) {
     if (retribution.pool > 0) s.retribution = retribution.pool;
     else delete s.retribution;
   }
-  s.player.hp = Math.min(s.player.maxHp, Math.max(s.player.hp, out.hp));
+  s.player.hp = Math.max(s.player.hp, out.hp);
   const arrows = out.shots.filter((shot) => shot.by === "hero").map(({ from, to, damage, tick, crit, superCrit, charge, fell }): TrialArrow =>
     ({ from, to, damage, tick, ...(crit ? { crit } : {}), ...(superCrit ? { superCrit } : {}), ...(charge ? { charge } : {}), ...(fell ? { fell: true as const } : {}) }));
   if (arrows.length) s.arrows = arrows;

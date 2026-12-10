@@ -177,7 +177,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
     const here=key(target);
     u.visited[here]??=s.steps+1;
     if(ARENA_POTIONS.some(p=>key(p)===here) && !s.consumed.includes(here)) {
-      const healed=Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35));
+      const healed=Math.max(0,Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35)));
       s.player.hp+=healed;s.consumed.push(here);drankPotion(s);if(healed)message=`Potion restores ${healed} HP.`;
     }
     // Waiting doesn't extend the thread.

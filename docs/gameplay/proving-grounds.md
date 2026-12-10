@@ -66,8 +66,10 @@ Berserker raises your ATK by the damage struck at you during the trial.
 A foe's blow back is cut by your Parry and Time Dilation's Damage Reduction, and costs it your Thorns.
 Trial bosses are immune to Thorns.
 Your shroud is one pool for the whole trial: it soaks up damage until it is spent, and doesn't refill.
+Your shroud bonuses against a kind of enemy make it soak up more from that enemy, and Stoneskin makes it soak up more for each foe you defeat.
 The Aether Shield takes what the shroud leaves, regrows once broken, and Shield Regen refills it.
 Regen heals you each turn.
+Regen and Lifesteal can heal you past your max HP into Overheal, as on a climb.
 The Traveler's elixir, the Vanguard Banner and the Aegis charm work in a trial, from the uses your climb carries.
 Ready a Bomb, then tap a foe to bomb it; the throw takes a turn, and the boss answers it as it answers an arrow.
 Your equipment's Unique powers work on your blows and arrows alike: Soul Reaper, Hoarder Greaves, Challenger's Defiance, Amber Prison and Mirror Vault.

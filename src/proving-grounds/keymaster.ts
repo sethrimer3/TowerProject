@@ -89,7 +89,7 @@ function fightMimic(s:TrialState,mimic:Mimic) {
   mimic.hp=Math.max(0,mimic.hp-meleeLanded(s,`mimic:${mimic.id}`,mimic.hp,Math.max(1,trialBlow(s,mimic,`mimic:${mimic.id}`))));
   if(mimic.hp===0){k.mimics=k.mimics.filter(m=>m.id!==mimic.id);return "You defeat the mimic in combat.";}
   if(!foeActs(s,mimic,`mimic:${mimic.id}`))return `The tough mimic has ${mimic.hp} HP left, too slow to bite.`;
-  const damage=blowTaken(s,`mimic:${mimic.id}`,mimicDamage(s));hurt(s,damage);
+  const damage=blowTaken(s,`mimic:${mimic.id}`,mimicDamage(s));hurt(s,damage,`mimic:${mimic.id}`);
   return `The tough mimic has ${mimic.hp} HP left and bites for ${damage} damage.`;
 }
 /** One cardinal tile that strictly increases separation; walls and actors
@@ -176,7 +176,7 @@ export function keymasterStep(s:TrialState,x:number,y:number) {
   if(pickup>=0){const [drop]=k.drops.splice(pickup,1);k.keys+=drop.count;message=`Collected ${drop.count} key${drop.count===1?"":"s"}.`;}
   const here=key(s.player);
   if(ARENA_POTIONS.some(p=>key(p)===here) && !s.consumed.includes(here)) {
-    const healed=Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35));
+    const healed=Math.max(0,Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35)));
     s.player.hp+=healed;s.consumed.push(here);drankPotion(s);message=`Potion restores ${healed} HP.`;
   }
   message=openArenaCrate(s)||message;

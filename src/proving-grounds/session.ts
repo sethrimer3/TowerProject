@@ -17,6 +17,7 @@ import { powerOf } from "../equipment/powers.ts";
 import { bankRetribution, type TrialUniques } from "./trial-spells.ts";
 import { crownRush, foeAt } from "./trial-arcana.ts";
 import { trialBomb } from "./trial-blow.ts";
+import { countKills, foeKeys } from "./trial-guard.ts";
 import { trialStep } from "./trial.ts";
 import { regrowNow } from "../hero-shield.ts";
 import { ranksInRun } from "../progression/run-training.ts";
@@ -112,8 +113,11 @@ export class TrialSession {
     if(state.boosts)game.run.boosts=structuredClone(state.boosts);else delete game.run.boosts;
     const rules=game.stepRules;
     // What regains and guards the hero (trial-guard.ts): Regen, Shield Regen, the shield's regrow and Berserker.
-    if(rules.regen || this.shieldMax || tree.berserker>0)state.guard={rules:{regen:rules.regen,...(rules.shieldRegen?{shieldRegen:rules.shieldRegen}:{})},
-      ...(this.shieldMax?{shieldMax:this.shieldMax,regrow:regrowNow(game.save,ranksInRun(game.save,game.run),"tower")}:{}),...(tree.berserker>0?{berserk:tree.berserker}:{})};
+    // The shroud's bonuses: the card trees' percents by foe, and Stoneskin's a kill.
+    const foeShroud=state.shroud!==undefined?game.run.player.foeShroud:undefined,stoneskin=state.shroud!==undefined?tree.stoneskin:0;
+    if(rules.regen || this.shieldMax || tree.berserker>0 || foeShroud || stoneskin)state.guard={rules:{regen:rules.regen,...(rules.shieldRegen?{shieldRegen:rules.shieldRegen}:{}),...(rules.regenOverheal?{regenOverheal:rules.regenOverheal}:{}),...(rules.overheal?{overheal:rules.overheal}:{})},
+      ...(this.shieldMax?{shieldMax:this.shieldMax,regrow:regrowNow(game.save,ranksInRun(game.save,game.run),"tower")}:{}),...(tree.berserker>0?{berserk:tree.berserker}:{}),
+      ...(foeShroud?{foeShroud}:{}),...(stoneskin?{stoneskin}:{})};
     else delete state.guard;
     const worn=game.worn,ghosts=powerOf(worn,"lichKingsCrown","ghosts"),potionCut=powerOf(worn,"chronoStrider","potionCut");
     const uniques: TrialUniques={...Object.fromEntries(Object.entries({reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")}).filter(([,v])=>v>0)),
@@ -220,9 +224,12 @@ export class TrialSession {
     // Mirror Vault: the turn's HP lost banks as Retribution for the next hit or arrow.
     bankRetribution(state,Math.max(0,was.hp-state.player.hp));
     const beams=game.arcana.beams;
+    // The foes the arrows and the Crown's ghosts fell count for Stoneskin.
+    const foes=foeKeys(state);
     const shot=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
     // Lich King's Crown's ghosts rush the boss once it first comes in shot range.
     const message=crownRush(state)||shot;
+    countKills(state,foes);
     this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     return message;
   }
@@ -238,7 +245,7 @@ export class TrialSession {
     const result=game.useProvision(id);
     if(result!=="used")return {result,gains:[],cues:[]};
     const run=game.run,p=run.player,used=run.provisionsUsed?.[id]??0;
-    Object.assign(state.player,{hp:Math.min(state.player.maxHp,p.hp),attack:p.attack,defense:p.defense});
+    Object.assign(state.player,{hp:p.hp,attack:p.attack,defense:p.defense});
     if(id==="heal")state.elixirs=used;
     else {
       state.supplies={...state.supplies,[id]:used};
@@ -254,7 +261,8 @@ export class TrialSession {
     if(state.status!=="active" || state.room!=="arena" || game.bombsLeft<1 || !foeAt(state,x,y))return undefined;
     state.supplies={...state.supplies,bomb:(state.supplies?.bomb??0)+1};
     game.armed=null;
-    const line=trialBomb(state,{x,y},giftFactor(game.save,"provisions"));
+    const foes=foeKeys(state),line=trialBomb(state,{x,y},giftFactor(game.save,"provisions"));
+    countKills(state,foes);
     const outcome=state.status==="active"?trialStep(state,0,0,"supply"):{changed:true,message:"",fired:false};
     return {...outcome,message:outcome.message||line};
   }

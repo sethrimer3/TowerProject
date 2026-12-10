@@ -89,7 +89,9 @@ test("reload preserves room, countdown, potions, scars and boss health; malforme
   assert.deepEqual(decode(JSON.stringify(save)).provingGrounds,s);
   assert.equal(decodeTrial({...s,player:{...s.player,x:NaN}}),undefined);
   assert.equal(decodeTrial({...s,steps:Infinity}),undefined);
-  assert.equal(decodeTrial({...s,player:{...s.player,hp:s.player.maxHp+1}}),undefined);
+  // Overheal may hold HP above max, but not past its bound.
+  assert.equal(decodeTrial({...s,player:{...s.player,hp:s.player.maxHp+1}})?.player.hp,s.player.maxHp+1);
+  assert.equal(decodeTrial({...s,player:{...s.player,hp:s.player.maxHp*100+1}}),undefined);
   const clean=decodeTrial({...s,scorches:{...s.scorches,"999,999":10,"12,12":99999}})!;
   assert.equal(clean.scorches["999,999"],undefined);assert.equal(clean.scorches["12,12"],undefined);
   assert.equal(decode(JSON.stringify(defaults())).provingGrounds,undefined);

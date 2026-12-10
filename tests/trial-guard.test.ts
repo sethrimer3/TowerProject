@@ -176,3 +176,47 @@ test("Chrono Strider: a potion takes its turns off the arcana's cooldowns", () =
   drankPotion(s);
   assert.equal(s.arcana.run.timers.thunderbolt, 1);
 });
+
+// --- Overheal and the shroud's bonuses ---
+
+test("Regen heals into Overheal as far as Zenith Guard's share of its ceiling", () => {
+  const s = startTrial({ maxHp: 1000, attack: 10, defense: 0 }, "manual", [], 12, 1, "light-elemental");
+  s.guard = { rules: { regen: 10 } };
+  tickGuard(s);
+  assert.equal(s.player.hp, 1000, "no Overheal share: max HP");
+  s.guard = { rules: { regen: 10, overheal: 1500, regenOverheal: 100 } };
+  tickGuard(s);
+  assert.equal(s.player.hp, 1010);
+  const saved = decodeTrial(structuredClone(s));
+  assert.equal(saved?.player.hp, 1010, "the attempt keeps HP above max");
+});
+
+test("Lifesteal heals a blow into its Overheal", () => {
+  const plain = mimicArena({ hero: { lifesteal: 50 } });
+  plain.hit();
+  const bite = 100_000 - plain.s.player.hp;
+  const { s, hit } = mimicArena({ hero: { lifesteal: 50, stealOverheal: 50 } });
+  hit();
+  assert.equal(s.player.hp, 100_000 + 5 - bite);
+});
+
+test("the shroud's card bonus by foe makes the one pool worth more against the foes it covers", () => {
+  const s = startTrial({ maxHp: 1000, attack: 10, defense: 0, shroud: 30 }, "manual", [], 12, 1, "light-elemental");
+  s.guard = { rules: { regen: 0 }, foeShroud: { monster: 100 } };
+  hurt(s, 40);
+  assert.deepEqual([s.shroud, s.player.hp], [10, 1000]);
+  hurt(s, 40);
+  assert.deepEqual([s.shroud, s.player.hp], [0, 980]);
+});
+
+test("Stoneskin's shroud grows the pool's worth with each foe the hero defeats", () => {
+  const { s, hit } = mimicArena({ hero: { attack: 10 } });
+  s.shroud = 10;
+  s.guard = { rules: { regen: 0 }, stoneskin: 100 };
+  s.keymaster!.mimics[0]!.hp = 5;
+  hit();
+  assert.equal(s.kills, 1);
+  assert.equal(decodeTrial(structuredClone(s))?.kills, 1);
+  hurt(s, 20, "boss");
+  assert.deepEqual([s.shroud, s.player.hp], [0, 100_000]);
+});

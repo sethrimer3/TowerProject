@@ -74,6 +74,14 @@ function targets(s: TrialState): Target[] {
   return out;
 }
 
+/** Where the foe `key` stands, if it does. */
+export function foeSpot(s: TrialState, key: string): Spot | undefined {
+  const t = targets(s).find((o) => o.key === key);
+  return t && { x: t.x, y: t.y };
+}
+/** Every foe standing in the arena, by key. */
+export const allFoeKeys = (s: TrialState) => targets(s).map((t) => t.key);
+
 /** The foe an arcanum can strike at (x, y), as the attempt names it (`Target.key`), if any. */
 export function foeAt(s: TrialState, x: number, y: number): { foe: object; key: string } | undefined {
   const t = targets(s).find((o) => same(o, { x, y }));

@@ -368,7 +368,7 @@ function roundFightMinion(s: TrialState, minion: BossMinion, step: number): { he
   }
   // Minion survives this round and strikes once, unless Time Dilation holds it back; ATK never increases with hits.
   const enemyStrike = foeActs(s, minion, `minion:${minion.id}`) ? blowTaken(s, `minion:${minion.id}`, Math.max(1, Math.round(minion.attack - s.player.defense * 0.35))) : 0;
-  hurt(s,enemyStrike);
+  hurt(s,enemyStrike,`minion:${minion.id}`);
   return { heroDamage: heroStrike, enemyDamage: enemyStrike, defeated: false };
 }
 
@@ -499,7 +499,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     let partCounter = 0;
     if (part.hp > 0) {
       partCounter = foeActs(s, part, `part:${part.id}`) ? blowTaken(s, `part:${part.id}`, Math.max(1, Math.round(part.attack - s.player.defense * 0.35))) : 0;
-      hurt(s,partCounter);
+      hurt(s,partCounter,`part:${part.id}`);
       message = `Round vs ${part.name}: −${actualPartDmg} HP (${part.hp}/${part.maxHp} left); ${partCounter ? `it counters for ${partCounter} damage` : "it is too slow to counter"}.`;
     } else {
       message = `${part.name} is knocked out and disappears from the floor! Its effect is permanently disabled.`;
@@ -559,7 +559,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
       s.purchases.silver += item.amount;
       message = `Picked up +${item.amount} Gold coins, exchanged for ${item.amount} training Silver.`;
     } else if (item.kind === "potion") {
-      const healed = Math.min(s.player.maxHp - s.player.hp, item.amount);
+      const healed = Math.max(0, Math.min(s.player.maxHp - s.player.hp, item.amount));
       s.player.hp += healed;
       drankPotion(s);
       message = `Potion restores ${healed} HP.`;
@@ -568,7 +568,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
 
   const here = key(s.player);
   if (ARENA_POTIONS.some((p) => key(p) === here) && !s.consumed.includes(here)) {
-    const healed = Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35));
+    const healed = Math.max(0, Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35)));
     s.player.hp += healed;
     s.consumed.push(here);
     drankPotion(s);
@@ -605,7 +605,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   const turret = v.parts.find((p) => p.id === "turret" && p.hp > 0);
   if (s.player.hp > 0 && turret && bossTurn(s, turret, "turret")(4, 2)) {
     const dmg = Math.max(1, Math.round(turret.attack * 0.65 - s.player.defense * 0.25));
-    hurt(s,dmg);
+    hurt(s,dmg,"part:turret");
     shots.push({ from: { x: turret.x, y: turret.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg });
     fired = true;
     message = message ? `${message} Blaster Turret fires for ${dmg} damage!` : `Blaster Turret fires a bolt for ${dmg} damage!`;

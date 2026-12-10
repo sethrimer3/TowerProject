@@ -70,11 +70,16 @@ A trial has no dashes, so Dash Combo and Surprise Attack have nothing to open, a
 Without `melee` (a bare `TrialState` in tests) a blow is the trial's ATK less DEF and a blow back only Amber's cut.
 
 **The hero's guard** (`trial-guard.ts`): every hit on the hero goes through `hurt`.
-The shroud (`TrialState.shroud`, from the hero's as `startTrial` begins the attempt) is one pool for the whole attempt, worn down until spent; the Aether Shield (`shield`, full at the start) takes what it leaves, and once broken regrows (`shieldRegrow`, `TrialGuard.regrow` turns).
+The shroud (`TrialState.shroud`, from the hero's as `startTrial` begins the attempt) is one pool for the whole attempt, worn down until spent.
+It is stored in base units: against a foe it is worth `shroudFactor` times as much (the hand's shroud by enemy, `foeAttack(foeShroud, enemy)`, plus Stoneskin's `stoneskin` per foe defeated, `TrialState.kills`), and absorbing spends the base share.
+`hurt` takes the hitting foe's key for this; `trialStep`, the volley, the Crown and Bombs count kills with `foeKeys`/`countKills`, only while Stoneskin applies.
+The relics' DEF from the shroud and the HEART DOOR's shroud don't apply.
+The Aether Shield (`shield`, full at the start) takes what it leaves, and once broken regrows (`shieldRegrow`, `TrialGuard.regrow` turns).
 Berserker counts every hit (`received`) before both, and `trialBlow` adds `berserkAttack` from it.
 Nothing hurts while Battle Trance keeps the hero invincible.
-`tickGuard` runs each turn taken (`trialStep`): Regen heals up to max HP, Shield Regen refills the shield, the regrow counts down, and the supply boosts count down.
-`TrialSession.sync` sets `TrialState.guard` (`TrialGuard`: `Game.stepRules`' Regen and Shield Regen, the shield's capacity and regrow, Berserker's cap; never saved, absent while none) and shows the shroud and shield on the HUD.
+Lifesteal heals into its Overheal (`stealCeiling`), on blows and arrows alike; nothing else lowers HP above max, so every other heal is held at zero or more, and a saved attempt allows HP up to 100 times max (`MOST_OVERHEAL`).
+`tickGuard` runs each turn taken (`trialStep`): Regen heals into Overheal by `regenerate` (Zenith Guard's `regenOverheal` share of `overheal`), Shield Regen refills the shield, the regrow counts down, and the supply boosts count down.
+`TrialSession.sync` sets `TrialState.guard` (`TrialGuard`: `Game.stepRules`' Regen, Overheal and Shield Regen, the shield's capacity and regrow, Berserker's cap, the shroud's `foeShroud` and `stoneskin`; never saved, absent while none) and shows the shroud and shield on the HUD.
 
 **Supplies**: `TrialSession.useProvision` uses the Traveler's elixir, Vanguard Banner or Aegis charm through `Game.useProvision`, from the uses a run carries (`elixirs`, `supplies`, saved); the boosts are `TrialState.boosts` (saved), which `tickGuard` counts down.
 The Bombs button readies a Bomb (`ProvingGroundsDialog.armBomb`, the session Game's `armed`); the next tap on a foe throws it (`TrialSession.bomb`, `trialBomb`): the hero's ATK times the gifts' Provisions, critical by the attempt's rolls, DEF no help, landing through `arrowHit`, then a turn of its own (`trialStep`'s `supply` input, any mode). `TrialState.bombed` (never saved) is what `TrialFx` raises with its blast.

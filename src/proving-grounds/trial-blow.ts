@@ -17,7 +17,7 @@
 import type { Player } from "../entities.ts";
 import type { Spot } from "./arena.ts";
 import {
-  breaksArmor, critAgainst, POWER_FACTOR, critMultiplier, guaranteedCrits, heroHit, landsSuperCrit, lifestealHeal, strikeCut, thornDamage, type CritRule,
+  breaksArmor, critAgainst, facing, healUpTo, POWER_FACTOR, stealCeiling, critMultiplier, guaranteedCrits, heroHit, landsSuperCrit, lifestealHeal, strikeCut, thornDamage, type CritRule,
 } from "../combat.ts";
 import { snap } from "../exact.ts";
 import { tileRandom } from "../random.ts";
@@ -96,8 +96,8 @@ export function trialBlow(s: TrialState, at: Spot, key: string, ember = 1) {
   if (opening?.tangle) s.tangled = opening.tangle;
   const cut = opening?.takedown ? Math.max(0, Math.min(snap(foe.enemy.hp - 1 - Math.max(0, struck)), snap((foe.full * opening.takedown) / 100))) : 0;
   const damage = cut ? snap(Math.max(0, struck) + cut) : struck;
-  // Lifesteal heals by what the blow deals, within max HP, as an arrow's does.
-  if (player.lifesteal && damage > 0) s.player.hp = Math.min(s.player.maxHp, Math.max(s.player.hp, snap(s.player.hp + lifestealHeal(player, damage))));
+  // Lifesteal heals by what the blow deals, up to its Overheal ceiling against this foe, as a run's.
+  if (player.lifesteal && damage > 0) s.player.hp = healUpTo(s.player.hp, lifestealHeal(player, damage), stealCeiling(facing(player, enemy)));
   if (applications) s.blow = { to: { x: at.x, y: at.y }, crit: applications, ...(superCrit ? { superCrit: true as const } : {}) };
   return damage;
 }

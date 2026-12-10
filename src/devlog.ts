@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-10", text: "In the Proving Grounds, Regen and Lifesteal overheal, and your shroud bonuses apply." },
   { date: "2026-12-10", text: "Proving Grounds: fight openers, Berserker, shroud, Aether Shield, Regen and supplies now work; bosses ignore Thorns." },
   { date: "2026-12-10", text: "Proving Grounds blows now crit and use your fight stats, Raptor Blade and Lich King's Crown, as on a climb." },
   { date: "2026-12-10", text: "Unique powers like Soul Reaper and Mirror Vault now work on your blows in the Proving Grounds too." },

@@ -15,7 +15,7 @@ import type { Player } from "../entities.ts";
 import { decodeTrialArcana, drankPotion, noteStrike, thornsTurn, trialArcanaTurn } from "./trial-arcana.ts";
 import { bossClock, bossTurn, foeActs, meleeLanded, type TrialArcana, type TrialStrike, type TrialUniques } from "./trial-spells.ts";
 import { blowTaken, trialBlow, type TrialBlow, type TrialMelee } from "./trial-blow.ts";
-import { decodeGuard, hurt, tickGuard, type TrialBoost, type TrialGuard } from "./trial-guard.ts";
+import { countKills, decodeGuard, foeKeys, hurt, tickGuard, type TrialBoost, type TrialGuard } from "./trial-guard.ts";
 import { CARDS, type CardId } from "../cards/cards.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
@@ -122,6 +122,8 @@ export type TrialState = {
   shieldRegrow?: { left: number; of: number };
   /** The damage struck at the hero this attempt, which Berserker turns into ATK (saved). */
   received?: number;
+  /** The foes the hero has defeated this attempt, the boss aside, which Stoneskin's shroud grows by (saved; counted only with Stoneskin). */
+  kills?: number;
   /** The Vanguard Banner's and Aegis charm's boosts going on, and the Banners, charms and Bombs used (saved). */
   boosts?: Partial<Record<"attack" | "defense", TrialBoost>>;
   supplies?: Partial<Record<"edge" | "guard" | "bomb", number>>;
@@ -145,6 +147,8 @@ export type TrialState = {
    * damage records nothing (progression.ts). Absent for every other. */
   preview?: true;
 };
+/** The most HP an attempt may hold, in times its max HP: Overheal from Regen, Lifesteal and the elixir. */
+const MOST_OVERHEAL = 100;
 /** Every card the attempt holds: the hand's, then the Manual hand's. A
  * card's slot in it is the one a press names. */
 export const trialHeld = (s: Pick<TrialState, "hand" | "manual">): CardId[] => (s.manual?.length ? [...s.hand, ...s.manual] : s.hand);
@@ -214,7 +218,7 @@ function hopSlimes(s: TrialState, hopExisting: boolean, spawn: boolean) {
     const target = choices[Math.floor(tileRandom(slime.id,s.steps,s.seed) * choices.length)] ?? slime;
     breakProp(s,target);
     if (same(target,s.player)) {
-      hurt(s,Math.max(1,Math.ceil(s.player.maxHp*.05)));
+      hurt(s,Math.max(1,Math.ceil(s.player.maxHp*.05)),`slime:${slime.id}`);
       hits++;
     } else {
       next.push({ id: slime.id, ...target, from: { x: slime.x, y: slime.y }, jumped: s.steps });
@@ -234,7 +238,8 @@ function hopSlimes(s: TrialState, hopExisting: boolean, spawn: boolean) {
 export function trialStep(s: TrialState, dx: number, dy: number, source: TrialInput = "manual"): { changed: boolean; message: string; fired: boolean } {
   const before = s.player.hp, warded = !!s.trance;
   s.stepHp = before;
-  const outcome = turn(s, dx, dy, source);
+  const foes = foeKeys(s), outcome = turn(s, dx, dy, source);
+  countKills(s, foes);
   delete s.stepHp;
   // Battle Trance working: the hero takes no damage.
   if (warded && s.player.hp < before) s.player.hp = before;
@@ -291,7 +296,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
     s.player.x = x; s.player.y = y;
     const k = key(s.player);
     if (ARENA_POTIONS.some(p => key(p) === k) && !s.consumed.includes(k)) {
-      const healed = Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35));
+      const healed = Math.max(0, Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35)));
       s.player.hp += healed; s.consumed.push(k); drankPotion(s);
       message = `Potion restores ${healed} HP.`;
     }
@@ -329,7 +334,7 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     || !["active","won","lost"].includes(raw.status)) return;
   const p = raw.player;
   if (![p.hp,p.maxHp,p.attack,p.defense,raw.bossHp,raw.bossMaxHp].every(n => finite(n, 1e100))
-    || p.maxHp <= 0 || p.hp > p.maxHp || raw.bossMaxHp <= 0 || raw.bossHp > raw.bossMaxHp
+    || p.maxHp <= 0 || p.hp > p.maxHp * MOST_OVERHEAL || raw.bossMaxHp <= 0 || raw.bossHp > raw.bossMaxHp
     || !wholeIn(raw.steps, 0, 1e9)) return;
   if (raw.version === undefined) return startTrial({maxHp:p.maxHp,attack:p.attack,defense:p.defense});
   const level=raw.level===undefined?1:raw.level;
