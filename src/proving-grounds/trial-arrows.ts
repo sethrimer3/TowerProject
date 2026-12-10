@@ -19,8 +19,8 @@ import { volleyTurn, type Shot, type VolleyTurn } from "../volley.ts";
 import type { Volleys } from "../enemies/ranged.ts";
 import { snap } from "../exact.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
-import { tileRandom } from "../random.ts";
-import { AMBER_MOST, hoardFactor } from "../equipment/powers.ts";
+import { AMBER_MOST } from "../equipment/powers.ts";
+import { addAmber, reaperMarked, uniqueAttack } from "./trial-spells.ts";
 import { same, type Spot } from "./arena.ts";
 import { TRIALS } from "./catalog.ts";
 import { teleportBoss } from "./boss-movement.ts";
@@ -32,26 +32,8 @@ import { arrowRicochets, foeAt } from "./trial-arcana.ts";
 
 /** The hero's side of a turn's volley that a trial reads from its session's
  * Game (`Game.archerTurn`), with Overseer's beams. */
-export type ArcherRules = Pick<VolleyTurn, "hero" | "archer" | "ranks" | "cardCrit" | "handShot" | "quiver" | "ward" | "quicksilver" | "holyPierce" | "beams"> & { uniques?: TrialUniques };
-/** The worn Uniques' arrow powers (equipment/powers.ts, `powerOf`), each absent
- * while not worn: Soul Reaper's chance a foe but the boss is marked for death,
- * Hoarder Greaves' and Challenger's Defiance's factors, Amber Prison's percent a
- * hit and Mirror Vault's factor on damage taken. */
-export type TrialUniques = { reaper?: number; hoard?: number; defiance?: number; amber?: number; mirror?: number };
-
-/** Salts the seed for Soul Reaper's mark on each foe. */
-const TRIAL_REAPER_SALT = 0x50a1f;
-/** A whole number for the foe `key`, fixed for good: what Soul Reaper's roll
- * goes by, so a foe is marked or not all attempt long. */
-const keyHash = (key: string) => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
-  return h | 0;
-};
-/** Whether Soul Reaper (`chance`, percent) has marked the foe `key` for death:
- * never the boss. */
-export const reaperMarked = (s: TrialState, key: string, chance: number) =>
-  !!chance && key !== "boss" && tileRandom(0, 0, (s.seed ^ TRIAL_REAPER_SALT ^ keyHash(key)) | 0) * 100 < chance;
+export type ArcherRules = Pick<VolleyTurn, "hero" | "archer" | "ranks" | "cardCrit" | "handShot" | "quiver" | "ward" | "quicksilver" | "holyPierce" | "beams">;
+export { reaperMarked, type TrialUniques } from "./trial-spells.ts";
 /** An arrow of the turn, as the board draws it and raises its number: from
  * where the hero stood as it fired to its foe, at `tick` of the turn, what
  * it took off, its crits and Charged Shot, and whether it felled the foe. */
@@ -130,7 +112,7 @@ function arrowBoard(s: TrialState, lines: string[], hits: (Spot & { foe: object 
     if (!amber || !struck || s.status !== "active") return;
     // The boss teleports from a hit, so it stands while it has HP; any other foe while it holds its tile.
     const stands = struck.key === "boss" ? s.bossHp > 0 : foeAt(s, x, y)?.foe === struck.foe;
-    if (stands) (s.amber ??= {})[struck.key] = Math.min(AMBER_MOST, snap((s.amber[struck.key] ?? 0) + amber));
+    if (stands) addAmber(s, struck.key, amber);
   };
   return {
     tile(x, y): Tile {
@@ -146,32 +128,26 @@ function arrowBoard(s: TrialState, lines: string[], hits: (Spot & { foe: object 
 }
 
 /** Plays the Archer's arrows for the turn `s` just took, the hero having
- * begun it on `from` (none: it stood still, or came up from staging) and
- * lost `taken` HP in it, under `rules`: none unless the hero is an Archer in
- * an active arena. The Warden's Ember and Battle Trance raise the arrows' ATK
+ * begun it on `from` (none: it stood still, or came up from staging), under
+ * `rules` and the worn Uniques (`TrialState.uniques`): none unless the hero is
+ * an Archer in an active arena. The Warden's Ember and Battle Trance raise the arrows' ATK
  * as they raise a blow's. Lifesteal's heal stays within max HP. Keeps the
  * clock, Charged Quiver, Amber Prison and Retribution on `s` and the turn's
  * arrows in `s.arrows`; returns the status's line ("" for none). */
-export function trialVolley(s: TrialState, rules: ArcherRules, from?: Spot, taken = 0) {
+export function trialVolley(s: TrialState, rules: ArcherRules, from?: Spot) {
   delete s.arrows;
   if (!rules.archer || s.room !== "arena" || s.status !== "active") return "";
-  const { uniques = {}, ...archer } = rules, shock = s.arcana?.spells?.shock;
-  // Mirror Vault: the turn's damage taken banks as Retribution, multiplied.
-  if (uniques.mirror && taken > 0) s.retribution = snap((s.retribution ?? 0) + taken * uniques.mirror);
+  const archer = rules, uniques = s.uniques ?? {}, shock = s.arcana?.spells?.shock;
   const lines: string[] = [], hits: (Spot & { foe: object })[] = [], v = s.volleys ?? { turn: 0 };
   const factor = (s.umbral ? emberFactor(s.umbral) : 1) * (s.trance ? s.trance.factor : 1);
   const { shock: _shock, ...own } = rules.hero;
   const hero = { ...own, x: s.player.x, y: s.player.y, hp: s.player.hp, maxHp: s.player.maxHp, attack: snap(s.player.attack * factor), defense: s.player.defense, ...(shock && shock !== 1 ? { shock } : {}) };
-  const bossStands = () => s.bossHp > 0;
   const keyAt = (x: number, y: number) => foeAt(s, x, y)?.key;
   const retribution = uniques.mirror && s.retribution ? { pool: s.retribution } : undefined;
   const out = volleyTurn({ ...archer, board: arrowBoard(s, lines, hits), wrap: 0, floorOf: () => 1, hero, ...(from ? { from } : {}), seed: s.seed, volleys: { ...v, turn: v.turn + 1 }, archer: true,
     ...(uniques.reaper ? { doomed: (x: number, y: number) => { const key = keyAt(x, y); return !!key && reaperMarked(s, key, uniques.reaper!); } } : {}),
-    ...(uniques.hoard || uniques.defiance ? { attackAt: (x: number, y: number) => {
-      // Hoarder Greaves by the Gold Keys held; Challenger's Defiance on all but the boss while it stands.
-      const hoard = hoardFactor(uniques.hoard ?? 0, s.keymaster?.keys ?? 0), key = keyAt(x, y);
-      return uniques.defiance && key && key !== "boss" && bossStands() ? snap(hoard * uniques.defiance) : hoard;
-    } } : {}),
+    // Hoarder Greaves by the Gold Keys held; Challenger's Defiance on all but the boss while it stands.
+    ...(uniques.hoard || uniques.defiance ? { attackAt: (x: number, y: number) => uniqueAttack(s, keyAt(x, y)) } : {}),
     ...(uniques.amber ? { amber: uniques.amber } : {}), ...(retribution ? { retribution } : {}) });
   const { foes: _, ...clock } = out.volleys;
   s.volleys = clock;

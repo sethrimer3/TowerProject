@@ -4,7 +4,7 @@ import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss} from "./boss-movement.ts";
 import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
-import {amberCut,bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
+import {amberCut,bossTurn,foeActs,heroAttackOn,meleeAttackOn,meleeLanded} from "./trial-spells.ts";
 
 // Trial 5: the Umbral Warden, in a chamber with no light at all
 // (docs/agents/proving-grounds.md). Every tile the hero walks keeps a glow;
@@ -155,7 +155,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
   const u=s.umbral!,target={x,y};
   let message="";
   if(same(target,s.elemental) && s.bossHp>0) {
-    const attack=heroAttackOn(s,s.elemental,"boss")*emberFactor(u),damage=Math.max(0,attack-u.def);
+    const attack=meleeAttackOn(s,s.elemental,"boss")*emberFactor(u),past=Math.max(0,attack-u.def),damage=past>0?meleeLanded(s,"boss",s.bossHp,past):0;
     // It answers from where it stood, before it melts away.
     const answers=foeActs(s,s.elemental,"boss");
     if(damage>0) {

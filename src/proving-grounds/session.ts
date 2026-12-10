@@ -14,6 +14,7 @@ import { foodAmount } from "../whole.ts";
 import { TRANCE_TURNS } from "../cards/class-powers.ts";
 import { trialVolley } from "./trial-arrows.ts";
 import { powerOf } from "../equipment/powers.ts";
+import { bankRetribution } from "./trial-spells.ts";
 
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
@@ -81,6 +82,9 @@ export class TrialSession {
     const charges=game.miracleCharges,tree=game.powerBonus;
     const trance=game.held.includes("barbarian") && tree.tranceAttack>0?{turns:TRANCE_TURNS+tree.tranceTurns,factor:snap(1+tree.tranceAttack)}:undefined;
     if(charges || trance)state.ward={charges,cooldown:game.miracleCooldown,...(trance?{trance}:{})};else delete state.ward;
+    // The worn Uniques' powers on the hero's hits and arrows.
+    const worn=game.worn,uniques=Object.fromEntries(Object.entries({reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")}).filter(([,v])=>v>0));
+    if(Object.keys(uniques).length)state.uniques=uniques;else delete state.uniques;
     // A siphon's key is refused where no lock takes it: only the Keymaster's doors take keys, Gold Keys.
     game.keyless=new Set(state.keymaster?["blue","red"]:["yellow","blue","red"]);
     game.run.provisionsUsed={...game.run.provisionsUsed,heal:state.elixirs??0};
@@ -173,10 +177,10 @@ export class TrialSession {
     this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     if(state.steps===was.steps)return "";
     this.sync();
-    const beams=game.arcana.beams,worn=game.worn;
-    // The worn Uniques' arrow powers.
-    const uniques={reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")};
-    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{}),uniques},was.room===state.room?{x:was.x,y:was.y}:undefined,Math.max(0,was.hp-state.player.hp));
+    // Mirror Vault: the turn's HP lost banks as Retribution for the next hit or arrow.
+    bankRetribution(state,Math.max(0,was.hp-state.player.hp));
+    const beams=game.arcana.beams;
+    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
     this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     return message;
   }

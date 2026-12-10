@@ -139,13 +139,15 @@ test("decoding keeps the Archer's clock and a loaded quiver, drops the last turn
 // by hand (the session would rebuild them from the save), and the volley is
 // played directly with the session hero's arrow rules.
 import { trialVolley, decodeArrowMarks, reaperMarked, type TrialUniques } from "../src/proving-grounds/trial-arrows.ts";
-import { amberCut } from "../src/proving-grounds/trial-spells.ts";
+import { amberCut, bankRetribution } from "../src/proving-grounds/trial-spells.ts";
 import { defaultArcanaRun } from "../src/arcana/arcana.ts";
 import { hoardFactor } from "../src/equipment/powers.ts";
 
 /** The turn's arrows under the session hero's rules and `uniques`, the hero having lost `taken` HP. */
 function fly(s: TrialState, session: TrialSession, uniques: TrialUniques = {}, taken = 0) {
-  return trialVolley(s, { ...session.game.archerTurn, uniques }, undefined, taken);
+  s.uniques = uniques;
+  bankRetribution(s, taken);
+  return trialVolley(s, session.game.archerTurn);
 }
 /** Arcana held by hand: only `spells`, nothing on a cooldown. */
 function spells(s: TrialState, rule: NonNullable<NonNullable<TrialState["arcana"]>["spells"]>, shocked?: string[]) {

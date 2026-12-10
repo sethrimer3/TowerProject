@@ -6,7 +6,7 @@ import { openArenaCrate } from "./arena-crates.ts";
 import { spared } from "./trial-luck.ts";
 import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
-import { amberCut, bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
+import { amberCut, bossClock, bossTurn, foeActs, meleeAttackOn, meleeLanded, voidwellGoldAt } from "./trial-spells.ts";
 
 export const MONOLITH_DEFAULT_TURNS = 100;
 export const MONOLITH_SHOT_INTERVAL = 3;
@@ -357,7 +357,7 @@ export function arrowOnVariant(s: TrialState, at: Spot, damage: number) {
 
 /** Resolves a single round of combat between the hero and a minion (never to the death). */
 function roundFightMinion(s: TrialState, minion: BossMinion, step: number): { heroDamage: number; enemyDamage: number; defeated: boolean } {
-  const heroStrike = Math.max(1, Math.round(heroAttackOn(s, minion, `minion:${minion.id}`) - minion.defense));
+  const heroStrike = meleeLanded(s, `minion:${minion.id}`, minion.hp, Math.max(1, Math.round(meleeAttackOn(s, minion, `minion:${minion.id}`) - minion.defense)));
   minion.hp = Math.max(0, minion.hp - heroStrike);
   if (minion.hp === 0) {
     defeatMinion(s, minion);
@@ -443,7 +443,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     const bossDef = effectiveBossDef(s);
     const wardAlive = v.parts.some((p) => p.id === "ward" && p.hp > 0);
     const heroDef = wardAlive ? Math.floor(s.player.defense * 0.8) : s.player.defense;
-    const heroStrike = Math.max(1, Math.round(heroAttackOn(s, s.elemental, "boss") - bossDef));
+    const heroStrike = meleeLanded(s, "boss", s.bossHp, Math.max(1, Math.round(meleeAttackOn(s, s.elemental, "boss") - bossDef)));
     const actualBossDmg = Math.min(s.bossHp, heroStrike);
     s.bossHp = Math.max(0, s.bossHp - heroStrike);
     v.damageThisRun += actualBossDmg;
@@ -489,7 +489,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   } else if (part) {
     // Single round of combat against a boss part.
     move = false;
-    const heroStrike = Math.max(1, Math.round(heroAttackOn(s, part, `part:${part.id}`) - part.defense));
+    const heroStrike = meleeLanded(s, `part:${part.id}`, part.hp, Math.max(1, Math.round(meleeAttackOn(s, part, `part:${part.id}`) - part.defense)));
     const actualPartDmg = Math.min(part.hp, heroStrike);
     part.hp = Math.max(0, part.hp - heroStrike);
     v.damageThisRun += actualPartDmg;

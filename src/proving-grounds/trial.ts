@@ -13,7 +13,7 @@ export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, boss
 import { TRAINING, type TrainingId } from "../progression/training.ts";
 import type { Player } from "../entities.ts";
 import { decodeTrialArcana, noteStrike, trialArcanaTurn } from "./trial-arcana.ts";
-import { amberCut, bossClock, bossTurn, foeActs, heroAttackOn, type TrialArcana } from "./trial-spells.ts";
+import { amberCut, bossClock, bossTurn, foeActs, meleeAttackOn, meleeLanded, type TrialArcana, type TrialUniques } from "./trial-spells.ts";
 import { CARDS, type CardId } from "../cards/cards.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
@@ -86,9 +86,12 @@ export type TrialState = {
   /** Amber Prison's cut on each foe the arrows struck and left standing, by
    * `Target.key` (percent, up to `AMBER_MOST`); absent while none. */
   amber?: Record<string, number>;
-  /** Mirror Vault's Retribution banked from damage taken, which the next arrow
-   * to leave its foe standing spends; absent while none. */
+  /** Mirror Vault's Retribution banked from damage taken, which the next hit
+   * or arrow to leave its foe standing spends; absent while none. */
   retribution?: number;
+  /** The worn Uniques' powers on the hero's hits and arrows (`TrialUniques`,
+   * set by `TrialSession.sync`, never saved); absent without any. */
+  uniques?: TrialUniques;
   /** PALADIN's and BARBARIAN's wards as the hand gives them (`TrialSession.sync`,
    * never saved): the Miracle charges and their recharge, and Battle Trance's
    * turns and ATK; absent without either card. */
@@ -227,7 +230,7 @@ function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { chan
 function elementalStep(s: TrialState, x: number, y: number): { changed: boolean; message: string; fired: boolean } {
   let message = "";
   if (x === s.elemental.x && y === s.elemental.y && !s.elemental.incorporeal) {
-    const strike = Math.max(1, heroAttackOn(s, s.elemental, "boss"));
+    const strike = meleeLanded(s, "boss", s.bossHp, Math.max(1, meleeAttackOn(s, s.elemental, "boss")));
     s.bossHp = Math.max(0, s.bossHp - strike);
     if (s.bossHp === 0) {
       s.status = "won"; s.playing = false; s.slimes = [];

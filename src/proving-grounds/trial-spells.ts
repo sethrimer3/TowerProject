@@ -1,4 +1,4 @@
-import type { ArcanaRun } from "../arcana/arcana.ts";
+import { defaultArcanaRun, type ArcanaRun } from "../arcana/arcana.ts";
 import type { LifespringRun, LifespringStep } from "../arcana/lifespring.ts";
 import { beamFactor, type Beams } from "../arcana/overseer.ts";
 import { frostArea, frostSlowAt, type FrostEffects, type FrostFreeze, type FrostRun, type Necro } from "../arcana/necrotic-frost.ts";
@@ -6,6 +6,8 @@ import type { PhantasmRun } from "../arcana/phantasm.ts";
 import { slowedAct, togetherSlow, type DilationRun } from "../arcana/time-dilation.ts";
 import { inVortex, type VoidwellRun, type VortexZone } from "../arcana/voidwell.ts";
 import { snap } from "../exact.ts";
+import { tileRandom } from "../random.ts";
+import { AMBER_MOST, hoardFactor } from "../equipment/powers.ts";
 import type { Spot } from "./arena.ts";
 import type { TrialState } from "./trial.ts";
 
@@ -99,11 +101,14 @@ export function foeActs(s: TrialState, at: Spot, key: string) {
   if (key.startsWith("move:") && key !== "move:boss" && stunnedIn(s, at)) return false;
   const slow = togetherSlow(slowedAt(s, at), amberOn(s, foe));
   if (!slow) return true;
-  const tallies = (s.arcana!.tallies ??= {}), { acts, tally } = slowedAct(tallies[key] ?? 0, slow);
+  const tallies = (slowing(s).tallies ??= {}), { acts, tally } = slowedAct(tallies[key] ?? 0, slow);
   if (tally) tallies[key] = tally;
   else delete tallies[key];
   return acts;
 }
+/** Where a slow's tallies and lag are kept: the attempt's arcana, begun for
+ * them when it holds none (Amber Prison slows without any arcanum). */
+const slowing = (s: TrialState) => (s.arcana ??= { run: defaultArcanaRun(), beamTurns: 0 });
 /** Where a boss clock stands, in hundredths of a turn: the attempt's turns, less
  * what Time Dilation's field has held it back. */
 export const bossClock = (s: TrialState, clock: BossClock = "boss") => s.steps * 100 - (s.arcana?.lag?.[clock] ?? 0);
@@ -115,7 +120,7 @@ export const bossClock = (s: TrialState, clock: BossClock = "boss") => s.steps *
 export function bossTurn(s: TrialState, at: Spot, clock: BossClock = "boss") {
   const before = bossClock(s, clock) - 100, slow = phantasmStunned(s, CLOCK_FOE[clock]) || (clock === "turret" && stunnedIn(s, at)) ? 100 : togetherSlow(slowedAt(s, at), amberOn(s, CLOCK_FOE[clock]));
   if (slow) {
-    const lag = (s.arcana!.lag ??= {});
+    const lag = (slowing(s).lag ??= {});
     lag[clock] = snap((lag[clock] ?? 0) + slow);
   }
   const now = bossClock(s, clock);
@@ -123,6 +128,67 @@ export function bossTurn(s: TrialState, at: Spot, clock: BossClock = "boss") {
 }
 /** The turns until an effect every `interval` turns falls due, as it counts them. */
 export const bossDueIn = (s: TrialState, interval: number) => snap(interval - (bossClock(s) / 100) % interval);
+
+/** The worn Uniques' powers on the hero's hits (equipment/powers.ts, `powerOf`;
+ * `TrialState.uniques`, set by `TrialSession.sync`), each absent while not worn:
+ * Soul Reaper's chance a foe but the boss is marked for death, Hoarder Greaves'
+ * and Challenger's Defiance's factors, Amber Prison's percent a hit and Mirror
+ * Vault's factor on damage taken. */
+export type TrialUniques = { reaper?: number; hoard?: number; defiance?: number; amber?: number; mirror?: number };
+
+/** Salts the seed for Soul Reaper's mark on each foe. */
+const TRIAL_REAPER_SALT = 0x50a1f;
+/** A whole number for the foe `key`, fixed for good: what Soul Reaper's roll
+ * goes by, so a foe is marked or not all attempt long. */
+const keyHash = (key: string) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
+  return h | 0;
+};
+/** Whether Soul Reaper (`chance`, percent) has marked the foe `key` for death:
+ * never the boss. */
+export const reaperMarked = (s: TrialState, key: string, chance: number) =>
+  !!chance && key !== "boss" && tileRandom(0, 0, (s.seed ^ TRIAL_REAPER_SALT ^ keyHash(key)) | 0) * 100 < chance;
+/** What the worn Uniques multiply ATK by against the foe `key`: Hoarder Greaves
+ * by the Gold Keys held, and Challenger's Defiance on every foe but the boss
+ * while the boss stands. */
+export function uniqueAttack(s: TrialState, key: string | undefined) {
+  const u = s.uniques;
+  if (!u?.hoard && !u?.defiance) return 1;
+  const hoard = hoardFactor(u.hoard ?? 0, s.keymaster?.keys ?? 0);
+  return u.defiance && key && key !== "boss" && s.bossHp > 0 ? snap(hoard * u.defiance) : hoard;
+}
+/** Amber Prison's `amount` more on the foe `key`, up to `AMBER_MOST`. */
+export function addAmber(s: TrialState, key: string, amount: number) {
+  if (amount > 0) (s.amber ??= {})[key] = Math.min(AMBER_MOST, snap((s.amber[key] ?? 0) + amount));
+}
+/** Mirror Vault: `taken` HP lost in a turn banks as Retribution, times its factor. */
+export function bankRetribution(s: TrialState, taken: number) {
+  const mirror = s.uniques?.mirror;
+  if (mirror && taken > 0) s.retribution = snap((s.retribution ?? 0) + taken * mirror);
+}
+/** The hero's melee hit of `damage` (past DEF, at least 1) on the foe `key`,
+ * which has `hp` left, as the worn Uniques change it: Soul Reaper's mark makes
+ * it destroy the foe, and one that leaves its foe standing spends Mirror Vault's
+ * Retribution on it and adds Amber Prison's cut. Returns the damage to deal. */
+export function meleeLanded(s: TrialState, key: string, hp: number, damage: number) {
+  const u = s.uniques;
+  if (!u) return damage;
+  if (u.reaper && reaperMarked(s, key, u.reaper)) return Math.max(damage, hp);
+  let dealt = damage;
+  const pool = u.mirror ? s.retribution ?? 0 : 0;
+  if (pool > 0 && hp > dealt) {
+    const paid = Math.min(pool, hp - dealt);
+    dealt += paid;
+    if (pool > paid) s.retribution = snap(pool - paid);
+    else delete s.retribution;
+  }
+  if (u.amber && hp > dealt) addAmber(s, key, u.amber);
+  return dealt;
+}
+/** The hero's ATK on a melee hit at `at` on the foe `key`: `heroAttackOn`
+ * times the worn Uniques' (`uniqueAttack`), which the arcana's strikes don't read. */
+export const meleeAttackOn = (s: TrialState, at: Spot, key: string) => heroAttackOn(s, at, key) * uniqueAttack(s, key);
 
 /** The hero's ATK on a hit at `at`: Overseer's beams as the turn begins multiply
  * it, and Shock Multiplier when Ricochet Shock has shocked the foe (named by `key`). */

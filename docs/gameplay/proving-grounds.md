@@ -57,8 +57,8 @@ A trial has no venom or snares for the Ranger's Recover to clear, so it refuses 
 With the Archer in your hand, your arrows fly in a trial as on a climb, with the same damage, crits, charge and Charged Quiver.
 An arrow hit counts as your strike: the boss answers it as it answers a blow, by teleporting, dropping keys or popping coins, but never strikes back.
 Ricochet Shot springs off your arrows, and a foe Ricochet Shock has shocked takes more from them.
-Your equipment's Unique arrow powers work too: Soul Reaper, Hoarder Greaves, Challenger's Defiance, Amber Prison and Mirror Vault.
-Hoarder Greaves counts the Keymaster's Gold Keys, and Challenger's Defiance raises your arrows on everything but the boss.
+Your equipment's Unique powers work on your blows and arrows alike: Soul Reaper, Hoarder Greaves, Challenger's Defiance, Amber Prison and Mirror Vault.
+Hoarder Greaves counts the Keymaster's Gold Keys, and Challenger's Defiance raises your attacks on everything but the boss.
 Leave the Archer out of your hand if you'd rather a boss stay put.
 
 ## Trial keys and levels
