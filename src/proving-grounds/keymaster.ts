@@ -60,6 +60,23 @@ function hitKeymaster(s:TrialState,damage:number,step:number) {
   s.bossHp=Math.max(0,s.bossHp-damage);dropKeys(s);
   if(s.bossHp===0)win(s);else teleportBoss(s,step);
 }
+/** An Archer's arrow landing `damage` on the foe at `at` (trial-arrows.ts),
+ * as the hero's own strike lands there, with no answer: the Keymaster's
+ * keys scatter and he teleports away; a mimic loses the HP. Returns the
+ * line the status shows ("" for none). */
+export function arrowOnKeymaster(s:TrialState,at:Spot,damage:number) {
+  const k=s.keymaster!;
+  if(same(at,s.elemental) && !s.elemental.incorporeal && s.bossHp>0) {
+    hitKeymaster(s,damage,s.steps);
+    return s.bossHp===0?"Trial complete. The Keymaster is defeated.":"An arrow strikes the Keymaster. Keys scatter as he teleports.";
+  }
+  const mimic=k.mimics.find(m=>same(m,at));
+  if(!mimic)return "";
+  mimic.hp=Math.max(0,mimic.hp-damage);
+  if(mimic.hp>0)return "";
+  k.mimics=k.mimics.filter(m=>m.id!==mimic.id);
+  return "An arrow defeats a mimic.";
+}
 function fightMimic(s:TrialState,mimic:Mimic) {
   const k=s.keymaster!;
   if(k.useKeys && k.keys>0) {

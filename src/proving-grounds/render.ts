@@ -31,6 +31,8 @@ import {beamDirection} from "../arcana/overseer.ts";
 import {RICOCHET_FLASH_MS,THUNDERBOLT_FALL_MS,THUNDERBOLT_FLASH_MS} from "../volley.ts";
 import type {TrialStrike} from "./trial-spells.ts";
 import {TrialFx} from "./trial-fx.ts";
+import {ARROW_FLIGHT_MS,arrowLeaves,type TrialArrow} from "./trial-arrows.ts";
+import {paintArrow} from "../render/volley-art.ts";
 import {UmbralView} from "./umbral-art.ts";
 export {TRIAL_VIEW_TILES} from "./camera.ts";
 
@@ -61,6 +63,9 @@ export class TrialRenderer {
   private darkness = document.createElement("canvas");
   private lastStrikes: TrialStrike[]|undefined;
   private strikesAt = -Infinity;
+  /** The last turn's arrows, and when they were first drawn. */
+  private lastArrows: TrialArrow[]|undefined;
+  private arrowsAt = -Infinity;
   /** Numbers, rewards and sounds, as a run raises them. */
   private fx = new TrialFx();
   /** Raises what the session paid outside a turn (`TrialFx.raise`). */
@@ -85,11 +90,12 @@ export class TrialRenderer {
     this.camera.update(s,now,reduceMotion,options.transition,options.pathAhead);
     const styled=true,animated=!!options.spriteAnimations;
     // Animation is presentation only; saved turns own all positions.
-    if(this.lastState!==s) { this.lastState=s; this.lastStep=s.steps; this.jumpedAt=-Infinity; this.lastCombatStep=s.bossVariant?.lastRound?.step??-1; this.combatAt=-Infinity; this.lastTeleport=s.elemental.teleport; this.teleportAt=-Infinity;this.heroAt=null;this.facing={dx:0,dy:-1}; this.lastStrikes=s.arcana?.strikes; this.strikesAt=-Infinity; }
+    if(this.lastState!==s) { this.lastState=s; this.lastStep=s.steps; this.jumpedAt=-Infinity; this.lastCombatStep=s.bossVariant?.lastRound?.step??-1; this.combatAt=-Infinity; this.lastTeleport=s.elemental.teleport; this.teleportAt=-Infinity;this.heroAt=null;this.facing={dx:0,dy:-1}; this.lastStrikes=s.arcana?.strikes; this.strikesAt=-Infinity; this.lastArrows=s.arrows; this.arrowsAt=-Infinity; }
     useHalfPixelStatusIcons(options.shown?.statusHalfPixels ?? false);
     if(options.shown)this.fx.settings(options.shown);
     this.fx.observe(s,now,options.hidden);
     if(s.arcana?.strikes!==this.lastStrikes){this.lastStrikes=s.arcana?.strikes;this.strikesAt=now;}
+    if(s.arrows!==this.lastArrows){this.lastArrows=s.arrows;this.arrowsAt=now;}
     if(s.bossVariant?.lastRound && s.bossVariant.lastRound.step!==this.lastCombatStep) {
       this.lastCombatStep=s.bossVariant.lastRound.step;
       this.combatAt=now;
@@ -330,6 +336,13 @@ export class TrialRenderer {
           if(delayed>=THUNDERBOLT_FALL_MS || reduceMotion){c.translate(to.x-12,to.y-12);paintThunderlight(c,reduceMotion?0:delayed);}
           c.restore();
         }
+      }
+      // The Archer's arrows, each leaving at its tick of the turn and flying to its foe, as a run's.
+      for(const arrow of reduceMotion?[]:this.lastArrows??[]) {
+        const t=(now-this.arrowsAt-arrowLeaves(arrow))/ARROW_FLIGHT_MS;
+        if(t<0 || t>=1)continue;
+        const dx=arrow.to.x-arrow.from.x,dy=arrow.to.y-arrow.from.y;
+        paintArrow(c,{x:px(arrow.from.x+dx*t)+S/2,y:py(arrow.from.y+dy*t)+S/2},Math.atan2(-dy,dx),!!arrow.charge,S,styled);
       }
       // Telegraph only near the elemental, without revealing the unlit room.
       if(!s.keymaster && !s.bossVariant && !dark && s.status==="active" && (bossClock(s)/100)%10>=8) {

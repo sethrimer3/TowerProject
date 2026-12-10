@@ -12,6 +12,7 @@ import type { Gain, GameCue } from "../shown.ts";
 import { snap } from "../exact.ts";
 import { foodAmount } from "../whole.ts";
 import { TRANCE_TURNS } from "../cards/class-powers.ts";
+import { trialVolley } from "./trial-arrows.ts";
 
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
@@ -20,10 +21,14 @@ export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense"
  * with the Food, Luck Potion and Elixirs a Tap changes (`tap`).
  * Its run holds the attempt's hand and Manual hand at their levels, so their
  * powers and Taps work as a run's: an arena crate pays through it (`payCrates`),
- * into the player's own Gold, Gems, Equipment, card XP and lifetime record. */
+ * into the player's own Gold, Gems, Equipment, card XP and lifetime record,
+ * and an Archer's arrows fly after each turn (`volley`). */
 export class TrialSession {
   readonly game: Game;
+  /** Where the hero began the turn being taken: where the last ended. */
+  private turnFrom: {steps: number; room: TrialState["room"]; x: number; y: number};
   constructor(private base: Game, readonly state: TrialState) {
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
     const save=structuredClone(base.save);
     delete save.provingGrounds;
     // Every arcanum but Aurum Bloom works here: it raises floors a trial doesn't have.
@@ -78,6 +83,9 @@ export class TrialSession {
     // A siphon's key is refused where no lock takes it: only the Keymaster's doors take keys, Gold Keys.
     game.keyless=new Set(state.keymaster?["blue","red"]:["yellow","blue","red"]);
     game.run.provisionsUsed={...game.run.provisionsUsed,heal:state.elixirs??0};
+    // The Archer's clock, and Charged Quiver loaded (trial-arrows.ts).
+    if(state.volleys)game.run.volleys={...state.volleys};else delete game.run.volleys;
+    if(state.quiver)game.run.quiver=true;else delete game.run.quiver;
     game.run.silver=state.purchases!.silver;
     game.run.training={...state.purchases!.training};
     game.auto=state.mode!=="manual" && state.playing && state.status==="active";
@@ -125,12 +133,10 @@ export class TrialSession {
   }
   /** Taps the class card in slot `slot` of the cards held, as a run does
    * (`Game.tapClass`): its cost paid from the attempt's Food or Elixirs, and
-   * its effect (a Luck Potion) kept on the attempt. ARCHER's Charged Quiver
-   * is refused (`noArrows`): no arrow flies in a trial. */
-  tap(slot: number): TapResult | "noArrows" {
+   * its effect (a Luck Potion, Charged Quiver loaded) kept on the attempt. */
+  tap(slot: number): TapResult {
     const {game,state}=this;
     this.sync();
-    if(game.held[slot]==="archer")return "noArrows";
     game.gains.length=0;game.cues.length=0;
     const result=game.tapClass(slot);
     if(result!=="tapped" && result!=="lasting")return result;
@@ -139,6 +145,7 @@ export class TrialSession {
     if(run.luck)state.luck={...run.luck};else delete state.luck;
     if(elixirs)state.elixirs=elixirs;else delete state.elixirs;
     if(run.miracle)state.miracle={...run.miracle};else delete state.miracle;
+    if(run.quiver)state.quiver=true;else delete state.quiver;
     // MERCHANT's Gold Key opens the Keymaster's doors.
     if(state.keymaster)state.keymaster.keys=run.player.keys.yellow;
     return result;
@@ -155,6 +162,20 @@ export class TrialSession {
     this.capture();
     if(state.keymaster)state.keymaster.keys=game.run.player.keys.yellow;
     return game.message;
+  }
+  /** The Archer's arrows for the turn just taken (`trialVolley`), as a run's
+   * fly once its turn ends: from where the hero began it, under the hero's
+   * own arrow rules and Overseer's beams. Nothing for no new turn, or one
+   * that came up from staging. Returns the status's line ("" for none). */
+  volley() {
+    const {game,state}=this,was=this.turnFrom;
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
+    if(state.steps===was.steps)return "";
+    this.sync();
+    const beams=game.arcana.beams;
+    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
+    return message;
   }
   /** Hands what the session's Game paid back to the player's own: its Gold,
    * Gems and their fraction, and the card level-ups to show. Returns what

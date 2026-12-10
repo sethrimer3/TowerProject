@@ -3331,8 +3331,8 @@ export class Game {
     // What the hero's step brought into range meets the field before any arrow.
     const met = this.lifespringContact(from, 1);
     const v = this.run.volleys ?? { turn: 0 }, retribution = { pool: this.run.gear?.retribution ?? 0 };
-    const out = volleyTurn({ board: this.world, wrap: this.wrap, floorOf: (x, y) => this.floorOf(x, y), hero: this.striker, from, seed: this.run.seed,
-      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, ...(this.run.quiver ? { quiver: { bonus: quiverBonus(this.run.handLevels?.archer ?? 0) } } : {}), assassinCut: this.assassinCut, archer, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution), ...this.classVolley });
+    const out = volleyTurn({ board: this.world, wrap: this.wrap, floorOf: (x, y) => this.floorOf(x, y), from, seed: this.run.seed,
+      volleys: { ...v, turn: v.turn + 1 }, sparks: this.wingsReady ? 0 : this.sparksLeft, assassinCut: this.assassinCut, ...this.archerTurn, archer, ricochet: this.arcana.ricochet(), ...(beams ? { beams } : {}), ...(dilation ? { dilation } : {}), ...(frost ? { frost } : {}), ...this.volleyPowers(retribution) });
     this.run.volleys = out.volleys;
     // Charged Quiver's arrow has flown.
     if (out.quivered) delete this.run.quiver;
@@ -3524,6 +3524,15 @@ export class Game {
     return this.run.outside || !this.held.includes("rogue") ? 0 : Math.min(90, this.powerBonus.quicksilver);
   }
   /** The class cards' part of a turn's volley: the ward, Quicksilver and Holy Ground. */
+  /** The Archer's own part of a turn's volley (`VolleyTurn`): the hero as it
+   * strikes, whether it is an Archer, the ranks and research its arrows read,
+   * the cards' crits and Shot bonuses, Charged Quiver loaded, and the class
+   * cards' ward, Quicksilver and Holy Ground. A Proving Grounds attempt's
+   * arrows read it too (`TrialSession.volley`). */
+  get archerTurn() {
+    return { hero: this.striker, archer: this.isArcher, ranks: { ...this.trainingNow, archives: this.save.archives }, cardCrit: this.cardCrit, handShot: this.handShot,
+      ...(this.run.quiver ? { quiver: { bonus: quiverBonus(this.run.handLevels?.archer ?? 0) } } : {}), ...this.classVolley };
+  }
   private get classVolley() {
     const ward = this.ward, quicksilver = this.quicksilver, holyPierce = this.holyPierce;
     return { ...(ward ? { ward } : {}), ...(quicksilver ? { quicksilver } : {}), ...(holyPierce ? { holyPierce } : {}) };

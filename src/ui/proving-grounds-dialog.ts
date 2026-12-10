@@ -266,7 +266,6 @@ export class ProvingGroundsDialog {
     if(!id)return "";
     if(hasTap(id)) {
       const tapped=session.tap(slot);
-      if(tapped==="noArrows")return "No arrows fly in a trial.";
       if(tapped!=="tapped" && tapped!=="lasting")return refusalWords(id,tapped);
       this.message=session.game.message;this.paid(session.settle());
       this.save();this.changed();return tapped;
@@ -297,6 +296,8 @@ export class ProvingGroundsDialog {
   private apply(outcome:ReturnType<typeof trialStep>) {
     if(!outcome.changed){if(outcome.message){this.message=outcome.message;this.changed();}return;}
     if(outcome.message)this.message=outcome.message;if(outcome.fired)this.firedAt=performance.now();
+    // An Archer's arrows fly as the turn ends, before its crates are paid.
+    const shot=this.session?.volley();if(shot)this.message=shot;
     this.paid(this.session?.payCrates()??null);
     this.check();this.save();this.changed();
   }

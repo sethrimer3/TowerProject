@@ -53,7 +53,10 @@ The trades and smelts work as on a climb too: in the Keymaster's trial a Smelt G
 A trader whose key no lock takes is refused, and a card that can't act says why, as on a climb.
 Paladin's Miracle charges and Barbarian's Battle Trance save you in a trial as on a climb, each turning the fatal turn's harm back; Battle Trance works once a trial.
 The attempt carries your climb's Elixir uses for the Healer's Luck Potion, and the arena's crates give Food for Food Taps.
-A trial has no venom or snares for the Ranger's Recover to clear, and no arrows for the Archer's Charged Quiver to load, so both refuse and keep your Food.
+A trial has no venom or snares for the Ranger's Recover to clear, so it refuses and keeps your Food.
+With the Archer in your hand, your arrows fly in a trial as on a climb, with the same damage, crits, charge and Charged Quiver.
+An arrow hit counts as your strike: the boss answers it as it answers a blow, by teleporting, dropping keys or popping coins, but never strikes back.
+Leave the Archer out of your hand if you'd rather a boss stay put.
 
 ## Trial keys and levels
 

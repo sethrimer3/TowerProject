@@ -16,6 +16,7 @@ import { foodAmount } from "../whole.ts";
 import type { Gain } from "../shown.ts";
 import type { TrialStrike } from "./trial-spells.ts";
 import type { TrialState } from "./trial.ts";
+import { arrowLands, type TrialArrow } from "./trial-arrows.ts";
 
 /** The undead or foe strikes back this long after the hero's strike (ms), as a Catacomb round's. */
 const STRIKE_BACK_MS = 220;
@@ -56,6 +57,7 @@ type Seen = {
   consumed: Set<string>;
   opened: Set<string>;
   food: number;
+  arrows: TrialArrow[] | undefined;
   /** Each foe standing (the boss, mimics, parts, minions), by its key. */
   foes: Map<string, Foe>;
 };
@@ -70,6 +72,7 @@ function seen(s: TrialState): Seen {
     consumed: new Set(s.consumed),
     opened: new Set(s.opened ?? []),
     food: s.food ?? 0,
+    arrows: s.arrows,
     foes: foes(s),
   };
 }
@@ -154,6 +157,15 @@ export class TrialFx {
       this.cue(now - this.steppedAt < RUN_GAP_MS ? "run" : "step");
       this.steppedAt = now;
     }
+    // The Archer's arrows: each one's number as it lands, with its sound, and a fall for a foe it felled.
+    const arrows = s.arrows !== was.arrows ? s.arrows ?? [] : [], arrowed = new Map<string, number>();
+    for (const arrow of arrows) {
+      const lands = arrowLands(arrow);
+      this.popups.hit(arrow.to, arrow.damage, "hero", now + lands, { crit: !!arrow.crit, ...(arrow.superCrit ? { superCrit: true } : {}) });
+      this.cue("arrowHit", lands);
+      if (arrow.fell) this.cue("bodyFall", lands);
+      arrowed.set(at(arrow.to), (arrowed.get(at(arrow.to)) ?? 0) + arrow.damage);
+    }
     // Each foe struck shows its HP bar draining, as a run's arrows' do.
     const after = foes(s);
     for (const [k, f] of was.foes) {
@@ -166,7 +178,7 @@ export class TrialFx {
       const spells = (s.arcana?.strikes !== was.strikes ? s.arcana?.strikes ?? [] : [])
         .filter((k) => (k.to.x === boss.x && k.to.y === boss.y) || (k.to.x === s.elemental.x && k.to.y === s.elemental.y))
         .reduce((sum, k) => sum + k.damage, 0);
-      const struck = boss.hp - s.bossHp - spells;
+      const struck = boss.hp - s.bossHp - spells - (arrowed.get(at(boss)) ?? 0);
       const bumped = hero.x === was.hero.x && hero.y === was.hero.y && Math.abs(boss.x - hero.x) + Math.abs(boss.y - hero.y) === 1;
       if (struck >= 1) {
         this.popups.hit(boss, struck, "hero", now);
@@ -206,7 +218,7 @@ export class TrialFx {
     // The Keymaster's mimics beside the hero: struck, beaten, or opened with a key (those cleared by a win are not).
     const mimics = new Map((s.keymaster?.mimics ?? []).map((m) => [m.id, m]));
     for (const [id, m] of was.mimics) {
-      if (Math.abs(m.x - was.hero.x) + Math.abs(m.y - was.hero.y) > 1) continue;
+      if (Math.abs(m.x - was.hero.x) + Math.abs(m.y - was.hero.y) > 1 || arrowed.has(at(m))) continue;
       const now_ = mimics.get(id), struck = m.hp - (now_?.hp ?? 0);
       if (now_ && struck <= 0) continue;
       const unlocked = !now_ && (s.keymaster?.keys ?? 0) < was.keys;

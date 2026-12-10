@@ -1,7 +1,8 @@
 // The Manual hand and class cards' Taps in the Proving Grounds, as in a run:
 // the attempt carries the Manual hand, a pressed Manual card leads the hero
 // to its target once, and a class card's Tap pays from the attempt's Food or
-// Elixirs, HEALER's Luck Potion leaving fatal hits at 1 HP.
+// Elixirs, HEALER's Luck Potion leaving fatal hits at 1 HP and ARCHER's
+// Charged Quiver loading the next arrow.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ARENA_CRATES, arenaFloor, decodeTrial, key, startTrial, trialHeld, trialStep, type Spot, type TrialMode, type TrialState } from "../src/proving-grounds/trial.ts";
@@ -84,12 +85,15 @@ test("a Luck Potion working leaves a fatal hit at 1 HP; without one the attempt 
   }
 });
 
-test("RANGER's Recover finds no debuffs in a trial, and ARCHER's Charged Quiver no arrow to load, so neither spends Food", () => {
+test("RANGER's Recover finds no debuffs in a trial and keeps the Food; ARCHER's Charged Quiver spends one to load", () => {
   const { s, session } = arena("hybrid", [], ["ranger", "archer"]);
   s.food = 3;
   assert.equal(session.tap(0), "unable");
-  assert.equal(session.tap(1), "noArrows");
   assert.equal(s.food, 3);
+  assert.equal(session.tap(1), "lasting");
+  assert.equal(s.food, 2);
+  assert.equal(s.quiver, true);
+  assert.equal(session.tap(1), "unable", "already loaded");
 });
 
 test("decoding keeps the Manual hand, a press, a Luck Potion and the Elixirs spent, and refuses them out of bounds", () => {

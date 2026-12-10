@@ -155,13 +155,21 @@ function drawShot(f: FrameContext, at: { x: number; y: number }) {
 }
 
 function drawArrow(f: FrameContext, at: { x: number; y: number }, angle: number, charged = false) {
-  const size = f.s * 16 / 24;
-  if (f.look.styledSprites && drawKit(f.c, arrowSprite(angle, charged), at.x - size / 2, at.y - size / 2, size)) return;
-  const c = f.c, len = f.s * ARROW_LENGTH, w = Math.max(1.5, f.s * 0.05);
+  paintArrow(f.c, at, angle, charged, f.s, f.look.styledSprites);
+}
+
+/** The Archer's arrow centred on `at`, pointing along `angle` (screen
+ * radians), on tiles `s` pixels wide: the Classic kit's sprite under
+ * Sprites (`styled`), else a shaft, head and fletching, in a blue glow
+ * when `charged`. A Proving Grounds trial draws its arrows with it too. */
+export function paintArrow(c: CanvasRenderingContext2D, at: { x: number; y: number }, angle: number, charged: boolean, s: number, styled = false) {
+  const size = s * 16 / 24;
+  if (styled && drawKit(c, arrowSprite(angle, charged), at.x - size / 2, at.y - size / 2, size)) return;
+  const len = s * ARROW_LENGTH, w = Math.max(1.5, s * 0.05);
   c.save();
   if (charged) {
     c.shadowColor = CHARGED_GLOW;
-    c.shadowBlur = Math.max(6, f.s * 0.4);
+    c.shadowBlur = Math.max(6, s * 0.4);
   }
   c.translate(at.x, at.y);
   c.rotate(angle);

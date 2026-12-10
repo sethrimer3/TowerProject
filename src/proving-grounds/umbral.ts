@@ -137,6 +137,19 @@ function win(s:TrialState) {
   s.status="won";s.playing=false;u.aim=null;u.glimmers=[];
 }
 
+/** An Archer's arrow landing `damage` on the Warden (trial-arrows.ts), as
+ * the hero's own blow does once it gets past DEF, with no answer: the Ember
+ * is spent, and the Warden melts into the dark and a new ring forms.
+ * Returns the line the status shows. */
+export function arrowOnWarden(s:TrialState,damage:number) {
+  const u=s.umbral!;
+  s.bossHp=Math.max(0,s.bossHp-damage);u.ember=0;u.claimed={};
+  if(s.bossHp===0){win(s);return "Trial complete. The Umbral Warden is unmade.";}
+  teleportBoss(s,s.steps);s.elemental.incorporeal=false;
+  placeRing(s);
+  return `Your Ember-charged arrow strikes for ${Math.round(damage).toLocaleString("en-US")} damage. The Warden melts into the dark.`;
+}
+
 /** One accepted turn in the dark chamber. */
 export function umbralStep(s:TrialState,x:number,y:number) {
   const u=s.umbral!,target={x,y};

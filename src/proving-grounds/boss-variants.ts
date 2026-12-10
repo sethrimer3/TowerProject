@@ -315,14 +315,52 @@ function popCoinsOnBossHit(s: TrialState, origin: Spot, step: number): CombatCoi
   return pops;
 }
 
+/** A minion at 0 HP leaves the floor and pays its trial Silver. */
+function defeatMinion(s: TrialState, minion: BossMinion) {
+  s.bossVariant!.minions = s.bossVariant!.minions.filter((m) => m.id !== minion.id);
+  s.purchases ??= { silver: 0, training: {} };
+  s.purchases.silver += Math.max(10, Math.round(15 * difficultyMultiplier(s.level)));
+}
+
+/** An Archer's arrow landing `damage` on the foe at `at` (trial-arrows.ts),
+ * as the hero's own round lands there, with no answer: the boss or a part
+ * counts it toward the damage this run and pops coins (the Magic Tower's),
+ * a part at 0 HP is knocked out, a minion at 0 HP is defeated for its
+ * Silver, and the boss at 0 HP ends the trial in victory. Returns the line
+ * the status shows ("" for none). */
+export function arrowOnVariant(s: TrialState, at: Spot, damage: number) {
+  const v = s.bossVariant!, name = v.variant === "magic-tower" ? "Arcane Spire" : "Dread Monolith";
+  if (same(at, s.elemental) && s.bossHp > 0) {
+    v.damageThisRun += Math.min(s.bossHp, damage);
+    s.bossHp = Math.max(0, s.bossHp - damage);
+    popCoinsOnBossHit(s, s.elemental, s.steps);
+    if (s.bossHp > 0) return "";
+    s.status = "won";
+    s.playing = false;
+    v.minions = [];
+    return `Trial complete. The ${name} is defeated!`;
+  }
+  const part = bossPartAt(v, at.x, at.y);
+  if (part) {
+    v.damageThisRun += Math.min(part.hp, damage);
+    part.hp = Math.max(0, part.hp - damage);
+    popCoinsOnBossHit(s, { x: part.x, y: part.y }, s.steps);
+    return part.hp > 0 ? "" : `${part.name} is knocked out and disappears from the floor! Its effect is permanently disabled.`;
+  }
+  const minion = bossMinionAt(v, at.x, at.y);
+  if (!minion) return "";
+  minion.hp = Math.max(0, minion.hp - damage);
+  if (minion.hp > 0) return "";
+  defeatMinion(s, minion);
+  return `An arrow defeats ${minion.name}.`;
+}
+
 /** Resolves a single round of combat between the hero and a minion (never to the death). */
 function roundFightMinion(s: TrialState, minion: BossMinion, step: number): { heroDamage: number; enemyDamage: number; defeated: boolean } {
   const heroStrike = Math.max(1, Math.round(heroAttackOn(s, minion, `minion:${minion.id}`) - minion.defense));
   minion.hp = Math.max(0, minion.hp - heroStrike);
   if (minion.hp === 0) {
-    s.bossVariant!.minions = s.bossVariant!.minions.filter((m) => m.id !== minion.id);
-    s.purchases ??= { silver: 0, training: {} };
-    s.purchases.silver += Math.max(10, Math.round(15 * difficultyMultiplier(s.level)));
+    defeatMinion(s, minion);
     return { heroDamage: heroStrike, enemyDamage: 0, defeated: true };
   }
   // Minion survives this round and strikes once, unless Time Dilation holds it back; ATK never increases with hits.
