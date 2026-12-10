@@ -134,3 +134,116 @@ test("decoding keeps the Archer's clock and a loaded quiver, drops the last turn
     assert.equal(decodeTrial({ ...structuredClone(s), volleys }), undefined, JSON.stringify(volleys));
   assert.equal(decodeTrial({ ...structuredClone(s), quiver: 1 }), undefined);
 });
+
+// Ricochet Shot, Shock and the worn Uniques' arrow powers. The spells are set
+// by hand (the session would rebuild them from the save), and the volley is
+// played directly with the session hero's arrow rules.
+import { trialVolley, decodeArrowMarks, reaperMarked, type TrialUniques } from "../src/proving-grounds/trial-arrows.ts";
+import { amberCut } from "../src/proving-grounds/trial-spells.ts";
+import { defaultArcanaRun } from "../src/arcana/arcana.ts";
+import { hoardFactor } from "../src/equipment/powers.ts";
+
+/** The turn's arrows under the session hero's rules and `uniques`, the hero having lost `taken` HP. */
+function fly(s: TrialState, session: TrialSession, uniques: TrialUniques = {}, taken = 0) {
+  return trialVolley(s, { ...session.game.archerTurn, uniques }, undefined, taken);
+}
+/** Arcana held by hand: only `spells`, nothing on a cooldown. */
+function spells(s: TrialState, rule: NonNullable<NonNullable<TrialState["arcana"]>["spells"]>, shocked?: string[]) {
+  s.arcana = { run: defaultArcanaRun(), beamTurns: 0, spells: rule, ...(shocked ? { shocked } : {}) };
+}
+/** A Keymaster attempt with the boss out of range and a tough mimic one tile above the hero. */
+function mimicArena() {
+  const a = arena("keymaster");
+  below(a.s, a.s.elemental, 6);
+  const at = { x: a.s.player.x, y: a.s.player.y + 1 };
+  assert.ok(arenaFloor(at.x, at.y));
+  a.s.keymaster!.mimics = [{ ...at, id: 1, hp: 1_000_000, maxHp: 1_000_000 }];
+  return { ...a, mimic: () => a.s.keymaster!.mimics.find((m) => m.id === 1) };
+}
+
+test("a shocked foe takes an arrow times Shock Multiplier", () => {
+  const plain = arena();
+  below(plain.s, plain.s.elemental, 2);
+  fly(plain.s, plain.session);
+  const { s, session } = arena();
+  below(s, s.elemental, 2);
+  spells(s, { shock: 2 }, ["boss"]);
+  fly(s, session);
+  assert.equal(s.arrows![0]!.damage, 2 * plain.s.arrows![0]!.damage);
+});
+
+test("Ricochet Shot springs off an arrow: Psionic Tempest strikes the foe hit, the rebound the next, and each may shock", () => {
+  const { s, session } = arena("magic-tower", ["archer"], 1000);
+  below(s, s.elemental, 2);
+  spells(s, { ricochet: { boost: 1, rebounds: 1, chance: 100, self: 100, shock: 10_000 } });
+  fly(s, session);
+  const arrow = s.arrows![0]!, strikes = s.arcana!.strikes ?? [];
+  assert.equal(strikes.length, 2);
+  assert.ok(strikes.every((k) => k.kind === "ricochet" && k.arrow && k.tick === arrow.tick), "they land with their arrow");
+  assert.deepEqual(strikes[0]!.to, { x: s.elemental.x, y: s.elemental.y }, "Tempest on the boss the arrow hit");
+  assert.ok(s.arcana!.shocked!.includes("boss"));
+  assert.ok(s.bossVariant!.damageThisRun > Math.round(arrow.damage), "the ricochet's damage counts too");
+});
+
+test("Soul Reaper's mark makes an arrow destroy its foe, never the boss", () => {
+  const { s, session, mimic } = mimicArena();
+  assert.equal(reaperMarked(s, "boss", 100), false);
+  assert.equal(reaperMarked(s, "mimic:1", 100), true);
+  fly(s, session, { reaper: 100 });
+  assert.equal(s.arrows?.[0]?.fell, true);
+  assert.equal(mimic(), undefined);
+});
+
+test("Hoarder Greaves raises an arrow by the Gold Keys held, and Challenger's Defiance on all but the boss", () => {
+  const plain = mimicArena();
+  fly(plain.s, plain.session);
+  const base = plain.s.arrows![0]!.damage;
+  const hoard = mimicArena();
+  hoard.s.keymaster!.keys = 10;
+  fly(hoard.s, hoard.session, { hoard: 1.25 });
+  assert.equal(hoard.s.arrows![0]!.damage, base * hoardFactor(1.25, 10));
+  const defied = mimicArena();
+  fly(defied.s, defied.session, { defiance: 4 });
+  assert.equal(defied.s.arrows![0]!.damage, base * 4);
+  const boss = arena("keymaster"), defiedBoss = arena("keymaster");
+  below(boss.s, boss.s.elemental, 2);
+  below(defiedBoss.s, defiedBoss.s.elemental, 2);
+  fly(boss.s, boss.session);
+  fly(defiedBoss.s, defiedBoss.session, { defiance: 4 });
+  assert.equal(defiedBoss.s.arrows![0]!.damage, boss.s.arrows![0]!.damage, "not on the boss");
+});
+
+test("Amber Prison: an arrow that leaves its foe standing cuts its damage and speed, and the cut is saved", () => {
+  const { s, session } = mimicArena();
+  fly(s, session, { amber: 2 });
+  assert.deepEqual(s.amber, { "mimic:1": 2 });
+  assert.equal(amberCut(s, "mimic:1", 100), 98);
+  assert.equal(amberCut(s, "boss", 100), 100);
+  assert.deepEqual(decodeTrial(structuredClone(s))!.amber, { "mimic:1": 2 });
+  const elemental = arena();
+  below(elemental.s, elemental.s.elemental, 2);
+  fly(elemental.s, elemental.session, { amber: 50 });
+  assert.equal(elemental.s.amber?.boss, 50, "the boss stands after it teleports");
+  assert.equal(amberCut(elemental.s, "boss", 41), 21);
+});
+
+test("Mirror Vault banks the turn's damage taken as Retribution, which the next arrow to leave its foe standing spends", () => {
+  const plain = mimicArena();
+  fly(plain.s, plain.session);
+  const { s, session, mimic } = mimicArena();
+  fly(s, session, { mirror: 2 }, 100);
+  assert.equal(s.retribution, undefined, "all 200 spent");
+  assert.equal(plain.mimic()!.hp - mimic()!.hp, 200);
+  const unspent = mimicArena();
+  below(unspent.s, unspent.s.elemental, 7);
+  unspent.s.keymaster!.mimics = [];
+  fly(unspent.s, unspent.session, { mirror: 2 }, 50);
+  assert.equal(unspent.s.retribution, 100, "kept for the next arrow");
+  assert.equal(decodeTrial(structuredClone(unspent.s))!.retribution, 100);
+});
+
+test("decoding refuses a bad Amber Prison cut or Retribution", () => {
+  assert.deepEqual(decodeArrowMarks({}), {});
+  for (const bad of [{ amber: { boss: 51 } }, { amber: { boss: 0 } }, { amber: [] }, { retribution: -1 }, { retribution: "x" }])
+    assert.equal(decodeArrowMarks(bad), undefined, JSON.stringify(bad));
+});

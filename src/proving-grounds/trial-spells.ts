@@ -18,7 +18,7 @@ export type TrialSpells = {
   /** What the arcana's strikes are multiplied by past DEF: the hero's crits' average (`arcanumCrit`); 1 when absent. */
   crit?: number;
   /** `shock`: Ricochet Shock's chance a strike shocks its foe, in hundredths of a percent. */
-  ricochet?: { boost: number; rebounds: number; chance: number; shock?: number };
+  ricochet?: { boost: number; rebounds: number; chance: number; self?: number; shock?: number };
   /** Shock Multiplier, once Ricochet Shock is researched: what the hero's ATK is multiplied by on a shocked foe. */
   shock?: number;
   /** `amplify`: Thunderbolt Amplifier's factor a hit, in tenths; `radius`: Thunderbolt Expansion's, in tenths of a tile. */
@@ -41,7 +41,8 @@ export type TrialSpells = {
   overseer: boolean;
 };
 /** An arcanum's strike of the last turn, for the board to show. */
-export type TrialStrike = { kind: "ricochet" | "thunderbolt" | "lifespring" | "phantasm" | "necro" | "voidwell"; from: Spot; to: Spot; damage: number; tick: number; splash?: true };
+/** A strike from an arcanum; `arrow` marks a Ricochet Shot an Archer's arrow sprang, which lands as its arrow does (trial-arrows.ts). */
+export type TrialStrike = { kind: "ricochet" | "thunderbolt" | "lifespring" | "phantasm" | "necro" | "voidwell"; from: Spot; to: Spot; damage: number; tick: number; splash?: true; arrow?: true };
 /** The attempt's arcana: its toggles, cooldowns and bolts, the turns Overseer's
  * beams have turned, Lifespring's state and the Effect Waves it has fired
  * (`springWaves`), and Time Dilation's: its field and cooldown (`dilation`), each
@@ -75,6 +76,14 @@ export function voidwellGoldAt(s: TrialState, at: Spot) {
   const tenths = s.arcana?.spells?.voidwell?.gold ?? 10, zone = tenths === 10 ? undefined : trialVortex(s);
   return zone && inVortex(zone, at.x, at.y) ? tenths / 10 : 1;
 }
+/** Amber Prison on the foe `key` (by `Target.key`): the percent the Archer's
+ * arrows have cut its damage and speed by (`TrialState.amber`, trial-arrows.ts). */
+export const amberOn = (s: TrialState, key: string) => s.amber?.[key] ?? 0;
+/** `damage` the foe `key` deals, less Amber Prison's cut; at least 1, as every foe's blow. */
+export const amberCut = (s: TrialState, key: string, damage: number) => {
+  const amber = amberOn(s, key);
+  return amber && damage > 0 ? Math.max(1, Math.round((damage * (100 - amber)) / 100)) : damage;
+};
 /** Whether the foe `key` (by `Target.key`: `boss`, `slime:<id>` …) has turns of a Phantasm stun left. */
 export const phantasmStunned = (s: TrialState, key: string) => !!s.arcana?.stuns?.[key];
 /** The foe a boss clock belongs to, whose Phantasm stun holds it. */
@@ -85,9 +94,10 @@ const CLOCK_FOE: Record<BossClock, string> = { boss: "boss", turret: "part:turre
  * answer to a hit, or Time Dilation's field holds it back. Its tally goes on from one
  * chance to the next, however far apart. */
 export function foeActs(s: TrialState, at: Spot, key: string) {
-  if (phantasmStunned(s, key.startsWith("move:") ? key.slice(5) : key)) return false;
+  const foe = key.startsWith("move:") ? key.slice(5) : key;
+  if (phantasmStunned(s, foe)) return false;
   if (key.startsWith("move:") && key !== "move:boss" && stunnedIn(s, at)) return false;
-  const slow = slowedAt(s, at);
+  const slow = togetherSlow(slowedAt(s, at), amberOn(s, foe));
   if (!slow) return true;
   const tallies = (s.arcana!.tallies ??= {}), { acts, tally } = slowedAct(tallies[key] ?? 0, slow);
   if (tally) tallies[key] = tally;
@@ -103,7 +113,7 @@ export const bossClock = (s: TrialState, clock: BossClock = "boss") => s.steps *
  * turns falls due this turn, `offset` turns into each: the clock passed that mark,
  * and whatever it passed by rolls on toward the next. */
 export function bossTurn(s: TrialState, at: Spot, clock: BossClock = "boss") {
-  const before = bossClock(s, clock) - 100, slow = phantasmStunned(s, CLOCK_FOE[clock]) || (clock === "turret" && stunnedIn(s, at)) ? 100 : slowedAt(s, at);
+  const before = bossClock(s, clock) - 100, slow = phantasmStunned(s, CLOCK_FOE[clock]) || (clock === "turret" && stunnedIn(s, at)) ? 100 : togetherSlow(slowedAt(s, at), amberOn(s, CLOCK_FOE[clock]));
   if (slow) {
     const lag = (s.arcana!.lag ??= {});
     lag[clock] = snap((lag[clock] ?? 0) + slow);

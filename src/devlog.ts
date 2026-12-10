@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-10", text: "In the Proving Grounds, arrows spring Ricochet Shot, hit harder on shocked foes, and use your Unique arrow powers." },
   { date: "2026-12-10", text: "The Archer's arrows fly in the Proving Grounds, and Charged Quiver loads there too." },
   { date: "2026-12-08", text: "The Shop shows Premium Offers after Ad-Disable, and limited packs after every Premium Offer." },
   { date: "2026-12-08", text: "The Carnival screen shows each event's own banner scene in a square frame." },

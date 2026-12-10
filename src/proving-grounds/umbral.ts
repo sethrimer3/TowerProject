@@ -4,7 +4,7 @@ import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss} from "./boss-movement.ts";
 import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
-import {bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
+import {amberCut,bossTurn,foeActs,heroAttackOn} from "./trial-spells.ts";
 
 // Trial 5: the Umbral Warden, in a chamber with no light at all
 // (docs/agents/proving-grounds.md). Every tile the hero walks keeps a glow;
@@ -162,7 +162,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
       s.bossHp=Math.max(0,s.bossHp-damage);u.ember=0;u.claimed={};
       if(s.bossHp===0){win(s);return {changed:true,message:"Trial complete. The Umbral Warden is unmade.",fired:false};}
     }
-    const counter=answers?umbralCounter(s):0;
+    const counter=answers?amberCut(s,"boss",umbralCounter(s)):0;
     s.player.hp=Math.max(0,s.player.hp-counter);
     teleportBoss(s,s.steps+1);s.elemental.incorporeal=false;
     placeRing(s);

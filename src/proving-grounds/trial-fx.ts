@@ -131,10 +131,10 @@ export class TrialFx {
   private strikes(strikes: TrialStrike[], now: number, hidden: HiddenStrikes) {
     for (const strike of strikes) {
       if (hidden[strike.kind]) continue;
-      const delay = strike.kind === "thunderbolt" ? (strike.tick / 100) * BOLT_STAGGER_MS + THUNDERBOLT_FALL_MS : 0;
+      const delay = strike.arrow ? arrowLands(strike) : strike.kind === "thunderbolt" ? (strike.tick / 100) * BOLT_STAGGER_MS + THUNDERBOLT_FALL_MS : 0;
       this.popups.hit(strike.to, strike.damage, "hero", now + delay);
       if (strike.kind === "thunderbolt" && !strike.splash) this.cue("lightningZap", delay);
-      if (strike.kind === "ricochet") this.cue("arrowHit");
+      if (strike.kind === "ricochet") this.cue("arrowHit", delay);
     }
   }
 

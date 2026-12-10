@@ -6,7 +6,7 @@ import { openArenaCrate } from "./arena-crates.ts";
 import { spared } from "./trial-luck.ts";
 import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
-import { bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
+import { amberCut, bossClock, bossTurn, foeActs, heroAttackOn, voidwellGoldAt } from "./trial-spells.ts";
 
 export const MONOLITH_DEFAULT_TURNS = 100;
 export const MONOLITH_SHOT_INTERVAL = 3;
@@ -364,7 +364,7 @@ function roundFightMinion(s: TrialState, minion: BossMinion, step: number): { he
     return { heroDamage: heroStrike, enemyDamage: 0, defeated: true };
   }
   // Minion survives this round and strikes once, unless Time Dilation holds it back; ATK never increases with hits.
-  const enemyStrike = foeActs(s, minion, `minion:${minion.id}`) ? Math.max(1, Math.round(minion.attack - s.player.defense * 0.35)) : 0;
+  const enemyStrike = foeActs(s, minion, `minion:${minion.id}`) ? amberCut(s, `minion:${minion.id}`, Math.max(1, Math.round(minion.attack - s.player.defense * 0.35))) : 0;
   s.player.hp = Math.max(0, s.player.hp - enemyStrike);
   return { heroDamage: heroStrike, enemyDamage: enemyStrike, defeated: false };
 }
@@ -472,7 +472,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     }
 
     // Boss counters once, unless Time Dilation holds it back; Boss ATK never increases with hits.
-    const bossCounter = foeActs(s, s.elemental, "boss") ? Math.max(1, Math.round(v.bossAtk - heroDef * 0.35)) : 0;
+    const bossCounter = foeActs(s, s.elemental, "boss") ? amberCut(s, "boss", Math.max(1, Math.round(v.bossAtk - heroDef * 0.35))) : 0;
     s.player.hp = Math.max(0, s.player.hp - bossCounter);
     round = {
       step: nextStep,
@@ -496,7 +496,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     const coins = popCoinsOnBossHit(s, { x: part.x, y: part.y }, nextStep);
     let partCounter = 0;
     if (part.hp > 0) {
-      partCounter = foeActs(s, part, `part:${part.id}`) ? Math.max(1, Math.round(part.attack - s.player.defense * 0.35)) : 0;
+      partCounter = foeActs(s, part, `part:${part.id}`) ? amberCut(s, `part:${part.id}`, Math.max(1, Math.round(part.attack - s.player.defense * 0.35))) : 0;
       s.player.hp = Math.max(0, s.player.hp - partCounter);
       message = `Round vs ${part.name}: −${actualPartDmg} HP (${part.hp}/${part.maxHp} left); ${partCounter ? `it counters for ${partCounter} damage` : "it is too slow to counter"}.`;
     } else {

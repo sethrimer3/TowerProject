@@ -24,6 +24,8 @@ const TRIAL_RICOCHET_SALT = 0x71c0d;
 const FREEZE_SALT = 0xf7e2e;
 /** Ricochet Shock's roll for a ricochet's strike to shock its foe. */
 const TRIAL_SHOCK_SALT = 0x5ac0d;
+/** Psionic Tempest's roll for a ricochet to strike the foe hit too. */
+const TRIAL_TEMPEST_SALT = 0x7e3b5;
 
 /** What an arcanum can strike: its tile, its HP, total HP (`full`) and DEF, what a hit
  * does to it, the saved thing it is (`foe`), which may move off the tile as a turn goes
@@ -69,6 +71,58 @@ function targets(s: TrialState): Target[] {
     s.purchases.silver += Math.max(10, Math.round(15 * difficultyMultiplier(s.level)));
   } });
   return out;
+}
+
+/** The foe an arcanum can strike at (x, y), as the attempt names it (`Target.key`), if any. */
+export function foeAt(s: TrialState, x: number, y: number): { foe: object; key: string } | undefined {
+  const t = targets(s).find((o) => same(o, { x, y }));
+  return t && { foe: t.foe, key: t.key };
+}
+
+/** A Ricochet Shot off the hit on `struck` (its tile as hit, and the foe), if
+ * its roll by `salt` comes up: with Psionic Tempest's own roll the foe hit
+ * takes a strike too, if it stands, then the `rebounds` closest others; each
+ * strike may shock its foe (Ricochet Shock). Its strikes leave at `tick`, an
+ * arrow's (`arrow`) as it lands. */
+function ricochetOff(s: TrialState, a: NonNullable<TrialState["arcana"]>, rule: NonNullable<TrialSpells["ricochet"]>, struck: Spot & { foe: object }, salt: number, tick: number, strikes: TrialStrike[], arrow = false) {
+  if (tileRandom(struck.x, struck.y, (salt ^ TRIAL_RICOCHET_SALT) | 0) * 100 >= rule.chance) return;
+  const from = { x: struck.x, y: struck.y };
+  const shock = (t: Target) => {
+    // Ricochet Shock: by its own roll, a foe still standing is shocked from its next hit on.
+    const shocked = (a.shocked ??= []);
+    if (rule.shock && !shocked.includes(t.key) && targets(s).some((o) => o.foe === t.foe)
+      && tileRandom(t.x, t.y, (salt ^ TRIAL_SHOCK_SALT) | 0) * 10_000 < rule.shock) shocked.push(t.key);
+    if (!shocked.length) delete a.shocked;
+  };
+  const hit = (t: Target) => {
+    strike(s, t, rule.boost, "ricochet", from, tick, strikes);
+    if (arrow) strikes[strikes.length - 1]!.arrow = true;
+    shock(t);
+  };
+  const self = rule.self && tileRandom(struck.x, struck.y, (salt ^ TRIAL_TEMPEST_SALT) | 0) * 100 < rule.self ? targets(s).find((t) => t.foe === struck.foe) : undefined;
+  if (self) hit(self);
+  const d2 = (t: Spot) => (t.x - struck.x) * (t.x - struck.x) + (t.y - struck.y) * (t.y - struck.y);
+  const near = targets(s).filter((t) => t.foe !== struck.foe).sort((p, q) => d2(p) - d2(q) || p.y - q.y || p.x - q.x).slice(0, rule.rebounds);
+  for (const t of near) {
+    if (s.status !== "active") break;
+    hit(t);
+  }
+}
+
+/** Ricochet Shot off each of the turn's arrows (trial-arrows.ts), in the order
+ * they flew: `hits` holds the tile and foe each struck, and the tick it fired.
+ * Rolled per turn, arrow and tile, apart from the step's own; its strikes
+ * join the turn's (`TrialArcana.strikes`), landing as their arrows do. */
+export function arrowRicochets(s: TrialState, hits: readonly (Spot & { foe: object; tick: number })[]) {
+  const a = s.arcana, rule = a?.spells?.ricochet;
+  if (!a || !rule || !hits.length) return;
+  const strikes: TrialStrike[] = [];
+  hits.forEach((hit, shot) => {
+    if (s.status !== "active") return;
+    const salt = (s.seed ^ Math.imul(s.steps, 0x85ebca6b) ^ Math.imul(shot + 1, 0xc2b2ae35)) | 0;
+    ricochetOff(s, a, rule, hit, salt, hit.tick, strikes, true);
+  });
+  if (strikes.length) a.strikes = [...(a.strikes ?? []), ...strikes];
 }
 
 /** The hero's step at (x, y): whether it strikes something, for Ricochet Shot. */
@@ -238,19 +292,7 @@ export function trialArcanaTurn<O extends { message: string }>(s: TrialState, ou
   delete a.struck;
   if (s.status !== "active") return outcome;
   const { ricochet, thunderbolt, lifespring } = spells;
-  if (ricochet && struck && tileRandom(struck.x, struck.y, (s.seed ^ TRIAL_RICOCHET_SALT ^ Math.imul(s.steps, 0x85ebca6b)) | 0) * 100 < ricochet.chance) {
-    const d2 = (t: Spot) => (t.x - struck.x) * (t.x - struck.x) + (t.y - struck.y) * (t.y - struck.y);
-    const near = targets(s).filter((t) => t.foe !== struck.foe).sort((p, q) => d2(p) - d2(q) || p.y - q.y || p.x - q.x).slice(0, ricochet.rebounds);
-    for (const t of near) {
-      if (s.status !== "active") break;
-      strike(s, t, ricochet.boost, "ricochet", { x: struck.x, y: struck.y }, 0, strikes);
-      // Ricochet Shock: by its own roll, a foe still standing is shocked from its next hit on.
-      const shocked = (a.shocked ??= []);
-      if (ricochet.shock && !shocked.includes(t.key) && targets(s).some((o) => o.foe === t.foe)
-        && tileRandom(t.x, t.y, (s.seed ^ TRIAL_SHOCK_SALT ^ Math.imul(s.steps, 0x85ebca6b)) | 0) * 10_000 < ricochet.shock) shocked.push(t.key);
-      if (!shocked.length) delete a.shocked;
-    }
-  }
+  if (ricochet && struck) ricochetOff(s, a, ricochet, struck, (s.seed ^ Math.imul(s.steps, 0x85ebca6b)) | 0, 0, strikes);
   const fired = tickCooldowns(thunderbolt ? [{ id: "thunderbolt", turns: thunderbolt.turns }] : [], a.run.timers).length > 0;
   if (thunderbolt && s.status === "active") {
     const { bolts, strike: turn } = chargeBolts(a.run, thunderbolt.bolts, fired);

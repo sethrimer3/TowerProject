@@ -13,6 +13,7 @@ import { snap } from "../exact.ts";
 import { foodAmount } from "../whole.ts";
 import { TRANCE_TURNS } from "../cards/class-powers.ts";
 import { trialVolley } from "./trial-arrows.ts";
+import { powerOf } from "../equipment/powers.ts";
 
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
@@ -22,13 +23,13 @@ export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense"
  * Its run holds the attempt's hand and Manual hand at their levels, so their
  * powers and Taps work as a run's: an arena crate pays through it (`payCrates`),
  * into the player's own Gold, Gems, Equipment, card XP and lifetime record,
- * and an Archer's arrows fly after each turn (`volley`). */
+ * and an Archer's arrows fly after each turn (`volley`), with the worn Uniques' arrow powers. */
 export class TrialSession {
   readonly game: Game;
   /** Where the hero began the turn being taken: where the last ended. */
-  private turnFrom: {steps: number; room: TrialState["room"]; x: number; y: number};
+  private turnFrom: {steps: number; room: TrialState["room"]; x: number; y: number; hp: number};
   constructor(private base: Game, readonly state: TrialState) {
-    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     const save=structuredClone(base.save);
     delete save.provingGrounds;
     // Every arcanum but Aurum Bloom works here: it raises floors a trial doesn't have.
@@ -169,12 +170,14 @@ export class TrialSession {
    * that came up from staging. Returns the status's line ("" for none). */
   volley() {
     const {game,state}=this,was=this.turnFrom;
-    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     if(state.steps===was.steps)return "";
     this.sync();
-    const beams=game.arcana.beams;
-    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
-    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y};
+    const beams=game.arcana.beams,worn=game.worn;
+    // The worn Uniques' arrow powers.
+    const uniques={reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")};
+    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{}),uniques},was.room===state.room?{x:was.x,y:was.y}:undefined,Math.max(0,was.hp-state.player.hp));
+    this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     return message;
   }
   /** Hands what the session's Game paid back to the player's own: its Gold,

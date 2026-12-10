@@ -1,7 +1,7 @@
 import {teleportBoss,materializeBoss} from "./boss-movement.ts";
 import { openArenaCrate } from "./arena-crates.ts";
 import { spared, tickLuck } from "./trial-luck.ts";
-import { decodeArcherClock, type TrialArrow } from "./trial-arrows.ts";
+import { decodeArcherClock, decodeArrowMarks, type TrialArrow } from "./trial-arrows.ts";
 import type { Volleys } from "../enemies/ranged.ts";
 import type { MiracleRun } from "../cards/class-powers.ts";
 import { ARENA_SIZE, ELEMENTAL, ARENA_TORCHES, ARENA_POTIONS, ARENA_CRATES, arenaFloor, arenaFloorFor, floorAt, wallEdge, key, same, directions, type Spot } from "./arena.ts";
@@ -13,7 +13,7 @@ export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, boss
 import { TRAINING, type TrainingId } from "../progression/training.ts";
 import type { Player } from "../entities.ts";
 import { decodeTrialArcana, noteStrike, trialArcanaTurn } from "./trial-arcana.ts";
-import { bossClock, bossTurn, foeActs, heroAttackOn, type TrialArcana } from "./trial-spells.ts";
+import { amberCut, bossClock, bossTurn, foeActs, heroAttackOn, type TrialArcana } from "./trial-spells.ts";
 import { CARDS, type CardId } from "../cards/cards.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
@@ -83,6 +83,12 @@ export type TrialState = {
   quiver?: true;
   /** The arrows of the last turn, for the board to draw; not saved. */
   arrows?: TrialArrow[];
+  /** Amber Prison's cut on each foe the arrows struck and left standing, by
+   * `Target.key` (percent, up to `AMBER_MOST`); absent while none. */
+  amber?: Record<string, number>;
+  /** Mirror Vault's Retribution banked from damage taken, which the next arrow
+   * to leave its foe standing spends; absent while none. */
+  retribution?: number;
   /** PALADIN's and BARBARIAN's wards as the hand gives them (`TrialSession.sync`,
    * never saved): the Miracle charges and their recharge, and Battle Trance's
    * turns and ATK; absent without either card. */
@@ -227,7 +233,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
       s.status = "won"; s.playing = false; s.slimes = [];
       return { changed: true, message: "Trial complete. The Light Elemental is defeated.", fired: false };
     }
-    const damage = foeActs(s,s.elemental,"boss") ? Math.max(1, Math.ceil(s.player.maxHp * 0.04) - Math.floor(s.player.defense * 0.1)) : 0;
+    const damage = foeActs(s,s.elemental,"boss") ? amberCut(s, "boss", Math.max(1, Math.ceil(s.player.maxHp * 0.04) - Math.floor(s.player.defense * 0.1))) : 0;
     s.player.hp = Math.max(0, s.player.hp - damage);
     teleportBoss(s);
     message = `You strike the elemental for ${strike} damage. It scatters into light, invincible until its next lasers.${damage?` Its radiance deals ${damage} damage.`:""}`;
@@ -378,6 +384,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   // The Archer's clock, and Charged Quiver loaded; the last turn's arrows are only drawn, so dropped.
   const volleys=decodeArcherClock(raw.volleys);
   if(volleys===null || (raw.quiver!==undefined && raw.quiver!==true))return;
+  const marks=decodeArrowMarks(raw);
+  if(!marks)return;
   if(raw.miracle!==undefined && (!isRecord(raw.miracle) || !wholeIn(raw.miracle.spent,1,99) || !finite(raw.miracle.wait,1e6) || raw.miracle.wait<=0))return;
   if(raw.trance!==undefined && (!isRecord(raw.trance) || !wholeIn(raw.trance.left,1,1e6) || !finite(raw.trance.factor,1e9)))return;
   const slimes: LightSlime[] = [], occupied = new Set<string>(), ids = new Set<number>();
@@ -401,7 +409,7 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}),
     ...(toPay.length?{toPay}:{}),...(manual.length?{manual}:{}),...(raw.pressed!==undefined && raw.status==="active"?{pressed:raw.pressed}:{}),...(raw.luck?{luck:{left:raw.luck.left,of:raw.luck.of}}:{}),...(raw.elixirs?{elixirs:raw.elixirs}:{}),
     ...(raw.miracle?{miracle:{spent:raw.miracle.spent,wait:raw.miracle.wait}}:{}),...(raw.trance?{trance:{left:raw.trance.left,factor:raw.trance.factor}}:{}),...(raw.tranced===true?{tranced:true as const}:{}),
-    ...(volleys?{volleys}:{}),...(raw.quiver?{quiver:true as const}:{}) };
+    ...(volleys?{volleys}:{}),...(raw.quiver?{quiver:true as const}:{}),...marks };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);
   return decoded;
 }

@@ -234,6 +234,7 @@ Aurum Bloom raises floors a trial doesn't have; every other arcanum works, and a
 `TrialSession` deletes Aurum Bloom from its `Game`'s copy, and points that `Game`'s `tower.runArcana` at `state.arcana.run` (`TrialArcana`, `trial-spells.ts`, saved with the attempt, none without arcana), so the run bar's Arcana tab toggles the attempt's own, never the ordinary run's.
 `sync` copies what the desk gives into `state.arcana.spells` (not saved) before each turn.
 `trialStep` is the only turn: `noteStrike` records what the hero's step strikes, and `trialArcanaTurn` (`trial-arcana.ts`) follows every accepted arena turn while the attempt is active, staging's steps being none.
+- A Ricochet Shot (`ricochetOff`) springs off the hero's step (`noteStrike`) and off each Archer arrow (`arrowRicochets`, see proving-grounds.md); Psionic Tempest's `self` strikes the foe hit too, if it stands.
 - `targets` lists what can be struck: a corporeal boss, Light Slimes, mimics, a boss's parts and its minions; an incorporeal boss is invincible, so it isn't one.
 - A hit is `max(1, round(ATK × boost × beam − DEF))`, DEF as the hero's own hits read it. It only wounds: no teleport, key drop, coin pop or counter. A slime it hits disperses, a minion it fells pays its Silver, its damage counts toward `damageThisRun`, and a boss it fells wins the attempt as the last hit would.
 - Thunderbolt follows the rules above, by `chargeBolts` and `settleBolts` on the attempt's run.

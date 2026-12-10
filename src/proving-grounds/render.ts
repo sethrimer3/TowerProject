@@ -31,7 +31,7 @@ import {beamDirection} from "../arcana/overseer.ts";
 import {RICOCHET_FLASH_MS,THUNDERBOLT_FALL_MS,THUNDERBOLT_FLASH_MS} from "../volley.ts";
 import type {TrialStrike} from "./trial-spells.ts";
 import {TrialFx} from "./trial-fx.ts";
-import {ARROW_FLIGHT_MS,arrowLeaves,type TrialArrow} from "./trial-arrows.ts";
+import {ARROW_FLIGHT_MS,arrowLands,arrowLeaves,type TrialArrow} from "./trial-arrows.ts";
 import {paintArrow} from "../render/volley-art.ts";
 import {UmbralView} from "./umbral-art.ts";
 export {TRIAL_VIEW_TILES} from "./camera.ts";
@@ -326,8 +326,10 @@ export class TrialRenderer {
         } else if(strike.kind==="lifespring") {
           if(options.hidden?.lifespring || age>=RICOCHET_FLASH_MS+200)continue;
         } else if(strike.kind==="ricochet") {
-          if(options.hidden?.ricochet || age>=RICOCHET_FLASH_MS+200)continue;
-          if(age<RICOCHET_FLASH_MS){c.save();c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(px(strike.from.x)+12,py(strike.from.y)+12);c.lineTo(to.x,to.y);c.stroke();c.restore();}
+          // An arrow's ricochet flashes as its arrow lands.
+          const since=strike.arrow?age-arrowLands(strike):age;
+          if(options.hidden?.ricochet || since<0 || since>=RICOCHET_FLASH_MS+200)continue;
+          if(since<RICOCHET_FLASH_MS){c.save();c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(px(strike.from.x)+12,py(strike.from.y)+12);c.lineTo(to.x,to.y);c.stroke();c.restore();}
         } else {
           const delayed=age-(strike.tick/100)*160;
           if(options.hidden?.thunderbolt || delayed<0 || delayed>=THUNDERBOLT_FALL_MS+THUNDERBOLT_FLASH_MS)continue;
