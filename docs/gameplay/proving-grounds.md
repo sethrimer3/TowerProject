@@ -57,7 +57,15 @@ A trial has no venom or snares for the Ranger's Recover to clear, so it refuses 
 With the Archer in your hand, your arrows fly in a trial as on a climb, with the same damage, crits, charge and Charged Quiver.
 An arrow hit counts as your strike: the boss answers it as it answers a blow, by teleporting, dropping keys or popping coins, but never strikes back.
 Ricochet Shot springs off your arrows, and a foe Ricochet Shock has shocked takes more from them.
+Your blows strike as a climb's do.
+They crit with your Crit % and Crit x, Super Crits included, and your cards' percents count.
+Your boss ATK, Piercing, Armor Break and Lifesteal work on them too.
+A foe's blow back is cut by your Parry and Time Dilation's Damage Reduction, and costs it your Thorns.
+Thorns can defeat a boss, as the Arcana can.
 Your equipment's Unique powers work on your blows and arrows alike: Soul Reaper, Hoarder Greaves, Challenger's Defiance, Amber Prison and Mirror Vault.
+Raptor Blade's Super Crits chain from blow to blow.
+Lich King's Crown's ghosts rush the boss once a trial, the first time it comes within your shot range.
+Chrono Strider's Haste speeds your Arcana's cooldowns.
 Hoarder Greaves counts the Keymaster's Gold Keys, and Challenger's Defiance raises your attacks on everything but the boss.
 Leave the Archer out of your hand if you'd rather a boss stay put.
 

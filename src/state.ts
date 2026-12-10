@@ -2929,6 +2929,11 @@ export class Game {
     (this.run.handLevels ??= {})[id] = levelIn(this.save, id).level;
     this.applyHandPowers(powerBonus(this.run.handLevels));
   }
+  /** The hand's powers by enemy set on the hero again (`applyHandPowers`), as
+   * a run's are when it goes in: a Proving Grounds attempt's hero takes them so. */
+  readyHandPowers() {
+    this.applyHandPowers(powerBonus(this.run.handLevels));
+  }
   /** `floors` new floors completed: each card of the hand that never
    * activates (`PASSIVE_CARDS`), or of the Manual hand, gains one XP a floor. */
   private passiveCardXp(floors: number) {

@@ -12,8 +12,9 @@ import { newBossVariant, enterBossVariant, bossVariantStep, decodeBossVariant, t
 export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, bossMinionAt, floorPickupAt, MONOLITH_DEFAULT_TURNS, MONOLITH_SHOT_INTERVAL, MONOLITH_SPECIAL_INTERVAL, type BossVariantState, type BossPart, type BossMinion, type FloorPickup, type CombatRound } from "./boss-variants.ts";
 import { TRAINING, type TrainingId } from "../progression/training.ts";
 import type { Player } from "../entities.ts";
-import { decodeTrialArcana, noteStrike, trialArcanaTurn } from "./trial-arcana.ts";
-import { amberCut, bossClock, bossTurn, foeActs, meleeAttackOn, meleeLanded, type TrialArcana, type TrialUniques } from "./trial-spells.ts";
+import { decodeTrialArcana, noteStrike, thornsTurn, trialArcanaTurn } from "./trial-arcana.ts";
+import { bossClock, bossTurn, foeActs, meleeLanded, type TrialArcana, type TrialStrike, type TrialUniques } from "./trial-spells.ts";
+import { blowTaken, trialBlow, type TrialBlow, type TrialMelee } from "./trial-blow.ts";
 import { CARDS, type CardId } from "../cards/cards.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
@@ -92,6 +93,19 @@ export type TrialState = {
   /** The worn Uniques' powers on the hero's hits and arrows (`TrialUniques`,
    * set by `TrialSession.sync`, never saved); absent without any. */
   uniques?: TrialUniques;
+  /** What the hero strikes with (trial-blow.ts, set by `TrialSession.sync`, never saved). */
+  melee?: TrialMelee;
+  /** The hero's critical blow of the turn, for the board's number (never saved). */
+  blow?: TrialBlow;
+  /** Raptor Blade's Super Crits still owed to the hero's next blows; absent while none. */
+  chain?: number;
+  /** The percent of each foe's DEF the hero's Armor Break has taken off, by `Target.key`; absent while none. */
+  broken?: Record<string, number>;
+  /** The foes whose blows this turn cost them the hero's Thorns, by key, and what the Thorns took off each, for the board (never saved). */
+  thorned?: string[];
+  thornHits?: TrialStrike[];
+  /** Lich King's Crown's ghosts have rushed the boss: once an attempt. */
+  crowned?: true;
   /** PALADIN's and BARBARIAN's wards as the hand gives them (`TrialSession.sync`,
    * never saved): the Miracle charges and their recharge, and Battle Trance's
    * turns and ATK; absent without either card. */
@@ -222,7 +236,10 @@ function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { chan
     return { changed: true, message: "Climb the staircase to enter the trial.", fired: false };
   }
   noteStrike(s,x,y);
-  const outcome=s.keymaster?keymasterStep(s,x,y):s.bossVariant?bossVariantStep(s,x,y):s.umbral?umbralStep(s,x,y):elementalStep(s,x,y);
+  delete s.blow;
+  const played=s.keymaster?keymasterStep(s,x,y):s.bossVariant?bossVariantStep(s,x,y):s.umbral?umbralStep(s,x,y):elementalStep(s,x,y);
+  // The Thorns the foes' blows cost them, once the encounter has played.
+  const thorned=played.changed?thornsTurn(s):"",outcome=thorned?{...played,message:thorned}:played;
   return outcome.changed?trialArcanaTurn(s,outcome):outcome;
 }
 
@@ -230,13 +247,13 @@ function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { chan
 function elementalStep(s: TrialState, x: number, y: number): { changed: boolean; message: string; fired: boolean } {
   let message = "";
   if (x === s.elemental.x && y === s.elemental.y && !s.elemental.incorporeal) {
-    const strike = meleeLanded(s, "boss", s.bossHp, Math.max(1, meleeAttackOn(s, s.elemental, "boss")));
+    const strike = meleeLanded(s, "boss", s.bossHp, Math.max(1, trialBlow(s, s.elemental, "boss")));
     s.bossHp = Math.max(0, s.bossHp - strike);
     if (s.bossHp === 0) {
       s.status = "won"; s.playing = false; s.slimes = [];
       return { changed: true, message: "Trial complete. The Light Elemental is defeated.", fired: false };
     }
-    const damage = foeActs(s,s.elemental,"boss") ? amberCut(s, "boss", Math.max(1, Math.ceil(s.player.maxHp * 0.04) - Math.floor(s.player.defense * 0.1))) : 0;
+    const damage = foeActs(s,s.elemental,"boss") ? blowTaken(s, "boss", Math.max(1, Math.ceil(s.player.maxHp * 0.04) - Math.floor(s.player.defense * 0.1))) : 0;
     s.player.hp = Math.max(0, s.player.hp - damage);
     teleportBoss(s);
     message = `You strike the elemental for ${strike} damage. It scatters into light, invincible until its next lasers.${damage?` Its radiance deals ${damage} damage.`:""}`;

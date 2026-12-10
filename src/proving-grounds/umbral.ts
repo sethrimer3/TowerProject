@@ -4,7 +4,8 @@ import {difficultyMultiplier} from "./catalog.ts";
 import {teleportBoss} from "./boss-movement.ts";
 import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
-import {amberCut,bossTurn,foeActs,heroAttackOn,meleeAttackOn,meleeLanded} from "./trial-spells.ts";
+import {bossTurn,foeActs,heroAttackOn,meleeLanded} from "./trial-spells.ts";
+import {blowTaken,trialBlow} from "./trial-blow.ts";
 
 // Trial 5: the Umbral Warden, in a chamber with no light at all
 // (docs/agents/proving-grounds.md). Every tile the hero walks keeps a glow;
@@ -155,14 +156,14 @@ export function umbralStep(s:TrialState,x:number,y:number) {
   const u=s.umbral!,target={x,y};
   let message="";
   if(same(target,s.elemental) && s.bossHp>0) {
-    const attack=meleeAttackOn(s,s.elemental,"boss")*emberFactor(u),past=Math.max(0,attack-u.def),damage=past>0?meleeLanded(s,"boss",s.bossHp,past):0;
+    const past=Math.max(0,trialBlow(s,s.elemental,"boss",emberFactor(u))),damage=past>0?meleeLanded(s,"boss",s.bossHp,past):0;
     // It answers from where it stood, before it melts away.
     const answers=foeActs(s,s.elemental,"boss");
     if(damage>0) {
       s.bossHp=Math.max(0,s.bossHp-damage);u.ember=0;u.claimed={};
       if(s.bossHp===0){win(s);return {changed:true,message:"Trial complete. The Umbral Warden is unmade.",fired:false};}
     }
-    const counter=answers?amberCut(s,"boss",umbralCounter(s)):0;
+    const counter=answers?blowTaken(s,"boss",umbralCounter(s)):0;
     s.player.hp=Math.max(0,s.player.hp-counter);
     teleportBoss(s,s.steps+1);s.elemental.incorporeal=false;
     placeRing(s);

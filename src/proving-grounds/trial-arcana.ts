@@ -1,11 +1,12 @@
-import { boltTargets, chargeBolts, chargeZap, decodeArcanaRun, settleBolts, settleZap, tickCooldowns, ZAP_SALT } from "../arcana/arcana.ts";
+import { boltTargets, chargeBolts, defaultArcanaRun, chargeZap, decodeArcanaRun, settleBolts, settleZap, tickCooldowns, ZAP_SALT } from "../arcana/arcana.ts";
 import { inBeams } from "../arcana/overseer.ts";
 import { fieldHit, springAmplify, stepLifespring, validLifespring } from "../arcana/lifespring.ts";
 import { decayed, fieldsOn, freezes, frostArea, stepFrost, validFrost, validFrosted, validNecro, type Necro } from "../arcana/necrotic-frost.ts";
 import { ghostDirection, ghostOffset, inBlast, loseGhost, stepPhantasm, stunFor, touchesTile, validPhantasm } from "../arcana/phantasm.ts";
 import { stepDilation, validDilation } from "../arcana/time-dilation.ts";
 import { inVortex, placeVortices, stepVoidwell, validVoidwell, voidwellRoll } from "../arcana/voidwell.ts";
-import { TURN_TICKS } from "../enemies/ranged.ts";
+import { TURN_TICKS, within } from "../enemies/ranged.ts";
+import { thornsOn } from "./trial-blow.ts";
 import { boltAmplified, inBoltSplash } from "../volley.ts";
 import { tileRandom } from "../random.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
@@ -136,8 +137,8 @@ export function noteStrike(s: TrialState, x: number, y: number) {
 
 /** An arcanum's hit on `t`: its share of ATK, Overseer's beams and all, less its DEF, then
  * multiplied by the crits' average. At least 1, as the hero's own hits. */
-function strike(s: TrialState, t: Target, boost: number, kind: TrialStrike["kind"], from: Spot, tick: number, strikes: TrialStrike[], splash = false) {
-  const past = heroAttackOn(s, t, t.key) * boost - t.defense, damage = Math.max(1, Math.round(past > 0 ? past * (s.arcana?.spells?.crit ?? 1) : past));
+function strike(s: TrialState, t: Target, boost: number, kind: TrialStrike["kind"], from: Spot, tick: number, strikes: TrialStrike[], splash = false, crit = s.arcana?.spells?.crit ?? 1) {
+  const past = heroAttackOn(s, t, t.key) * boost - t.defense, damage = Math.max(1, Math.round(past > 0 ? past * crit : past));
   t.take(damage);
   strikes.push({ kind, from, to: { x: t.x, y: t.y }, damage, tick, ...(splash ? { splash: true as const } : {}) });
 }
@@ -323,6 +324,48 @@ export function trialArcanaTurn<O extends { message: string }>(s: TrialState, ou
   a.strikes = strikes;
   if (s.status !== "active") return { ...outcome, message: `Trial complete. ${TRIALS[s.trialId].name} falls to your Arcana.` };
   return strikes.length && !outcome.message ? { ...outcome, message: `Your Arcana strike ${strikes.length} ${strikes.length === 1 ? "time" : "times"}.` } : outcome;
+}
+
+/** The Thorns the foes' blows this turn cost them (`TrialState.thorned`,
+ * trial-blow.ts): each its share of its full HP, half on the boss, with no
+ * DEF. They only wound, as an arcanum's strike does, so a boss may fall to
+ * them. The board shows them (`TrialState.thornHits`). Returns the status's
+ * line when the boss falls ("" otherwise). */
+export function thornsTurn(s: TrialState) {
+  const keys = s.thorned;
+  delete s.thorned;
+  delete s.thornHits;
+  if (!keys?.length || !s.melee?.hero.thorns) return "";
+  const hits: TrialStrike[] = [];
+  for (const key of keys) {
+    const t = s.status === "active" ? targets(s).find((o) => o.key === key) : undefined;
+    if (!t) continue;
+    const damage = Math.max(1, Math.round(thornsOn(s, key, t.hp, t.full)));
+    t.take(damage);
+    hits.push({ kind: "thorns", from: { x: t.x, y: t.y }, to: { x: t.x, y: t.y }, damage, tick: 0 });
+  }
+  if (hits.length) s.thornHits = hits;
+  return s.status === "won" ? `Trial complete. ${TRIALS[s.trialId].name} falls to your Thorns.` : "";
+}
+
+/** Lich King's Crown's ghosts (`TrialUniques.crown`), as a turn ends: once an
+ * attempt, as the boss first stands within the hero's shot range, `ghosts`
+ * strikes rush it, each an arcanum's at Phantasm's first ATK Mult, with the
+ * crits' average; they only wound, and stop once it falls. Returns the status's line. */
+export function crownRush(s: TrialState) {
+  const rule = s.uniques?.crown, hero = s.player;
+  if (!rule || s.crowned || s.room !== "arena" || s.status !== "active") return "";
+  const boss = targets(s).find((t) => t.key === "boss");
+  if (!boss || !within(boss.x - hero.x, boss.y - hero.y, rule.reach)) return "";
+  s.crowned = true;
+  const strikes: TrialStrike[] = [];
+  for (let i = 0; i < rule.ghosts && s.status === "active"; i++) {
+    const t = targets(s).find((o) => o.key === "boss");
+    if (t) strike(s, t, rule.boost, "phantasm", { x: t.x, y: t.y }, TURN_TICKS, strikes, false, rule.crit);
+  }
+  const a = (s.arcana ??= { run: defaultArcanaRun(), beamTurns: 0 });
+  a.strikes = [...(a.strikes ?? []), ...strikes];
+  return (s.status as TrialState["status"]) === "won" ? `Trial complete. ${TRIALS[s.trialId].name} falls to Lich King's Crown.` : `Lich King's Crown · ${strikes.length} ${strikes.length === 1 ? "ghost rushes" : "ghosts rush"} the boss.`;
 }
 
 /** The most foes' tallies an attempt keeps: more than ever stand at once, and spent ones linger. */

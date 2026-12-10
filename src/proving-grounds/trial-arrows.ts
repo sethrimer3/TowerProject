@@ -53,8 +53,10 @@ export const arrowLands = (arrow: TrialArrow) => arrowLeaves(arrow) + ARROW_FLIG
  * and the Light Elemental's slimes. None outside an active arena. */
 export function arrowFoeAt(s: TrialState, x: number, y: number): { enemy: Enemy; full: number } | undefined {
   const foe = plainFoeAt(s, x, y), key = foe && foeAt(s, x, y)?.key;
-  // Ricochet Shock's mark: Shock Multiplier raises the hero's ATK on it.
-  return foe && key && s.arcana?.shocked?.includes(key) ? { ...foe, enemy: { ...foe.enemy, shocked: true } } : foe;
+  if (!foe || !key) return foe;
+  // Ricochet Shock's mark: Shock Multiplier raises the hero's ATK on it; and what Armor Break has taken off its DEF.
+  const shocked = !!s.arcana?.shocked?.includes(key), broken = s.broken?.[key] ?? 0;
+  return shocked || broken ? { ...foe, enemy: { ...foe.enemy, ...(shocked ? { shocked: true } : {}), ...(broken ? { broken } : {}) } } : foe;
 }
 function plainFoeAt(s: TrialState, x: number, y: number): { enemy: Enemy; full: number } | undefined {
   if (s.room !== "arena" || s.status !== "active") return undefined;
@@ -166,14 +168,20 @@ export function trialVolley(s: TrialState, rules: ArcherRules, from?: Spot) {
   return lines.filter(Boolean).at(-1) ?? "";
 }
 
-/** The saved Amber Prison cuts and Retribution of an attempt, as kept: none
- * for a bad value (the attempt is refused). */
-export function decodeArrowMarks(raw: Record<string, unknown>): Pick<TrialState, "amber" | "retribution"> | undefined {
-  const amber = raw.amber, retribution = raw.retribution;
-  if (amber !== undefined && (!isRecord(amber) || Object.keys(amber).length > 1000
-    || Object.entries(amber).some(([k, v]) => k.length > 64 || !finite(v, AMBER_MOST) || (v as number) <= 0))) return undefined;
+/** Whether `raw` is a saved record of each foe's percent, by key, up to `most`. */
+const byFoe = (raw: unknown, most: number) => isRecord(raw) && Object.keys(raw).length <= 1000
+  && Object.entries(raw).every(([k, v]) => k.length <= 64 && finite(v, most) && (v as number) > 0);
+/** The saved marks the hero's hits leave on an attempt, as kept: Amber
+ * Prison's cuts, Retribution, Raptor Blade's chain, Armor Break's share of each
+ * foe's DEF and Lich King's Crown's rush; none for a bad value (the attempt is refused). */
+export function decodeArrowMarks(raw: Record<string, unknown>): Pick<TrialState, "amber" | "retribution" | "chain" | "broken" | "crowned"> | undefined {
+  const { amber, retribution, chain, broken, crowned } = raw;
+  if (amber !== undefined && !byFoe(amber, AMBER_MOST)) return undefined;
+  if (broken !== undefined && !byFoe(broken, 1e9)) return undefined;
   if (retribution !== undefined && (!finite(retribution, 1e300) || (retribution as number) <= 0)) return undefined;
-  return { ...(amber && Object.keys(amber).length ? { amber: { ...amber } as Record<string, number> } : {}), ...(retribution ? { retribution: retribution as number } : {}) };
+  if ((chain !== undefined && !wholeIn(chain, 1, 1000)) || (crowned !== undefined && crowned !== true)) return undefined;
+  return { ...(amber && Object.keys(amber).length ? { amber: { ...amber } as Record<string, number> } : {}), ...(retribution ? { retribution: retribution as number } : {}),
+    ...(chain ? { chain: chain as number } : {}), ...(broken && Object.keys(broken).length ? { broken: { ...broken } as Record<string, number> } : {}), ...(crowned ? { crowned: true as const } : {}) };
 }
 
 /** A saved Archer's clock (`TrialState.volleys`), as a run's is checked

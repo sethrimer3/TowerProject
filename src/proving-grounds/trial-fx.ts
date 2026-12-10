@@ -49,6 +49,7 @@ type Seen = {
   hp: number;
   round: number;
   strikes: TrialStrike[] | undefined;
+  thorns: TrialStrike[] | undefined;
   keys: number;
   mimics: Map<number, Spot & { hp: number }>;
   slimes: Map<number, Spot>;
@@ -64,7 +65,7 @@ type Seen = {
 
 function seen(s: TrialState): Seen {
   return {
-    state: s, room: s.room, status: s.status, steps: s.steps, hero: { x: s.player.x, y: s.player.y }, hp: s.player.hp, round: s.bossVariant?.lastRound?.step ?? -1, strikes: s.arcana?.strikes, keys: s.keymaster?.keys ?? 0,
+    state: s, room: s.room, status: s.status, steps: s.steps, hero: { x: s.player.x, y: s.player.y }, hp: s.player.hp, round: s.bossVariant?.lastRound?.step ?? -1, strikes: s.arcana?.strikes, thorns: s.thornHits, keys: s.keymaster?.keys ?? 0,
     mimics: new Map((s.keymaster?.mimics ?? []).map((m) => [m.id, { x: m.x, y: m.y, hp: m.hp }])),
     slimes: new Map(s.slimes.map((p) => [p.id, { x: p.x, y: p.y }])),
     pickups: new Map((s.bossVariant?.pickups ?? []).map((p) => [p.id, { x: p.x, y: p.y, kind: p.kind, amount: p.amount }])),
@@ -166,6 +167,14 @@ export class TrialFx {
       if (arrow.fell) this.cue("bodyFall", lands);
       arrowed.set(at(arrow.to), (arrowed.get(at(arrow.to)) ?? 0) + arrow.damage);
     }
+    // The Thorns a foe's blow cost it, as the blow lands.
+    const thorns = s.thornHits !== was.thorns ? s.thornHits ?? [] : [];
+    for (const k of thorns) {
+      this.popups.hit(k.to, k.damage, "hero", now + STRIKE_BACK_MS);
+      arrowed.set(at(k.to), (arrowed.get(at(k.to)) ?? 0) + k.damage);
+    }
+    // A critical blow's number shows its crit, as a run's does.
+    const blow = (p: Spot) => (s.blow && s.blow.to.x === p.x && s.blow.to.y === p.y ? { crit: true, ...(s.blow.superCrit ? { superCrit: true } : {}) } : undefined);
     // Each foe struck shows its HP bar draining, as a run's arrows' do.
     const after = foes(s);
     for (const [k, f] of was.foes) {
@@ -181,7 +190,7 @@ export class TrialFx {
       const struck = boss.hp - s.bossHp - spells - (arrowed.get(at(boss)) ?? 0);
       const bumped = hero.x === was.hero.x && hero.y === was.hero.y && Math.abs(boss.x - hero.x) + Math.abs(boss.y - hero.y) === 1;
       if (struck >= 1) {
-        this.popups.hit(boss, struck, "hero", now);
+        this.popups.hit(boss, struck, "hero", now, blow(boss));
         if (bumped) {
           this.cue("punch");
           const lost = was.hp - hero.hp, answered = s.status === "active" && lost > 0;
@@ -200,7 +209,7 @@ export class TrialFx {
     if (round && round.step !== was.round) {
       const melee = round.enemyDamage - round.shots.reduce((sum, shot) => sum + shot.damage, 0);
       if (round.heroDamage > 0) {
-        this.popups.hit(round.to, round.heroDamage, "hero", now);
+        this.popups.hit(round.to, round.heroDamage, "hero", now, blow(round.to));
         this.cue("punch");
         this.strike = { from: round.from, to: round.to, at: now, answer: melee > 0 ? STRIKE_BACK_MS : null };
       }
@@ -218,12 +227,14 @@ export class TrialFx {
     // The Keymaster's mimics beside the hero: struck, beaten, or opened with a key (those cleared by a win are not).
     const mimics = new Map((s.keymaster?.mimics ?? []).map((m) => [m.id, m]));
     for (const [id, m] of was.mimics) {
-      if (Math.abs(m.x - was.hero.x) + Math.abs(m.y - was.hero.y) > 1 || arrowed.has(at(m))) continue;
-      const now_ = mimics.get(id), struck = m.hp - (now_?.hp ?? 0);
+      if (Math.abs(m.x - was.hero.x) + Math.abs(m.y - was.hero.y) > 1) continue;
+      const thorned = thorns.filter((k) => k.to.x === m.x && k.to.y === m.y).reduce((sum, k) => sum + k.damage, 0);
+      if (arrowed.get(at(m)) !== undefined && arrowed.get(at(m)) !== thorned) continue;
+      const now_ = mimics.get(id), struck = m.hp - (now_?.hp ?? 0) - thorned;
       if (now_ && struck <= 0) continue;
       const unlocked = !now_ && (s.keymaster?.keys ?? 0) < was.keys;
       if (!unlocked) {
-        this.popups.hit(m, struck, "hero", now);
+        this.popups.hit(m, struck, "hero", now, blow(m));
         this.cue("punch");
         this.strike = { from: was.hero, to: m, at: now, answer: null };
       } else this.cue("key");

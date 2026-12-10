@@ -44,7 +44,7 @@ export type TrialSpells = {
 };
 /** An arcanum's strike of the last turn, for the board to show. */
 /** A strike from an arcanum; `arrow` marks a Ricochet Shot an Archer's arrow sprang, which lands as its arrow does (trial-arrows.ts). */
-export type TrialStrike = { kind: "ricochet" | "thunderbolt" | "lifespring" | "phantasm" | "necro" | "voidwell"; from: Spot; to: Spot; damage: number; tick: number; splash?: true; arrow?: true };
+export type TrialStrike = { kind: "ricochet" | "thunderbolt" | "lifespring" | "phantasm" | "necro" | "voidwell" | "thorns"; from: Spot; to: Spot; damage: number; tick: number; splash?: true; arrow?: true };
 /** The attempt's arcana: its toggles, cooldowns and bolts, the turns Overseer's
  * beams have turned, Lifespring's state and the Effect Waves it has fired
  * (`springWaves`), and Time Dilation's: its field and cooldown (`dilation`), each
@@ -134,13 +134,15 @@ export const bossDueIn = (s: TrialState, interval: number) => snap(interval - (b
  * Soul Reaper's chance a foe but the boss is marked for death, Hoarder Greaves'
  * and Challenger's Defiance's factors, Amber Prison's percent a hit and Mirror
  * Vault's factor on damage taken. */
-export type TrialUniques = { reaper?: number; hoard?: number; defiance?: number; amber?: number; mirror?: number };
+export type TrialUniques = { reaper?: number; hoard?: number; defiance?: number; amber?: number; mirror?: number;
+  /** Lich King's Crown: its ghosts, their ATK Mult (`ArcanaDesk.ghostBoost`), the hero's shot range (hundredths of a tile) and the crits' average. */
+  crown?: { ghosts: number; boost: number; reach: number; crit: number } };
 
 /** Salts the seed for Soul Reaper's mark on each foe. */
 const TRIAL_REAPER_SALT = 0x50a1f;
 /** A whole number for the foe `key`, fixed for good: what Soul Reaper's roll
  * goes by, so a foe is marked or not all attempt long. */
-const keyHash = (key: string) => {
+export const keyHash = (key: string) => {
   let h = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
   return h | 0;

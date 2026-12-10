@@ -14,8 +14,12 @@ import { foodAmount } from "../whole.ts";
 import { TRANCE_TURNS } from "../cards/class-powers.ts";
 import { trialVolley } from "./trial-arrows.ts";
 import { powerOf } from "../equipment/powers.ts";
-import { bankRetribution } from "./trial-spells.ts";
+import { bankRetribution, type TrialUniques } from "./trial-spells.ts";
+import { crownRush } from "./trial-arcana.ts";
+import { startingHero } from "../game/hero-sync.ts";
 
+/** The hero's stats that change a trial blow or what strikes it back (trial-blow.ts). */
+const FIGHT_STATS=["lifesteal","thorns","parry","cardParry","armorBreak","bossAttack","pierce","foeAttack","foeCritChance","foeCritFactor","vendetta","dilationGuard","invincible"] as const;
 export const TRIAL_TRAINING: ReadonlySet<TrainingId>=new Set(["attack","defense","hp"]);
 
 /** The ordinary HUD and run-training bar read a real, isolated Game.
@@ -52,12 +56,17 @@ export class TrialSession {
     // Trials use their own turn controls and do not repeat Tower lessons.
     for(const key of Object.keys(game.save.tutorials)) game.save.tutorials[key as keyof typeof game.save.tutorials]=true;
     const levels=levelsOf(game.save,trialHeld(state));
-    const run: TowerRun={seed:state.seed,player:{...state.player,keys:{yellow:state.keymaster?.keys??0,blue:0,red:0}},
+    // The hero fights with what a run's does: its Lifesteal, Thorns, Parry %, Armor Break, boss ATK and Piercing.
+    const {lifesteal,thorns,parry,armorBreak,bossAttack,pierce}=startingHero(save,"tower").player;
+    const fights={...(lifesteal?{lifesteal}:{}),...(thorns?{thorns}:{}),...(parry?{parry}:{}),...(armorBreak?{armorBreak}:{}),...(bossAttack?{bossAttack}:{}),...(pierce?{pierce}:{})};
+    const run: TowerRun={seed:state.seed,player:{...fights,...state.player,keys:{yellow:state.keymaster?.keys??0,blue:0,red:0}},
       height:1,maxHeight:1,floor:1,kills:0,treasures:0,changes:{},damaged:false,
       hand:[...state.hand],...(state.manual?.length?{manual:[...state.manual]}:{}),...(Object.keys(levels).length?{handLevels:levels}:{}),
       silver:state.purchases.silver,training:{...state.purchases.training},
       loadout:{attack:state.player.attack,defense:state.player.defense,maxHp:state.player.maxHp}};
     game.run=run; game.save.tower.run=run; game.world=trialBoard(state);
+    // The hand's powers by enemy: its cards' ATK, DEF, crits and parry against what they cover.
+    game.readyHandPowers();
     // What a crate or a Tap pays is the player's own: the real save's
     // Equipment (and its ore), card XP and lifetime record; Gold and Gems are
     // copied back as they're paid (`settle`).
@@ -83,8 +92,16 @@ export class TrialSession {
     const trance=game.held.includes("barbarian") && tree.tranceAttack>0?{turns:TRANCE_TURNS+tree.tranceTurns,factor:snap(1+tree.tranceAttack)}:undefined;
     if(charges || trance)state.ward={charges,cooldown:game.miracleCooldown,...(trance?{trance}:{})};else delete state.ward;
     // The worn Uniques' powers on the hero's hits and arrows.
-    const worn=game.worn,uniques=Object.fromEntries(Object.entries({reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")}).filter(([,v])=>v>0));
+    const worn=game.worn,ghosts=powerOf(worn,"lichKingsCrown","ghosts");
+    const uniques: TrialUniques={...Object.fromEntries(Object.entries({reaper:powerOf(worn,"soulReaper","chance"),hoard:powerOf(worn,"hoarderGreaves","factor"),defiance:powerOf(worn,"challengersDefiance","factor"),amber:powerOf(worn,"amberPrison","perHit"),mirror:powerOf(worn,"mirrorVault","factor")}).filter(([,v])=>v>0)),
+      ...(ghosts?{crown:{ghosts,boost:game.arcana.ghostBoost(),reach:game.lifespringReach,crit:game.arcana.critAverage}}:{})};
     if(Object.keys(uniques).length)state.uniques=uniques;else delete state.uniques;
+    // What the hero's blows strike with: its crits (Raptor Blade's Super Crits among them) and Holy Ground (trial-blow.ts).
+    const crit=game.crit,chain=powerOf(worn,"raptorBlade","chain"),holyPierce=game.holyPierce;
+    // Absent when nothing would change a blow from the trial's ATK less DEF.
+    const hero=game.striker;
+    if(crit || chain || holyPierce || FIGHT_STATS.some(k=>hero[k]))state.melee={hero,...(crit?{crit}:{}),...(chain?{chain}:{}),...(holyPierce?{holyPierce}:{})};
+    else delete state.melee;
     // A siphon's key is refused where no lock takes it: only the Keymaster's doors take keys, Gold Keys.
     game.keyless=new Set(state.keymaster?["blue","red"]:["yellow","blue","red"]);
     game.run.provisionsUsed={...game.run.provisionsUsed,heal:state.elixirs??0};
@@ -180,7 +197,9 @@ export class TrialSession {
     // Mirror Vault: the turn's HP lost banks as Retribution for the next hit or arrow.
     bankRetribution(state,Math.max(0,was.hp-state.player.hp));
     const beams=game.arcana.beams;
-    const message=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
+    const shot=trialVolley(state,{...game.archerTurn,...(beams?{beams}:{})},was.room===state.room?{x:was.x,y:was.y}:undefined);
+    // Lich King's Crown's ghosts rush the boss once it first comes in shot range.
+    const message=crownRush(state)||shot;
     this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
     return message;
   }
