@@ -136,7 +136,9 @@ export const bossDueIn = (s: TrialState, interval: number) => snap(interval - (b
  * Vault's factor on damage taken. */
 export type TrialUniques = { reaper?: number; hoard?: number; defiance?: number; amber?: number; mirror?: number;
   /** Lich King's Crown: its ghosts, their ATK Mult (`ArcanaDesk.ghostBoost`), the hero's shot range (hundredths of a tile) and the crits' average. */
-  crown?: { ghosts: number; boost: number; reach: number; crit: number } };
+  crown?: { ghosts: number; boost: number; reach: number; crit: number };
+  /** Chrono Strider: the turns each potion drunk takes off the arcana's cooldowns. */
+  potionCut?: number };
 
 /** Salts the seed for Soul Reaper's mark on each foe. */
 const TRIAL_REAPER_SALT = 0x50a1f;

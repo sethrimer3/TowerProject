@@ -50,6 +50,7 @@ type Seen = {
   round: number;
   strikes: TrialStrike[] | undefined;
   thorns: TrialStrike[] | undefined;
+  bombed: TrialState["bombed"];
   keys: number;
   mimics: Map<number, Spot & { hp: number }>;
   slimes: Map<number, Spot>;
@@ -65,7 +66,7 @@ type Seen = {
 
 function seen(s: TrialState): Seen {
   return {
-    state: s, room: s.room, status: s.status, steps: s.steps, hero: { x: s.player.x, y: s.player.y }, hp: s.player.hp, round: s.bossVariant?.lastRound?.step ?? -1, strikes: s.arcana?.strikes, thorns: s.thornHits, keys: s.keymaster?.keys ?? 0,
+    state: s, room: s.room, status: s.status, steps: s.steps, hero: { x: s.player.x, y: s.player.y }, hp: s.player.hp, round: s.bossVariant?.lastRound?.step ?? -1, strikes: s.arcana?.strikes, thorns: s.thornHits, bombed: s.bombed, keys: s.keymaster?.keys ?? 0,
     mimics: new Map((s.keymaster?.mimics ?? []).map((m) => [m.id, { x: m.x, y: m.y, hp: m.hp }])),
     slimes: new Map(s.slimes.map((p) => [p.id, { x: p.x, y: p.y }])),
     pickups: new Map((s.bossVariant?.pickups ?? []).map((p) => [p.id, { x: p.x, y: p.y, kind: p.kind, amount: p.amount }])),
@@ -166,6 +167,13 @@ export class TrialFx {
       this.cue("arrowHit", lands);
       if (arrow.fell) this.cue("bodyFall", lands);
       arrowed.set(at(arrow.to), (arrowed.get(at(arrow.to)) ?? 0) + arrow.damage);
+    }
+    // A Bomb thrown: its number on its foe, crit and all, with a blast.
+    const bomb = s.bombed && s.bombed !== was.bombed ? s.bombed : undefined;
+    if (bomb) {
+      this.popups.hit(bomb.to, bomb.damage, "hero", now, bomb.crit ? { crit: true, ...(bomb.superCrit ? { superCrit: true } : {}) } : undefined);
+      this.cue("blast");
+      arrowed.set(at(bomb.to), (arrowed.get(at(bomb.to)) ?? 0) + bomb.damage);
     }
     // The Thorns a foe's blow cost it, as the blow lands.
     const thorns = s.thornHits !== was.thorns ? s.thornHits ?? [] : [];

@@ -23,6 +23,7 @@ import {setEndRunLabel} from "./run-menu.ts";
 import {usesGameSprites} from "../sprites/style.ts";
 import {shortAmount,whole,wholeHp} from "../whole.ts";
 import { seesAll } from "../access.ts";
+import type { UsedProvision } from "../economy/provisions.ts";
 
 const MODES=[
   ["manual","Without cards","Tap a tile to walk to it. Cards stay disabled."],
@@ -69,9 +70,15 @@ export class ProvingGroundsDialog {
       const start=down;down=null;
       if(this.canvas.hasPointerCapture(e.pointerId))this.canvas.releasePointerCapture(e.pointerId);
       if(!start || start.id!==e.pointerId || this.modal.open || Math.max(Math.abs(e.clientX-start.x),Math.abs(e.clientY-start.y))>10)return;
-      const s=this.session!.state;if(s.mode==="cards")return;
-      const box=this.canvas.getBoundingClientRect();
+      const s=this.session!.state,box=this.canvas.getBoundingClientRect();
       const point=this.renderer!.tileAt(s,(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height);
+      // A Bomb readied goes off on the foe tapped, in any mode; a tap with no foe keeps it readied.
+      if(this.session!.game.armed==="bomb") {
+        const thrown=point?this.session!.bomb(point.x,point.y):undefined;
+        if(thrown){this.navigation.clear();this.apply(thrown);}
+        return;
+      }
+      if(s.mode==="cards")return;
       if(point && this.navigation.select(s,point.x,point.y)) {
         this.session!.game.activeCard=null;this.nextAutoAt=0;
         this.message="Moving to the selected tile.";this.changed();
@@ -286,6 +293,24 @@ export class ProvingGroundsDialog {
     if(!paid)return;
     if(paid.message)this.message=paid.message;
     this.renderer?.raise(paid.gains,paid.cues,performance.now());
+  }
+  /** Supply `id` pressed in a trial (`TrialSession.useProvision`): its words
+   * in the status and what it raised on the board. Returns how it went. */
+  useProvision(id:UsedProvision) {
+    if(!this.session)return "unavailable";
+    const used=this.session.useProvision(id);
+    if(used.result==="used"){this.paid(used);this.save();this.changed();}
+    return used.result;
+  }
+  /** The Bombs button in a trial: readies a Bomb for the next tap on a foe, or puts it away. */
+  armBomb() {
+    const session=this.session,s=session?.state;
+    if(!session || !s || s.status!=="active" || s.room!=="arena")return "unavailable";
+    session.sync();const g=session.game;
+    if(g.armed==="bomb"){g.armed=null;this.message="Bomb put away.";}
+    else if(g.bombsLeft<1)return "spent";
+    else{g.armed="bomb";this.message="Bomb · tap a foe to bomb it.";}
+    this.changed();return "armed";
   }
   purchasesChanged(){if(this.session){this.message=this.session.game.message;this.save();this.changed();}}
   private step(dx:number,dy:number) {

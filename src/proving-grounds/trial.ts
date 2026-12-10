@@ -12,9 +12,10 @@ import { newBossVariant, enterBossVariant, bossVariantStep, decodeBossVariant, t
 export { effectiveBossDef, effectiveBossRegen, activeBossParts, bossPartAt, bossMinionAt, floorPickupAt, MONOLITH_DEFAULT_TURNS, MONOLITH_SHOT_INTERVAL, MONOLITH_SPECIAL_INTERVAL, type BossVariantState, type BossPart, type BossMinion, type FloorPickup, type CombatRound } from "./boss-variants.ts";
 import { TRAINING, type TrainingId } from "../progression/training.ts";
 import type { Player } from "../entities.ts";
-import { decodeTrialArcana, noteStrike, thornsTurn, trialArcanaTurn } from "./trial-arcana.ts";
+import { decodeTrialArcana, drankPotion, noteStrike, thornsTurn, trialArcanaTurn } from "./trial-arcana.ts";
 import { bossClock, bossTurn, foeActs, meleeLanded, type TrialArcana, type TrialStrike, type TrialUniques } from "./trial-spells.ts";
 import { blowTaken, trialBlow, type TrialBlow, type TrialMelee } from "./trial-blow.ts";
+import { decodeGuard, hurt, tickGuard, type TrialBoost, type TrialGuard } from "./trial-guard.ts";
 import { CARDS, type CardId } from "../cards/cards.ts";
 import { finite, isRecord, wholeIn } from "../save/decode.ts";
 import { tileRandom } from "../random.ts";
@@ -30,7 +31,8 @@ export const beamCount = (level: number) => Math.min(8,1+Math.floor(level/10));
 export const slimeSpawnInterval = (level: number) => Math.max(2,20-2*Math.floor(level/5));
 export const bossHpFactor = difficultyMultiplier;
 export type TrialMode = "cards" | "manual" | "hybrid";
-export type TrialInput = "cards" | "manual";
+/** Who takes a turn: the cards, the player, or a supply used in place (a Bomb thrown), which waits a turn in any mode. */
+export type TrialInput = "cards" | "manual" | "supply";
 export type Elemental = Spot & { incorporeal: boolean; teleport: { from: Spot; step: number } | null };
 export type Beam = { origin: Spot; axis: number; step: number; count?: number };
 export type LightSlime = Spot & { id: number; from: Spot; jumped: number };
@@ -106,6 +108,25 @@ export type TrialState = {
   thornHits?: TrialStrike[];
   /** Lich King's Crown's ghosts have rushed the boss: once an attempt. */
   crowned?: true;
+  /** The foes the hero has struck: a fight's openers (Backstab, Takedown, Tangle) come with the first blow on each (saved). */
+  met?: string[];
+  /** ATK UP's Power Strike charged by an ATK shard: the next blow strikes with twice the ATK (saved). */
+  powerStrike?: true;
+  /** The percent Tangle cut the boss's blows by, from the hero's first blow on it (saved). */
+  tangled?: number;
+  /** What regains and guards the hero (trial-guard.ts, set by `TrialSession.sync`, never saved). */
+  guard?: TrialGuard;
+  /** The shroud left of the attempt's one pool, and the Aether Shield's HP and regrow (saved). */
+  shroud?: number;
+  shield?: number;
+  shieldRegrow?: { left: number; of: number };
+  /** The damage struck at the hero this attempt, which Berserker turns into ATK (saved). */
+  received?: number;
+  /** The Vanguard Banner's and Aegis charm's boosts going on, and the Banners, charms and Bombs used (saved). */
+  boosts?: Partial<Record<"attack" | "defense", TrialBoost>>;
+  supplies?: Partial<Record<"edge" | "guard" | "bomb", number>>;
+  /** The Bomb thrown this turn, for the board (never saved). */
+  bombed?: TrialBlow & { damage: number };
   /** PALADIN's and BARBARIAN's wards as the hand gives them (`TrialSession.sync`,
    * never saved): the Miracle charges and their recharge, and Battle Trance's
    * turns and ATK; absent without either card. */
@@ -140,7 +161,7 @@ function breakProp(s: TrialState, p: Spot) {
 }
 
 export function startTrial(
-  player: Pick<Player, "maxHp" | "attack" | "defense">,
+  player: Pick<Player, "maxHp" | "attack" | "defense" | "shroud" | "shieldMax">,
   mode: TrialMode = "manual",
   hand: readonly CardId[] = [],
   seed = 7391,
@@ -156,7 +177,9 @@ export function startTrial(
   return { version: 2, trialId, ...(trialId==="keymaster"?{keymaster:newKeymaster()}:{}), ...(variantInit?{bossVariant:variantInit.state}:{}), ...(trialId==="umbral-warden"?{umbral:newUmbral(player.attack,level)}:{}), level, mode, displayHand:[...hand], hand: mode !== "manual" ? [...hand] : [], ...(mode !== "manual" && options.manual?.length ? { manual: [...options.manual] } : {}), playing: mode !== "manual", seed: seed >>> 0,
     room: "staging", status: "active", player: { x: 4, y: 2, hp: player.maxHp, maxHp: player.maxHp, attack: player.attack, defense: player.defense },
     elemental: {...ELEMENTAL,incorporeal:false,teleport:null}, beam:null,
-    bossHp, bossMaxHp, steps: 0, slimes: [], consumed: [], scorches: {}, destroyed: {} };
+    bossHp, bossMaxHp, steps: 0, slimes: [], consumed: [], scorches: {}, destroyed: {},
+    // The hero's shroud, one pool for the whole attempt, and the Aether Shield, full.
+    ...(player.shroud ? { shroud: player.shroud } : {}), ...(player.shieldMax ? { shield: player.shieldMax } : {}) };
 }
 
 /** Rays include the first wall they strike, so the wall keeps a burn too. */
@@ -191,7 +214,7 @@ function hopSlimes(s: TrialState, hopExisting: boolean, spawn: boolean) {
     const target = choices[Math.floor(tileRandom(slime.id,s.steps,s.seed) * choices.length)] ?? slime;
     breakProp(s,target);
     if (same(target,s.player)) {
-      s.player.hp = Math.max(0,s.player.hp-Math.max(1,Math.ceil(s.player.maxHp*.05)));
+      hurt(s,Math.max(1,Math.ceil(s.player.maxHp*.05)));
       hits++;
     } else {
       next.push({ id: slime.id, ...target, from: { x: slime.x, y: slime.y }, jumped: s.steps });
@@ -215,12 +238,16 @@ export function trialStep(s: TrialState, dx: number, dy: number, source: TrialIn
   delete s.stepHp;
   // Battle Trance working: the hero takes no damage.
   if (warded && s.player.hp < before) s.player.hp = before;
-  if (outcome.changed) tickLuck(s);
+  if (outcome.changed) {
+    tickLuck(s);
+    tickGuard(s);
+  }
   return outcome;
 }
 function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { changed: boolean; message: string; fired: boolean } {
   const unchanged = { changed: false, message: "", fired: false };
-  if ((source!=="cards" && source!=="manual") || (s.mode!=="hybrid" && s.mode !== source) || (source === "cards" && !s.playing) || s.status !== "active"
+  const supply = source === "supply" && dx === 0 && dy === 0 && s.room === "arena";
+  if ((!supply && ((source!=="cards" && source!=="manual") || (s.mode!=="hybrid" && s.mode !== source) || (source === "cards" && !s.playing))) || s.status !== "active"
     || !Number.isInteger(dx) || !Number.isInteger(dy) || Math.abs(dx) + Math.abs(dy) > 1) return unchanged;
   const x = s.player.x + dx, y = s.player.y + dy;
   if (!trialFloor(s, x, y)) return unchanged;
@@ -237,6 +264,7 @@ function turn(s: TrialState, dx: number, dy: number, source: TrialInput): { chan
   }
   noteStrike(s,x,y);
   delete s.blow;
+  if (source !== "supply") delete s.bombed;
   const played=s.keymaster?keymasterStep(s,x,y):s.bossVariant?bossVariantStep(s,x,y):s.umbral?umbralStep(s,x,y):elementalStep(s,x,y);
   // The Thorns the foes' blows cost them, once the encounter has played.
   const thorned=played.changed?thornsTurn(s):"",outcome=thorned?{...played,message:thorned}:played;
@@ -254,7 +282,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
       return { changed: true, message: "Trial complete. The Light Elemental is defeated.", fired: false };
     }
     const damage = foeActs(s,s.elemental,"boss") ? blowTaken(s, "boss", Math.max(1, Math.ceil(s.player.maxHp * 0.04) - Math.floor(s.player.defense * 0.1))) : 0;
-    s.player.hp = Math.max(0, s.player.hp - damage);
+    hurt(s,damage);
     teleportBoss(s);
     message = `You strike the elemental for ${strike} damage. It scatters into light, invincible until its next lasers.${damage?` Its radiance deals ${damage} damage.`:""}`;
   } else {
@@ -264,7 +292,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
     const k = key(s.player);
     if (ARENA_POTIONS.some(p => key(p) === k) && !s.consumed.includes(k)) {
       const healed = Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35));
-      s.player.hp += healed; s.consumed.push(k);
+      s.player.hp += healed; s.consumed.push(k); drankPotion(s);
       message = `Potion restores ${healed} HP.`;
     }
     message = openArenaCrate(s) || message;
@@ -287,7 +315,7 @@ function elementalStep(s: TrialState, x: number, y: number): { changed: boolean;
     for (const p of cells) {s.scorches[key(p)] = s.steps;breakProp(s,p);}
     if (cells.some(p => same(p,s.player))) {
       const damage = Math.max(1, Math.ceil(s.player.maxHp * 0.25));
-      s.player.hp = Math.max(0, s.player.hp - damage);
+      hurt(s,damage);
       message = `The light beam hits you for ${damage} damage!`;
     } else message ||= `${s.beam.count} beam(s) sear the stone. The next volley turns 45° clockwise.`;
   }
@@ -404,8 +432,10 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
   // The Archer's clock, and Charged Quiver loaded; the last turn's arrows are only drawn, so dropped.
   const volleys=decodeArcherClock(raw.volleys);
   if(volleys===null || (raw.quiver!==undefined && raw.quiver!==true))return;
-  const marks=decodeArrowMarks(raw);
-  if(!marks)return;
+  const marks=decodeArrowMarks(raw),guard=decodeGuard(raw);
+  if(!marks || !guard)return;
+  if((raw.met!==undefined && (!Array.isArray(raw.met) || raw.met.length>1000 || raw.met.some(k=>typeof k!=="string" || k.length>64)))
+    || (raw.powerStrike!==undefined && raw.powerStrike!==true) || (raw.tangled!==undefined && (!finite(raw.tangled,100) || raw.tangled<=0)))return;
   if(raw.miracle!==undefined && (!isRecord(raw.miracle) || !wholeIn(raw.miracle.spent,1,99) || !finite(raw.miracle.wait,1e6) || raw.miracle.wait<=0))return;
   if(raw.trance!==undefined && (!isRecord(raw.trance) || !wholeIn(raw.trance.left,1,1e6) || !finite(raw.trance.factor,1e9)))return;
   const slimes: LightSlime[] = [], occupied = new Set<string>(), ids = new Set<number>();
@@ -429,7 +459,8 @@ export function decodeTrial(raw: unknown): TrialState | undefined {
     bossHp:raw.bossHp,bossMaxHp:raw.bossMaxHp,steps:raw.steps,slimes,consumed:[...new Set<string>(consumed)],scorches,destroyed,...(opened.length?{opened}:{}),...(raw.food?{food:raw.food}:{}),
     ...(toPay.length?{toPay}:{}),...(manual.length?{manual}:{}),...(raw.pressed!==undefined && raw.status==="active"?{pressed:raw.pressed}:{}),...(raw.luck?{luck:{left:raw.luck.left,of:raw.luck.of}}:{}),...(raw.elixirs?{elixirs:raw.elixirs}:{}),
     ...(raw.miracle?{miracle:{spent:raw.miracle.spent,wait:raw.miracle.wait}}:{}),...(raw.trance?{trance:{left:raw.trance.left,factor:raw.trance.factor}}:{}),...(raw.tranced===true?{tranced:true as const}:{}),
-    ...(volleys?{volleys}:{}),...(raw.quiver?{quiver:true as const}:{}),...marks };
+    ...(volleys?{volleys}:{}),...(raw.quiver?{quiver:true as const}:{}),...marks,...guard,
+    ...(Array.isArray(raw.met) && raw.met.length?{met:[...new Set(raw.met as string[])]}:{}),...(raw.powerStrike?{powerStrike:true as const}:{}),...(raw.tangled?{tangled:raw.tangled as number}:{}) };
   if(legacyKeymaster)migrateKeymasterLayout(decoded);
   return decoded;
 }

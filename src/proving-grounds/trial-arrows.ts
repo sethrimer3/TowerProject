@@ -78,9 +78,9 @@ function plainFoeAt(s: TrialState, x: number, y: number): { enemy: Enemy; full: 
   return undefined;
 }
 
-/** An arrow landing `damage` (whole, at least 1) on the foe at `at`, as the
+/** An arrow (or a Bomb, trial-blow.ts) landing `damage` (whole, at least 1) on the foe at `at`, as the
  * encounter answers the hero's strike there. Returns the status's line. */
-function arrowHit(s: TrialState, at: Spot, damage: number) {
+export function arrowHit(s: TrialState, at: Spot, damage: number) {
   const dealt = Math.max(1, Math.round(damage));
   if (s.keymaster) return arrowOnKeymaster(s, at, dealt);
   if (s.bossVariant) return arrowOnVariant(s, at, dealt);

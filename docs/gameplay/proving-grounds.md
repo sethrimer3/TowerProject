@@ -60,12 +60,20 @@ Ricochet Shot springs off your arrows, and a foe Ricochet Shock has shocked take
 Your blows strike as a climb's do.
 They crit with your Crit % and Crit x, Super Crits included, and your cards' percents count.
 Your boss ATK, Piercing, Armor Break and Lifesteal work on them too.
+Your first blow at each foe opens a fight as on a climb: Backstab adds to its crit chance, and on the boss Takedown takes its share of HP and Tangle weakens its blows.
+An ATK shard may charge Power Strike, which doubles your next blow.
+Berserker raises your ATK by the damage struck at you during the trial.
 A foe's blow back is cut by your Parry and Time Dilation's Damage Reduction, and costs it your Thorns.
-Thorns can defeat a boss, as the Arcana can.
+Trial bosses are immune to Thorns.
+Your shroud is one pool for the whole trial: it soaks up damage until it is spent, and doesn't refill.
+The Aether Shield takes what the shroud leaves, regrows once broken, and Shield Regen refills it.
+Regen heals you each turn.
+The Traveler's elixir, the Vanguard Banner and the Aegis charm work in a trial, from the uses your climb carries.
+Ready a Bomb, then tap a foe to bomb it; the throw takes a turn, and the boss answers it as it answers an arrow.
 Your equipment's Unique powers work on your blows and arrows alike: Soul Reaper, Hoarder Greaves, Challenger's Defiance, Amber Prison and Mirror Vault.
 Raptor Blade's Super Crits chain from blow to blow.
 Lich King's Crown's ghosts rush the boss once a trial, the first time it comes within your shot range.
-Chrono Strider's Haste speeds your Arcana's cooldowns.
+Chrono Strider's Haste speeds your Arcana's cooldowns, and each potion you drink speeds them more.
 Hoarder Greaves counts the Keymaster's Gold Keys, and Challenger's Defiance raises your attacks on everything but the boss.
 Leave the Archer out of your hand if you'd rather a boss stay put.
 

@@ -8,6 +8,8 @@ import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
 import {bossTurn,foeActs,meleeLanded} from "./trial-spells.ts";
 import {blowTaken,trialBlow} from "./trial-blow.ts";
+import {hurt} from "./trial-guard.ts";
+import {drankPotion} from "./trial-arcana.ts";
 
 export const KEYMASTER_DOORS=[{x:12,y:24},{x:24,y:12},{x:12,y:0},{x:0,y:12}] as const;
 export const DOOR_FLIGHT_MS=1100;
@@ -87,7 +89,7 @@ function fightMimic(s:TrialState,mimic:Mimic) {
   mimic.hp=Math.max(0,mimic.hp-meleeLanded(s,`mimic:${mimic.id}`,mimic.hp,Math.max(1,trialBlow(s,mimic,`mimic:${mimic.id}`))));
   if(mimic.hp===0){k.mimics=k.mimics.filter(m=>m.id!==mimic.id);return "You defeat the mimic in combat.";}
   if(!foeActs(s,mimic,`mimic:${mimic.id}`))return `The tough mimic has ${mimic.hp} HP left, too slow to bite.`;
-  const damage=blowTaken(s,`mimic:${mimic.id}`,mimicDamage(s));s.player.hp=Math.max(0,s.player.hp-damage);
+  const damage=blowTaken(s,`mimic:${mimic.id}`,mimicDamage(s));hurt(s,damage);
   return `The tough mimic has ${mimic.hp} HP left and bites for ${damage} damage.`;
 }
 /** One cardinal tile that strictly increases separation; walls and actors
@@ -160,7 +162,7 @@ export function keymasterStep(s:TrialState,x:number,y:number) {
     move=false;hitKeymaster(s,meleeLanded(s,"boss",s.bossHp,Math.max(1,trialBlow(s,s.elemental,"boss"))),s.steps+1);
     if(s.bossHp===0){win(s);return {changed:true,message:"Trial complete. The Keymaster is defeated.",fired:false};}
     const damage=answers?blowTaken(s,"boss",Math.max(1,Math.ceil(s.player.maxHp*.04)-Math.floor(s.player.defense*.1))):0;
-    s.player.hp=Math.max(0,s.player.hp-damage);
+    hurt(s,damage);
     message=`Three keys scatter. The Keymaster teleports and becomes invincible until his next reformation.${damage?` He deals ${damage} damage.`:""}`;
   } else {
     const index=k.mimics.findIndex(p=>p.x===x && p.y===y);
@@ -175,7 +177,7 @@ export function keymasterStep(s:TrialState,x:number,y:number) {
   const here=key(s.player);
   if(ARENA_POTIONS.some(p=>key(p)===here) && !s.consumed.includes(here)) {
     const healed=Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35));
-    s.player.hp+=healed;s.consumed.push(here);message=`Potion restores ${healed} HP.`;
+    s.player.hp+=healed;s.consumed.push(here);drankPotion(s);message=`Potion restores ${healed} HP.`;
   }
   message=openArenaCrate(s)||message;
   s.steps++;

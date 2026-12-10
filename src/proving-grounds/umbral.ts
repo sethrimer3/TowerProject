@@ -6,6 +6,8 @@ import {spared} from "./trial-luck.ts";
 import type {TrialState} from "./trial.ts";
 import {bossTurn,foeActs,heroAttackOn,meleeLanded} from "./trial-spells.ts";
 import {blowTaken,trialBlow} from "./trial-blow.ts";
+import {hurt} from "./trial-guard.ts";
+import {drankPotion} from "./trial-arcana.ts";
 
 // Trial 5: the Umbral Warden, in a chamber with no light at all
 // (docs/agents/proving-grounds.md). Every tile the hero walks keeps a glow;
@@ -164,7 +166,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
       if(s.bossHp===0){win(s);return {changed:true,message:"Trial complete. The Umbral Warden is unmade.",fired:false};}
     }
     const counter=answers?blowTaken(s,"boss",umbralCounter(s)):0;
-    s.player.hp=Math.max(0,s.player.hp-counter);
+    hurt(s,counter);
     teleportBoss(s,s.steps+1);s.elemental.incorporeal=false;
     placeRing(s);
     message=damage>0
@@ -176,7 +178,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
     u.visited[here]??=s.steps+1;
     if(ARENA_POTIONS.some(p=>key(p)===here) && !s.consumed.includes(here)) {
       const healed=Math.min(s.player.maxHp-s.player.hp,Math.ceil(s.player.maxHp*.35));
-      s.player.hp+=healed;s.consumed.push(here);if(healed)message=`Potion restores ${healed} HP.`;
+      s.player.hp+=healed;s.consumed.push(here);drankPotion(s);if(healed)message=`Potion restores ${healed} HP.`;
     }
     // Waiting doesn't extend the thread.
     const last=u.trail[u.trail.length-1];
@@ -211,7 +213,7 @@ export function umbralStep(s:TrialState,x:number,y:number) {
       u.laser={...u.aim,step:s.steps,hit,cut:cut>=0};u.aim=null;u.lasers++;fired=true;
       if(hit) {
         const damage=Math.max(1,Math.ceil(s.player.maxHp*LASER_DAMAGE));
-        s.player.hp=Math.max(0,s.player.hp-damage);
+        hurt(s,damage);
         message=`The Warden's laser burns you for ${damage} damage!${cut>=0?" Your thread is cut.":""}`;
       } else message=cut>=0?"A laser slices through your thread of light.":message||"A laser sears across the chamber.";
     }

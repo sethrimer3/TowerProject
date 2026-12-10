@@ -119,16 +119,10 @@ test("Parry cuts what a foe strikes back with, and each blow back costs it Thorn
   assert.equal(thorned.s.thornHits?.[0]?.damage, 100_000);
 });
 
-test("Thorns on the boss take half their share, and fell it as the arcana do", () => {
-  const { s } = towerArena({ hero: { thorns: 10 } });
-  assert.deepEqual(s.thornHits?.map((k) => k.damage), [Math.round(s.bossMaxHp / 20)]);
-  const fell = arena("magic-tower", 1000);
-  Object.assign(fell.player, { x: fell.elemental.x, y: fell.elemental.y - 1 });
-  fell.melee = { hero: hero({ thorns: 200 }) };
-  fell.bossHp = 1000;
-  const out = trialStep(fell, 0, 1, "manual");
-  assert.equal(fell.status, "won");
-  assert.match(out.message, /Thorns/);
+test("trial bosses are immune to Thorns", () => {
+  const { s } = towerArena({ hero: { thorns: 200 } });
+  assert.equal(s.thornHits, undefined);
+  assert.equal(s.thorned, undefined);
 });
 
 // --- The session ---

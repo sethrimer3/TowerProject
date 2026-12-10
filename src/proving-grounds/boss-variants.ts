@@ -7,7 +7,9 @@ import { spared } from "./trial-luck.ts";
 import type { SavedBossProgress } from "./access.ts";
 import type { TrialState } from "./trial.ts";
 import { bossClock, bossTurn, foeActs, meleeLanded, voidwellGoldAt } from "./trial-spells.ts";
-import { blowTaken, trialBlow } from "./trial-blow.ts";
+import { blowTaken, chargePowerStrike, trialBlow } from "./trial-blow.ts";
+import { drankPotion } from "./trial-arcana.ts";
+import { hurt } from "./trial-guard.ts";
 
 export const MONOLITH_DEFAULT_TURNS = 100;
 export const MONOLITH_SHOT_INTERVAL = 3;
@@ -366,7 +368,7 @@ function roundFightMinion(s: TrialState, minion: BossMinion, step: number): { he
   }
   // Minion survives this round and strikes once, unless Time Dilation holds it back; ATK never increases with hits.
   const enemyStrike = foeActs(s, minion, `minion:${minion.id}`) ? blowTaken(s, `minion:${minion.id}`, Math.max(1, Math.round(minion.attack - s.player.defense * 0.35))) : 0;
-  s.player.hp = Math.max(0, s.player.hp - enemyStrike);
+  hurt(s,enemyStrike);
   return { heroDamage: heroStrike, enemyDamage: enemyStrike, defeated: false };
 }
 
@@ -473,7 +475,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
 
     // Boss counters once, unless Time Dilation holds it back; Boss ATK never increases with hits.
     const bossCounter = foeActs(s, s.elemental, "boss") ? blowTaken(s, "boss", Math.max(1, Math.round(v.bossAtk - heroDef * 0.35))) : 0;
-    s.player.hp = Math.max(0, s.player.hp - bossCounter);
+    hurt(s,bossCounter);
     round = {
       step: nextStep,
       from: { x: s.player.x, y: s.player.y },
@@ -497,7 +499,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     let partCounter = 0;
     if (part.hp > 0) {
       partCounter = foeActs(s, part, `part:${part.id}`) ? blowTaken(s, `part:${part.id}`, Math.max(1, Math.round(part.attack - s.player.defense * 0.35))) : 0;
-      s.player.hp = Math.max(0, s.player.hp - partCounter);
+      hurt(s,partCounter);
       message = `Round vs ${part.name}: −${actualPartDmg} HP (${part.hp}/${part.maxHp} left); ${partCounter ? `it counters for ${partCounter} damage` : "it is too slow to counter"}.`;
     } else {
       message = `${part.name} is knocked out and disappears from the floor! Its effect is permanently disabled.`;
@@ -542,7 +544,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     const [item] = v.pickups.splice(pickupIdx, 1);
     if (item.kind === "attack") {
       s.player.attack += item.amount;
-      message = `ATK shard grants +${item.amount} ATK.`;
+      message = `ATK shard grants +${item.amount} ATK.${chargePowerStrike(s, item.x, item.y) ? " Power Strike charged." : ""}`;
     } else if (item.kind === "defense") {
       s.player.defense += item.amount;
       message = `DEF shard grants +${item.amount} DEF.`;
@@ -559,6 +561,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     } else if (item.kind === "potion") {
       const healed = Math.min(s.player.maxHp - s.player.hp, item.amount);
       s.player.hp += healed;
+      drankPotion(s);
       message = `Potion restores ${healed} HP.`;
     }
   }
@@ -568,6 +571,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
     const healed = Math.min(s.player.maxHp - s.player.hp, Math.ceil(s.player.maxHp * 0.35));
     s.player.hp += healed;
     s.consumed.push(here);
+    drankPotion(s);
     message = `Potion restores ${healed} HP.`;
   }
   message = openArenaCrate(s) || message;
@@ -601,7 +605,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   const turret = v.parts.find((p) => p.id === "turret" && p.hp > 0);
   if (s.player.hp > 0 && turret && bossTurn(s, turret, "turret")(4, 2)) {
     const dmg = Math.max(1, Math.round(turret.attack * 0.65 - s.player.defense * 0.25));
-    s.player.hp = Math.max(0, s.player.hp - dmg);
+    hurt(s,dmg);
     shots.push({ from: { x: turret.x, y: turret.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg });
     fired = true;
     message = message ? `${message} Blaster Turret fires for ${dmg} damage!` : `Blaster Turret fires a bolt for ${dmg} damage!`;
@@ -610,7 +614,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
   if (s.player.hp > 0 && v.variant === "monolith") {
     if (due(MONOLITH_SPECIAL_INTERVAL)) {
       const dmg = Math.max(2, Math.round(v.bossAtk * 1.1 - s.player.defense * 0.25));
-      s.player.hp = Math.max(0, s.player.hp - dmg);
+      hurt(s,dmg);
       shots.push({ from: { x: s.elemental.x, y: s.elemental.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg, special: true });
       fired = true;
       // Spawn a helpful stat shard when surviving a special pulse.
@@ -629,7 +633,7 @@ export function bossVariantStep(s: TrialState, x: number, y: number): { changed:
       message = message ? `${message} Monolith Arcane Pulse hits for ${dmg} damage!` : `Monolith unleashes an Arcane Pulse for ${dmg} damage!`;
     } else if (due(MONOLITH_SHOT_INTERVAL)) {
       const dmg = Math.max(1, Math.round(v.bossAtk * 0.6 - s.player.defense * 0.25));
-      s.player.hp = Math.max(0, s.player.hp - dmg);
+      hurt(s,dmg);
       shots.push({ from: { x: s.elemental.x, y: s.elemental.y }, to: { x: s.player.x, y: s.player.y }, damage: dmg });
       fired = true;
       message = message ? `${message} Monolith fires a shot for ${dmg} damage!` : `Monolith fires an arcane shot for ${dmg} damage!`;

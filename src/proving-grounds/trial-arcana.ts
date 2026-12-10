@@ -327,9 +327,8 @@ export function trialArcanaTurn<O extends { message: string }>(s: TrialState, ou
 }
 
 /** The Thorns the foes' blows this turn cost them (`TrialState.thorned`,
- * trial-blow.ts): each its share of its full HP, half on the boss, with no
- * DEF. They only wound, as an arcanum's strike does, so a boss may fall to
- * them. The board shows them (`TrialState.thornHits`). Returns the status's
+ * trial-blow.ts): each its share of its full HP, with no DEF; trial bosses
+ * are immune. They only wound, as an arcanum's strike does. The board shows them (`TrialState.thornHits`). Returns the status's
  * line when the boss falls ("" otherwise). */
 export function thornsTurn(s: TrialState) {
   const keys = s.thorned;
@@ -346,6 +345,20 @@ export function thornsTurn(s: TrialState) {
   }
   if (hits.length) s.thornHits = hits;
   return s.status === "won" ? `Trial complete. ${TRIALS[s.trialId].name} falls to your Thorns.` : "";
+}
+
+/** A potion drunk in a trial: Chrono Strider (`TrialUniques.potionCut`) takes
+ * its turns off the arcana's cooldowns, Necrotic Frost's aside, as the desk's
+ * `cutCooldowns` does in a run, each left at least 1. */
+export function drankPotion(s: TrialState) {
+  const turns = s.uniques?.potionCut ?? 0, a = s.arcana, sp = a?.spells;
+  if (!turns || !a || !sp) return;
+  const cut = (timer: number | undefined, full: number) => Math.max(1, Math.min(timer ?? full, full) - turns);
+  if (sp.thunderbolt) a.run.timers.thunderbolt = cut(a.run.timers.thunderbolt, sp.thunderbolt.turns);
+  if (sp.lifespring && a.lifespring) a.lifespring.timer = cut(a.lifespring.timer, sp.lifespring.turns);
+  if (sp.timeDilation) (a.dilation ??= {}).timer = cut(a.dilation?.timer, sp.timeDilation.turns);
+  if (sp.phantasm) (a.phantasm ??= {}).timer = cut(a.phantasm?.timer, sp.phantasm.turns);
+  if (sp.voidwell) (a.voidwell ??= {}).timer = cut(a.voidwell?.timer, sp.voidwell.turns);
 }
 
 /** Lich King's Crown's ghosts (`TrialUniques.crown`), as a turn ends: once an

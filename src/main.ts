@@ -506,7 +506,8 @@ new ResizeObserver(renderHandMore).observe(el("hand"));
 // Ignore, Target and Bombs: readied by their button, used by the next board tap.
 for (const c of ["ignore", "target", "bomb"] as const)
   el(`${c}-stat`).onclick = () => {
-    if(provingGrounds.active)return;
+    // In a trial only the Bombs work: readied for the next tap on a foe.
+    if(provingGrounds.active){if(c==="bomb" && provingGrounds.armBomb()==="spent")flashRed(el(`${c}-stat`));update();return;}
     overlay.hide();
     if (game.arm(c) === "spent") flashRed(el(`${c}-stat`));
     update();
@@ -515,7 +516,12 @@ for (const c of ["ignore", "target", "bomb"] as const)
 // going on, none left) flashes red.
 for (const id of USED_PROVISIONS)
   el(`${id}-stat`).onclick = () => {
-    if (provingGrounds.active) return;
+    if (provingGrounds.active) {
+      const used = provingGrounds.useProvision(id);
+      if (used !== "used" && used !== "unavailable") flashRed(el(`${id}-stat`));
+      update();
+      return;
+    }
     overlay.hide();
     const result = game.useProvision(id);
     if (result !== "used" && result !== "unavailable") flashRed(el(`${id}-stat`));
