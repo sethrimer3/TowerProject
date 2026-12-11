@@ -1,3 +1,4 @@
+import { decodeCardCrystals } from "../crystals/crystals.ts";
 import { decodeTrial } from "../proving-grounds/trial.ts";
 import { defaultTrialAccess, decodeTrialAccess } from "../proving-grounds/access.ts";
 import { TRAINER_GEMS, trainingSlots, type TrainingJob, type TrainingPaid } from "../progression/training-jobs.ts";
@@ -106,6 +107,7 @@ export function defaults(): Save {
     cardLinks: [],
     cardXp: {},
     cardAscension: {},
+    cardCrystals: {},
     handSlots: 0,
     manualHand: [],
     manualSlots: 0,
@@ -205,7 +207,7 @@ const validPlayer = (p: any, width: number) =>
 const validCore = (r: any, width: number) =>
   !!r && validOutside(r) && validCounters(r) && validPlayer(r.player, r.outside ? Math.max(width, OUTSIDE_SIZE) : width) && validChanges(r.changes);
 const validDelveState = (r: any) => Number.isInteger(r.milestone) && finite(r.milestone);
-const TOWER_FIELDS = ["forestArea", "damaged", "enemiesLeft", "summoned", "start", "shrine", "divine"];
+const TOWER_FIELDS = ["forestArea", "damaged", "enemiesLeft", "summoned", "start", "shrine", "divine", "crystalBoosts"];
 const DELVE_FIELDS = ["milestone", "tournament"];
 /** Training ranks bought in a run: known rows, each a whole number of
  * ranks, no more than the row reaches in a run with every Limit Break. */
@@ -319,7 +321,8 @@ function decodeTowerRun(r: any): TowerRun | null {
   if (!validCore(r, TOWER_WIDTH)) return null;
   // Older runs have no damage history; do not assume a perfect attempt.
   r.damaged = r.damaged !== false;
-  dropInvalid(r, { summoned: (v: unknown) => Array.isArray(v) && v.every(Number.isInteger), start: (v: unknown) => Number.isInteger(v) && (v as number) > 0, shrine: validShrineRun, enemiesLeft: (v: unknown) => v === true, divine: (v: unknown) => v === true && !r.outside && (r.tier ?? 1) === 1 });
+  dropInvalid(r, { summoned: (v: unknown) => Array.isArray(v) && v.every(Number.isInteger), start: (v: unknown) => Number.isInteger(v) && (v as number) > 0, shrine: validShrineRun, enemiesLeft: (v: unknown) => v === true,
+    crystalBoosts: (v: unknown) => isRecord(v) && Object.entries(v).every(([card, b]) => holds(r, card) && isRecord(b) && wholeIn(b.rank, 0, 6) && finite(b.percent, 1e6) && b.percent > 0), divine: (v: unknown) => v === true && !r.outside && (r.tier ?? 1) === 1 });
   return without(r, [...DELVE_FIELDS, "keysSpent", "floors"]);
 }
 /** Validate an untrusted Delve run; null unless it has the shape a
@@ -617,6 +620,7 @@ export function decode(raw: string | null): Save {
     }
     d.cardXp = decodeCardXp(s.cardXp);
     d.cardAscension = decodeCardAscension(s.cardAscension);
+    d.cardCrystals = decodeCardCrystals(s.cardCrystals, CARD_IDS);
     d.badges = decodeBadges(s.badges, d.upgrades, researched(d.archives, "badgeSlots"), d.goals);
     for (const k of ["story", "arcana", "deck", "removeCard", "addCard", "upgrades", "gear", "onTheJob", "speed", "climb", "keys", "autoClimb", "stuck", "enemy", "enter", "training", "delve", "chamber", "research", "archives", "goals", "autoClimbHint", "trainerGift", "trainers", "towerTwo", "caravan", "elixir"] as const) d.tutorials[k] = s.tutorials?.[k] === true;
     // A player whose first climb ended before the Divine Portal has looped through time already: they hold the Chrono Anchor.

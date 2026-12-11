@@ -443,11 +443,11 @@ test("the Arcana's research (5 Breakthrough each) stands under Extra Trainer: Li
   assert.equal(new Set(spots).size, spots.length, "no two nodes share a spot");
 });
 
-test("Training Respec (2 Breakthrough) two rows under Badges, Arcana Respec (3) right of it after it, and Key Mastery under Training Respec", () => {
+test("Training Respec (2 Breakthrough) two rows under Badges after Mana Crystals, Arcana Respec (3) right of it after it, and Key Mastery under Training Respec", () => {
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!;
   const at = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
   assert.deepEqual(["trainingRespec", "arcanaRespec", "keyMastery"].map((id) => [at(id).x, at(id).y, at(id).requires]),
-    [[70, 189, ["cardBadges"]], [90, 189, ["trainingRespec"]], [70, 213, ["trainingRespec"]]]);
+    [[70, 189, ["manaCrystals"]], [90, 189, ["trainingRespec"]], [70, 213, ["trainingRespec"]]]);
   for (const id of ["trainingRespec", "arcanaRespec"] as const) assert.deepEqual([UPGRADES.find((u) => u.id === id)!.currency, UPGRADES.find((u) => u.id === id)!.max], ["breakthrough", 1], id);
 });
 

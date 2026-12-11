@@ -6,6 +6,7 @@ import type { CardId } from "../cards/cards.ts";
 import { LIMIT_BREAKS } from "../progression/training.ts";
 import type { UpgradeId } from "../progression/upgrades.ts";
 import type { RelicRarity } from "../events/catalog.ts";
+import { crystalSprite, type CrystalId } from "../crystals/crystals.ts";
 
 /** Small DOM, number and sprite helpers shared by every page. */
 
@@ -37,6 +38,8 @@ export const foodIcon = (className = "food-icon") =>
 /** A blue five-pointed star: Mana, made by the Forge's idle workers. */
 export const manaIcon = (className = "mana-icon") =>
   kitIcon("ui-mana", "", className);
+/** A Mana Crystal of rarity `id` (crystals/crystals.ts). */
+export const crystalIcon = (id: CrystalId, className = "crystal-icon") => pngIcon(crystalSprite(id), className);
 /** A golden arrow pointing up: training points, earned each level. */
 export const pointsIcon = (className = "points-icon") =>
   kitIcon("arrow-up", "", className);

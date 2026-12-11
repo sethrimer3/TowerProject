@@ -4,6 +4,7 @@
 // start, so time away smelts exactly what time present would have.
 // Pure functions over the Equipment save, so tests drive them directly;
 // the game's ForgeDesk wraps them with the clock.
+import { decodeCrystalsHeld, type CrystalsHeld } from "../crystals/crystals.ts";
 import { intPow } from "../exact.ts";
 import { isRecord, wholeIn } from "../save/decode.ts";
 import { EQUIP_MATERIAL_IDS, elementOf, type EquipMaterialId } from "./catalog.ts";
@@ -16,7 +17,9 @@ export type ForgeOrder = { ore: EquipMaterialId; startedAt?: number };
  * the ores whose Auto is on, the Forge Upgrades' levels, the Mana held,
  * the wall clock (ms) Mana was last counted to, once the Mana Forge
  * stands, and whether Hide Completed Upgrades is checked. */
-export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[]; upgrades: FurnaceLevels; mana: number; manaAt?: number; hideDone?: boolean };
+/** `crystals`: the Mana Crystals held (crystals/crystals.ts), fractions,
+ * absent while none are. `crystalsClosed`: the Mana Crystals section folded away. */
+export type ForgeSave = { level: number; queue: ForgeOrder[]; auto: EquipMaterialId[]; upgrades: FurnaceLevels; mana: number; manaAt?: number; hideDone?: boolean; crystals?: CrystalsHeld };
 export const defaultForge = (): ForgeSave => ({ level: 1, queue: [], auto: [], upgrades: {}, mana: 0 });
 
 /** The Forge's highest level. Shown nowhere but as MAX once reached. */
@@ -189,5 +192,7 @@ export function decodeForge(raw: unknown): ForgeSave {
   if (typeof raw.mana === "number" && Number.isFinite(raw.mana) && raw.mana > 0) f.mana = Math.min(raw.mana, manaCapacity(stats.workers, f.upgrades));
   if (manaOn(f.upgrades) && wholeIn(raw.manaAt, 0, Number.MAX_SAFE_INTEGER)) f.manaAt = raw.manaAt;
   if (raw.hideDone === true) f.hideDone = true;
+  const crystals = decodeCrystalsHeld(raw.crystals);
+  if (Object.keys(crystals).length) f.crystals = crystals;
   return f;
 }

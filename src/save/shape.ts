@@ -1,4 +1,5 @@
 /** The shape of the save: each mode's slice (`ModeSave`) and everything kept between runs (`Save`). save/save.ts loads and decodes it. */
+import type { CardCrystals } from "../crystals/crystals.ts";
 import type { ChampionSave } from "../shop/champion.ts";
 import type { GiftSave } from "../economy/gifts.ts";
 import type { CatacombSave } from "../catacombs/state.ts";
@@ -191,6 +192,10 @@ export type Save = {
   /** How many times each card has ascended, raising its max level ten
    * each time (cards/levels.ts); a card that never has is left out. */
   cardAscension: CardAscensions;
+  /** The Mana Crystal working on each card and its turns left
+   * (crystals/crystals.ts), kept from one Tower climb to the next; a card
+   * without one is left out. */
+  cardCrystals: CardCrystals;
   /** Hand slots bought with Gems (after Larger Hand's). */
   handSlots: number;
   /** The Manual hand (Manual Hand): cards the next run holds, as the hand

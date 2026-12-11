@@ -115,7 +115,7 @@ test("Mana Production: +2% a level, needs the Mana Forge, priced in Mana and Ing
   e.forge.upgrades.manaProduction = 20;
   assert.equal(g.forge.upgradePrice("manaProduction"), null, "at its open cap");
   assert.deepEqual(FURNACE_UPGRADES.map((x) => x.id), ["manaForge", "forgeCapacity", "manaProduction", "manaCapacity",
-    "fireAutoQueue", "waterAutoQueue", "earthAutoQueue", "airAutoQueue", "rarityCap"]);
+    "fireAutoQueue", "waterAutoQueue", "earthAutoQueue", "airAutoQueue", "rarityCap", "manaCrystals", "crystalConversion", "crystalXp", "crystalBoost", "crystalDuration"]);
 });
 
 test("Forge Mana Capacity: 25 levels, revealed at Forge Work Queue Capacity 10, each +10% of the base capacity, priced 1K Mana a level", () => {

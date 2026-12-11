@@ -7,16 +7,17 @@ import type { IngotId } from "../catacombs/catalog.ts";
 import type { GoalUnlock } from "../goals.ts";
 import type { EquipRarity } from "./balance.ts";
 import { EQUIP_MATERIAL_IDS, type EquipMaterialId } from "./catalog.ts";
+import { CONVERSION_LEVELS, CONVERSION_STEP, CRYSTAL_BOOST_LEVELS, CRYSTAL_BOOST_STEP, CRYSTAL_DURATION_LEVELS, CRYSTAL_DURATION_STEP, CRYSTAL_IDS, CRYSTAL_UNLOCK_MANA, CRYSTAL_XP_LEVELS, CRYSTAL_XP_STEP, rarityName, type CrystalLevels } from "../crystals/crystals.ts";
 
 export type FurnaceUpgradeId =
   | "manaForge" | "forgeCapacity" | "manaProduction" | "manaCapacity"
   | "fireAutoQueue" | "waterAutoQueue" | "earthAutoQueue" | "airAutoQueue"
-  | "rarityCap";
+  | "rarityCap" | "manaCrystals" | "crystalConversion" | "crystalXp" | "crystalBoost" | "crystalDuration";
 /** What reveals a Forge Upgrade: a Goal's unlock claimed, or another
  * upgrade raised to a level. Until then the list shows it as "???" with a
  * hint saying how to reveal it (`revealHint` in ui/forge-panel.ts), and it
  * can't be bought. */
-export type FurnaceReveal = { goal: GoalUnlock } | { upgrade: FurnaceUpgradeId; level: number } | { catacombs: true };
+export type FurnaceReveal = { goal: GoalUnlock } | { upgrade: FurnaceUpgradeId; level: number } | { catacombs: true } | { skill: "manaCrystals" };
 
 /** What a Forge Upgrade can cost: Mana, Gold, Gems, a Catacombs Ingot or
  * an element's bars. */
@@ -83,6 +84,18 @@ export const rarityCapNeeded = (rarity: EquipRarity, stars = 0) => {
 };
 const RARITY_NAMES: Partial<Record<EquipRarity, string>> = { legendary: "Legendary", mythic: "Mythic", ancestral: "Ancestral" };
 
+/** A Mana Crystal upgrade: `levels` levels of `step` more of `what` each,
+ * priced `mana` Mana times the level, revealed by Mana Crystals' first level. */
+function crystalUpgrade(id: FurnaceUpgradeId, name: string, levels: number, step: number, what: string, mana: number): FurnaceUpgrade {
+  const percent = Math.round(step * 100);
+  return {
+    id, name, cap: levels, max: levels,
+    each: `+${percent}% ${what}`,
+    total: (level) => (level ? `+${level * percent}%` : ""),
+    price: (level) => [{ currency: "mana", amount: mana * level }],
+    reveal: { upgrade: "manaCrystals", level: 1 },
+  };
+}
 /** Forge Work Queue Capacity's levels: 30, for 50 queue slots. */
 const FORGE_CAPACITY_MAX = 30;
 
@@ -135,6 +148,17 @@ export const FURNACE_UPGRADES: readonly FurnaceUpgrade[] = [
     },
     reveal: { catacombs: true },
   },
+  {
+    id: "manaCrystals", name: "Mana Crystals", cap: CRYSTAL_IDS.length, max: CRYSTAL_IDS.length,
+    each: "Make Mana Crystals one rarity higher",
+    total: (level) => (level ? rarityName(CRYSTAL_IDS[level - 1]) : ""),
+    price: (level) => [{ currency: "mana", amount: CRYSTAL_UNLOCK_MANA * level }],
+    reveal: { skill: "manaCrystals" },
+  },
+  crystalUpgrade("crystalConversion", "Mana Crystal Conversion", CONVERSION_LEVELS, CONVERSION_STEP, "Mana Crystals from each conversion", 1000),
+  crystalUpgrade("crystalXp", "Mana Crystal XP Bonus", CRYSTAL_XP_LEVELS, CRYSTAL_XP_STEP, "Mana Crystal card XP bonus", 1000),
+  crystalUpgrade("crystalBoost", "Mana Crystal Boost", CRYSTAL_BOOST_LEVELS, CRYSTAL_BOOST_STEP, "Mana Crystal power boost", 500),
+  crystalUpgrade("crystalDuration", "Mana Crystal Duration", CRYSTAL_DURATION_LEVELS, CRYSTAL_DURATION_STEP, "Mana Crystal duration", 500),
 ];
 export const furnaceUpgrade = (id: FurnaceUpgradeId) => FURNACE_UPGRADES.find((u) => u.id === id)!;
 
@@ -147,10 +171,15 @@ export const furnaceCap = (id: FurnaceUpgradeId) => furnaceUpgrade(id).cap;
 export const furnaceMaxed = (levels: FurnaceLevels, id: FurnaceUpgradeId) => furnaceLevel(levels, id) >= furnaceCap(id);
 /** Whether `id` is revealed: its Goal claimed (`goal` asks), the upgrade it
  * waits on at its level, or the Catacombs open (`catacombs`). */
-export const furnaceRevealed = (id: FurnaceUpgradeId, levels: FurnaceLevels, goal: (what: GoalUnlock) => boolean, catacombs = false) => {
+export const furnaceRevealed = (id: FurnaceUpgradeId, levels: FurnaceLevels, goal: (what: GoalUnlock) => boolean, catacombs = false, crystals = false) => {
   const r = furnaceUpgrade(id).reveal;
-  return "goal" in r ? goal(r.goal) : "catacombs" in r ? catacombs : furnaceLevel(levels, r.upgrade) >= r.level;
+  return "goal" in r ? goal(r.goal) : "catacombs" in r ? catacombs : "skill" in r ? crystals : furnaceLevel(levels, r.upgrade) >= r.level;
 };
+/** The Forge Upgrade levels the Mana Crystals read. */
+export const crystalLevels = (levels: FurnaceLevels): CrystalLevels => ({
+  unlocked: furnaceLevel(levels, "manaCrystals"), conversion: furnaceLevel(levels, "crystalConversion"),
+  xp: furnaceLevel(levels, "crystalXp"), boost: furnaceLevel(levels, "crystalBoost"), duration: furnaceLevel(levels, "crystalDuration"),
+});
 
 /** Each element's Ore Auto-Queue. */
 export const AUTO_QUEUE_UPGRADES: Record<EquipMaterialId, FurnaceUpgradeId> = {

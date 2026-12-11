@@ -202,7 +202,7 @@ export const TREES: SkillTree[] = [
     // Auto-Train to its right) and Enemy
     // Level Skips (which reveals its two skills under Floor Skip Reward) under
     // Physician; Badges stand right of Enemy Level Skips, after it, Training
-    // Respec two rows under Badges with Arcana Respec to its right, and Key Mastery
+    // Respec two rows under Badges (Mana Crystals between them) with Arcana Respec to its right, and Key Mastery
     // under Training Respec. Beast Mastery splits off right of Key Mastery,
     // Card Mastery straight under it, with Manual Hand, the second hand,
     // right of Card Mastery. Card, Beast and Door Mastery reveal the
@@ -215,7 +215,9 @@ export const TREES: SkillTree[] = [
     { id: "cardBadges", icon: "◪", x: 70, y: 137, requires: ["enemyLevelSkips"] },
     // Card Ascension - Epic under Enemy Level Skips, after it.
     { id: "ascendEpic", icon: "⇧", x: 50, y: 163, requires: ["enemyLevelSkips"] },
-    { id: "trainingRespec", icon: "↺", x: 70, y: 189, requires: ["cardBadges"] },
+    // Mana Crystals under Badges, between it and Training Respec.
+    { id: "manaCrystals", icon: "◆", x: 70, y: 163, requires: ["cardBadges"] },
+    { id: "trainingRespec", icon: "↺", x: 70, y: 189, requires: ["manaCrystals"] },
     { id: "arcanaRespec", icon: "✧", x: 90, y: 189, requires: ["trainingRespec"] },
     { id: "keyMastery", icon: "⚿", x: 70, y: 213, requires: ["trainingRespec"] },
     { id: "beastMastery", icon: "☠", x: 90, y: 213, requires: ["keyMastery"] },

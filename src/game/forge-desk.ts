@@ -3,7 +3,10 @@ import type { EquipMaterialId } from "../equipment/catalog.ts";
 import { autoOres, canQueue, forgeLevelCost, forgeStats, manaFull, queueOrders, setAuto, settleForge, type BarsMade } from "../equipment/forge.ts";
 import { goalUnlocked } from "../goals.ts";
 import { catacombsOpen } from "../catacombs/open.ts";
-import { FURNACE_UPGRADES, furnaceCap, furnaceLevel, furnaceMaxed, furnaceRevealed, furnaceUpgrade, manaCapacity, manaOn, type FurnaceCurrency, type FurnacePrice, type FurnaceUpgradeId } from "../equipment/furnace.ts";
+import { CRYSTALS, conversionYield, conversionsAfforded, crystalUnlocked, heldOf, type CrystalsHeld } from "../crystals/crystals.ts";
+import type { CardRarity } from "../cards/rarity.ts";
+import { snap } from "../exact.ts";
+import { FURNACE_UPGRADES, crystalLevels, furnaceCap, furnaceLevel, furnaceMaxed, furnaceRevealed, furnaceUpgrade, manaCapacity, manaOn, type FurnaceCurrency, type FurnacePrice, type FurnaceUpgradeId } from "../equipment/furnace.ts";
 import { offlineCapMs } from "../offline-gold.ts";
 import type { DeskHost } from "./desk.ts";
 
@@ -133,7 +136,7 @@ export class ForgeDesk {
   /** Whether `id` is revealed: its Goal claimed, or the upgrade it waits on
    * at its level. */
   upgradeRevealed(id: FurnaceUpgradeId) {
-    return furnaceRevealed(id, this.e.forge.upgrades, (what) => goalUnlocked(this.host.save, what), catacombsOpen(this.host.save));
+    return furnaceRevealed(id, this.e.forge.upgrades, (what) => goalUnlocked(this.host.save, what), catacombsOpen(this.host.save), this.host.save.upgrades.manaCrystals > 0);
   }
   /** Whether `id` is at its cap. */
   upgradeMaxed(id: FurnaceUpgradeId) {
@@ -158,6 +161,41 @@ export class ForgeDesk {
     const price = this.upgradePrice(id);
     return this.upgradesOpen && !!price && this.upgradeRevealed(id) && price.every((p) => (gemsAside && p.currency === "gems") || this.held(p.currency) >= p.amount);
   }
+  // --- Mana Crystals ---
+
+  /** The Forge Upgrade levels the Mana Crystals read. */
+  get crystalLevels() {
+    return crystalLevels(this.e.forge.upgrades);
+  }
+  /** Whether the Mana Crystals section shows: the Forge open, the skill
+   * owned and Mana Crystals' first level bought. */
+  get crystalsOpen() {
+    return this.open && this.host.save.upgrades.manaCrystals > 0 && this.crystalLevels.unlocked > 0;
+  }
+  /** The crystals held. */
+  get crystals(): CrystalsHeld {
+    return this.e.forge.crystals ?? {};
+  }
+  /** How many conversions of `id` the Mana and Gems held pay for now (none
+   * while it is locked). With `gemsAside`, the Gems aren't counted, so a
+   * button short of Gems alone can stay bright. */
+  conversionsAfforded(id: CardRarity, gemsAside = false) {
+    if (!this.crystalsOpen || !crystalUnlocked(id, this.crystalLevels)) return 0;
+    return conversionsAfforded(id, this.e.forge.mana, gemsAside ? Number.MAX_SAFE_INTEGER : this.host.save.gems);
+  }
+  /** Converts Mana and Gems into `count` conversions of `id` (Max: as many
+   * as they pay for), each making `conversionYield` crystals. How many were made. */
+  convert(id: CardRarity, count: number) {
+    this.settle();
+    const n = Math.min(count, this.conversionsAfforded(id));
+    if (n < 1) return 0;
+    const def = CRYSTALS[id], made = n * conversionYield(this.crystalLevels);
+    this.e.forge.mana -= def.mana * n;
+    this.host.save.gems -= def.gems * n;
+    this.e.forge.crystals = { ...this.crystals, [id]: snap(heldOf(this.crystals, id) + made) };
+    return made;
+  }
+
   /** Buys `id`'s next level. The Mana Forge starts the idle workers' Mana
    * from now. Whether it was bought. */
   buyUpgrade(id: FurnaceUpgradeId) {

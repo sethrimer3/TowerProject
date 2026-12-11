@@ -141,6 +141,10 @@ _Avoid_: auto-smelt
 The Forge Upgrade, revealed by the Catacombs, whose eight levels each let a **Merge** reach one rarity or Star higher: Legendary at 1, Mythic at 2, Ancestral at 3, then each Ancestral Star.
 _Avoid_: rarity limit, reforge cap
 
+**Mana Crystal**:
+A currency the Forge converts from Mana and Gems, one denomination a card rarity (Base to Mythic; Divine is planned).
+Spent on a hand card in a Tower climb, it boosts the card's XP and its powers up to its rarity for a number of turns, kept across climbs.
+
 **Mana**:
 The Forge's own currency, shown as a blue star: once the **Mana Forge** stands, each **worker** not smelting makes 0.01 a second (more with Mana Production), counted together on each second of the wall clock, and in time away up to the offline limit.
 The Forge holds at most its workers × 1000 × the Mana Capacity Multiplier (1, and 0.1 more for each level of Forge Mana Capacity); more is lost.

@@ -6,6 +6,7 @@ How the save loads and decodes, adding save state, settings rows, and the save g
 When adding save state, add it to `defaults()`, the `Save` type in `save/shape.ts`, and a small decoder called from `decode()` (per-version steps live in `VERSION_STEPS`).
 Every decoder (the save's and each module's own, such as `decodeArchives`, `decodeGemDrop`, `decodeGoals`, `decodeShop`) reads fields through the shared readers in `src/save/decode.ts` (`isRecord`, `finite`, `whole`, `wholeIn`, `time`, `count`, `fraction`, and `dropInvalid` for a run's optional fields).
 Each card's XP (`save.cardXp`, `decodeCardXp` in `cards/levels.ts`: known cards, whole, at most `MAX_CARD_XP`) is outside the run, as `xp` is.
+Each card's Mana Crystal (`save.cardCrystals`, `decodeCardCrystals`: known cards, a crystal rarity in use and whole turns) is too; a Tower run's `crystalBoosts` is only its copy, checked against the run's hand and dropped from Delve runs (docs/agents/mana-crystals.md).
 Each card's ascensions (`save.cardAscension`, `decodeCardAscension` in `cards/levels.ts`: known cards, each a whole 1 to 5) and the Rubies held (`save.rubies`) decode beside its XP; a run's copy of its hand's levels (`run.handLevels`) is dropped unless each card is in its hand at a whole level from 1 to 60. Saves from before card powers lose their trees and card buys, unconverted.
 Each mode's run has its own decoder (`decodeTowerRun`, `decodeDelveRun`), which checks the player's column against that mode's board width and drops the other mode's fields.
 Unsupported versions reset safely.

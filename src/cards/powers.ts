@@ -7,7 +7,7 @@
  * one card factor. */
 import { TRADERS, type CardId, type TraderCard } from "./cards.ts";
 import { levelIn, type CardLevelSave } from "./levels.ts";
-import { LEVELS_PER_RARITY, firstLevelOf, type CardRarity } from "./rarity.ts";
+import { LEVELS_PER_RARITY, firstLevelOf, rarityRank, type CardRarity } from "./rarity.ts";
 import { snap } from "../exact.ts";
 import { hasLock, type DoorKind } from "../doors.ts";
 import type { Enemy, KeyColor, Tile } from "../entities.ts";
@@ -725,27 +725,38 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
     "bossAttack", "bossDefense", "bossShroud", "bossGold", "bossCells", "chestGold", "chestSilver", "chestCells", "supplyChance", "equipmentChance", "treasureFloor", "rarityUp", "crateFood", "crateGold", "crateSupply", "crateEquipment", "crateGem", "crateDouble", "crateTriple", "chestDouble", "chestTriple",
     "shotAttack", "bossShotAttack", "shotSpeed", "shotRange", "chargeShot", "floorRuby", "bossRubies", "levelSkipBoost", "torchGold", "torchSilver", "yellowToWood", ...HEALER_STATS, ...RANGER_STATS, ...CLASS_STATS, ...GEM_STATS, ...SCARAB_STATS].map((s) => [s, 0]),
 )) as PowerBonus;
-/** What the powers of the cards at `levels` (a run's `handLevels`) give, added up. */
-export function powerBonus(levels: CardLevels | undefined): PowerBonus {
+/** A Mana Crystal working on each card (crystals/crystals.ts): its powers
+ * up to rarity rank `rank` (base 0) boosted by `percent`. */
+export type CrystalBoosts = Partial<Record<CardId, { rank: number; percent: number }>>;
+/** A boosted power's stat: a percent stat (a card factor) gains the
+ * crystal's percent added to its own, a flat stat that percent more of itself. */
+export const crystalBoosted = (stat: PowerStat, amount: number, percent: number) =>
+  FLAT_STATS.has(stat) ? snap((amount * (100 + percent)) / 100) : snap(amount + percent);
+/** What the powers of the cards at `levels` (a run's `handLevels`) give,
+ * added up, each card's powers its crystal reaches boosted (`boosts`). */
+export function powerBonus(levels: CardLevels | undefined, boosts?: CrystalBoosts): PowerBonus {
   const bonus: PowerBonus = { ...NO_BONUS };
   for (const [card, level] of Object.entries(levels ?? {}) as [CardId, number][])
     for (const power of powersOf(card)) {
-      const n = powerLevel(power, level);
-      if (n) for (const [stat, amount] of powerAmounts(power, n)) bonus[stat] = snap(bonus[stat] + amount);
+      const n = powerLevel(power, level), boost = boosts?.[card];
+      const boosted = !!boost && rarityRank(power.rarity) <= boost.rank;
+      if (n) for (const [stat, amount] of powerAmounts(power, n)) bonus[stat] = snap(bonus[stat] + (boosted ? crystalBoosted(stat, amount, boost.percent) : amount));
     }
   return bonus;
 }
+/** What a run's hand's powers give: its levels, with its Mana Crystals. */
+export const runPowers = (run: Pick<RunCore, "handLevels" | "crystalBoosts">) => powerBonus(run.handLevels, run.crystalBoosts);
 /** A percent stat's card factor: ×(100 + its percents) / 100. */
 export const powerFactor = (bonus: PowerBonus, stat: PowerStat) => (bonus[stat] ? snap((100 + bonus[stat]) / 100) : 1);
 /** What `run`'s floors add (enemies/more-enemies.ts): its More Enemies
  * badges', and BARBARIAN's Enemy Balance's percent more of every strength. */
-export function runExtras(run: Pick<RunCore, "badges" | "handLevels">) {
-  return extraEnemies(run.badges, run.handLevels?.barbarian ? powerBonus(run.handLevels).moreEnemies : 0, {});
+export function runExtras(run: Pick<RunCore, "badges" | "handLevels" | "crystalBoosts">) {
+  return extraEnemies(run.badges, run.handLevels?.barbarian ? runPowers(run).moreEnemies : 0, {});
 }
 /** The percent `run`'s enemies' ATK is cut by (ENEMY's Enemy ATK). */
-export const runFoeCut = (run: Pick<RunCore, "handLevels">) => powerBonus(run.handLevels).foeAttackCut;
+export const runFoeCut = (run: Pick<RunCore, "handLevels" | "crystalBoosts">) => runPowers(run).foeAttackCut;
 /** What `run`'s cards' powers multiply hero stat `stat` by: Max HP, added into one factor. */
-export const powerHeroFactor = (run: Pick<RunCore, "handLevels">, stat: string) => (stat === "maxHp" ? powerFactor(powerBonus(run.handLevels), "maxHp") : 1);
+export const powerHeroFactor = (run: Pick<RunCore, "handLevels" | "crystalBoosts">, stat: string) => (stat === "maxHp" ? powerFactor(runPowers(run), "maxHp") : 1);
 /** Two percents more of a thing as two factors, multiplied: as one percent. */
 export const compounded = (a: number, b: number) => (a && b ? snap(((100 + a) * (100 + b)) / 100 - 100) : snap(a + b));
 /** What each Free Upgrade group's chance a floor is multiplied by (STAIRS'

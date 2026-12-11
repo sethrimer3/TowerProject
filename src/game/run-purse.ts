@@ -26,7 +26,7 @@ import { runBoons } from "../shrines.ts";
 import { earn } from "../save/profile.ts";
 import { notesOf, tallyIn } from "../run-notes.ts";
 import { foeGold } from "../cards/foe-cards.ts";
-import { foeStat, powerBonus, powerFactor } from "../cards/powers.ts";
+import { foeStat, powerBonus, powerFactor, runPowers } from "../cards/powers.ts";
 import { tileRandom } from "../random.ts";
 
 /** The salt a boss's extra Ruby rolls with (BOSS ENEMY's Boss Rubies). */
@@ -97,7 +97,7 @@ export class RunPurse {
   /** What the powers of the run's hand give (`powerBonus`): none in the
    * forest. */
   private get tree() {
-    return powerBonus(this.run.outside ? undefined : this.run.handLevels);
+    return (this.run.outside ? powerBonus(undefined) : runPowers(this.run));
   }
 
   /** What the run's boons change (a Tower run's only), or null. */

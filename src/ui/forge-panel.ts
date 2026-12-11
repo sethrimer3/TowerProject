@@ -10,7 +10,9 @@ import { stream } from "../random.ts";
 import { kitIcon, pngIcon } from "../sprites/kit.ts";
 import { shortAmount } from "../whole.ts";
 import type { AppContext } from "./app.ts";
-import { gemIcon, goldIcon, ingotIcon, manaIcon } from "./dom.ts";
+import { crystalIcon, gemIcon, goldIcon, ingotIcon, manaIcon } from "./dom.ts";
+import { CRYSTALS, CRYSTAL_IDS, conversionYield, crystalUnlocked, heldOf } from "../crystals/crystals.ts";
+import { CARD_RARITY_NAMES, type CardRarity } from "../cards/rarity.ts";
 import { askForGems } from "./dialogs.ts";
 import { ACTION_ICONS, barIcon, forgeCapacityIcon, forgeIcon, materialIcon } from "./equipment-icons.ts";
 
@@ -40,7 +42,14 @@ const UPGRADE_ICONS: Record<FurnaceUpgradeId, () => string> = {
   earthAutoQueue: () => materialIcon("earth", "furnace-icon"),
   airAutoQueue: () => materialIcon("air", "furnace-icon"),
   rarityCap: () => kitIcon("merge", "", "furnace-icon"),
+  manaCrystals: () => crystalIcon("base", "furnace-icon"),
+  crystalConversion: () => crystalIcon("common", "furnace-icon"),
+  crystalXp: () => crystalIcon("rare", "furnace-icon"),
+  crystalBoost: () => crystalIcon("epic", "furnace-icon"),
+  crystalDuration: () => crystalIcon("legendary", "furnace-icon"),
 };
+/** The conversions each Mana Crystal row's buttons make, Max last. */
+const CONVERT_COUNTS = [1, 10, 100, Infinity] as const;
 /** What an unrevealed upgrade's "???" block says reveals it: "Unlock in
  * Tower IV" for a Goal's, "Unlock by purchasing the Mana Forge" for a
  * one-level upgrade's purchase, else "Unlock by upgrading X to level N".
@@ -49,6 +58,7 @@ export const revealHint = (id: FurnaceUpgradeId) => {
   const r = furnaceUpgrade(id).reveal;
   if ("goal" in r) return `Unlock in Tower ${tierNumeral(unlockAt(r.goal).tower)}`;
   if ("catacombs" in r) return "Unlock by opening the Catacombs";
+  if ("skill" in r) return "Unlock with the Mana Crystals skill";
   const before = furnaceUpgrade(r.upgrade);
   return before.max === 1 && r.level === 1 ? `Unlock by purchasing the ${before.name}` : `Unlock by upgrading ${before.name} to level ${r.level}`;
 };
@@ -84,6 +94,10 @@ export class ForgePanel {
   private holding: ReturnType<typeof setInterval> | null = null;
   /** Whether Smelting is folded away, to leave room for the upgrades. */
   private smeltingClosed = false;
+  /** Whether the Mana Crystals section is folded away. */
+  private crystalsClosed = false;
+  /** The crystals each row showed last frame, to sparkle the ones that rose. */
+  private shownCrystals: Partial<Record<CardRarity, number>> = {};
 
   constructor(private ctx: AppContext) {}
 
@@ -114,6 +128,7 @@ export class ForgePanel {
       `<span data-tip="${titled(i)} Ingots">${ingotIcon(i)}<b data-forge-ingot="${i}"></b></span>`).join("") : ""}</div>`;
     return `<div class="forge-screen"><p class="hint">Smelt ore into bars. Leveling Equipment costs bars.</p>
       <details class="forge-smelting"${this.smeltingClosed ? "" : " open"}><summary><h3 class="forge-head">Smelting</h3></summary><div class="forge-rows">${rows}</div></details>
+      ${this.crystalsHtml()}
       <div class="forge-level-head"><h3>Forge Level <b class="forge-level" data-forge-level>${this.game.forge.level}</b></h3>
         <button class="forge-level-up" data-forge-level-up></button></div>
       <div class="forge-works" aria-label="Smelting queue"><div class="forge-queue">${slots}</div>${this.workersHtml(stats)}</div>
@@ -157,6 +172,61 @@ export class ForgePanel {
     this.bind();
   }
 
+  /** The Mana Crystals section under Smelting, once Mana Crystals' first
+   * level is bought: a row for each crystal open, base first (its name, the
+   * crystals held, what a conversion costs and makes, and +1, +10, +100 and
+   * Max), folding away like Smelting. */
+  private crystalsHtml() {
+    const forge = this.game.forge;
+    if (!forge.crystalsOpen) return "";
+    this.shownCrystals = { ...forge.crystals };
+    const levels = forge.crystalLevels, made = conversionYield(levels);
+    const rows = CRYSTAL_IDS.filter((id) => crystalUnlocked(id, levels)).map((id) => {
+      const def = CRYSTALS[id], name = CARD_RARITY_NAMES[id];
+      const buttons = CONVERT_COUNTS.map((n) => {
+        const label = n === Infinity ? "Max" : `+${n}`;
+        const aria = n === Infinity ? `Convert as many ${def.name}s as the Mana and Gems held pay for` : `Convert ${n} ${def.name}${n === 1 ? "" : "s"} for ${def.mana * n} Mana and ${def.gems * n} Gems`;
+        return `<button data-crystal-convert="${id}" data-count="${n === Infinity ? "max" : n}" aria-label="${aria}">${label}</button>`;
+      }).join("");
+      return `<div class="crystal-row crystal-${id}" data-crystal-row="${id}">
+        <div class="crystal-name"><b>${name}</b><span data-tip="${def.name}s held">${crystalIcon(id)}<b data-crystal-held="${id}"></b></span></div>
+        <div class="crystal-recipe" aria-label="${def.mana} Mana and ${def.gems} Gems make ${made} ${def.name}"><span class="crystal-costs"><span>${manaIcon()}<small>${short(def.mana)}</small></span><span data-crystal-gems="${id}">${gemIcon()}<small>${short(def.gems)}</small></span></span><i class="forge-arrow" aria-hidden="true"></i><span>${crystalIcon(id)}<small>${made}</small></span></div>
+        <div class="crystal-buttons">${buttons}</div>
+      </div>`;
+    }).join("");
+    return `<details class="forge-smelting forge-crystals"${this.crystalsClosed ? "" : " open"}><summary><h3 class="forge-head">Mana Crystals</h3></summary><div class="forge-rows">${rows}</div></details>`;
+  }
+  /** Converts Mana and Gems into `count` of crystal `id` (Infinity: Max).
+   * Short of Gems alone, says how many more and offers the Shop. */
+  private convert(id: CardRarity, count: number) {
+    const forge = this.game.forge, byMana = forge.conversionsAfforded(id, true);
+    if (byMana < 1 || (count !== Infinity && byMana < count)) return;
+    const n = Math.min(count, byMana);
+    if (forge.conversionsAfforded(id) < n) return askForGems(this.ctx, CRYSTALS[id].gems * n);
+    if (forge.convert(id, n)) this.changed();
+  }
+  /** Moves each Mana Crystal row on: the crystals held (sparkling as they
+   * rise), the Gem price red while short, and each button dimmed while the
+   * Mana held can't pay for it (never for Gems: a press then asks for them). */
+  private crystalsFrame(root: HTMLElement) {
+    const forge = this.game.forge, held = forge.crystals;
+    for (const id of CRYSTAL_IDS) {
+      const shown = root.querySelector(`[data-crystal-held="${id}"]`);
+      if (!shown) continue;
+      const n = heldOf(held, id), text = short(n);
+      if (shown.textContent !== text) shown.textContent = text;
+      if (n > (this.shownCrystals[id] ?? n)) this.sparkle(shown.parentElement);
+      this.shownCrystals[id] = n;
+      const byMana = forge.conversionsAfforded(id, true), all = forge.conversionsAfforded(id);
+      root.querySelector(`[data-crystal-gems="${id}"]`)?.classList.toggle("short", all < 1 && byMana >= 1);
+      root.querySelectorAll<HTMLButtonElement>(`[data-crystal-convert="${id}"]`).forEach((b) => {
+        const count = b.dataset.count === "max" ? 1 : Number(b.dataset.count), can = byMana >= count;
+        b.classList.toggle("dim", !can);
+        b.setAttribute("aria-disabled", String(!can));
+      });
+    }
+  }
+
   /** A progress bar for each worker, in columns of WORKER_ROWS or fewer. */
   private workersHtml(stats: ForgeStats) {
     const { columns, rows } = workerGrid(stats.workers);
@@ -171,6 +241,10 @@ export class ForgePanel {
     if (up) up.onclick = () => this.levelUp();
     const smelting = root.querySelector<HTMLDetailsElement>(".forge-smelting");
     if (smelting) smelting.ontoggle = () => { this.smeltingClosed = !smelting.open; };
+    const crystals = root.querySelector<HTMLDetailsElement>(".forge-crystals");
+    if (crystals) crystals.ontoggle = () => { this.crystalsClosed = !crystals.open; };
+    root.querySelectorAll<HTMLButtonElement>("[data-crystal-convert]").forEach((b) => (b.onclick = () =>
+      this.convert(b.dataset.crystalConvert as CardRarity, b.dataset.count === "max" ? Infinity : Number(b.dataset.count))));
     root.querySelectorAll<HTMLButtonElement>("[data-furnace-buy]").forEach((b) => (b.onclick = () => {
       const id = b.dataset.furnaceBuy as FurnaceUpgradeId, forge = this.game.forge;
       // Short of Gems alone: say how many more, and offer the Shop.
@@ -281,6 +355,7 @@ export class ForgePanel {
     if (manaShown) manaShown.hidden = !forge.manaOn;
     set("[data-forge-mana]", `${short(forge.mana)} / ${short(forge.manaCapacity)}`);
     this.upgradesFrame(root);
+    this.crystalsFrame(root);
     // Narrower bars say less: split, a short idle word; four columns or more, whole seconds.
     const waiting = forge.autoWaiting, { columns } = workerGrid(stats.workers), narrow = columns > 1;
     const timer = (ms: number) => (columns >= 4 ? `${Math.ceil(ms / 1000)}s` : forgeTimer(ms));

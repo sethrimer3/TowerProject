@@ -151,7 +151,7 @@ html.ui-sprites :is(.hint, .item-meta, .item-identity, .level-cost):not(#_) { co
 
 /* Keep picture buttons (cards, map markers and skill nodes) intact, and small icon buttons bare: a frame on them looks busy. */
 html.ui-sprites:where(.legacy-borders) button:not(:where(.hand-card, .skill-node, .badge-token, .eq-tile, .deck-add, .deck-card, .deck-entry-art,
-  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .deck-hand-toggle, .deck-switch, .hand-kinds button, #shrine-bar, #forest-sign, .ug-node, .ct-row-main,
+  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .deck-hand-toggle, .crystal-tap, .deck-switch, .hand-kinds button, #shrine-bar, #forest-sign, .ug-node, .ct-row-main,
   #currencies-open, #auto-speed .speed-arrow, .event-relic, .ads-prize, .ads-watch, .review-prompt)):not(#_) {
   border-color: transparent;
   border-image: var(--ui-face) 6 fill / 12px / 0 stretch;
@@ -164,7 +164,7 @@ html.ui-sprites:where(.legacy-borders) button:not(:where(.hand-card, .skill-node
   transition: none;
 }
 html.ui-sprites:where(:not(.legacy-borders)) button:not(:where(.hand-card, .skill-node, .badge-token, .eq-tile, .deck-add, .deck-card, .deck-entry-art,
-  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .deck-hand-toggle, .deck-switch, .hand-kinds button, #shrine-bar, #forest-sign, .ug-node, .ct-row-main,
+  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .deck-hand-toggle, .crystal-tap, .deck-switch, .hand-kinds button, #shrine-bar, #forest-sign, .ug-node, .ct-row-main,
   #currencies-open, #auto-speed .speed-arrow, .event-relic, .ads-prize, .ads-watch, .review-prompt)):not(#_) {
   border-color: transparent;
   border-width: 3px;
@@ -179,7 +179,7 @@ html.ui-sprites:where(:not(.legacy-borders)) button:not(:where(.hand-card, .skil
   transition: none;
 }
 html.ui-sprites:where(.legacy-borders) button:not(:where(.hand-card, .skill-node, .badge-token, .eq-tile, .deck-add, .deck-card, .deck-entry-art,
-  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .badge-pick, .deck-link-toggle, .deck-hand-toggle, .deck-switch, .hand-kinds button,
+  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .badge-pick, .deck-link-toggle, .deck-hand-toggle, .crystal-tap, .deck-switch, .hand-kinds button,
   #shrine-bar, #forest-sign, .ug-node, .ct-row-main, #currencies-open, #auto-speed .speed-arrow, .event-relic, .ads-prize, .ads-watch, .review-prompt)):not(#_) {
   border-width: 6px;
   border-style: solid;
@@ -189,7 +189,7 @@ html.ui-sprites:where(.legacy-borders) button:not(:where(.hand-card, .skill-node
   overflow-wrap: anywhere;
 }
 html.ui-sprites:where(:not(.legacy-borders)) button:not(:where(.hand-card, .skill-node, .badge-token, .eq-tile, .deck-add, .deck-card, .deck-entry-art,
-  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .badge-pick, .deck-link-toggle, .deck-hand-toggle, .deck-switch, .hand-kinds button,
+  .card-reveal-card, .forest-sign, .forest-building, .mission-bar, .mission-reroll, .weekly-box, .badge-pick, .deck-link-toggle, .deck-hand-toggle, .crystal-tap, .deck-switch, .hand-kinds button,
   #shrine-bar, #forest-sign, .ug-node, .ct-row-main, #currencies-open, #auto-speed .speed-arrow, .event-relic, .ads-prize, .ads-watch, .review-prompt)):not(#_) {
   border-width: 3px;
   border-style: solid;

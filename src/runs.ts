@@ -3,7 +3,7 @@ import type { MiracleRun, TranceRun } from "./cards/class-powers.ts";
 import type { ShrineRun } from "./shrines.ts";
 import type { CardId, CardLink } from "./cards/cards.ts";
 import type { RunBadges } from "./cards/badges.ts";
-import type { CardLevels } from "./cards/powers.ts";
+import type { CardLevels, CrystalBoosts } from "./cards/powers.ts";
 import type { PROVISION_BOOSTS, UsedProvision } from "./economy/provisions.ts";
 import type { TrainingId } from "./progression/training.ts";
 import type { LevelSkips } from "./enemies/level-skips.ts";
@@ -168,6 +168,10 @@ export type RunCore = {
    * is left out. What shapes the floors is fixed as the run goes inside
    * instead (`doorOdds`, `treasureFloor`, `percentPotions`). */
   handLevels?: CardLevels;
+  /** The Mana Crystals working on the hand's cards in a Tower climb
+   * (crystals/crystals.ts), as their powers read them: kept in step with
+   * `save.cardCrystals` by `Game.syncCrystals`. */
+  crystalBoosts?: CrystalBoosts;
   /** The floor each cooling-down badge (Stairward, Skip Open Nodes) last
    * worked on: it works again on that floor, or once enough floors pass. */
   badgeFloors?: Partial<Record<"stairward" | "skipOpen", number>>;

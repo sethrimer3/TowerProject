@@ -150,6 +150,14 @@ export const UPGRADES = [
     currency: "breakthrough",
   },
   {
+    id: "manaCrystals",
+    name: "Mana Crystals",
+    description: "Add Mana Crystals to the Forge Upgrades: turn Mana and Gems into crystals that boost a card's XP and powers in a climb",
+    base: 3,
+    max: 1,
+    currency: "breakthrough",
+  },
+  {
     id: "trainingRespec",
     name: "Training Respec",
     description: "Open Training's Gem reset: take back a stat's ranks for Gems, returning their points or their Gold and time",

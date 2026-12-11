@@ -11,7 +11,7 @@ import { CARDS, IN_PLACE, cardText, classOf, deckCards, explainStuck, handBonus,
 import { addCardXp, cardMaxLevel, levelIn, PASSIVE_CARDS } from "./cards/levels.ts";
 import { CLASS_TAPS, CONSECRATE_TURNS, TAP_KEYS, hasTap, isSiphonTap, luckTurns, quiverBonus, tapHtml, type ClassTap, type TapResult } from "./cards/class-taps.ts";
 import { PYRE_TURNS, TRANCE_TURNS, berserkAttack, miracleBars, miracleCooldown, miraclesReady, rechargeMiracles, smiteEvery, spendMiracles } from "./cards/class-powers.ts";
-import { KEY_COLORS, wingsRecharge, tranceRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus } from "./cards/powers.ts";
+import { KEY_COLORS, wingsRecharge, tranceRecharge, compounded, doorStat, foeCardStat, foeStat, foeStats, keyStat, freeUpChances, freeUpFactors, levelsOf, runFoeCut, powerBonus, powerFactor, powerOverheal, type FoeTreeCard, type PowerBonus, runPowers } from "./cards/powers.ts";
 import { aggroTurn } from "./enemies/flying.ts";
 import { arrowRange, foeOn, stunWorn, TURN_TICKS, within as inShotRange } from "./enemies/ranged.ts";
 import { badgeOn, badgeValue, runBadges } from "./cards/badges.ts";
@@ -79,6 +79,8 @@ import type { GoldContext } from "./economy/gold-multipliers.ts";
 import { shiftHero } from "./progression/hero-stats.ts";
 import { enemyTitle } from "./enemies/scaling.ts";
 import { snap } from "./exact.ts";
+import type { CardRarity } from "./cards/rarity.ts";
+import { boostAfter, boostedXp, crystalPowers, heldOf, spendRefusal, spendable, tickCrystals } from "./crystals/crystals.ts";
 import { relicAmount, relicCut, relicFactor } from "./economy/relic-effects.ts";
 import { enemyStat, keyCount, whole, wholeChange } from "./whole.ts";
 import { MODES, milestones, type ModeProfile } from "./modes.ts";
@@ -794,6 +796,7 @@ export class Game {
       if (!run.outside) this.upgradeLayout();
       this.adoptRun(run);
     }
+    this.syncCrystals();
     this.recordProgress();
     if (!this.run.outside && this.handStartsPlaying && !this.fallen) this.playHand();
     else this.auto = false;
@@ -2008,7 +2011,8 @@ export class Game {
     const levels = levelsOf(this.save, held);
     if (Object.keys(levels).length) this.run.handLevels = levels;
     else delete this.run.handLevels;
-    const tree = powerBonus(this.run.handLevels);
+    this.syncCrystals();
+    const tree = runPowers(this.run);
     const pocket = this.startingSilver, loot = this.warpLoot(pocket);
     if (pocket || loot) this.run.silver = snap(pocket + loot);
     this.warpLooted = loot >= 1 ? { silver: loot, at: performance.now() } : null;
@@ -2126,7 +2130,7 @@ export class Game {
   /** What the card trees of the run's hand give (`powerBonus`): none in the
    * forest. */
   get powerBonus(): PowerBonus {
-    return powerBonus(this.run.outside ? undefined : this.run.handLevels);
+    return (this.run.outside ? powerBonus(undefined) : runPowers(this.run));
   }
   /** The fastest speed the run's arrows reach: 3 steps a second, one more
    * with the Movement Speed +1 skill and one more a Movement Speed research
@@ -2914,7 +2918,9 @@ export class Game {
   gainCardXp(id: CardId, xp: number) {
     // A Golden Scarab's Card XP boost is a factor of its own beside the relics'.
     const more = relicAmount(this.save, "cardXp"), relic = more ? Math.round((xp * (100 + more)) / 100) : xp;
-    const boost = boostFactor(this.save, "cardXp", this.clock()), gained = boost === 1 ? relic : Math.round(relic * boost);
+    const boost = boostFactor(this.save, "cardXp", this.clock()), scarab = boost === 1 ? relic : Math.round(relic * boost);
+    // A Mana Crystal working on the card in a Tower climb: its XP bonus, a factor of its own.
+    const gained = this.crystalsLive && this.held.includes(id) ? boostedXp(scarab, this.save.cardCrystals[id], this.forge.crystalLevels) : scarab;
     const levels = addCardXp(this.save.cardXp, id, gained, cardMaxLevel(this.save.cardAscension, id));
     if (levels.length) this.cardLevelled(id, levels);
   }
@@ -2927,12 +2933,61 @@ export class Game {
     for (const level of levels) this.cardLevelUps.push({ card: id, level });
     if (!levels.length || this.run.outside || !this.held.includes(id)) return;
     (this.run.handLevels ??= {})[id] = levelIn(this.save, id).level;
-    this.applyHandPowers(powerBonus(this.run.handLevels));
+    this.applyHandPowers(runPowers(this.run));
   }
   /** The hand's powers by enemy set on the hero again (`applyHandPowers`), as
    * a run's are when it goes in: a Proving Grounds attempt's hero takes them so. */
   readyHandPowers() {
-    this.applyHandPowers(powerBonus(this.run.handLevels));
+    this.applyHandPowers(runPowers(this.run));
+  }
+  // --- Mana Crystals (crystals/crystals.ts) ---
+
+  /** Whether Mana Crystals work now: a Tower climb inside (not the Delve,
+   * nor a Proving Grounds attempt), Mana Crystals made at the Forge. */
+  get crystalsLive() {
+    return this.mode === "tower" && !this.run.outside && !this.trialRun && this.forge.crystalsOpen;
+  }
+  /** The run's copy of the crystals working on its held cards, for their
+   * powers: set from `save.cardCrystals` while they work, absent otherwise. */
+  private syncCrystals() {
+    const powers = this.crystalsLive ? crystalPowers(this.save.cardCrystals, this.held, this.forge.crystalLevels) : {};
+    if (Object.keys(powers).length) this.run.crystalBoosts = powers;
+    else delete this.run.crystalBoosts;
+  }
+  /** Why `count` crystals of `rarity` can't go on held card `id` now, or
+   * null when they can. */
+  crystalRefusal(id: CardId, rarity: CardRarity, count: number) {
+    if (!this.crystalsLive || !this.held.includes(id)) return "locked" as const;
+    return spendRefusal({ id: rarity, count, level: this.run.handLevels?.[id] ?? 0, held: this.forge.crystals, boost: this.save.cardCrystals[id], levels: this.forge.crystalLevels });
+  }
+  /** The most crystals of `rarity` that can go on held card `id` now. */
+  crystalMax(id: CardId, rarity: CardRarity) {
+    return this.crystalRefusal(id, rarity, 1) ? 0 : spendable(this.forge.crystals, rarity);
+  }
+  /** Spends `count` crystals of `rarity` on held card `id`: the same crystal
+   * adds its turns, a higher one replaces a lower one's. Its powers count at
+   * once; its turns count down from the next turn. Whether they were spent. */
+  spendCrystals(id: CardId, rarity: CardRarity, count: number) {
+    if (this.crystalRefusal(id, rarity, count)) return false;
+    const held = this.save.equipment.forge.crystals ??= {};
+    held[rarity] = snap(heldOf(held, rarity) - count);
+    if (held[rarity]! <= 0) delete held[rarity];
+    this.save.cardCrystals[id] = boostAfter(this.save.cardCrystals[id], rarity, count, this.forge.crystalLevels);
+    this.crystalsChanged();
+    return true;
+  }
+  /** The crystals' powers set on the run and the hero again. */
+  private crystalsChanged() {
+    this.syncCrystals();
+    this.applyHandPowers(runPowers(this.run));
+  }
+  /** A turn taken in a Tower climb: each held card's crystal a turn less,
+   * one run out gone, its powers back as they were. */
+  private tickCrystals() {
+    if (!this.crystalsLive) return;
+    const before = Object.keys(this.save.cardCrystals).length;
+    this.save.cardCrystals = tickCrystals(this.save.cardCrystals, this.held);
+    if (Object.keys(this.save.cardCrystals).length !== before) this.crystalsChanged();
   }
   /** `floors` new floors completed: each card of the hand that never
    * activates (`PASSIVE_CARDS`), or of the Manual hand, gains one XP a floor. */
@@ -3305,6 +3360,7 @@ export class Game {
     this.tickVenom();
     this.tickSnares();
     this.tickTaps();
+    this.tickCrystals();
     syncShield(this.save, this.run, this.mode);
     if (tickRegrow(this.run)) this.shieldFormedAt = performance.now();
     const beams = this.arcana.beams;

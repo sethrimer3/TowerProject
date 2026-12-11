@@ -14,9 +14,10 @@ import { tierNumeral, tierRewardText } from "../tiers.ts";
 import { MODES, milestones } from "../modes.ts";
 import { batteryCardIconUrl } from "../render/boards/battery-board.ts";
 import { uiLook } from "../theme-collection.ts";
-import { capitalized, cardArt, CAVE_ENTER_ICON, CURRENCY_SPRITES, displayedProgress, el, ENTER_ICON, POINTER_SVG, text, ticketIcon, uiSprite } from "./dom.ts";
+import { capitalized, cardArt, crystalIcon, CAVE_ENTER_ICON, CURRENCY_SPRITES, displayedProgress, el, ENTER_ICON, POINTER_SVG, text, ticketIcon, uiSprite } from "./dom.ts";
 import { notesResearched } from "./run-notes-dialog.ts";
 import { CARDS, IN_PLACE, cardBonusText, type CardId } from "../cards/cards.ts";
+import { CRYSTALS, type CardCrystal } from "../crystals/crystals.ts";
 import { cardLevelHtml, cardLevelTitle } from "./card-level-marks.ts";
 import { badgeDef, badgesOn, badgeValue, type RunBadge } from "../cards/badges.ts";
 import { badgeGlyph, badgeStyle } from "./badge-token.ts";
@@ -502,6 +503,8 @@ export function handCardTip(game: Game, id: CardId) {
         lines.push(left ? `Battle Trance: working, ${left} turn${left === 1 ? "" : "s"} left.` : wait === 0 ? "Battle Trance: ready." : wait === null ? `Battle Trance: spent this ${MODES[game.mode].words.run}.` : `Battle Trance: recharges in ${wait.toLocaleString("en-US")} floor${wait === 1 ? "" : "s"}.`);
       }
     }
+    const crystal = game.crystalsLive ? game.save.cardCrystals[id] : undefined;
+    if (crystal) lines.push(`${CRYSTALS[crystal.rarity].name}: ${crystal.turns.toLocaleString("en-US")} turn${crystal.turns === 1 ? "" : "s"} left.`);
     const miracle = id === "paladin" ? game.miracleStatus : null;
     if (miracle) lines.push(`Miracle: ${miracle.ready} of ${miracle.charges} ready${miracle.wait ? `; the next in ${miracle.wait.toLocaleString("en-US")} turn${miracle.wait === 1 ? "" : "s"}` : ""}.`);
   }
@@ -528,12 +531,13 @@ function renderHand(game: Game, hand: readonly CardId[] = game.hand, first = 0) 
   const levels = hand.map((id) => cardLevelHtml(game.save, id));
   // Battery saver and the Battery Saver UI theme show white pixel icons.
   const battery = game.save.settings.batterySaver || uiLook(game.save) === "battery";
-  const key = `${first}|${hand.join()}|${game.run.outside ? "" : JSON.stringify(game.run.badges ?? {})}|${levels.join()}|${battery}`;
+  const crystals = game.crystalsLive;
+  const key = `${first}|${hand.join()}|${game.run.outside ? "" : JSON.stringify(game.run.badges ?? {})}|${levels.join()}|${battery}|${crystals}`;
   if (key !== shownHand) {
     shownHand = key;
     // Room for five cards; a bigger hand scrolls sideways.
     row.style.setProperty("--slots", String(Math.max(5, hand.length)));
-    row.innerHTML = hand.map((id, i) => `<div class="hand-card" role="listitem" data-card="${id}" data-hand-slot="${first + i}">${(battery && batteryCardArt(id)) || cardArt(id, CARDS[id].name)}${levels[i]}${handBadgeHtml(game, id)}</div>`).join("");
+    row.innerHTML = hand.map((id, i) => `<div class="hand-card" role="listitem" data-card="${id}" data-hand-slot="${first + i}">${(battery && batteryCardArt(id)) || cardArt(id, CARDS[id].name)}${levels[i]}${handBadgeHtml(game, id)}${crystals ? crystalTapHtml(id) : ""}</div>`).join("");
     renderHandMore();
   }
   // Paused, the card that made the latest step still glows.
@@ -553,6 +557,7 @@ function renderHand(game: Game, hand: readonly CardId[] = game.hand, first = 0) 
       else turns.remove();
     }
     renderMiracleBars(card, hand[i] === "paladin" ? game.miracleBars : null);
+    if (crystals) renderCrystalTap(card, game.save.cardCrystals[hand[i]]);
     // A card that acts in place greys out while it can't (GK SIPHON
     // without the Max HP training levels its next use takes), and one
     // resting for the floor (Deprioritize with every mark made).
@@ -560,6 +565,25 @@ function renderHand(game: Game, hand: readonly CardId[] = game.hand, first = 0) 
   });
 }
 
+/** A hand card's Mana Crystal button, top centre: the base crystal, or the
+ * crystal working on it with its turns left under it (`renderCrystalTap`).
+ * A press opens the Mana Crystal Boost pop-up (ui/crystal-boost.ts). */
+const crystalTapHtml = (id: CardId) =>
+  `<button class="crystal-tap" type="button" data-crystal-card="${id}" aria-label="Mana Crystal Boost for ${CARDS[id].name}"><span class="crystal-tap-art">${crystalIcon("base")}</span><span class="crystal-turns" hidden></span></button>`;
+/** The crystal working on a hand card, and its turns left, on its button. */
+function renderCrystalTap(card: HTMLElement, boost: CardCrystal | undefined) {
+  const tap = card.querySelector<HTMLElement>(".crystal-tap");
+  if (!tap) return;
+  const rarity = boost?.rarity ?? "base";
+  if (tap.dataset.rarity !== rarity) {
+    tap.dataset.rarity = rarity;
+    tap.querySelector(".crystal-tap-art")!.innerHTML = crystalIcon(rarity);
+  }
+  tap.classList.toggle("working", !!boost);
+  const turns = tap.querySelector<HTMLElement>(".crystal-turns")!, text = boost ? shortAmount(boost.turns) : "";
+  if (turns.textContent !== text) turns.textContent = text;
+  turns.hidden = !boost;
+}
 /** PALADIN's Miracle charges on its card: a small bar each, filling as it
  * recharges, its border white once full (`bars`, each from 0 to 1); none
  * outside a run. */

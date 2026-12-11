@@ -12,7 +12,7 @@ export const PROFILE_SECTIONS = {
   profile: ["profile", "offline", "tutorials", "speedTaught", "seen", "treeNotices", "review", "codex", "familiars"],
   settings: ["settings", "themes", "music"],
   currencies: ["gold", "gems", "breakthrough", "arcanite", "arcaniteCarry", "rubies", "medals", "cells", "xp", "goldBoostUntil", "ads", "gemDrop", "scarab", "boosts"],
-  deck: ["hand", "cardLinks", "handSlots", "manualHand", "manualSlots", "cardXp", "cardAscension", "badges"],
+  deck: ["hand", "cardLinks", "handSlots", "manualHand", "manualSlots", "cardXp", "cardAscension", "cardCrystals", "badges"],
   upgrades: ["upgrades", "relics", "divineRelics", "gifts", "shrines"],
   training: ["bonusTrainingPoints", "training", "trainingPaid", "trainerRanks", "trainingJobs", "trainingAuto", "runAutoTrain", "runAutoTrainGroups", "trainingCredit", "trainingBank", "trainingBoostUntil", "trainers"],
   research: ["archives"],

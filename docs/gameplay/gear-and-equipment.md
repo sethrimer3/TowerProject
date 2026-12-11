@@ -148,6 +148,7 @@ The next one waiting shows as **???**, with what reveals it, and the ones after 
 | ??? · Unlock by purchasing the Mana Forge | Buying the Mana Forge |
 | ??? · Unlock by upgrading Forge Work Queue Capacity to level 10 | Reaching that level |
 | ??? · Unlock by opening the Catacombs | Opening the Catacombs |
+| ??? · Unlock with the Mana Crystals skill | Buying the Mana Crystals skill |
 
 | Upgrade | Levels | Each level | Costs | Revealed by |
 |---|---|---|---|---|
@@ -157,6 +158,8 @@ The next one waiting shows as **???**, with what reveals it, and the ones after 
 | Forge Mana Capacity | 25 | +10% Mana capacity | 1,000 Mana for level 1, rising by as much each level | Forge Work Queue Capacity level 10 |
 | Fire, Water, Earth and Air Ore Auto-Queue | 1 each | Opens that ore's Auto | 250 of its bars and 1,000 Mana | Forge Work Queue Capacity level 30 |
 | Equipment Rarity Cap | 8 | Reforge one rarity or Star higher | Mana, Gold, Gems and Ingots (below) | Opening the Catacombs |
+| Mana Crystals | 7 | Make Mana Crystals one rarity higher | 10,000 Mana × the level | The Mana Crystals skill |
+| Mana Crystal Conversion, XP Bonus, Boost and Duration | 50, 50, 100 and 100 | See [Mana Crystals](mana-crystals.md) | Mana | Mana Crystals level 1 |
 
 Equipment Rarity Cap opens one rarity a level.
 Being revealed by the Catacombs, it can show before the upgrades above it.

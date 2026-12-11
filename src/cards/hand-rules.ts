@@ -10,7 +10,7 @@ import { snap } from "../exact.ts";
 import { point } from "../entities.ts";
 import { MODES, type ModeProfile } from "../modes.ts";
 import { drawAt } from "../random.ts";
-import { levelsOf, smeltStat, tradeStat, powerBonus } from "./powers.ts";
+import { levelsOf, smeltStat, tradeStat, powerBonus, runPowers } from "./powers.ts";
 
 /** Mixed into the run seed to start Skip's stream of rolls. */
 const SKIP_SALT = 0x5c1b7;
@@ -147,7 +147,7 @@ export class HandRules implements HandAt {
   /** STAIRS' tree's Stair Skip chance, in percent: its stairs climb two
    * floors as Skip on STAIRS does. */
   private get stairSkip() {
-    return powerBonus(this.run.handLevels).stairSkip;
+    return runPowers(this.run).stairSkip;
   }
   /** Whether Skip on card `card` (or, on STAIRS, its tree's Stair Skip)
    * rolls for its target at (x, y): never for a boss, the Delve's STAIRS
@@ -308,7 +308,7 @@ export class HandRules implements HandAt {
    * the run's copy of their levels inside it and by the save's in the forest
    * (what the next run goes in with). */
   private get inPlaceTree() {
-    return powerBonus(this.run.outside ? levelsOf(this.host.save, CARD_IDS) : this.run.handLevels);
+    return (this.run.outside ? powerBonus(levelsOf(this.host.save, CARD_IDS)) : runPowers(this.run));
   }
   /** The keys trader `card` takes a trade: its 3, less its tree's Efficiency. */
   tradeCost(card: TraderCard) {

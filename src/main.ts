@@ -81,6 +81,7 @@ import { toggleGoldBonusBox } from "./ui/gold-bonus-box.ts";
 import { refreshEnemyOddsBox, toggleEnemyOddsBox } from "./ui/enemy-odds-box.ts";
 import { bindFloorTip } from "./ui/floor-tip.ts";
 import { showCardTip } from "./ui/card-tip.ts";
+import { openCrystalBoost } from "./ui/crystal-boost.ts";
 import { installTips, registerTip } from "./ui/tips.ts";
 import { hasTap, refusalWords } from "./cards/class-taps.ts";
 import type { CardId } from "./cards/cards.ts";
@@ -465,6 +466,11 @@ function showPage(id: Tab) {
 el("hand").onclick = (e) => {
   const card = (e.target as HTMLElement).closest<HTMLElement>(".hand-card");
   if (!card) return;
+  // A card's Mana Crystal button opens its Mana Crystal Boost, never pressing the card.
+  if ((e.target as HTMLElement).closest(".crystal-tap")) {
+    if (game.crystalsLive) openCrystalBoost({ game, save: () => ctx.save(), update }, card);
+    return;
+  }
   // In a trial, the same: a class card taps, any other leads (provingGrounds.pressCard).
   if (provingGrounds.active) {
     const pressed = provingGrounds.pressCard(Number(card.dataset.handSlot));
