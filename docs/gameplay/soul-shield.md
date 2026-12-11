@@ -49,7 +49,7 @@ Raising it during a climb adds to the shield too, unless the shield is down.
 
 | Research | Opens with | Levels | Each level |
 |---|---|---|---|
-| **Shield HP** | Shield, and Tower VIII's floor 10 Goal, *Unlock Soul Shield* | 50 | +2% of the trained value |
+| **Shield HP** | Shield, and Tower VIII's floor 10 Goal, *Soul Shield Cultivation* | 50 | +2% of the trained value |
 | **Regrow Shield** | Regrow Shield, and the same Goal | 20 | 10 fewer turns |
 | **Shield Regen** | Shield Regen | 5 for now | A standing shield regains 1% more of your Regen each step, up to its most |
 | **Shield Thorns** | Shield Thorns | 5 for now | A strike on the shield costs the enemy 1% more of your Thorns |

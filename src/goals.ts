@@ -89,7 +89,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   badgeSlots: "Badge Slots", noteTaking: "Note Taking",
   archerCard: "Archer Card", attackRange: "Attack Range", attackSpeed: "Attack Speed", attackPerTile: "ATK / m", chargedShot: "Charged Shot", multishot: "Multishot", rapidFire: "Rapid Fire",
   trainingDiscount: "Training Discount", cardGroups: "Card Groups", rangerCard: "Ranger Card",
-  warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", soulShield: "Unlock Soul Shield",
+  warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", soulShield: "Soul Shield Cultivation",
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
   assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction", snareResearch: "Snare Debuff Reduction",
