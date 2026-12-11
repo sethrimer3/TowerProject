@@ -90,12 +90,12 @@ test("converting pays Mana and Gems a conversion and makes crystals, fractions k
   assert.deepEqual(back.equipment.forge.crystals, { base: 3, common: 1.5 }, "it saves");
 });
 
-test("a boosted power: a percent stat gains the crystal's percent, a flat stat that percent more of itself, only up to the crystal's rarity", () => {
+test("a boosted power: a percent stat's factor is multiplied by the crystal's, a flat stat that percent more of itself, only up to the crystal's rarity", () => {
   // STAIRS at level 11: Floor Heal (base, flat) 11, Silver Bonus (common, percent) 10, Stair Skip (uncommon) 2.
   const plain = powerBonus({ stairs: 11 }), base = powerBonus({ stairs: 11 }, { stairs: { rank: 0, percent: 10 } }), common = powerBonus({ stairs: 11 }, { stairs: { rank: 1, percent: 10 } });
   assert.deepEqual([plain.floorHeal, plain.silverBonus, plain.stairSkip], [11, 10, 2]);
   assert.deepEqual([base.floorHeal, base.silverBonus, base.stairSkip], [12.1, 10, 2]);
-  assert.deepEqual([common.floorHeal, common.silverBonus, common.stairSkip], [12.1, 20, 2]);
+  assert.deepEqual([common.floorHeal, common.silverBonus, common.stairSkip], [12.1, 21, 2]);
 });
 
 test("spending: the same crystal adds its turns, a higher one replaces a lower one's, a lower one waits for a higher to run out", () => {
@@ -123,7 +123,7 @@ test("in a Tower climb a crystal on a card boosts its powers at once, its XP, an
   assert.deepEqual(g.save.cardCrystals.monster, { rarity: "base", turns: 400 });
   assert.equal(g.save.equipment.forge.crystals!.base, 48);
   assert.deepEqual(g.run.crystalBoosts, { monster: { rank: 0, percent: 6 } });
-  assert.deepEqual(g.run.player.foeAttack, { monster: 21 }, "ENEMY's ATK +15% with +6%");
+  assert.deepEqual(g.run.player.foeAttack, { monster: 21.9 }, "ENEMY's ATK +15% with +6%: 1.15 × 1.06");
   assert.equal(g.spendCrystals("monster", "uncommon", 1), false, "no uncommon levels at level 5");
   step(g);
   assert.equal(g.save.cardCrystals.monster?.turns, 399);

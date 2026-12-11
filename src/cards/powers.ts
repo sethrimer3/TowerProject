@@ -728,10 +728,11 @@ const NO_BONUS = Object.freeze(Object.fromEntries(
 /** A Mana Crystal working on each card (crystals/crystals.ts): its powers
  * up to rarity rank `rank` (base 0) boosted by `percent`. */
 export type CrystalBoosts = Partial<Record<CardId, { rank: number; percent: number }>>;
-/** A boosted power's stat: a percent stat (a card factor) gains the
- * crystal's percent added to its own, a flat stat that percent more of itself. */
+/** A boosted power's stat: a flat stat gains the crystal's percent more of
+ * itself, and a percent stat's whole factor is multiplied by the crystal's
+ * (+2% is ×1.02, so a +10% crystal makes it ×1.02 × 1.1 = ×1.122, +12.2%). */
 export const crystalBoosted = (stat: PowerStat, amount: number, percent: number) =>
-  FLAT_STATS.has(stat) ? snap((amount * (100 + percent)) / 100) : snap(amount + percent);
+  FLAT_STATS.has(stat) ? snap((amount * (100 + percent)) / 100) : snap(((100 + amount) * (100 + percent)) / 100 - 100);
 /** What the powers of the cards at `levels` (a run's `handLevels`) give,
  * added up, each card's powers its crystal reaches boosted (`boosts`). */
 export function powerBonus(levels: CardLevels | undefined, boosts?: CrystalBoosts): PowerBonus {

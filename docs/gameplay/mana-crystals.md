@@ -64,7 +64,7 @@ It also raises the XP the card gains.
 | Legendary | +200% | +17% | 700 |
 | Mythic | +250% | +20% | 800 |
 
-A power given in percent gains the boost on top: +10% with a +6% crystal is +16%.
+A power given in percent is multiplied by the boost as a whole: +2% is ×1.02, and a +10% crystal makes it ×1.02 × 1.1 = ×1.122, or +12.2%.
 A power given in points gains that share of itself: +5 with a +10% crystal is +5.5.
 Caps on a stat still apply.
 

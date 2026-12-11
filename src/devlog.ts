@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-11", text: "A Mana Crystal now multiplies a percent power as a whole: +2% with a +10% crystal is +12.2%." },
   { date: "2026-12-10", text: "Mana Crystals: make them at the Forge from Mana and Gems, and spend them to boost a card's XP and powers." },
   { date: "2026-12-10", text: "In the Proving Grounds, Regen and Lifesteal overheal, and your shroud bonuses apply." },
   { date: "2026-12-10", text: "Proving Grounds: fight openers, Berserker, shroud, Aether Shield, Regen and supplies now work; bosses ignore Thorns." },
