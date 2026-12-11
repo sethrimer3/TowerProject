@@ -762,7 +762,7 @@ const COMBAT_TERMS: readonly { skill: UpgradeId; name: string; brief: string }[]
   { skill: "parry", name: "Parry", brief: "A chance to turn aside an enemy's strike." },
   { skill: "revive", name: "Revive", brief: "A chance to rise again at full HP when felled." },
   { skill: "overheal", name: "Overheal", brief: "Lets your HP rise above your max HP." },
-  { skill: "heroShield", name: "Aether Shield", brief: "A shield that takes hits before your HP, and regrows." },
+  { skill: "heroShield", name: "Soul Shield", brief: "A shield that takes hits before your HP, and regrows." },
   { skill: "phoenixSpark", name: "Phoenix Spark", brief: "Shrugs off a hit that would defeat you." },
   { skill: "dashCombo", name: "Dash Combo", brief: "Chain fights quickly for extra ATK." },
   { skill: "ignore", name: "Ignore", brief: "Mark a tile no card will step on." },

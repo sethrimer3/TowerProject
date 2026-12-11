@@ -27,7 +27,7 @@ const within1 = (actual: number, wanted: number, what: string) => assert.ok(Math
 /** A Tower run inside on an open 5×5 floor, with the Shield and `enemy` at (1, 0). */
 function arena(enemy?: Enemy, edit?: (g: Game) => void) {
   const save = defaults();
-  save.upgrades.aetherShield = save.upgrades.heroShield = 1;
+  save.upgrades.soulShield = save.upgrades.heroShield = 1;
   const g = new Game(save);
   edit?.(g);
   g.newRun({ seed: 7 });
@@ -45,19 +45,19 @@ function openFloor(g: Game, enemy?: Enemy) {
   w.torches = [];
 }
 
-test("the tree: Red Key under Blue Key, Thorns between Buy Quantity and Torch, and the Shield path off Torch, revealed by Aether Shield", () => {
+test("the tree: Red Key under Blue Key, Thorns between Buy Quantity and Torch, and the Shield path off Torch, revealed by Soul Shield", () => {
   const at = (id: string) => TREES[0].nodes.find((n) => n.id === id)!;
   assert.deepEqual(["heroShield", "shieldThorns", "regrowShield", "shieldRegen"].map((id) => [at(id).x, at(id).y, at(id).requires]),
     [[70, 376, ["cardTorch"]], [70, 394, ["heroShield"]], [90, 376, ["heroShield"]], [90, 394, ["regrowShield"]]]);
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!, node = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
-  assert.deepEqual(node("aetherShield").requires, ["esotericTraining"]);
-  assert.deepEqual(node("phoenixSpark").requires, ["aetherShield"], "Phoenix Spark follows it");
+  assert.deepEqual(node("soulShield").requires, ["esotericTraining"]);
+  assert.deepEqual(node("phoenixSpark").requires, ["soulShield"], "Phoenix Spark follows it");
   assert.deepEqual(node("shieldLimitBreak").requires, ["limitBreak2"]);
   const upgrades = { ...defaults().upgrades, trainers: 1, questForKnowledge: 1 };
   assert.ok(skillHidden("heroShield", upgrades));
   for (const id of ["cardTorch", "thorns", "buyQuantity", "lifesteal", "archives"] as const) upgrades[id] = 1;
-  assert.ok(!skillAvailable("heroShield", upgrades), "hidden until Aether Shield");
-  upgrades.aetherShield = 1;
+  assert.ok(!skillAvailable("heroShield", upgrades), "hidden until Soul Shield");
+  upgrades.soulShield = 1;
   assert.ok(skillAvailable("heroShield", upgrades));
 });
 
@@ -116,13 +116,13 @@ test("the research runs through the asked-for levels, Gold and time", () => {
 });
 
 test("claiming Tower VIII's floor 10 Goal reveals the Shield HP and Regrow Shield labs; Regen and Thorns need only their skills", () => {
-  assert.deepEqual(checkpoint(8, 10)?.reward, { kind: "unlock", unlock: "aetherShield" });
+  assert.deepEqual(checkpoint(8, 10)?.reward, { kind: "unlock", unlock: "soulShield" });
   const save = defaults();
   save.upgrades.archives = save.upgrades.heroShield = save.upgrades.regrowShield = save.upgrades.shieldRegen = save.upgrades.shieldThorns = 1;
-  assert.ok(!goalUnlocked(save, "aetherShield"));
+  assert.ok(!goalUnlocked(save, "soulShield"));
   const needs = (id: "shieldHp" | "regrowShield" | "shieldRegen" | "shieldThorns") => RESEARCH[id].requires;
-  assert.ok(needs("shieldHp").some((r) => "goalUnlock" in r && r.goalUnlock === "aetherShield"));
-  assert.ok(needs("regrowShield").some((r) => "goalUnlock" in r && r.goalUnlock === "aetherShield"));
+  assert.ok(needs("shieldHp").some((r) => "goalUnlock" in r && r.goalUnlock === "soulShield"));
+  assert.ok(needs("regrowShield").some((r) => "goalUnlock" in r && r.goalUnlock === "soulShield"));
   assert.ok(!needs("shieldRegen").some((r) => "goalUnlock" in r));
   assert.ok(!needs("shieldThorns").some((r) => "goalUnlock" in r));
 });
@@ -257,7 +257,7 @@ test("the hand plays real floors with a shield as without one, and a real fight 
   const climb = (shield: boolean) => {
     const save = defaults();
     for (const id of ["cardDoorKey", "cardEnemy", "autoClimb", "combatStance", "buildout", "trainers"] as const) save.upgrades[id] = 1;
-    if (shield) save.upgrades.aetherShield = save.upgrades.heroShield = 1;
+    if (shield) save.upgrades.soulShield = save.upgrades.heroShield = 1;
     save.training.hp = 300;
     const g = new Game(save);
     g.newRun({ seed: 11 });

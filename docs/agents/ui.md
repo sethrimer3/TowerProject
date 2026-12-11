@@ -208,7 +208,7 @@ Its three views are Equip, Reforge (`assemble` in code) and Buy Equipment (the C
 
 ## Raster interface migration
 
-All nine Arcana icons, Aether Shield HUD, hand overflow, Deck swap/points/chevrons and Auto arrows use native PNGs.
+All nine Arcana icons, Soul Shield HUD, hand overflow, Deck swap/points/chevrons and Auto arrows use native PNGs.
 `kitIcon` emits no alternate vector/text branch; its legacy second argument is ignored, and live overlay markup remains intact.
 Shared icons stay visible in every UI theme while theme frames and fonts remain independent.
 `SkillTreePage.drawConnections` paints literal pixel segments on a canvas, repaints after a layer resize and preserves lit edges and the four-step fade toward hidden nodes.

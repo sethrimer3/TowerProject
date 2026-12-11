@@ -56,8 +56,8 @@
       "height": 24,
       "batch": "arcana-hud"
     },
-    "hud-aether-shield": {
-      "file": "hud-aether-shield.png",
+    "hud-soul-shield": {
+      "file": "hud-soul-shield.png",
       "width": 24,
       "height": 24,
       "batch": "arcana-hud"

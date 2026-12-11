@@ -87,7 +87,7 @@ export function forecast(player: Player, enemy: Enemy, crit: CritRule, played = 
 }
 
 /** What the enemy's first `r` strikes cost it in thorns, fewer while the
- * Aether Shield takes them (`thornsByStrike`). */
+ * Soul Shield takes them (`thornsByStrike`). */
 function totalThorns(player: Player, enemy: Enemy, thorn: number) {
   if (!player.shield || !thorn) return (r: number) => r * thorn;
   const at = thornsByStrike(facing(player, enemy), enemy, thorn, strikeCut(player)), sums = [0];
@@ -102,7 +102,7 @@ function totalThorns(player: Player, enemy: Enemy, thorn: number) {
  * that fight fells it, summed once up to `most` enemy strikes, or up to
  * `played` and estimated past them. */
 function damageByStrikes(player: Player, enemy: Enemy, most: number, played: number, thornsOver: (r: number) => number, hits: { mean: number; top: number }) {
-  // The Aether Shield takes what gets past the shroud, as the shroud does.
+  // The Soul Shield takes what gets past the shroud, as the shroud does.
   const sums: number[] = [0], shroud = (player.shroud ?? 0) + (player.shield ?? 0), fatal = player.hp + shroud, defense = player.defense, cut = strikeCut(player);
   // Lifesteal: each of the hero's `t` strikes restores that share of its
   // whole damage, overkill and all: on average the `mean` hit, but at least

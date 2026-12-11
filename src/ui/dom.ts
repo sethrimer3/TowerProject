@@ -154,7 +154,7 @@ const SKILL_UI_SPRITES: Partial<Record<UpgradeId, UiSprite>> = {
   wisdomFocus: "settings", wisdomMemory: "undo", wisdomSight: "upgrades",
   renownBanner: "tower", renownOath: "defense", renownCrown: "gear", armorBreak: "defense",
   enemyLevelSkipLimitBreak: "arrow-up", shieldLimitBreak: "arrow-up", chargeShotLimitBreak: "arrow-up", limitBreaks: "arrow-up",
-  aetherShield: "defense", heroShield: "defense", shieldThorns: "defense", regrowShield: "defense", shieldRegen: "health",
+  soulShield: "defense", heroShield: "defense", shieldThorns: "defense", regrowShield: "defense", shieldRegen: "health",
   ...Object.fromEntries(LIMIT_BREAKS.map((id) => [id, "arrow-up"])),
 };
 /** Skills about Silver show the Gold coin drained of colour, as the purse does. */

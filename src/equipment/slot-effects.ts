@@ -17,7 +17,7 @@ import { rarityRank, SUBSTAT_POWER, type EquipRarity } from "./balance.ts";
 export type FamilyId = "offense" | "defense" | "arcana" | "utility" | "efficiency";
 export const FAMILIES: Record<FamilyId, { name: string; theme: string }> = {
   offense: { name: "Offense", theme: "ATK, crits and the Archer's shots" },
-  defense: { name: "Defense", theme: "DEF, max HP, healing and the Aether Shield" },
+  defense: { name: "Defense", theme: "DEF, max HP, healing and the Soul Shield" },
   arcana: { name: "Arcana", theme: "Arcanum Damage and each arcanum's attributes" },
   utility: { name: "Utility", theme: "Gold, Silver, keys, Free Upgrades and Level Skips" },
   efficiency: { name: "Efficiency", theme: "XP, speed, trainers, research and drops" },

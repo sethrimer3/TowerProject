@@ -45,7 +45,7 @@ const CURRENCY_ICONS: Record<CurrencyId, () => string> = { gems: () => gemIcon("
  * Research a purple star edged in gold, and every Shrine research a shrine's
  * gate (`shrineIcon`). */
 const UNLOCK_ICONS = Object.fromEntries((Object.keys(GOAL_SPRITES) as GoalUnlock[]).map(id => [id,
-  kitIcon(id === "aetherShield" ? "hud-aether-shield" : GOAL_SPRITES[id], "", "goal-icon"),
+  kitIcon(id === "soulShield" ? "hud-soul-shield" : GOAL_SPRITES[id], "", "goal-icon"),
 ])) as Record<GoalUnlock, string>;
 
 /** The next tower's reward: a tower's silhouette with its door lit. */
@@ -72,7 +72,7 @@ const UNLOCK_TUTORIALS: Record<GoalUnlock, string> = {
   snareResearch: `<p>Snare Chance and Snare Duration open in the Archives.</p>` +
     `<p>Each level of Chance takes 1% off an Ensnaring enemy's chance to snare you. Each level of Duration takes 1% off how many turns a snare lasts.</p>` +
     `<p class="hint">Each has 75 levels, so both stop at a 75% cut. Tap your hero during a climb to see the snares on you.</p>`,
-  aetherShield: `<p>Once you own the Shield HP and Regrow Shield skills, their research opens in the Archives. Your shield holds more HP, and grows back sooner after it breaks.</p>`,
+  soulShield: `<p>Once you own the Shield HP and Regrow Shield skills, their research opens in the Archives. Your shield holds more HP, and grows back sooner after it breaks.</p>`,
   superCriticalResearch: `<p>Once you own the Super Critical skill, Super Critical Chance and Super Critical Factor research open in the Archives. Critical hits turn Super Critical more often, and hit harder when they do.</p>`,
   rangerCard: `<p>The Ranger class card joins your deck. It never moves you. Its powers give free upgrades and pay more for enemies with buffs. Tap it to spend 1 Food and clear your debuffs.</p>` +
     `<p class="hint">With the Archer card in your hand too, your class shows as Archer.</p>`,

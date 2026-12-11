@@ -160,7 +160,7 @@ Main effects and substats add into the same totals, each kind summed (`equipment
 | Movement speed | `Game.moveRate` (the hand's and Automove's steps a second) |
 | Tiles a Dash crosses | `Game.dashTiles` (also lets the hand dash without the Dash skill) |
 | Shroud, Regen, Thorn Damage, Armor Break, Shield Thorns %; Parry and Lifesteal points | `loadout` |
-| Crit and Super Crit chance and factor, Attack Range, Attack Speed, ATK / m, Multishot, Rapid Fire, Shield HP, Regrow Shield, Overheal | `trainedAmount`'s `gear` (`equipment/gear-rows.ts`), from `Game.trainingNow` and the Aether Shield's `shieldCapacity` and `regrowNow` |
+| Crit and Super Crit chance and factor, Attack Range, Attack Speed, ATK / m, Multishot, Rapid Fire, Shield HP, Regrow Shield, Overheal | `trainedAmount`'s `gear` (`equipment/gear-rows.ts`), from `Game.trainingNow` and the Soul Shield's `shieldCapacity` and `regrowNow` |
 | Charged Shot's charge | `volley.ts` (its research's percent) |
 | Combo ATK | `Game.fighter` |
 | Each arcanum's attributes | `ArcanaDesk.valuesOf`, its cooldowns too (`arcanaWithGear`) |
@@ -412,8 +412,8 @@ Each starting category rolls from its own family (`CATEGORY_FAMILIES`); the futu
 | Second Wind | max HP healed after each victory | 3 points |
 | Fresh Air | max HP healed on each new floor | 5 points |
 | Tonic | HP from potions | +5% |
-| Aegis | Aether Shield HP | +5% |
-| Rebuild | turns the Aether Shield takes to regrow | −3% (its floor of 150 still holds) |
+| Aegis | Soul Shield HP | +5% |
+| Rebuild | turns the Soul Shield takes to regrow | −3% (its floor of 150 still holds) |
 | Shield Regen | Shield Regen | +10% of it |
 | Shield Thorns | Shield Thorns | +5% of it |
 
@@ -453,7 +453,7 @@ Slots roll from every arcanum, owned or not.
 
 Equipment is a kind of bonus of its own, so a substat's percent multiplies the other kinds' (the card trees', relics', research), and its points add to a chance.
 What works between runs (Drillmaster, Scholarship, Idle Hands) counts the more of the two loadouts' (`bestWorn`), and shortens only jobs started while it is worn.
-Training rows the hero's substats raise (crits, Super Crits, the Archer's rows, the Aether Shield, Overheal) take them through `trainedAmount`'s `gear` (`equipment/gear-rows.ts`), only once the row is open.
+Training rows the hero's substats raise (crits, Super Crits, the Archer's rows, the Soul Shield, Overheal) take them through `trainedAmount`'s `gear` (`equipment/gear-rows.ts`), only once the row is open.
 **Piercing** is a share of the enemy's DEF the hero's strikes ignore (`defenseAgainst` in `combat.ts`), at most 50% (`PIERCE_CAP`).
 
 ### Rolling
@@ -510,11 +510,11 @@ What a power keeps for a run is `run.gear` (`GearRun`), in the run: Super Crits 
 | Kinetic Mallet (Sword) | +1, 2, 3, 4 turns a Dash Combo keeps going without a fight | `Game.comboTurn` |
 | Soul Reaper (Sword) | 5, 8, 11, 15% of enemies but bosses are marked for death, a fixed roll per run, floor and tile the enemy was made on, shown by a red X in its tile's bottom-left corner (`Game.doomedTiles`, `Renderer.drawDoomMarks`); the hero's first strike or arrow destroys a marked enemy | `Game.doomedAt`, `Game.move`, `VolleyTurn.doomed` |
 | Zenith Guard (Shield) | Regen heals into Overheal, up to 25, 50, 75, 100% of the room between max HP and the Overheal ceiling | `StepRules.regenOverheal`, `regenCeiling` |
-| Cradle of Life (Shield) | Aether Shield HP and Shield Regen ×1.25, 1.5, 2, 2.5, each its own factor | `shieldCapacity`, `Game.stepRules` |
+| Cradle of Life (Shield) | Soul Shield HP and Shield Regen ×1.25, 1.5, 2, 2.5, each its own factor | `shieldCapacity`, `Game.stepRules` |
 | Amber Prison (Shield) | Each hit that doesn't kill (a strike, or an arrow, marked on the tile as `amber`) cuts its enemy's ATK and slows it by 1, 1.5, 2, 2.5%, up to 50% (`AMBER_MOST`); the slowing joins the fields' (`togetherSlow`) for its strikes, shots and Aggroed steps | `bout`, `woundMore`, `volleyTurn`, `Game` Aggro `slowAt` |
 | Equilibrium Tether (Chestplate) | ATK, DEF, max HP and Regen each count as ⌈pool ÷ 4⌉ ranks, the pool their four ranks together plus 1, 2, 3, 4 for each rank trained in the run (bought or free) on any row, on past their highest; a rank of one of the four goes only to the pool | `loadout`'s `tethered`, `tetherRank`, `Game.tetherShift` |
 | Mobius Cipher (Chestplate) | Each pickup adds 0.005, 0.01, 0.015, 0.02 to its kind's yield for the run: potions, a chest's Gold, ATK shards, DEF shards and each key colour apart (keys in fractions) | `Game.pickedUp`, `StepRules.yields`, `RunPurse.chestGold` |
-| Mirror Vault (Chestplate) | Damage the hero takes to HP or the Aether Shield (strikes and shots) goes into Retribution ×1, 2, 3, 4; a fight's first strike, or the turn's first arrow to leave its enemy standing, takes Retribution off after its own damage, as much as the enemy has left, the rest kept | `bout`, `arrow`, `Game.afterFight`, `Game.endTurn` |
+| Mirror Vault (Chestplate) | Damage the hero takes to HP or the Soul Shield (strikes and shots) goes into Retribution ×1, 2, 3, 4; a fight's first strike, or the turn's first arrow to leave its enemy standing, takes Retribution off after its own damage, as much as the enemy has left, the rest kept | `bout`, `arrow`, `Game.afterFight`, `Game.endTurn` |
 | Lich King's Crown (Helmet) | 1, 2, 3, 4 ghosts rush each boss or Greater Boss once, as the turn it comes in shot range ends, each Phantasm's first-level ATK Mult, owned or not (`run.gear.rushed`) | `Game.crownGhosts`, `ghostRush`, `ArcanaDesk.ghostBoost` |
 | Psionic Tempest (Helmet) | A Ricochet Shot off an arrow strikes the enemy the arrow struck too, 15, 30, 45, 60% of the time, by a roll of its own | `ricochet` in `volley.ts` |
 | Challenger's Defiance (Helmet) | Overseer's first beam holds on the closest boss of the hero's floor (`Beams.aim`); while a boss (not a Greater Boss) stands there, ATK against every other enemy ×2, 4, 7, 15, strikes and arrows | `Game.bossAim`, `beamsDirection`, `Game.gearAttackAt` |
@@ -562,7 +562,7 @@ A corner rolls from both its neighbours' families together (`CATEGORY_FAMILIES`:
 
 | Corner | Synergy substats (proposals) |
 |---|---|
-| Amulet | +1 Phantasm ghost; Lifespring's HP Pool heals the Aether Shield too; Necrotic Frost's fields cut enemy ATK |
+| Amulet | +1 Phantasm ghost; Lifespring's HP Pool heals the Soul Shield too; Necrotic Frost's fields cut enemy ATK |
 | Belt | Arcana strikes can crit (rolled, not averaged); +1 Thunderbolt bolt on a kill; Ricochet Shot's ATK Mult raised by Combo ATK |
 | Cape | Each key picked up regains Shield HP; Shield Regen counts on dashed tiles; Gold from kills while the shield stands |
 | Gloves | Kills drop bonus loot (a share of a chest's Gold); Super Crits pay Gold; Free Offense Up rolls also roll Free Utility Up |

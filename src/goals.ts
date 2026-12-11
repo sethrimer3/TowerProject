@@ -76,7 +76,7 @@ export type GoalUnlock =
   | "shardAttack" | "shardDefense" | "parryPercent"
   | "shrines" | "firstBoonChoice" | "improveTradeoffs" | "autoPickBoons" | "boonOptions" | "banBoons" | "autoPickRanking"
   | "badgeSlots" | "noteTaking" | "archerCard" | "attackRange" | "attackSpeed" | "attackPerTile" | "chargedShot" | "multishot" | "rapidFire"
-  | "trainingDiscount" | "cardGroups" | "rangerCard" | "warpLoot" | "superCriticalResearch" | "aetherShield" | "rerollMission"
+  | "trainingDiscount" | "cardGroups" | "rangerCard" | "warpLoot" | "superCriticalResearch" | "soulShield" | "rerollMission"
   | "bossPotion" | "dropResearch" | "esotericResearch" | "familiarResearch" | "catacombs" | "assassinResearch" | "venomResearch" | "snareResearch"
   | "manaForge";
 export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
@@ -89,7 +89,7 @@ export const UNLOCK_NAMES: Record<GoalUnlock, string> = {
   badgeSlots: "Badge Slots", noteTaking: "Note Taking",
   archerCard: "Archer Card", attackRange: "Attack Range", attackSpeed: "Attack Speed", attackPerTile: "ATK / m", chargedShot: "Charged Shot", multishot: "Multishot", rapidFire: "Rapid Fire",
   trainingDiscount: "Training Discount", cardGroups: "Card Groups", rangerCard: "Ranger Card",
-  warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", aetherShield: "Unlock Aether Shield",
+  warpLoot: "Warp Loot", superCriticalResearch: "Super Critical Research", soulShield: "Unlock Soul Shield",
   rerollMission: "Reroll Daily Mission", bossPotion: "Boss Potion Drop", dropResearch: "Drop & Material Research",
   esotericResearch: "Esoteric Research", familiarResearch: "Familiar Research", catacombs: "Catacombs",
   assassinResearch: "Assassin Critical Reduction", venomResearch: "Venomous Debuff Reduction", snareResearch: "Snare Debuff Reduction",
@@ -304,7 +304,7 @@ const TOWER_SEVEN: Record<number, CheckpointSet> = {
 };
 /** Tower VIII's checkpoints. */
 const TOWER_EIGHT: Record<number, CheckpointSet> = {
-  10: { reward: unlock("aetherShield"), premium: gold(50_000_000) },
+  10: { reward: unlock("soulShield"), premium: gold(50_000_000) },
   20: { reward: gems(45), premium: gems(55) },
   30: { reward: breakthrough(4), premium: arcanite(10) },
   40: { reward: unlock("venomResearch"), premium: gems(60) },

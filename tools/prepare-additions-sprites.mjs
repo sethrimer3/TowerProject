@@ -7,7 +7,7 @@ import { decodePng, encodePng } from './ui-atlas-png.mjs';
 const out = 'assets/legacy-sprites/additions';
 mkdirSync(`${out}/individual`, { recursive: true });
 const support = [
-  'currency-trial-points', 'skill-armor-break', 'skill-aether-shield', 'skill-hero-shield',
+  'currency-trial-points', 'skill-armor-break', 'skill-soul-shield', 'skill-hero-shield',
   'skill-shield-thorns', 'skill-regrow-shield', 'skill-shield-regen', 'skill-super-critical',
   'skill-offline-gold', 'skill-dash-combo', 'skill-enemy-level-skips',
   'skill-enemy-hp-level-skips', 'skill-enemy-combat-level-skips',

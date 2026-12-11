@@ -78,7 +78,7 @@ test("worn substats raise the Training rows they name, once the row is open", ()
   assert.equal(trainedAmount({ ...save, gear: { superCritChance: 4 } }, "superCritChance"), trainedAmount(save, "superCritChance"), "Super Crit stays closed without its skill");
 });
 
-test("a run's crits, Overheal and Aether Shield read the hero's worn substats", () => {
+test("a run's crits, Overheal and Soul Shield read the hero's worn substats", () => {
   const s = opened();
   Object.assign(s.upgrades, { critical: 1 });
   s.training.critChance = 10;

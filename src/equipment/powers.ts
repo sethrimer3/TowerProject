@@ -18,7 +18,7 @@ export const POWERS = {
   soulReaper: { chance: [5, 8, 11, 15] },
   /** The percent of the room between max HP and the Overheal ceiling Regen may heal into (`regenerate`). */
   zenithGuard: { share: [25, 50, 75, 100] },
-  /** What the Aether Shield's HP and its Shield Regen are multiplied by (hero-shield.ts, `stepRules`). */
+  /** What the Soul Shield's HP and its Shield Regen are multiplied by (hero-shield.ts, `stepRules`). */
   cradleOfLife: { factor: [1.25, 1.5, 2, 2.5] },
   /** The percent each hit that doesn't kill weakens and slows its enemy by, up to `AMBER_MOST` (`bout`, `woundMore`). */
   amberPrison: { perHit: [1, 1.5, 2, 2.5] },
@@ -67,7 +67,7 @@ export const POWER_TEXT: Record<PowerId, (t: number) => string> = {
   kineticMallet: (t) => `the Dash Combo lasts ${POWERS.kineticMallet.turns[t - 1]} more turns without a fight`,
   soulReaper: (t) => `${pct(POWERS.soulReaper.chance[t - 1])} of enemies but bosses are marked for death: the hero's first hit destroys them`,
   zenithGuard: (t) => `Regen heals into Overheal, up to ${pct(POWERS.zenithGuard.share[t - 1])} of the way to its ceiling`,
-  cradleOfLife: (t) => `Aether Shield HP and Shield Regen ×${POWERS.cradleOfLife.factor[t - 1]}`,
+  cradleOfLife: (t) => `Soul Shield HP and Shield Regen ×${POWERS.cradleOfLife.factor[t - 1]}`,
   amberPrison: (t) => `each hit that doesn't kill cuts its enemy's damage and speed by ${pct(POWERS.amberPrison.perHit[t - 1])}, up to ${pct(AMBER_MOST)}`,
   equilibriumTether: (t) => `ATK, DEF, max HP and Regen each count a quarter of their ranks together; each rank trained in a run adds ${POWERS.equilibriumTether.perRank[t - 1]} to them`,
   mobiusCipher: (t) => `each pickup adds ${POWERS.mobiusCipher.perPickup[t - 1]} to what its kind yields for the rest of the run`,

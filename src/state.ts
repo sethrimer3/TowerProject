@@ -373,7 +373,7 @@ export class Game {
   /** When the hero last reached a new level (performance.now()), for the
    * board's level-up burst. */
   levelUpAt = -Infinity;
-  /** When the Aether Shield last reformed (performance.now()), for the board's
+  /** When the Soul Shield last reformed (performance.now()), for the board's
    * growing bubble and sparkles. */
   shieldFormedAt = -Infinity;
   /** The latest venom stacks taken (enemies/venomous.ts): when they reached

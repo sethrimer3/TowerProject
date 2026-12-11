@@ -921,8 +921,8 @@
       "height": 24,
       "category": "skill"
     },
-    "skill-aether-shield": {
-      "file": "individual/skill-aether-shield.png",
+    "skill-soul-shield": {
+      "file": "individual/skill-soul-shield.png",
       "x": 338,
       "y": 142,
       "width": 24,

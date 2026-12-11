@@ -11,7 +11,7 @@ import { powerOf } from "./equipment/powers.ts";
 
 type Ranks = Partial<Record<TrainingId, number>>;
 
-/** The most HP the Aether Shield holds for `mode`'s hero of `maxHp`: Shield
+/** The most HP the Soul Shield holds for `mode`'s hero of `maxHp`: Shield
  * HP's share of it (kept in tenths of a percent, raised by what the hero
  * wears), times its research. */
 export const shieldCapacity = (save: Pick<Save, "upgrades" | "archives" | "relics" | "gifts" | "equipment">, ranks: Ranks, maxHp: number, mode: Mode) => {

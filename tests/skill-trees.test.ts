@@ -210,7 +210,7 @@ test("the Archives and everything under them stay hidden, unbuyable, until Quest
   for (const n of TREES[0].nodes) for (const r of n.requires) upgrades[r] = 1;
   for (const id of below) upgrades[id] = 0;
   assert.ok([...below].every((id) => !skillAvailable(id, upgrades)), "hidden, whatever is owned");
-  upgrades.aetherShield = upgrades.enemyLevelSkips = upgrades.questForKnowledge = upgrades.pathToWealth = upgrades.physician = upgrades.life = upgrades.keyMastery = upgrades.moreWealth = upgrades.cardMastery = upgrades.beastMastery = upgrades.doorMastery = 1;
+  upgrades.soulShield = upgrades.enemyLevelSkips = upgrades.questForKnowledge = upgrades.pathToWealth = upgrades.physician = upgrades.life = upgrades.keyMastery = upgrades.moreWealth = upgrades.cardMastery = upgrades.beastMastery = upgrades.doorMastery = 1;
   assert.ok(TREES[0].nodes.every((n) => !skillHidden(n.id, upgrades, () => true)), "all revealed");
   assert.ok(skillAvailable("archives", upgrades));
   const quest = UPGRADES.find((u) => u.id === "questForKnowledge")!;
@@ -239,10 +239,10 @@ test("Bombs (5 Inspiration) stands left of Critical Prediction in the Inspiratio
   save.upgrades.bombs = 1;
   assert.ok(provisionOpen(save, "bomb"));
 });
-test("Golden Floors (3 Breakthrough) under More Wealth, then Advanced Training (2) down and left with Esoteric Training (3), Aether Shield, Phoenix Spark and Echoes of time straight under it, Offline Gold (2) down and right with Gem Card (2) under it; Manual Hand (1) after Card Mastery; Key Mastery (1) under Badges reveals Find Gold Key and Key Efficiency, now in the Inspiration tree (10 each), and Card and Beast Mastery split off it", () => {
+test("Golden Floors (3 Breakthrough) under More Wealth, then Advanced Training (2) down and left with Esoteric Training (3), Soul Shield, Phoenix Spark and Echoes of time straight under it, Offline Gold (2) down and right with Gem Card (2) under it; Manual Hand (1) after Card Mastery; Key Mastery (1) under Badges reveals Find Gold Key and Key Efficiency, now in the Inspiration tree (10 each), and Card and Beast Mastery split off it", () => {
   const breakthrough = TREES.find((t) => t.id === "breakthrough")!;
   const at = (id: string) => breakthrough.nodes.find((n) => n.id === id)!;
-  assert.deepEqual(["goldenFloors", "advancedTraining", "esotericTraining", "aetherShield", "phoenixSpark", "undos"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[30, 111, ["moreWealth"]], [10, 137, ["goldenFloors"]], [10, 163, ["advancedTraining"]], [10, 189, ["esotericTraining"]], [10, 213, ["aetherShield"]], [10, 237, ["phoenixSpark"]]], "Golden Floors under More Wealth, Advanced Training down and left of it, Esoteric Training, Aether Shield, Phoenix Spark and Echoes of time straight under that");
+  assert.deepEqual(["goldenFloors", "advancedTraining", "esotericTraining", "soulShield", "phoenixSpark", "undos"].map((id) => [at(id).x, at(id).y, at(id).requires]), [[30, 111, ["moreWealth"]], [10, 137, ["goldenFloors"]], [10, 163, ["advancedTraining"]], [10, 189, ["esotericTraining"]], [10, 213, ["soulShield"]], [10, 237, ["phoenixSpark"]]], "Golden Floors under More Wealth, Advanced Training down and left of it, Esoteric Training, Soul Shield, Phoenix Spark and Echoes of time straight under that");
   assert.deepEqual([at("cardMastery").x, at("cardMastery").y], [at("keyMastery").x, at("keyMastery").y + 24], "Card Mastery directly below Key Mastery");
   assert.deepEqual([at("manualHand").x, at("manualHand").y, at("manualHand").requires], [at("cardMastery").x + 20, at("cardMastery").y, ["cardMastery"]], "Manual Hand right of and after Card Mastery");
   assert.deepEqual([at("offlineGold").x, at("offlineGold").y, at("offlineGold").requires], [30, 137, ["goldenFloors"]], "Offline Gold splits off down and right of Golden Floors, beside Advanced Training");

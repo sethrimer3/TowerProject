@@ -40,7 +40,7 @@ export class TrialSession {
   readonly game: Game;
   /** Where the hero began the turn being taken: where the last ended. */
   private turnFrom: {steps: number; room: TrialState["room"]; x: number; y: number; hp: number};
-  /** The Aether Shield's capacity, as the attempt began. */
+  /** The Soul Shield's capacity, as the attempt began. */
   private shieldMax=0;
   constructor(private base: Game, readonly state: TrialState) {
     this.turnFrom={steps:state.steps,room:state.room,x:state.player.x,y:state.player.y,hp:state.player.hp};
@@ -65,7 +65,7 @@ export class TrialSession {
     // Trials use their own turn controls and do not repeat Tower lessons.
     for(const key of Object.keys(game.save.tutorials)) game.save.tutorials[key as keyof typeof game.save.tutorials]=true;
     const levels=levelsOf(game.save,trialHeld(state));
-    // The hero fights with what a run's does: its Lifesteal, Thorns, Parry %, Armor Break, boss ATK, Piercing and Regen, and its Aether Shield's capacity.
+    // The hero fights with what a run's does: its Lifesteal, Thorns, Parry %, Armor Break, boss ATK, Piercing and Regen, and its Soul Shield's capacity.
     const {lifesteal,thorns,parry,armorBreak,bossAttack,pierce,regen,shieldMax}=startingHero(save,"tower").player;
     const fights={...(lifesteal?{lifesteal}:{}),...(thorns?{thorns}:{}),...(parry?{parry}:{}),...(armorBreak?{armorBreak}:{}),...(bossAttack?{bossAttack}:{}),...(pierce?{pierce}:{}),...(regen?{regen}:{})};
     this.shieldMax=shieldMax??0;

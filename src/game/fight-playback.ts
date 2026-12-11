@@ -46,7 +46,7 @@ export interface FightHost {
 export type FoughtStep = { outcome: StepEffect; dest: { x: number; y: number }; crits?: number; killCrit?: true; winged?: boolean; sparked?: number; miracled?: number; tranced?: boolean; received?: number; played?: Played };
 /** What a fight played out leaves the worn Uniques' powers (equipment/powers.ts):
  * Raptor Blade's Super Crits still owed (`chain`), the damage the hero took
- * to HP and the Aether Shield (`taken`) and the Retribution the first strike
+ * to HP and the Soul Shield (`taken`) and the Retribution the first strike
  * spent (`retributed`), and the enemy strikes that reached the hero, a
  * Phoenix Spark's aside (`hits`, which a Venomous enemy's venom counts). */
 export type Played = { chain?: number; taken: number; retributed: number; hits: number };
@@ -110,7 +110,7 @@ export class FightPlayback<S extends FoughtStep> {
    * strike of the latest fight it did, and a shot, for the board's skull in
    * its "no" circle. */
   sparkedAt: number[] = [];
-  /** When the Aether Shield last broke, or is about to (performance time,
+  /** When the Soul Shield last broke, or is about to (performance time,
    * its strike or shot landing), for the board's pop. */
   shieldBrokeAt = -Infinity;
 

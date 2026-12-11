@@ -116,7 +116,7 @@ export type TrialState = {
   tangled?: number;
   /** What regains and guards the hero (trial-guard.ts, set by `TrialSession.sync`, never saved). */
   guard?: TrialGuard;
-  /** The shroud left of the attempt's one pool, and the Aether Shield's HP and regrow (saved). */
+  /** The shroud left of the attempt's one pool, and the Soul Shield's HP and regrow (saved). */
   shroud?: number;
   shield?: number;
   shieldRegrow?: { left: number; of: number };
@@ -182,7 +182,7 @@ export function startTrial(
     room: "staging", status: "active", player: { x: 4, y: 2, hp: player.maxHp, maxHp: player.maxHp, attack: player.attack, defense: player.defense },
     elemental: {...ELEMENTAL,incorporeal:false,teleport:null}, beam:null,
     bossHp, bossMaxHp, steps: 0, slimes: [], consumed: [], scorches: {}, destroyed: {},
-    // The hero's shroud, one pool for the whole attempt, and the Aether Shield, full.
+    // The hero's shroud, one pool for the whole attempt, and the Soul Shield, full.
     ...(player.shroud ? { shroud: player.shroud } : {}), ...(player.shieldMax ? { shield: player.shieldMax } : {}) };
 }
 

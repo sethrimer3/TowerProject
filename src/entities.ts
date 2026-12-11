@@ -205,7 +205,7 @@ export type Player = {
   /** The percent of Thorns a strike on the shield costs an enemy (Shield
    * Thorns research); none when absent. */
   shieldThorns?: number;
-  /** The Aether Shield's HP now, which takes the damage of enemy strikes and
+  /** The Soul Shield's HP now, which takes the damage of enemy strikes and
    * shots before HP does; absent without the Shield, 0 while it regrows. */
   shield?: number;
   /** The most HP the shield holds, as last worked out (`syncShield`). */

@@ -84,7 +84,7 @@ A hero whose ATK can't get past that DEF can't fight one until it can, so it may
 From Tower VII and Delve VII on, some monsters are **Assassins** (12.75% at first, growing as Armored does; never a boss): named *Assassin …*, with a blood-dripping dagger on their tile, they pay 1 Gold more.
 Each of an Assassin's strikes in a fight has a 10% chance to be a critical hit, multiplying its damage after your DEF by 2.
 Every 1,000 floors adds 10% to the chance and 1 to the multiplier: 20% and ×3 on floor 1,000, 30% and ×4 on floor 2,000.
-Your parry cuts a critical hit, and your shroud and Aether Shield then take what they can of it.
+Your parry cuts a critical hit, and your shroud and Soul Shield then take what they can of it.
 Its critical hits on you glow as yours do.
 The prediction leaves them out, so a fight it says you win can still fell you; tapping an Assassin shows its chance, its multiplier and what a critical hit would cost you.
 Its shots, if it is Ranged or Flying, may be critical too, with the same chance and multiplier.
@@ -95,7 +95,7 @@ Each of a Venomous monster's strikes, and each of its shots, poisons you, even o
 Each poison takes 1% of your Regen for 200 turns, and 1% more every 1,000 floors.
 Poisons add up: five of them leave you 95% of your Regen.
 With enough of them your Regen turns into a loss each turn, but poison never takes you below 1 HP.
-Your Aether Shield's Regen shrinks with your Regen, and stops at none.
+Your Soul Shield's Regen shrinks with your Regen, and stops at none.
 A green droplet over you shows each new poison, with how many you carry beside it.
 Tap your hero during a climb to see every boost, poison and snare on you, with the turns left.
 Tower VIII's floor 40 Goal opens Venomous Effect and Venomous Duration, which take 1% a level off each new poison's Regen and turns, up to 75% each.

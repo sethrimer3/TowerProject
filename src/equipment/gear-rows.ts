@@ -2,7 +2,7 @@
 // passes each open row's value (after relics) through `gearRowValue` when
 // the holder carries the worn effects (`gear`, the game's `trainingNow`).
 // Chances add points (their rows keep hundredths of a percent), factors and
-// the Archer's and the Aether Shield's rows rise by a percent of their value,
+// the Archer's and the Soul Shield's rows rise by a percent of their value,
 // Multishot Targets by whole targets, and the shield's regrow turns fall by a
 // percent (its research's floor still holding). Equipment is its own kind of
 // bonus, so its percent multiplies the row's other sources.

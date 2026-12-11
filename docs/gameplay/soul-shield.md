@@ -1,10 +1,10 @@
-# The Aether Shield
+# The Soul Shield
 
 A second pool of health that takes enemy strikes and shots before your HP, and regrows after it breaks.
 
 ## Unlocking it
 
-**Aether Shield** (5 Breakthrough, straight under Esoteric Training (itself under Advanced Training), above Phoenix Spark and Echoes of time) reveals four Inspiration skills, split off Torch to the right.
+**Soul Shield** (5 Breakthrough, straight under Esoteric Training (itself under Advanced Training), above Phoenix Spark and Echoes of time) reveals four Inspiration skills, split off Torch to the right.
 
 | Skill | Inspiration | Opens |
 |---|---|---|
@@ -14,7 +14,7 @@ A second pool of health that takes enemy strikes and shots before your HP, and r
 | **Shield Regen** (below Regrow Shield) | 15 | Shield Regen research |
 
 **Shield Limit Break** (5 Breakthrough, off Limit Break 2) raises Shield HP's most levels from 800 to 1,800.
-It stays hidden until Aether Shield is owned.
+It stays hidden until Soul Shield is owned.
 
 ## How it works
 
@@ -49,7 +49,7 @@ Raising it during a climb adds to the shield too, unless the shield is down.
 
 | Research | Opens with | Levels | Each level |
 |---|---|---|---|
-| **Shield HP** | Shield, and Tower VIII's floor 10 Goal, *Unlock Aether Shield* | 50 | +2% of the trained value |
+| **Shield HP** | Shield, and Tower VIII's floor 10 Goal, *Unlock Soul Shield* | 50 | +2% of the trained value |
 | **Regrow Shield** | Regrow Shield, and the same Goal | 20 | 10 fewer turns |
 | **Shield Regen** | Shield Regen | 5 for now | A standing shield regains 1% more of your Regen each step, up to its most |
 | **Shield Thorns** | Shield Thorns | 5 for now | A strike on the shield costs the enemy 1% more of your Thorns |

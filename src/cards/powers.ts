@@ -186,7 +186,7 @@ export type PowerStat =
    * hero to (Angel Wings; it works only above 0), the turns of invincibility
    * after it (Angelic Guard), Heavenly Mercy's levels (`WINGS_RECHARGE`:
    * the floors until it recharges), the percent of max HP it heals more,
-   * past the Overheal ceiling (Soul Healing), and the percent of the Aether
+   * past the Overheal ceiling (Soul Healing), and the percent of the Soul
    * Shield's full amount it brings the shield back to (Divine Favor). */
   | "wingsHeal" | "wingsGuard" | "wingsRecharge" | "wingsOverheal" | "wingsShield"
   /** RANGER's, all flat: Gold and Silver more from each kill of an enemy

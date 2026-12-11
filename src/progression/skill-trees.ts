@@ -83,10 +83,10 @@ export const TREES: SkillTree[] = [
     // Reveal Catacombs left of Torch, after it, hidden until Tower VI's
     // floor 20 Goal (Catacombs) is claimed.
     { id: "catacombs", icon: "✝", x: 30, y: 376, requires: ["cardTorch"], revealGoal: "catacombs" },
-    // The Shield path splits off Torch to the right, revealed by Aether Shield
+    // The Shield path splits off Torch to the right, revealed by Soul Shield
     // (in the Breakthrough tree): Shield, with Shield Thorns under it, then
     // Regrow Shield to its right, with Shield Regen under that.
-    { id: "heroShield", icon: "◯", x: 70, y: 376, requires: ["cardTorch"], reveal: "aetherShield" },
+    { id: "heroShield", icon: "◯", x: 70, y: 376, requires: ["cardTorch"], reveal: "soulShield" },
     { id: "shieldThorns", icon: "✥", x: 70, y: 394, requires: ["heroShield"] },
     { id: "regrowShield", icon: "↻", x: 90, y: 376, requires: ["heroShield"] },
     { id: "shieldRegen", icon: "♥", x: 90, y: 394, requires: ["regrowShield"] },
@@ -173,7 +173,7 @@ export const TREES: SkillTree[] = [
     { id: "dashBadge", icon: "◪", x: 90, y: 137, requires: ["dashRegen", "cardBadges"] },
     // Golden Floors under More Wealth (under Path to Wealth), then two ways
     // down from it: Advanced Training down and left, with Esoteric Training,
-    // Aether Shield (what reveals the Inspiration tree's Shield path),
+    // Soul Shield (what reveals the Inspiration tree's Shield path),
     // Phoenix Spark, Echoes of Time (its charges) and Card Ascension -
     // Legendary straight under it, one a row, and Offline Gold
     // straight down, with Gem Card under it, Golden Scarab Research under
@@ -187,8 +187,8 @@ export const TREES: SkillTree[] = [
     { id: "scarabCard", icon: "✶", x: 30, y: 213, requires: ["goldenScarab"], reveal: "gemCard" },
     { id: "advancedTraining", icon: "⇑", x: 10, y: 137, requires: ["goldenFloors"] },
     { id: "esotericTraining", icon: "⇑", x: 10, y: 163, requires: ["advancedTraining"] },
-    { id: "aetherShield", icon: "◯", x: 10, y: 189, requires: ["esotericTraining"] },
-    { id: "phoenixSpark", icon: "✦", x: 10, y: 213, requires: ["aetherShield"] },
+    { id: "soulShield", icon: "◯", x: 10, y: 189, requires: ["esotericTraining"] },
+    { id: "phoenixSpark", icon: "✦", x: 10, y: 213, requires: ["soulShield"] },
     { id: "undos", icon: "↺", x: 10, y: 237, requires: ["phoenixSpark"] },
     // The run's charges under Card Ascension - Legendary, a row clear of it
     // and of Phantasm Research: Ignore, with
@@ -255,7 +255,7 @@ export const TREES: SkillTree[] = [
     { id: "limitBreak1", icon: "⇑", x: 50, y: 333, requires: ["aurumBloomResearch"], reveal: "limitBreaks" },
     { id: "enemyLevelSkipLimitBreak", icon: "⇑", x: 70, y: 333, requires: ["limitBreak1"], reveal: "enemyLevelSkips" },
     { id: "limitBreak2", icon: "⇑", x: 50, y: 357, requires: ["limitBreak1"] },
-    { id: "shieldLimitBreak", icon: "⇑", x: 70, y: 357, requires: ["limitBreak2"], reveal: "aetherShield" },
+    { id: "shieldLimitBreak", icon: "⇑", x: 70, y: 357, requires: ["limitBreak2"], reveal: "soulShield" },
     { id: "limitBreak3", icon: "⇑", x: 50, y: 381, requires: ["limitBreak2"] },
     // Card Ascension - Mythic right of Limit Break 3, after it.
     { id: "ascendMythic", icon: "⇧", x: 70, y: 381, requires: ["limitBreak3"] },

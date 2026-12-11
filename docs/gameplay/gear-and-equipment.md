@@ -82,7 +82,7 @@ It leaves out a merge past your Equipment Rarity Cap, or one your Mana can't pay
 Uncheck any to leave them out, then Reforge makes the rest at once, without the melt; the ✕ or a press outside the list cancels.
 Dismantling breaks unwanted pieces into their recipe's first base resource, never returning what leveling cost.
 Locked and worn pieces are never dismantled or merged away.
-Each piece also has **substats**, in slots its level opens: at levels 1, 41, 61, 81, 121, 161, 201 and 241 (a Standard piece reaches four, a Unique all eight), each holding a substat from its category's pool, Uncommon to Ancestral but never rarer than the piece: Swords roll offense (ATK %, crits, Super Crits, Piercing, Armor Break, Combo ATK and the Archer's shots), Shields defense (DEF, shroud, max HP and Regen %, Thorns, Parry, Lifesteal, healing and the Aether Shield), Helmets arcana (Arcanum Damage and every attribute of every arcanum), Boots utility (Gold and Silver, Interest, Key Efficiency by colour, Free Upgrade and Enemy Level Skip chances) and Chestplates efficiency (XP, speed, trainers, research, drops, chests, Offline Gold, Dash and End Rush tiles).
+Each piece also has **substats**, in slots its level opens: at levels 1, 41, 61, 81, 121, 161, 201 and 241 (a Standard piece reaches four, a Unique all eight), each holding a substat from its category's pool, Uncommon to Ancestral but never rarer than the piece: Swords roll offense (ATK %, crits, Super Crits, Piercing, Armor Break, Combo ATK and the Archer's shots), Shields defense (DEF, shroud, max HP and Regen %, Thorns, Parry, Lifesteal, healing and the Soul Shield), Helmets arcana (Arcanum Damage and every attribute of every arcanum), Boots utility (Gold and Silver, Interest, Key Efficiency by colour, Free Upgrade and Enemy Level Skip chances) and Chestplates efficiency (XP, speed, trainers, research, drops, chests, Offline Gold, Dash and End Rush tiles).
 Every substat is a percent, points of a chance or a whole count, never a flat stat; a few discrete ones (extra bolts, ghosts, Rebounds, beams, Multishot Targets, red Key Efficiency) roll only from a higher rarity.
 A substat doesn't grow with the piece's level; a rarer one is stronger (Rare ×1.5 an Uncommon's).
 A new slot's first roll is free (choose one of three); after that, **Refine** pays for three new candidates beside the current substat, which stays unless you take one, and every Refine counts toward that slot's Refinement: every fifth guarantees a top-rarity candidate and every tenth earns a Choice of any substat outright.
@@ -92,7 +92,7 @@ Each Unique also has a **power** of its own, stronger at each rarity from Epic t
 - Kinetic Mallet: a Dash Combo lasts more turns without a fight.
 - Soul Reaper: some enemies (never bosses) are marked for death with a red X in their tile's corner, the same ones however often you retry: your first strike or arrow destroys them.
 - Zenith Guard: Regen heals on past max HP, part of the way to the Overheal ceiling.
-- Cradle of Life: a stronger Aether Shield that regains more.
+- Cradle of Life: a stronger Soul Shield that regains more.
 - Amber Prison: each hit that doesn't kill weakens its enemy's blows and slows its strikes, shots and steps, up to half.
 - Equilibrium Tether: ATK, DEF, max HP and Regen each count a quarter of their ranks together, and every rank trained in a climb, on any row, adds to all four.
 - Mobius Cipher: every potion, chest, shard and key you pick up makes the next of its kind yield more for the rest of the run.

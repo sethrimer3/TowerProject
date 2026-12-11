@@ -28,7 +28,7 @@ test("the four charge skills sit below Card Ascension - Legendary, under Echoes 
   for (const id of ["ignore", "ignoreMore", "target", "targetMore"] as const) {
     assert.equal(skillAvailable(id, save.upgrades), false, `${id} waits on the skills above it`);
   }
-  Object.assign(save.upgrades, { trainers: 1, breakthrough: 1, moveSpeed: 1, pathToWealth: 1, moreWealth: 1, goldenFloors: 1, esotericTraining: 1, aetherShield: 1, phoenixSpark: 1 });
+  Object.assign(save.upgrades, { trainers: 1, breakthrough: 1, moveSpeed: 1, pathToWealth: 1, moreWealth: 1, goldenFloors: 1, esotericTraining: 1, soulShield: 1, phoenixSpark: 1 });
   assert.equal(skillAvailable("ignore", save.upgrades), false, "Ignore follows Echoes of time");
   save.upgrades.undos = 1;
   assert.equal(skillAvailable("ignore", save.upgrades), false, "Ignore follows Card Ascension - Legendary");

@@ -1055,14 +1055,14 @@ export const RESEARCH = {
     name: "Shield HP",
     description: "Your shield holds more HP.",
     categories: ["defense"],
-    requires: [{ upgrade: "archives" }, { upgrade: "heroShield" }, { goalUnlock: "aetherShield" }],
+    requires: [{ upgrade: "archives" }, { upgrade: "heroShield" }, { goalUnlock: "soulShield" }],
     levels: SHIELD_HP_GOLD.map((gold, i): ResearchLevel => ({ gold: gold * 1e6, hours: SHIELD_HP_MINUTES[i]! / 60, effect: { target: "shieldHpPercent", op: "add", value: 2 } })),
   },
   regrowShield: {
     name: "Regrow Shield",
     description: "Regrow a broken shield in fewer turns.",
     categories: ["defense"],
-    requires: [{ upgrade: "archives" }, { upgrade: "regrowShield" }, { goalUnlock: "aetherShield" }],
+    requires: [{ upgrade: "archives" }, { upgrade: "regrowShield" }, { goalUnlock: "soulShield" }],
     levels: REGROW_SHIELD_GOLD.map((gold, i): ResearchLevel => ({ gold: gold * 1e6, hours: REGROW_SHIELD_SECONDS[i]! / 3600, effect: { target: "regrowTurns", op: "add", value: 10 } })),
   },
   shieldRegen: {

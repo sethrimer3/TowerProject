@@ -13,10 +13,11 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-11", text: "The Aether Shield is now called the Soul Shield." },
   { date: "2026-12-11", text: "A Mana Crystal now multiplies a percent power as a whole: +2% with a +10% crystal is +12.2%." },
   { date: "2026-12-10", text: "Mana Crystals: make them at the Forge from Mana and Gems, and spend them to boost a card's XP and powers." },
   { date: "2026-12-10", text: "In the Proving Grounds, Regen and Lifesteal overheal, and your shroud bonuses apply." },
-  { date: "2026-12-10", text: "Proving Grounds: fight openers, Berserker, shroud, Aether Shield, Regen and supplies now work; bosses ignore Thorns." },
+  { date: "2026-12-10", text: "Proving Grounds: fight openers, Berserker, shroud, Soul Shield, Regen and supplies now work; bosses ignore Thorns." },
   { date: "2026-12-10", text: "Proving Grounds blows now crit and use your fight stats, Raptor Blade and Lich King's Crown, as on a climb." },
   { date: "2026-12-10", text: "Unique powers like Soul Reaper and Mirror Vault now work on your blows in the Proving Grounds too." },
   { date: "2026-12-10", text: "In the Proving Grounds, arrows spring Ricochet Shot, hit harder on shocked foes, and use your Unique arrow powers." },
@@ -265,7 +266,7 @@ export const DEVLOG: readonly DevlogEntry[] = [
   { date: "2026-11-01", text: "Aurum Bloom and Stellar Floors." },
   { date: "2026-11-01", text: "A lakeside dock and fisherman west of Tower I." },
   { date: "2026-10-31", text: "Arcana and Arcanite arrive, starting with Ricochet Shot." },
-  { date: "2026-10-31", text: "Aether Shield: a regrowing second health pool." },
+  { date: "2026-10-31", text: "Soul Shield: a regrowing second health pool." },
   { date: "2026-10-31", text: "Enemy Level Skips: floors whose enemies don't get stronger." },
   { date: "2026-10-30", text: "Armor Break, Armored enemies and Super Critical." },
   { date: "2026-10-30", text: "Dash Combo, and Offline Gold paid while away." },

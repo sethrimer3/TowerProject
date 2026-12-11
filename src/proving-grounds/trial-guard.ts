@@ -1,7 +1,7 @@
 /** What stands between a trial's hero and harm, and what it regains, as in a
  * run (docs/agents/proving-grounds.md): every hit on the hero goes through
  * `hurt`, where the shroud (one pool for the whole attempt, worn down until
- * spent) and then the Aether Shield take it before HP, and Berserker counts
+ * spent) and then the Soul Shield take it before HP, and Berserker counts
  * it; each turn taken (`tickGuard`) Regen heals, Shield Regen refills the
  * shield, a broken shield regrows, and the supplies' boosts count down.
  * `TrialSession.sync` fills `TrialState.guard` from its Game; the pools are
@@ -40,7 +40,7 @@ export function shroudFactor(s: TrialState, key: string) {
 /** `damage` the foe `key` (the boss for its lasers, bolts and pulses) strikes
  * the hero with: the shroud takes what it can, worth what its bonuses make it
  * against that foe (`shroudFactor`), and spends that much of the attempt's one
- * pool; then the Aether Shield (a shield spent starts to regrow), then HP,
+ * pool; then the Soul Shield (a shield spent starts to regrow), then HP,
  * never below 0. Nothing while Battle Trance keeps the hero invincible.
  * Berserker counts all of it, before the shroud and shield, as in a run.
  * Returns the HP lost. */

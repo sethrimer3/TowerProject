@@ -159,7 +159,7 @@ export function strikeCut(player: Player) {
   const parry = parryCut(player), guard = player.dilationGuard ?? 0;
   return guard ? snap(100 - ((100 - parry) * (100 - guard)) / 100) : parry;
 }
-/** What a strike on the Aether Shield costs the enemy, of the `thorn` a strike
+/** What a strike on the Soul Shield costs the enemy, of the `thorn` a strike
  * on the hero would: the share Shield Thorns gives, nothing without it. */
 export const shieldThorn = (player: Player, thorn: number) => snap((thorn * (player.shieldThorns ?? 0)) / 100);
 
@@ -624,7 +624,7 @@ export type Revival = (strike: number) => boolean;
  * save raises it instead, to `heal` HP (Soul Healing's overheal in it),
  * and, when Avenging Angel covers the enemy's rank (`smites`), fells the
  * enemy. With Angelic Guard (`guard`) no strike of the fight hurts the hero
- * after it; with Divine Favor the Aether Shield comes back to `shield` HP,
+ * after it; with Divine Favor the Soul Shield comes back to `shield` HP,
  * when that is more than it holds. */
 export type Wings = { smites: boolean; heal: number; guard?: boolean; shield?: number };
 /** What else stands between the hero and a fatal blow in a fight, after
@@ -755,7 +755,7 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
   const struck = struckDamage(weakened, player.defense, cut, multiplier), shrouded = Math.min(s.shroud, struck), rest = snap(struck - shrouded);
   // Berserker counts the blow as it comes, before DEF, the shroud and shields.
   const raw = ward?.tally ? { raw: multiplied(weakened, multiplier) } : {};
-  // What gets past the shroud comes off the Aether Shield first.
+  // What gets past the shroud comes off the Soul Shield first.
   const onShield = s.shield > 0, shielded = Math.min(s.shield, rest), taken = snap(rest - shielded);
   // PALADIN's Miracle, then BARBARIAN's Battle Trance, ignore a blow that would
   // fell the hero once Revive's roll and a Luck Potion have failed, before Angel Wings.
@@ -787,7 +787,7 @@ function enemyBlow(s: BoutState, player: Player, thorn: number, revives?: Reviva
   if (lucky) s.heroHp = 1;
   const winged = !s.heroHp && !rolled && !!wings && !s.winged, revived = rolled || winged;
   if (rolled) s.heroHp = player.reviveOverheal ? snap((player.maxHp * (100 + player.reviveOverheal)) / 100) : player.maxHp;
-  // Divine Favor brings the Aether Shield back as Angel Wings raises the hero (`shieldTo`).
+  // Divine Favor brings the Soul Shield back as Angel Wings raises the hero (`shieldTo`).
   let shieldTo: number | undefined;
   if (winged) {
     s.heroHp = Math.max(1, wings!.heal);

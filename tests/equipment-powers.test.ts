@@ -109,7 +109,7 @@ test("Zenith Guard: Regen heals on into Overheal, its share of the way to the ce
   assert.equal(regenerate(140, 100, { ...rules, regenOverheal: 50 }), 150, "up to half the way to 200");
 });
 
-test("Cradle of Life multiplies the Aether Shield's HP", () => {
+test("Cradle of Life multiplies the Soul Shield's HP", () => {
   const s = opened();
   Object.assign(s.upgrades, { heroShield: 1 });
   const before = shieldCapacity(s, s.training, 1000, "tower");

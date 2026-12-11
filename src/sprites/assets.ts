@@ -799,7 +799,7 @@ export const SPRITE_ASSETS = [
   "assets/style/hero-woman-right.png",
   "assets/style/hero-woman-up.png",
   "assets/style/hourglass.png",
-  "assets/style/hud-aether-shield.png",
+  "assets/style/hud-soul-shield.png",
   "assets/style/ignore.png",
   "assets/style/inspiration.png",
   "assets/style/journey-caravan-0.png",

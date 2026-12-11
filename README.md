@@ -30,7 +30,7 @@ The player-facing rules, in full, one topic a page:
 | [Mana Crystals](docs/gameplay/mana-crystals.md) | Making crystals at the Forge, boosting a card's XP and powers in a climb, their upgrades |
 | [The Archives](docs/gameplay/archives.md) | Archivists, Rush, Lore and Speed Up, the library |
 | [Skills and stats](docs/gameplay/skills-and-stats.md) | Shroud, potions, Silver and Gold skills, Free Training, Buy Quantity, Revive, Healer and Angel Wings, Thorns, Parry |
-| [The Aether Shield](docs/gameplay/aether-shield.md) | The shield, its bar and bubble, regrowing, its training and research |
+| [The Soul Shield](docs/gameplay/soul-shield.md) | The shield, its bar and bubble, regrowing, its training and research |
 | [Fights](docs/gameplay/fights.md) | How a fight plays out, Fast, Ranged, Flying and Shielded monsters, the Archer, kill pay, fractions |
 | [Floors](docs/gameplay/floors.md) | Bosses and Greater Bosses, doors and keys, the early floors, world wrap |
 | [Floor Environments](docs/gameplay/environments.md) | Treasure, Golden and Stellar Floors, their research, the enemy stats box's Environments |

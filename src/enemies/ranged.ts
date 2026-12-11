@@ -234,7 +234,7 @@ export const FOE_REACH = { scale: 36, limit: (range: number) => 25 * range * ran
 
 /** What a Ranged enemy's shot does to `player`: its ATK less DEF, cut by
  * Parry % (every shot is parried), the shroud (whole for every shot) taking
- * what it can of the rest, then the Aether Shield; the card trees' DEF and
+ * what it can of the rest, then the Soul Shield; the card trees' DEF and
  * shroud against it count (`facing`). */
 export function shotDamage(player: Player, enemy: Enemy, multiplier = 1) {
   player = facing(player, enemy);

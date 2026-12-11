@@ -390,6 +390,8 @@ function decodeUpgrades(raw: any, d: Save) {
   d.upgrades.phoenixSpark ||= count(raw?.inspirationUndos, 0, 1);
   // TODO: remove once saves from before the rename are gone (the Vanguard Banner's skill was whetstoneProvision).
   d.upgrades.bannerProvision ||= count(raw?.whetstoneProvision, 0, 1);
+  // TODO: remove once saves from before the rename are gone (Aether Shield became Soul Shield).
+  d.upgrades.soulShield ||= count(raw?.aetherShield, 0, 1);
   // A save from before the first skills (Door & Key, Enemy, Auto-Climb) that
   // owns Combat Stance, which now follows them, owns them too, so its hand
   // keeps DOOR, KEY and ENEMY and plays by itself. TODO: drop in a later save version.

@@ -35,7 +35,7 @@ export const UPGRADES = [
   },
   { id: "enemyLevelSkips", name: "Enemy Level Skips", description: "Reveal Enemy HP Level Skips and Enemy Combat Level Skips in the Inspiration tree", base: 5, max: 1, currency: "breakthrough" },
   { id: "enemyLevelSkipLimitBreak", name: "Enemy Level Skip Limit Break", description: "Raise the most training levels of Enemy HP Level Skip and Enemy Combat Level Skip to 700", base: 5, max: 1, currency: "breakthrough" },
-  { id: "aetherShield", name: "Aether Shield", description: "Reveal Shield, Shield Thorns, Regrow Shield and Shield Regen in the Inspiration tree", base: 5, max: 1, currency: "breakthrough" },
+  { id: "soulShield", name: "Soul Shield", description: "Reveal Shield, Shield Thorns, Regrow Shield and Shield Regen in the Inspiration tree", base: 5, max: 1, currency: "breakthrough" },
   { id: "chargeShotLimitBreak", name: "Charge Shot Limit Break", description: "Open Charge Shot Limit research", base: 5, max: 1, currency: "breakthrough" },
   { id: "shieldLimitBreak", name: "Shield Limit Break", description: "Raise the max training level of Shield HP to 1,800", base: 5, max: 1, currency: "breakthrough" },
   { id: "life", name: "Life", description: "Reveal revive skills in the Inspiration tree", base: 2, max: 1, currency: "breakthrough" },

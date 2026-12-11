@@ -32,7 +32,7 @@ function bubble(c: CanvasRenderingContext2D, radius: number, alpha: number) {
   c.stroke();
 }
 
-/** The Aether Shield round the hero, in its tile space: a blue bubble while it
+/** The Soul Shield round the hero, in its tile space: a blue bubble while it
  * stands, which rapidly swells and fades as it breaks, and grows out from the
  * hero's center as it reforms, some blue sparkles flashing once round it at
  * full size. With reduced motion, the pop only fades, and the reform fades in

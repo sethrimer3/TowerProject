@@ -1,6 +1,6 @@
 // A fight's openers on the first blow at each foe in the Proving Grounds, and
 // what guards and regains the hero there (trial-guard.ts): Berserker, the
-// shroud's one pool, the Aether Shield and its regrow, Regen and Shield Regen;
+// shroud's one pool, the Soul Shield and its regrow, Regen and Shield Regen;
 // the supplies (Traveler's elixir, Vanguard Banner, Bombs) and Chrono Strider's
 // potion cut.
 import { test } from "node:test";
@@ -86,7 +86,7 @@ test("Berserker raises the hero's blows by the damage struck at it this attempt"
   assert.equal(hit(), 15);
 });
 
-test("the shroud is one pool for the attempt, worn down until spent, and the Aether Shield takes what it leaves, then regrows", () => {
+test("the shroud is one pool for the attempt, worn down until spent, and the Soul Shield takes what it leaves, then regrows", () => {
   const s = startTrial({ maxHp: 1000, attack: 10, defense: 0, shroud: 30, shieldMax: 50 }, "manual", [], 12, 1, "light-elemental");
   assert.equal(s.shroud, 30);
   assert.equal(s.shield, 50);

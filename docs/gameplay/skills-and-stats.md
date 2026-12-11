@@ -16,7 +16,7 @@ Below Free Training, **Interest**, with **Max Interest** and **Mug** either side
 **Golden Floors** (3 Breakthrough, under More Wealth) opens the [Golden Floor](environments.md#golden-floor) research.
 **Advanced Training** (2 Breakthrough, down and left of Golden Floors) raises how far ATK, DEF, Max HP, Regen and Shroud train from 150 levels to 500.
 **Esoteric Training** (3 Breakthrough, straight under it) raises it from 500 to 1,000 (see [Training](training.md)).
-Under it stand **Aether Shield** (see [Aether Shield](aether-shield.md)), then **Phoenix Spark** and **Echoes of time** (see [Phoenix Spark](runs.md#phoenix-spark)).
+Under it stand **Soul Shield** (see [Soul Shield](soul-shield.md)), then **Phoenix Spark** and **Echoes of time** (see [Phoenix Spark](runs.md#phoenix-spark)).
 **Offline Gold** (2 Breakthrough, straight under Golden Floors, after it) pays Gold for time away and opens its research (see [Offline Gold](currencies-and-shop.md#offline-gold)).
 **Thorns** stands below Buy Quantity, then **Arcana Research** (20 Inspiration), which reveals the Arcana's research in the Breakthrough tree, with **Limit Break** (20 Inspiration) to its right, which reveals the Breakthrough tree's Limit Breaks, and **Torch** (20 Inspiration) below them, a row below Floor Skip Reward.
 **Mana Crystals** (3 Breakthrough, under Badges in the Breakthrough tree) adds Mana Crystals to the Forge Upgrades (see [Mana Crystals](mana-crystals.md)).
@@ -98,7 +98,7 @@ Forecasts, Automove and the hand still treat such a fight as lost.
 **Healer** (10 Inspiration, under Revive) adds the **Healer** class card to the deck ([Class cards and Taps](hand-and-cards.md#class-cards-and-taps)).
 **Merchant** (35 Inspiration, after Key Efficiency), **Rogue** (40, right of Wooden Door), **Barbarian** (50, right of Gold Door) and **Paladin** (60, right of Heart Door) each add their class card to the deck.
 Its Uncommon power, **Angel Wings**, from card level 11: while either hand holds it, once a climb, a monster's strike (or shot) that would fell the hero and that Revive doesn't save raises it with 10% of its Max HP, 10% more a level up to full HP at level 20.
-Its higher powers add turns of invincibility after it (Angelic Guard), recharge it after a number of floors (Heavenly Mercy), heal past Max HP (Soul Healing) and bring the Aether Shield back (Divine Favor).
+Its higher powers add turns of invincibility after it (Angelic Guard), recharge it after a number of floors (Heavenly Mercy), heal past Max HP (Soul Healing) and bring the Soul Shield back (Divine Favor).
 While its charge is ready, a small wing shows in the top-left corner of the hero's portrait.
 Its raising looks like Revive's, broader, with "ANGEL WINGS", a great pair of wings spreading behind the hero and a flurry of small wings fluttering down the beam.
 

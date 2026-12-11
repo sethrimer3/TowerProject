@@ -370,16 +370,16 @@ try {
         Object.assign(s.tutorials, { enter: true, upgrades: true, training: false });
         s.xp = 48;
       }),
-      // The Aether Shield inside a run: standing, and regrowing. Built last, so
+      // The Soul Shield inside a run: standing, and regrowing. Built last, so
       // no fixture before them changes.
       shieldUp: inside((s) => {
         quiet(s);
-        s.upgrades.aetherShield = s.upgrades.heroShield = 1;
+        s.upgrades.soulShield = s.upgrades.heroShield = 1;
       }),
       shieldRegrow: (() => {
         const { save } = inside((s) => {
           quiet(s);
-          s.upgrades.aetherShield = s.upgrades.heroShield = 1;
+          s.upgrades.soulShield = s.upgrades.heroShield = 1;
         }), s = JSON.parse(save);
         s.tower.run.player.shield = 0;
         s.tower.run.shieldRegrow = { left: 900, of: 1200 };

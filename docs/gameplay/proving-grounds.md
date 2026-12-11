@@ -67,7 +67,7 @@ A foe's blow back is cut by your Parry and Time Dilation's Damage Reduction, and
 Trial bosses are immune to Thorns.
 Your shroud is one pool for the whole trial: it soaks up damage until it is spent, and doesn't refill.
 Your shroud bonuses against a kind of enemy make it soak up more from that enemy, and Stoneskin makes it soak up more for each foe you defeat.
-The Aether Shield takes what the shroud leaves, regrows once broken, and Shield Regen refills it.
+The Soul Shield takes what the shroud leaves, regrows once broken, and Shield Regen refills it.
 Regen heals you each turn.
 Regen and Lifesteal can heal you past your max HP into Overheal, as on a climb.
 The Traveler's elixir, the Vanguard Banner and the Aegis charm work in a trial, from the uses your climb carries.

@@ -663,7 +663,7 @@ function fitReadout(readout: HTMLElement, least: number) {
  * red and shows in blue over it, full when it reaches the Overheal
  * ceiling; while it shows, the fight's purple and a heal's growth are
  * drawn on the blue. */
-/** The Aether Shield's counter and bar, once the Shield is owned: its HP and
+/** The Soul Shield's counter and bar, once the Shield is owned: its HP and
  * its most over a bar whose paler layer shows what it holds above that; while
  * it regrows, the turns left over a hollow bar that grows to the full width
  * turn by turn, and fills in as it reforms. */

@@ -377,3 +377,12 @@ test("a save's Vanguard Banner skill under its old id, whetstoneProvision, is re
   assert.equal(save.upgrades.bannerProvision, 1);
   assert.ok(!("whetstoneProvision" in save.upgrades), "the old id isn't kept");
 });
+
+test("a save's Soul Shield skill under its old id, aetherShield, is read as soulShield", () => {
+  const raw: any = defaults();
+  delete raw.upgrades.soulShield;
+  raw.upgrades.aetherShield = 1;
+  const save = decode(JSON.stringify(raw));
+  assert.equal(save.upgrades.soulShield, 1);
+  assert.ok(!("aetherShield" in save.upgrades), "the old id isn't kept");
+});

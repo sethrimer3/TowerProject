@@ -84,7 +84,7 @@ const CHECK_COLOR = "#5fdc6a";
 /** Damage the shroud blocked, and how far apart it and the damage that got
  * through rise when a strike has both, in tiles. */
 const SHROUD_COLOR = "#4da3ff";
-/** What the Aether Shield took of a strike or shot. */
+/** What the Soul Shield took of a strike or shot. */
 const SHIELD_COLOR = "#9fd6ff";
 const SHROUD_SPLIT = 0.22;
 /** The amount of Silver beside its coin. */

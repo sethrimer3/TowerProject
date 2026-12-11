@@ -2874,7 +2874,7 @@ export const UI_ATLAS = {
       "x": 646,
       "y": 558
     },
-    "assets/style/hud-aether-shield.png": {
+    "assets/style/hud-soul-shield.png": {
       "width": 24,
       "height": 24,
       "x": 674,

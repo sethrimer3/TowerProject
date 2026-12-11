@@ -19,7 +19,7 @@ export const EQUIP_MATERIAL_IDS: readonly EquipMaterialId[] = ["air", "earth", "
 export type CategoryDef = { name: string; plural: string; role: string; materials: readonly EquipMaterialId[] };
 export const CATEGORIES: Record<CategoryId, CategoryDef> = {
   weapon: { name: "Sword", plural: "Swords", role: "Offense: ATK, crits and the Archer's shots", materials: ["fire"] },
-  shield: { name: "Shield", plural: "Shields", role: "Defense: DEF, max HP, healing and the Aether Shield", materials: ["earth"] },
+  shield: { name: "Shield", plural: "Shields", role: "Defense: DEF, max HP, healing and the Soul Shield", materials: ["earth"] },
   chestplate: { name: "Chestplate", plural: "Chestplates", role: "Efficiency: max HP, the other pieces' main effects, speed and drops", materials: ["earth", "air", "fire", "water"] },
   helmet: { name: "Helmet", plural: "Helmets", role: "Arcana: Arcanum Damage and every arcanum's attributes", materials: ["air"] },
   boots: { name: "Boots", plural: "Boots", role: "Utility: Gold, Silver, keys, Free Upgrades and Level Skips", materials: ["water"] },
@@ -68,7 +68,7 @@ export type ArcanaKind = `arcanum:${ArcanumId}:${0 | 1 | 2}`;
 /** What an item can do, each read in one place: the loadout (stats, shroud,
  * Regen, starting keys, Thorns, Parry, Lifesteal, Armor Break, Shield
  * Thorns), the Training rows equipment raises (`trainedAmount`'s `gear`:
- * crits, the Archer's rows, the Aether Shield, Overheal), the Arcana desk
+ * crits, the Archer's rows, the Soul Shield, Overheal), the Arcana desk
  * (`arcanumDamage` and each `ArcanaKind`), combat (`bossAttack`, `pierce`,
  * `comboAttack`), the step rules (healing, Key Efficiency, Shield Regen),
  * the run's chests and drops, the run's purse (Gold, Silver, Interest,
@@ -173,7 +173,7 @@ export const EFFECTS: Record<EffectKind, EffectText> = {
   overhealPct: { words: "Overheal ceiling", percent: true },
   lifesteal: { words: "Lifesteal", percent: true },
   shieldHpPct: { words: "Shield HP", percent: true },
-  regrowCut: { words: "turns for the Aether Shield to regrow", percent: true, lead: "−" },
+  regrowCut: { words: "turns for the Soul Shield to regrow", percent: true, lead: "−" },
   shieldRegenPct: { words: "Shield Regen", percent: true },
   shieldThornsPct: { words: "Shield Thorns", percent: true },
   killGold: { words: "Gold from kills", percent: true },
@@ -223,7 +223,7 @@ export const ITEMS: readonly ItemDef[] = [
   { id: "oakenBuckler", name: "Oaken Buckler", category: "shield", class: "standard", identity: "A small round shield of banded oak" },
   { id: "kiteShield", name: "Kite Shield", category: "shield", class: "standard", identity: "A tall shield that covers from shoulder to shin" },
   { id: "zenithGuard", name: "Zenith Guard", category: "shield", class: "unique", identity: "Regen heals past max HP, into Overheal" },
-  { id: "cradleOfLife", name: "Cradle of Life", category: "shield", class: "unique", identity: "A stronger Aether Shield that regains more" },
+  { id: "cradleOfLife", name: "Cradle of Life", category: "shield", class: "unique", identity: "A stronger Soul Shield that regains more" },
   { id: "amberPrison", name: "Amber Prison", category: "shield", class: "unique", identity: "Shots that don't kill slow their enemy and weaken its blows" },
   // Chestplates
   { id: "steelCuirass", name: "Steel Cuirass", category: "chestplate", class: "standard", identity: "Polished steel plate" },
