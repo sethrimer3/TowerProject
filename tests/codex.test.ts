@@ -329,7 +329,7 @@ test("the Story tells Training once Trainers is owned and the Archives once the 
   assert.deepEqual(story(save).icon, { kind: "kit", id: "cell" });
 });
 
-test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament as each is reached", () => {
+test("the Story tells Tower II, Warp, the Blacksmith, Soul Strengthening, the Catacombs and the Tournament as each is reached", () => {
   const story = (src: CodexSource) => codexCategories(src).find((c) => c.id === "story")!;
   const ids = (src: CodexSource) => story(src).sections.map((s) => s.id);
   for (const [reach, id] of [
@@ -337,6 +337,8 @@ test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament
     [(src: CodexSource) => { src.save.tower.tiersOpen = 2; src.save.tower.tierRecords["2"] = { best: 3, reached: 3 }; }, "towerTwo"],
     [(src: CodexSource) => { src.save.upgrades.catacombs = 1; }, "catacombs"],
     [(src: CodexSource) => { src.save.equipment.unlocked = true; }, "blacksmith"],
+    [(src: CodexSource) => { src.save.goals.claimed[2] = [40]; }, "warp"],
+    [(src: CodexSource) => { src.save.upgrades.soulShield = 1; }, "soul"],
     [(src: CodexSource) => { src.tournament = true; }, "tournament"],
   ] as const) {
     const src = source();
@@ -347,8 +349,9 @@ test("the Story tells Tower II, the Catacombs, the Blacksmith and the Tournament
   }
   const all = source({ tournament: true });
   all.save.tutorials.chamber = all.save.tutorials.towerTwo = all.save.equipment.unlocked = true;
-  Object.assign(all.save.upgrades, { autoClimb: 1, trainers: 1, archives: 1, catacombs: 1 });
-  assert.deepEqual(ids(all), ["intro", "cards", "training", "archives", "tournament", "towerTwo", "blacksmith", "catacombs"]);
+  all.save.goals.claimed[2] = [40];
+  Object.assign(all.save.upgrades, { autoClimb: 1, trainers: 1, archives: 1, catacombs: 1, soulShield: 1 });
+  assert.deepEqual(ids(all), ["intro", "cards", "training", "archives", "tournament", "towerTwo", "warp", "blacksmith", "soul", "catacombs"]);
   assert.ok(story(all).sections.find((s) => s.id === "blacksmith")!.prose!.some((p) => p.includes("show me the gold")));
 });
 

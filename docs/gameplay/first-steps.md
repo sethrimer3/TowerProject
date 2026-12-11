@@ -1,7 +1,7 @@
 # First steps
 
 A new profile opens on a black screen headed *Welcome to Tower Delve!*, asking you to select your hero avatar.
-Original, Woman and Androgynous each stand in a box with the name below.
+Male, Female and Androgynous each stand in a box with the name below.
 Tap a box to choose it: its hero slowly turns round, breathing, and the others fade a little.
 Then press **Select**, and the screen fades into the game on the Tower's first floor.
 Change the appearance anytime under **Hero skin** in Settings → Visuals.

@@ -1,7 +1,7 @@
 /** The three appearances available to every profile. */
 export const HERO_SKINS = [
-  ["classic", "Original"],
-  ["woman", "Woman"],
+  ["classic", "Male"],
+  ["woman", "Female"],
   ["androgynous", "Androgynous"],
 ] as const;
 export type HeroSkin = typeof HERO_SKINS[number][0];

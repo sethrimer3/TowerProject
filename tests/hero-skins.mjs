@@ -21,7 +21,7 @@ try {
   await ready();
 
   const picker = page.getByRole("dialog", { name: "Welcome to Tower Delve!" });
-  await expect(picker.getByRole("radio")).toHaveText(["Original", "Woman", "Androgynous"]);
+  await expect(picker.getByRole("radio")).toHaveText(["Male", "Female", "Androgynous"]);
   await expect(picker.getByText("Select your hero avatar")).toBeVisible();
   // Select waits for a choice; the backdrop is black.
   await expect(picker.locator("#hero-select")).toBeDisabled();
@@ -66,8 +66,8 @@ try {
   }, skin);
 
   // A tapped box is chosen, the others fade, and its hero turns round.
-  await picker.getByRole("radio", { name: "Woman" }).click();
-  await expect(picker.getByRole("radio", { name: "Woman" })).toHaveAttribute("aria-checked", "true");
+  await picker.getByRole("radio", { name: "Female" }).click();
+  await expect(picker.getByRole("radio", { name: "Female" })).toHaveAttribute("aria-checked", "true");
   assert.ok(await picker.locator('[data-hero-skin="classic"]').evaluate(e => getComputedStyle(e).filter !== "none"), "an avatar not chosen fades");
   const frames = new Set();
   for (let i = 0; i < 8; i++) {

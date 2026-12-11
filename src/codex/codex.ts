@@ -316,6 +316,26 @@ export const STORY_TOWER_TWO: readonly string[] = [
   "Sending a missive to inform their house of the information, the adventurer paid fare to board with a caravan travelling at first light.",
 ];
 
+/** The Story's Warp chapter, told once Unlock Warp (Tower II's Goals) is claimed. */
+export const STORY_WARP: readonly string[] = [
+  "Climbing up the desert tower, an amazing hidden power was revealed to the adventurer. They received a spirit key that resonated with their soul.",
+  "Intuitively, they were now able to invoke the key's power to instantly transport themselves to the towers they entered and climbed previously.",
+  "Now they would only need to travel to each new tower once to access it instantly at any point in the future!",
+  "Though the Chrono Anchor was progressively unlocking surprising new ways to control the flow of time, the Warp capability made it effortless to attempt progress in both towers at once.",
+  "Indeed, warping to checkpoint floors could save so much time over entering at the ground floor!",
+  "Maybe there were other faraway towers that the adventurer could uncover the location of and then access in the same way?",
+];
+
+/** The Story's Soul Strengthening chapter, told once the Soul Shield skill is owned. */
+export const STORY_SOUL: readonly string[] = [
+  "Building off the inspiration gleaned in the towers, and with solid physical training under their belt, the adventurer felt emboldened to visit the old masters.",
+  "The adventurer appealed to their respect of dedication to personal discipline and ambition for power, tempered by humility and a desire for true enlightenment, as a balanced path emulated the way.",
+  "The adventurer was invited to begin a new, even more demanding training regimen. The masters promised that applying a sharper focus to personal training and spiritual cultivation were key to reaching greater heights.",
+  "They took the masters' words and training seriously, determined to earn their respect by travelling this path with them. After training for months under their tutelage, the adventurer began to demonstrate some proficiency in these esoteric arts.",
+  "It was only at that point that the masters hinted that deeper strengthening of the self were possible. Through deep meditation and cultivation of the heart and spirit, profound insights could be unlocked that supported new personal attainments of the soul.",
+  "Through soul tempering, both physical and spiritual constitution could be melded into a gestalt state. The adventurer understood that this approach could be the secret to surviving the more perilous floors of the tower, and they dug into their training with ever greater fervor.",
+];
+
 /** The Story's Catacombs chapter, told once the Catacombs open. */
 export const STORY_CATACOMBS: readonly string[] = [
   "Having gained some courage, the adventurer began to imagine what further riches lay in the dark places under the tower.",
@@ -359,8 +379,9 @@ export const STORY_CARNIVAL: readonly string[] = [
  * Auto-Climb skill is owned, Training once the Trainers skill is owned, the Archives once the Archives skill is,
  * the Tournament once it is unlocked, the Starlit Carnival once its goal
  * (Tower I, floor 70) unlocks it, Tower II once it has been entered
- * (`tutorials.towerTwo`, or a floor climbed there), the Blacksmith once
- * Equipment is unlocked, and the Catacombs once they open. */
+ * (`tutorials.towerTwo`, or a floor climbed there), Warp once Unlock Warp
+ * is claimed, the Blacksmith once Equipment is unlocked, Soul Strengthening
+ * once the Soul Shield skill is owned, and the Catacombs once they open. */
 function storyChapters(src: CodexSource): [boolean, CodexSection][] {
   const s = src.save;
   const chapter = (id: string, title: string, prose: readonly string[]): CodexSection => ({ id, title, entries: [], prose });
@@ -372,7 +393,9 @@ function storyChapters(src: CodexSource): [boolean, CodexSection][] {
     [src.tournament, chapter("tournament", "Delve", STORY_TOURNAMENT)],
     [goalUnlocked(s, "events"), chapter("carnival", "Starlit Carnival", STORY_CARNIVAL)],
     [s.tutorials.towerTwo || towerBest(s, 2) > 0, chapter("towerTwo", "Tower II", STORY_TOWER_TWO)],
+    [goalUnlocked(s, "warp"), chapter("warp", "Warp", STORY_WARP)],
     [s.equipment.unlocked, chapter("blacksmith", "Blacksmith", STORY_BLACKSMITH)],
+    [s.upgrades.soulShield > 0, chapter("soul", "Soul Strengthening", STORY_SOUL)],
     [catacombsOpen(s), chapter("catacombs", "Catacombs", STORY_CATACOMBS)],
   ];
 }

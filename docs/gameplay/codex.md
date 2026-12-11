@@ -22,7 +22,9 @@ While anything in the Codex wears a dot, so do the menu's Codex button and the h
   Its **Delve** chapter, the Royal Delve's descent into the caves, joins once the Delve is unlocked.
   Its **Starlit Carnival** chapter, the travelling Carnival and its menagerie of beasts, joins once the Carnival goal (Tower I, floor 70) unlocks it.
   Its **Tower II** chapter, the scroll found on floor 100 and the caravan to the Deep Sands, joins once you first enter Tower II.
+  Its **Warp** chapter, the spirit key that carries the adventurer back to towers already climbed, joins once Unlock Warp is claimed in Tower II's Goals.
   Its **Blacksmith** chapter, the blacksmith in the Tower's shadow, joins once Equipment is unlocked.
+  Its **Soul Strengthening** chapter, the old masters and soul tempering, joins once the Soul Shield skill is owned.
   Its **Catacombs** chapter, the mausoleum and the spells of spiritual warding, comes last and joins once the Catacombs open.
   The tab wears a clay lore tablet.
 - **Currencies**: every currency you've earned, what it's for and, after its name, how much you hold, as *(Have 120)* (Silver only inside a climb).
