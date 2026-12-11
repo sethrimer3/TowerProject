@@ -318,21 +318,21 @@ export const STORY_TOWER_TWO: readonly string[] = [
 
 /** The Story's Warp chapter, told once Unlock Warp (Tower II's Goals) is claimed. */
 export const STORY_WARP: readonly string[] = [
-  "Climbing up the desert tower, an amazing hidden power was revealed to the adventurer. They received a spirit key that resonated with their soul.",
-  "Intuitively, they were now able to invoke the key's power to instantly transport themselves to the towers they entered and climbed previously.",
+  "As the adventurer climbed the desert tower, an amazing hidden power was revealed to them. They received a spirit key that resonated with their soul.",
+  "Intuitively, they were now able to invoke the key's power to instantly transport themselves to the towers they had previously entered and climbed.",
   "Now they would only need to travel to each new tower once to access it instantly at any point in the future!",
   "Though the Chrono Anchor was progressively unlocking surprising new ways to control the flow of time, the Warp capability made it effortless to attempt progress in both towers at once.",
   "Indeed, warping to checkpoint floors could save so much time over entering at the ground floor!",
-  "Maybe there were other faraway towers that the adventurer could uncover the location of and then access in the same way?",
+  "Maybe there were other faraway towers that the adventurer could locate and then access in the same way?",
 ];
 
 /** The Story's Soul Strengthening chapter, told once the Soul Shield skill is owned. */
 export const STORY_SOUL: readonly string[] = [
   "Building off the inspiration gleaned in the towers, and with solid physical training under their belt, the adventurer felt emboldened to visit the old masters.",
-  "The adventurer appealed to their respect of dedication to personal discipline and ambition for power, tempered by humility and a desire for true enlightenment, as a balanced path emulated the way.",
-  "The adventurer was invited to begin a new, even more demanding training regimen. The masters promised that applying a sharper focus to personal training and spiritual cultivation were key to reaching greater heights.",
+  "The adventurer appealed to the masters' respect for dedication to personal discipline and ambition for power, tempered by humility and a desire for true enlightenment, as a balanced path that emulated the way.",
+  "The adventurer was invited to begin a new, even more demanding training regimen. The masters promised that applying a sharper focus to personal training and spiritual cultivation was key to reaching greater heights.",
   "They took the masters' words and training seriously, determined to earn their respect by travelling this path with them. After training for months under their tutelage, the adventurer began to demonstrate some proficiency in these esoteric arts.",
-  "It was only at that point that the masters hinted that deeper strengthening of the self were possible. Through deep meditation and cultivation of the heart and spirit, profound insights could be unlocked that supported new personal attainments of the soul.",
+  "It was only at that point that the masters hinted that deeper strengthening of the self was possible. Through deep meditation and cultivation of the heart and spirit, profound insights could be unlocked that supported new personal attainments of the soul.",
   "Through soul tempering, both physical and spiritual constitution could be melded into a gestalt state. The adventurer understood that this approach could be the secret to surviving the more perilous floors of the tower, and they dug into their training with ever greater fervor.",
 ];
 
