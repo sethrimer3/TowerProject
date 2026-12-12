@@ -11,13 +11,15 @@ mkdirSync("test-results/cloud-shadows", { recursive: true });
 try {
   const page = await browser.newPage();
   const errors = []; page.on("pageerror", e => errors.push(e.message));
+  // Each sprite its own PNG file, so the landmark check can tell the entrance art by name (src/sprites/ui-atlas.ts).
+  await page.addInitScript(() => { globalThis.__spriteFiles = true; });
   await page.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
   await page.locator("#boot-loading").waitFor({ state: "hidden", timeout: 120000 });
   const paletteChecks = await page.evaluate(async () => {
     const { OutdoorWeather } = await import("/src/render/weather.ts");
     const { outsideWeather } = await import("/src/outside.ts");
     const seeds = {};
-    for (let seed = 1; Object.keys(seeds).length < 4; seed++) seeds[outsideWeather(seed)] ??= seed;
+    for (let seed = 1; Object.keys(seeds).length < 5; seed++) seeds[outsideWeather(seed)] ??= seed;
     return Object.entries(seeds).map(([weather, seed]) => {
       const canvas = document.createElement("canvas"); canvas.width = canvas.height = 240;
       const c = canvas.getContext("2d", { willReadFrequently: true });
@@ -32,6 +34,8 @@ try {
   });
   for (const check of paletteChecks) {
     if (check.weather === "sunny" || check.weather === "cloudy") assert.equal(check.changed, 0, `${check.weather} must leave the original palette untouched outside localized cloud lighting`);
+    // The sunset is the one daytime weather that tints the whole scene (render/weather.ts).
+    else if (check.weather === "evening") assert.ok(check.changed > 240 * 240 * .9, "evening warms the whole scene");
     else assert.ok(check.changed > 0 && check.changed < 240 * 240 * .1, `${check.weather} should paint rain streaks, without a screen-wide tint`);
   }
   for (const width of [390, 1024]) for (const mode of ["tower", "delve"]) {
@@ -51,7 +55,9 @@ try {
       const size = width < 500 ? 360 : 560;
       board.style.cssText = `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:999999`;
       document.body.append(board);
-      const renderer = new Renderer(board, g);
+      const renderer = new Renderer(board, g), begin = renderer.beginFrame.bind(renderer);
+      // The last frame's tile size and camera, in CSS pixels.
+      let frame; renderer.beginFrame = now => (frame = begin(now));
       const context = board.getContext("2d"), realDraw = context.drawImage.bind(context);
       let landmarkCenter = null;
       context.drawImage = (...args) => {
@@ -129,7 +135,8 @@ try {
       const cameraReuses = clouds.heights === unchangedHeights;
       draw(84);
       const image = board.toDataURL();
-      const expectedLandmarkCenter = (MODES[mode].entranceX + .5 - renderer.left) * renderer.size * devicePixelRatio;
+      // The board draws at its own fixed resolution, scaled from CSS pixels.
+      const expectedLandmarkCenter = (MODES[mode].entranceX + .5 - frame.left) * frame.s * board.width / board.clientWidth;
       context.drawImage = realDraw;
       let indoorCalls = 0;
       const original = CloudShadows.prototype.draw;
@@ -150,7 +157,7 @@ try {
       };
     }, { width, mode });
     assert.ok(result.assetsReady);
-    assert.ok(Math.abs(result.landmarkCenter - result.expectedLandmarkCenter) < .01, "the entrance artwork and shadow heights align with the real stairs column");
+    assert.ok(Math.abs(result.landmarkCenter - result.expectedLandmarkCenter) < .01, `the entrance artwork and shadow heights align with the real stairs column (${result.landmarkCenter} vs ${result.expectedLandmarkCenter})`);
     assert.ok(result.motion.every(pixels => pixels > 5000), "clouds visibly cross the real forest");
     assert.ok(result.rays > 5000, "shafts of sunlight are visible between the clouds");
     assert.ok(result.rayPeak >= (result.weather === "storm" ? 1 : result.weather === "rain" ? 2 : 4), `the rays have a faint ${result.weather} lighting contrast (${result.rayPeak})`);

@@ -59,7 +59,9 @@ try {
   // Board through the fisherman at the dock.
   const forest=await world.boundingBox();await world.click({position:{x:forest.width*6.5/20,y:forest.height*12.5/20}});
   await expect(page.locator("#trial-heading")).toHaveText("Proving Grounds Trials");
-  await expect(page.locator("dialog .trial-choice")).toHaveCount(4);
+  // One choice for each trial in the catalog.
+  const trials=await page.evaluate(async()=>(await import("/src/proving-grounds/catalog.ts")).TRIAL_IDS.length);
+  await expect(page.locator("dialog .trial-choice")).toHaveCount(trials);
   await expect(page.locator("#trial-level")).toHaveCount(0);
   await expect(page.locator("#trial-key-balance")).toHaveText("Trial keys: 2 / 2");
   const tower=(await read()).tower.run;
@@ -159,9 +161,11 @@ try {
   await page.locator("#trial-retry").click();
   await expect(page.locator("#trial-difficulty")).toHaveText("Difficulty 6 · Difficulty multiplier ×1.5");
   await expect(page.locator("#trial-reward")).toContainText("6 Trial Points");
-  await page.locator("#trial-list-back").click();await expect(page.locator("dialog .trial-choice")).toHaveCount(4);
+  await page.locator("#trial-list-back").click();await expect(page.locator("dialog .trial-choice")).toHaveCount(trials);
   await expect(page.locator("#trial-light-elemental")).toContainText("Next: Difficulty 6");
   await page.locator("#trial-menu-leave").click();
+  // The hero steps back to the docks as the dialog closes.
+  await expect.poll(async()=>(await read()).tower.run.player.x).toBe(14);
   const returned=await read();expect(returned.tower.run).toEqual({...tower,player:{...tower.player,x:14,y:7}});expect(returned.delve.run).toEqual(delve);
   expect(returned.provingGrounds).toBeUndefined();expect(returned.trialAccess.points).toBe(15);
   await expect(page.locator("#board-title")).toHaveText("Lakeside");await expect(page.locator("#trial-overlay")).toHaveCount(0);

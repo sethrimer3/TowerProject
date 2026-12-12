@@ -49,10 +49,11 @@ try {
   const closed = await page.evaluate(() => {
     const { r, draw } = window.shadowReview;
     draw();
-    const terrain = r.light.terrain, bake = terrain.bake;
+    // The terrain's shadow bakes in pieces (render/terrain-shadows.ts).
+    const pieces = r.light.terrain.pieces, before = new Map(pieces);
     const lit = r.light.entities.lit.map(p => `${p.x},${p.y}`);
     draw();
-    return { lit, reused: terrain.bake === bake };
+    return { lit, reused: pieces.size > 0 && [...pieces].every(([key, piece]) => before.get(key) === piece) };
   });
   assert.ok(closed.lit.includes("6,5"));
   assert.ok(!closed.lit.includes("10,4"), "hidden potion must not cast or receive directional light");
@@ -60,13 +61,13 @@ try {
   mkdirSync("test-results/terrain-shadows", { recursive: true });
   await page.locator("#shadow-review").screenshot({ path: "test-results/terrain-shadows/closed.png" });
   const opened = await page.evaluate(() => {
-    const { r, g, draw } = window.shadowReview, old = r.light.terrain.bake;
+    const { r, g, draw } = window.shadowReview, pieces = r.light.terrain.pieces, old = new Map(pieces);
     g.run.changes["8,4"] = { kind: "floor" };
     draw();
-    return { lit: r.light.entities.lit.map(p => `${p.x},${p.y}`), refreshed: r.light.terrain.bake !== old };
+    return { lit: r.light.entities.lit.map(p => `${p.x},${p.y}`), refreshed: [...pieces].some(([key, piece]) => old.get(key) !== piece) };
   });
   assert.ok(opened.lit.includes("10,4"), "opening the door reveals the potion to the torch");
-  assert.equal(opened.refreshed, true);
+  assert.equal(opened.refreshed, true, "opening the door rebakes the pieces its torch reaches");
   await page.locator("#shadow-review").screenshot({ path: "test-results/terrain-shadows/open.png" });
   const masks = await page.evaluate(async () => {
     const { torchShadowCaster, EntityLighting } = await import("/src/render/entity-lighting.ts");
@@ -83,7 +84,8 @@ try {
       const cv = lighting.silhouette(p.key, p.draw, 0);
       const rgba = cv.getContext("2d").getImageData(0, 0, 24, 24).data;
       const solid = [...rgba].filter((v, i) => i % 4 === 3 && v).length;
-      const flame = [...rgba.slice(0, 11 * 24 * 4)].some((v, i) => i % 4 === 3 && v);
+      // The hardware starts at row 10 (torch-fire.ts's TORCH_HARDWARE_ROW); the flame is above it.
+      const flame = [...rgba.slice(0, 10 * 24 * 4)].some((v, i) => i % 4 === 3 && v);
       return { key: p.key, solid, flame };
     });
   });

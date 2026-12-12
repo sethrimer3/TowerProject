@@ -189,7 +189,8 @@ export class EntityLighting {
       });
     });
     casters.push({
-      x: f.playerX, y: f.playerY, key: `hero${styledSprites ? `|kit|${f.heroFacing.dx},${f.heroFacing.dy}` : ""}${heroSkin && heroSkin !== "classic" ? `|${heroSkin}` : ""}`,
+      // The hero is always its PNG, facing its way, whatever the board's look.
+      x: f.playerX, y: f.playerY, key: `hero|${f.heroFacing.dx},${f.heroFacing.dy}${heroSkin && heroSkin !== "classic" ? `|${heroSkin}` : ""}`,
       draw: (c) => paintHero(c, f.heroFacing, 0, false, heroSkin),
       hero: true,
     });

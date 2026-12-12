@@ -56,7 +56,7 @@ try {
           const points=b.querySelector("small"),pointRange=document.createRange();
           if(points)pointRange.selectNodeContents(points);
           return {id:b.dataset.tree,box:rect(b.getBoundingClientRect()),label:rect(range.getBoundingClientRect()),
-            lines:range.getClientRects().length,icon:rect(b.querySelector("img").getBoundingClientRect()),
+            lines:range.getClientRects().length,icon:rect(b.querySelector(".sprite-icon").getBoundingClientRect()),
             points:points?{...rect(points.getBoundingClientRect()),lines:pointRange.getClientRects().length}:null};
         })};
     });
@@ -68,8 +68,10 @@ try {
       assert.ok(b.box.height<=96,`${b.id}: selector grew to ${b.box.height}px`);
       assert.equal(b.lines,1,`${b.id}: name wraps into ${b.lines} lines`);
       assert.ok(b.label.left>=b.box.left+3 && b.label.right<=b.box.right-3,`${b.id}: label clipped by its button`);
-      assert.ok(b.label.top>=b.icon.bottom+3,`${b.id}: name must be below the icon`);
-      assert.ok(Math.abs((b.label.left+b.label.right-b.icon.left-b.icon.right)/2)<=1,`${b.id}: icon and name must be centered`);
+      // The page tabs' compact row: the icon left of the name, both centred
+      // on the same line.
+      assert.ok(b.label.left>=b.icon.right,`${b.id}: name must be right of the icon`);
+      assert.ok(Math.abs((b.label.top+b.label.bottom-b.icon.top-b.icon.bottom)/2)<=2,`${b.id}: icon and name must share a line`);
       assert.ok(b.box.left>=s.tabs.left && b.box.right<=s.tabs.right+.5,`${b.id}: button overflows selector`);
       if(b.points) {
         assert.equal(b.points.lines,1,`${b.id}: points wrap into ${b.points.lines} lines`);
@@ -101,5 +103,5 @@ try {
   await open("medieval",false);readable(await layout());
   assert.deepEqual(await page.locator("[data-tree]").evaluateAll(bs=>bs.map(b=>b.dataset.tree)),["inspiration","breakthrough"]);
   assert.deepEqual(errors,[]);
-  console.log("Upgrade tree selectors: only Inspiration/Breakthrough in normal/Dev saves, single-line labels below centered icons, icons/points inside buttons, short landscape and four UI themes passed.");
+  console.log("Upgrade tree selectors: only Inspiration/Breakthrough in normal/Dev saves, single-line labels beside their icons, icons/points inside buttons, short landscape and four UI themes passed.");
 } finally {await browser.close();}

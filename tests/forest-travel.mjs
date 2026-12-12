@@ -15,6 +15,8 @@ try {
     const errors = []; page.on("pageerror", e => errors.push(e.message));
     await preparePage(page);
     await page.addInitScript(() => {
+      // Each sprite from its own file, so a hero draw names its PNG (src/sprites/ui-atlas.ts).
+      globalThis.__spriteFiles = true;
       globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
       const fixture = sessionStorage.getItem("forestTravelFixture");
       if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("forestTravelFixture"); }

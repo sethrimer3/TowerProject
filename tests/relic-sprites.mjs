@@ -15,7 +15,7 @@ try {
     await page.addInitScript(atlas=>{globalThis.__spriteFiles=!atlas;},experimentalAtlas);
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`${base}assets/legacy-sprites/relics/preview.html`);
-    const samples=await page.evaluate(async experimentalAtlas=>{
+    const {count,samples}=await page.evaluate(async experimentalAtlas=>{
       const {defaults}=await import('/src/save/save.ts');
       const {Game}=await import('/src/state.ts');
       const {RELICS}=await import('/src/economy/relics.ts');
@@ -24,13 +24,14 @@ try {
       save.relics=Object.keys(RELICS);
       const game=new Game(save);game.newRun({outside:true,seed:641});
       localStorage.setItem('towerdelve.v1',JSON.stringify(save));
-      return ['newYear.2027.free1','blizzard.2027.premium2','tower.9.legendary'].map(id=>({...RELIC_ART[id],catalogId:id}));
+      // Every relic in the catalog, owned.
+      return {count:Object.keys(RELICS).length,samples:['newYear.2027.free1','blizzard.2027.premium2','tower.9.legendary'].map(id=>({...RELIC_ART[id],catalogId:id}))};
     },experimentalAtlas);
     await page.goto(base);
     await page.locator('#app').waitFor({state:'visible',timeout:60000});
     await page.locator('#run-menu-toggle').click();
     await page.locator('#relics-button').click();
-    assert.equal(await page.locator('.relic-cell').count(),126);
+    assert.equal(await page.locator('.relic-cell').count(),count);
     const artOf=locator=>locator.locator('.relic-icon').evaluate(el=>el.querySelector('img')?.getAttribute('src')??el.querySelector('.atlas-region')?.getAttribute('style'));
     const shown=new Set();
     for(const sample of samples) {
@@ -47,7 +48,7 @@ try {
       await popup.click();
     }
     assert.equal(shown.size,3,'sample relics must not share a generic pendant');
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('towerdelve.v1')).relics.length),126);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('towerdelve.v1')).relics.length),count);
     assert.deepEqual(errors,[]);
     await context.close();
   }
@@ -55,5 +56,5 @@ try {
   await page.goto(`${base}assets/legacy-sprites/relics/preview.html`);
   assert.equal(await page.locator('article').count(),126);
   await page.screenshot({path:'test-results/relic-sprites/catalog.png',fullPage:true});
-  console.log('Passed: all 126 owned relics, distinct rare/epic/legendary artwork, matching collection/popups, both loading modes and unchanged ownership.');
+  console.log('Passed: every owned relic, distinct rare/epic/legendary artwork, matching collection/popups, both loading modes and unchanged ownership.');
 } finally {await browser.close();await server.close();}

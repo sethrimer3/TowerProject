@@ -13,6 +13,7 @@ export const DEVLOG_TEXT_MAX = 120;
 /** Every change, newest first: the Settings page's DEVLOG button lists them.
  * Each change adds its own line at the top (AGENTS.md). */
 export const DEVLOG: readonly DevlogEntry[] = [
+  { date: "2026-12-11", text: "Trials draw at full size after a reload; the hero's shadow turns on themed boards; tidier menu icons and labels." },
   { date: "2026-12-11", text: "The Tower VIII Goal that opens Shield research is now called Soul Shield Cultivation." },
   { date: "2026-12-11", text: "Grammar fixes in the Story's Warp and Soul Strengthening chapters." },
   { date: "2026-12-11", text: "The Story adds Warp and Soul Strengthening chapters; hero skins are now named Male and Female." },

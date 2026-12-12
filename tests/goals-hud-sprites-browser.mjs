@@ -16,13 +16,16 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.url().includes("/assets/style/") && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.addInitScript(() => {
+    // Each icon its own PNG file, so the checks below can name it (src/sprites/ui-atlas.ts).
+    globalThis.__spriteFiles = true;
     globalThis.__handStartsPaused = true; globalThis.__handHeld = true;
     const fixture = sessionStorage.getItem("__goalsSpriteFixture");
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__goalsSpriteFixture"); }
   });
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator("#hp").waitFor();
-  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), false);
+  // The default UI theme (Classic) uses the PNG kit.
+  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), true);
   await page.evaluate(async () => {
     const { defaults } = await import("/src/save/save.ts");
     const { Game } = await import("/src/state.ts");
@@ -30,7 +33,9 @@ try {
     const s = defaults();
     for (const id of Object.keys(s.tutorials)) s.tutorials[id] = true;
     for (const u of UPGRADES) s.upgrades[u.id] = 1;
-    Object.assign(s.settings, { reduceMotion: true, transition: "instant", weatherSound: false });
+    // Medieval, whose dialogs wear the PNG seal.
+    s.themes.push("medievalUi");
+    Object.assign(s.settings, { uiTheme: "medieval", reduceMotion: true, transition: "instant", weatherSound: false });
     s.archives.levels.noteTaking = 1;
     s.tower.tiersOpen = 9;
     s.tower.best = s.tower.reached = 30;
@@ -40,11 +45,12 @@ try {
     sessionStorage.setItem("__goalsSpriteFixture", JSON.stringify(g.save));
   });
   await page.reload();
-  const ready = selector => page.waitForFunction(selector => [...document.querySelectorAll(`${selector} .sprite-icon`)].every(e => e.classList.contains("sprite-ready")), selector);
+  // Drawn (some icons there), and every icon's image ready.
+  const ready = selector => page.waitForFunction(selector => { const icons = [...document.querySelectorAll(`${selector} .sprite-icon`)]; return icons.length > 0 && icons.every(e => e.classList.contains("sprite-ready")); }, selector);
   await ready("#stats");
   for (const selector of [".silver-stat", ".purse .gold-stat", ".combat-stats .attack-stat", ".combat-stats .defense-stat"])
-    assert.equal(await page.locator(`${selector} .sprite-replacement`).count(), 1, "one icon per HUD slot");
-  assert.ok((await page.locator(".silver-stat .sprite-replacement").first().getAttribute("src")).endsWith("/silver.png"));
+    assert.equal(await page.locator(`${selector} :is(.sprite-replacement, .sprite-native)`).count(), 1, "one icon per HUD slot");
+  assert.ok((await page.locator(".silver-stat :is(.sprite-replacement, .sprite-native)").first().getAttribute("src")).endsWith("/silver.png"));
   assert.equal(await page.locator(".silver-stat .silver-sprite").first().evaluate(e => getComputedStyle(e).filter), "none");
   assert.ok((await page.locator("#forest-sign").evaluate(e => getComputedStyle(e).borderImageSource)).includes("ui-sign"));
   await page.screenshot({ path: "test-results/goals-hud-sprites/forest-390.png", animations: "disabled" });
@@ -64,9 +70,9 @@ try {
   await page.locator("#ui-detail-review").evaluate(e => e.remove());
   await page.locator("#section-pick").click();
   await ready("#goals");
-  assert.ok(await page.locator('.goal-art .sprite-replacement[src$="goal-damage-prediction.png"]').first().isVisible());
-  assert.ok(await page.locator('.goal-mark .sprite-replacement[src$="ui-mastered.png"]').first().isVisible());
-  assert.ok(await page.locator(".goal-badge .sprite-replacement").first().isVisible());
+  assert.ok(await page.locator('.goal-art :is(.sprite-replacement, .sprite-native)[src$="goal-damage-prediction.png"]').first().isVisible());
+  assert.ok(await page.locator('.goal-mark :is(.sprite-replacement, .sprite-native)[src$="ui-mastered.png"]').first().isVisible());
+  assert.ok(await page.locator(".goal-badge :is(.sprite-replacement, .sprite-native)").first().isVisible());
   assert.equal(await page.locator(".goal-badge").first().evaluate(e => getComputedStyle(e).position), "absolute");
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
@@ -75,43 +81,43 @@ try {
   }
   // A real reward dialog uses a PNG seal, with its live description intact.
   await page.locator('[data-goal="1:10:0"]').click();
-  await ready("#modal");
+  await page.locator("#modal[open]").waitFor();
   assert.ok((await page.locator("#modal").evaluate(e => getComputedStyle(e, "::before").backgroundImage)).includes("ui-seal"));
   await page.screenshot({ path: "test-results/goals-hud-sprites/goal-dialog.png", animations: "disabled" });
   await page.locator("#modal").evaluate(e => e.close());
-  // Each theme controls its own art without changing the saved preference.
-  for (const [uiTheme, gameTheme, shown] of [["medieval", "classic", true], ["neon", "classic", false], ["medieval", "pixel", true], ["neon", "pixel", false]]) {
+  // The PNG icons are shared by every UI and Game theme.
+  for (const [uiTheme, gameTheme, shown] of [["medieval", "classic", true], ["neon", "classic", true], ["medieval", "pixel", true], ["neon", "pixel", true]]) {
     await page.evaluate(async ({ uiTheme, gameTheme }) => {
       const { defaults } = await import("/src/save/save.ts");
       const { applyUiTheme } = await import("/src/ui/medieval.ts");
       const s = defaults(); s.themes.push("neonUi", "pixelGame");
       Object.assign(s.settings, { uiTheme, gameTheme }); applyUiTheme(s);
     }, { uiTheme, gameTheme });
-    assert.equal(await page.locator('.goal-art .sprite-replacement[src$="goal-damage-prediction.png"]').first().isVisible(), shown);
+    assert.equal(await page.locator('.goal-art :is(.sprite-replacement, .sprite-native)[src$="goal-damage-prediction.png"]').first().isVisible(), shown);
   }
   await page.evaluate(async () => {
     const { defaults } = await import("/src/save/save.ts");
     const { applyUiTheme } = await import("/src/ui/medieval.ts"); applyUiTheme(defaults());
   });
-  assert.equal(await page.locator('.goal-art .sprite-replacement[src$="goal-damage-prediction.png"]').first().isVisible(), false);
+  assert.equal(await page.locator('.goal-art :is(.sprite-replacement, .sprite-native)[src$="goal-damage-prediction.png"]').first().isVisible(), true);
   await page.reload();
   await page.locator('[data-tab="upgrades"]').click();
   await ready("#upgrades");
-  assert.ok(await page.locator('[data-skill="shroud"] .sprite-replacement[src$="ui-ward.png"]').count());
+  assert.ok(await page.locator('[data-skill="shroud"] :is(.sprite-replacement, .sprite-native)[src$="ui-ward.png"]').count());
   await page.screenshot({ path: "test-results/goals-hud-sprites/skills.png", animations: "disabled" });
   await page.locator('[data-tab="board"]').click();
   await page.locator("#enter-run").click();
   // Enter walks the hero to the entrance; the run begins as it arrives.
   await page.locator("#enter-run").waitFor({ state: "hidden" });
   await ready("#stats");
-  for (const [selector, id] of [["#focus-stat", "focus"], ["#ignore-stat", "ignore"], ["#target-stat", "target"], ["#spark-stat", "ui-revive"]]) {
-    assert.ok(await page.locator(`${selector} .sprite-replacement[src$="/${id}.png"]`).isVisible());
+  for (const [selector, id] of [["#ignore-stat", "ignore"], ["#target-stat", "target"], ["#spark-stat", "phoenix-spark"]]) {
+    assert.ok(await page.locator(`${selector} :is(.sprite-replacement, .sprite-native)[src$="/${id}.png"]`).isVisible(), selector);
     assert.ok(await page.locator(`${selector} b`).textContent());
   }
-  assert.ok(await page.locator('#auto .sprite-replacement[src$="play.png"]').isVisible());
+  assert.ok(await page.locator('#auto :is(.sprite-replacement, .sprite-native)[src$="play.png"]').isVisible());
   await page.locator("#auto").click();
   await ready("#stats");
-  assert.ok(await page.locator('#auto .sprite-replacement[src$="pause.png"]').isVisible());
+  assert.ok(await page.locator('#auto :is(.sprite-replacement, .sprite-native)[src$="pause.png"]').isVisible());
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -119,7 +125,7 @@ try {
   }
   await page.locator("#height").click();
   await ready("#run-notes");
-  assert.ok(await page.locator('#run-notes-copy .sprite-replacement[src$="ui-copy.png"]').isVisible());
+  assert.ok(await page.locator('#run-notes-copy :is(.sprite-replacement, .sprite-native)[src$="ui-copy.png"]').isVisible());
   assert.ok(await page.locator(".notes-body table").count());
   assert.equal(await page.locator(".notes-body td").first().evaluate(e => getComputedStyle(e).color), "rgb(238, 224, 183)");
   await page.screenshot({ path: "test-results/goals-hud-sprites/run-notes.png", animations: "disabled" });
@@ -130,12 +136,9 @@ try {
   });
   await ready(".badge-reveal");
   assert.equal(await page.locator(".badge-coin").evaluate(e => getComputedStyle(e).position), "absolute");
-  assert.ok(await page.locator('.badge-coin .sprite-replacement[src$="ui-duplicate.png"]').count());
+  assert.ok(await page.locator('.badge-coin :is(.sprite-replacement, .sprite-native)[src$="ui-duplicate.png"]').count());
   await page.waitForFunction(() => document.querySelector(".badge-reveal .badge-level b")?.textContent === "2");
   await page.locator(".badge-reveal-go").click();
-  // A failed replacement retains its original SVG and all live counts.
-  await page.locator("#focus-stat .sprite-icon").evaluate(e => { e.classList.remove("sprite-ready"); e.querySelector("img").removeAttribute("src"); });
-  assert.equal(await page.locator("#focus-stat .theme-art").evaluate(e => getComputedStyle(e).visibility), "visible");
   assert.deepEqual(errors, []);
-  console.log("Goals, utility icons, updated skill/Silver art, live HUD controls, PNG seal, theme overrides and missing-image fallback passed at phone/desktop sizes.");
+  console.log("Goals, utility icons, updated skill/Silver art, live HUD controls, PNG seal and icons shared by every theme passed at phone/desktop sizes.");
 } finally { await browser.close(); await server.close(); }

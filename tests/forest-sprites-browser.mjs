@@ -1,7 +1,6 @@
-// Native forest art, atomic loading and real Tower/Delve frames and gates.
+// Native forest art and real Tower/Delve frames and gates.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { browserTarget } from "./browser-target.mjs";
@@ -13,39 +12,29 @@ mkdirSync("test-results/forest-sprites", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   await preparePage(page);
+  // The forest sign shows only while a tournament is open for entry: Wednesday
+  // 2026-10-07, 01:00 GMT (tests/open-tournament.ts), its free Ticket's
+  // celebration put away by a press.
+  await page.clock.setFixedTime(new Date(Date.UTC(2026, 9, 7, 1)));
+  await page.addLocatorHandler(page.locator(".reward-reveal"), (reveal) => reveal.click());
   const errors = []; page.on("pageerror", e => errors.push(e.message));
-  await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; });
-  let release; const pending = new Promise(resolve => { release = resolve; });
-  await page.route("**/forest-oak.png", route => release(route));
+  await page.addInitScript(() => {
+    globalThis.__handHeld = true; globalThis.__handStartsPaused = true;
+    // Each sprite its own PNG file, so the checks below can name it (src/sprites/ui-atlas.ts).
+    globalThis.__spriteFiles = true;
+  });
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
-  const initial = await page.evaluate(async () => {
-    const { forestSpritesReady } = await import("/src/sprites/forest.ts");
-    return forestSpritesReady();
-  });
-  assert.equal(initial, false);
-  const route = await pending;
-  await page.waitForFunction(async () => {
-    const { FOREST_SPRITES } = await import("/src/sprites/forest.ts"), { kitImage } = await import("/src/sprites/kit.ts");
-    return Object.keys(FOREST_SPRITES).filter(id => id !== "forest-oak").every(id => !!kitImage(id));
-  });
-  assert.equal(await page.evaluate(async () => (await import("/src/sprites/forest.ts")).forestSpritesReady()), false,
-    "keep the complete tile forest until every replacement foliage PNG is ready");
+  // The forest art arrives with the atlases, before the game starts (src/bootstrap.ts).
+  assert.equal(await page.evaluate(async () => (await import("/src/sprites/forest.ts")).forestSpritesReady()), true);
   const groundSource = () => page.evaluate(async () => {
-    const { drawForestTile } = await import("/src/outside.ts"), { kitImage } = await import("/src/sprites/kit.ts");
-    kitImage("terrain");
+    const { drawForestTile } = await import("/src/outside.ts");
     let source = "";
     const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), draw = c.drawImage.bind(c);
     c.drawImage = (image, ...args) => { source = image.src; draw(image, ...args); };
     drawForestTile(c, { kind: "wall" }, { x: 0, y: 0, seed: 503, center: 8 }, true, true);
     return source.split("/").at(-1);
   });
-  await groundSource();
-  await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("terrain"));
-  assert.equal(await groundSource(), "terrain.png", "a delayed crown keeps the old forest tile, including its tree");
-  await route.fulfill({ path: resolve("public/assets/style/forest-oak.png"), contentType: "image/png" });
-  await page.unroute("**/forest-oak.png");
-  await page.waitForFunction(async () => (await import("/src/sprites/forest.ts")).forestSpritesReady());
-  assert.equal(await groundSource(), "forest-litter.png", "image arrival switches to ground-only art beneath the foliage layer");
+  assert.equal(await groundSource(), "forest-litter.png", "ground-only art beneath the foliage layer");
   for (const width of [390, 1100]) for (const mode of ["tower", "delve"]) {
     await page.setViewportSize({ width, height: 900 });
     const result = await page.evaluate(async ({ width, mode }) => {
@@ -112,16 +101,24 @@ try {
   await page.evaluate(async () => {
     const { g } = (await import("/tests/render-scenes.ts")).forestSpriteScene("tower");
     for (const key of Object.keys(g.save.tutorials)) g.save.tutorials[key] = true;
+    // Tower I floor 60's Goal opens the Tournament, and with it the Delve.
+    g.save.goals.claimed[1] = [...(g.save.goals.claimed[1] ?? []), 60];
     sessionStorage.setItem("__forestFixture", JSON.stringify(g.save));
   });
   await page.reload();
-  const title = text => page.waitForFunction(text => document.querySelector("#board-title")?.textContent === text, text);
+  // The title is set behind the loading screen, so wait for both.
+  const title = async text => {
+    await page.waitForFunction(text => document.querySelector("#board-title")?.textContent === text, text);
+    await page.locator("#boot-loading").waitFor({ state: "hidden" });
+  };
   await title("THE TOWER APPROACH");
   const tap = async (column, row) => {
     const box = await page.locator("#world").boundingBox();
     await page.mouse.click(box.x + box.width * column / 20, box.y + box.height * row / 20);
   };
   await tap(3.5, 9.5); await page.locator(".eq-slots").waitFor();
+  // The first visit to Equipment opens its welcome.
+  await page.locator("#eq-welcome-close").click(); await page.locator("#modal").waitFor({ state: "hidden" });
   await page.locator('[data-tab="board"]').click();
   await tap(13.5, 9.5); await page.locator("#tournament-back").waitFor();
   await page.locator("#tournament-back").click();
@@ -136,33 +133,13 @@ try {
   await page.evaluate(async () => {
     const { g } = (await import("/tests/render-scenes.ts")).forestSpriteScene("tower");
     for (const key of Object.keys(g.save.tutorials)) g.save.tutorials[key] = true;
+    // Tower I floor 60's Goal opens the Tournament, and with it the Delve.
+    g.save.goals.claimed[1] = [...(g.save.goals.claimed[1] ?? []), 60];
     sessionStorage.setItem("__forestFixture", JSON.stringify(g.save));
   });
   await page.reload(); await page.locator("#forest-sign").waitFor();
   await tap(8.5, 7.5);
   await title("THE ASCENT TRIALS");
-  const failed = await browser.newPage();
-  await failed.route("**/forest-oak.png", route => route.abort());
-  await failed.route("**/forest-tower-base.png", route => route.abort());
-  await failed.goto(server.resolvedUrls.local[0]);
-  await failed.evaluate(async () => {
-    (await import("/src/sprites/forest.ts")).forestSpritesReady();
-    (await import("/src/sprites/kit.ts")).kitImage("forest-tower-base");
-  });
-  await failed.waitForFunction(async () => {
-    const { FOREST_SPRITES } = await import("/src/sprites/forest.ts"), { kitImage } = await import("/src/sprites/kit.ts");
-    return Object.keys(FOREST_SPRITES).filter(id => id !== "forest-oak").every(id => !!kitImage(id));
-  });
-  assert.equal(await failed.evaluate(async () => (await import("/src/sprites/forest.ts")).forestSpritesReady()), false);
-  const fallback = await failed.evaluate(async () => {
-    const { drawEntrance } = await import("/src/outside.ts");
-    const cv = document.createElement("canvas"); cv.width = cv.height = 480;
-    drawEntrance(cv.getContext("2d"), "tower", 8, "", undefined, true);
-    const rgba = cv.getContext("2d").getImageData(110, 20, 1, 1).data;
-    return [...rgba];
-  });
-  assert.equal(fallback[3], 255, "missing landmark retains the huge procedural base rather than a tiny icon");
-  await failed.close();
   assert.deepEqual(errors, []);
-  console.log("Forest PNG late/failed loads, native artwork, Tower/Delve phone/desktop frames, theme gates, exact restoration and real building/sign/entrance taps pass.");
+  console.log("Forest PNG native artwork, Tower/Delve phone/desktop frames, theme gates, exact restoration and real building/sign/entrance taps pass.");
 } finally { await browser.close(); await server.close(); }

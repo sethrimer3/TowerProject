@@ -27,17 +27,23 @@ try {
   await page.goto(process.env.TEST_URL||"http://127.0.0.1:5173/",{waitUntil:"domcontentloaded"});
   await page.evaluate(async()=> {
     const {Game}=await import("/src/state.ts"),{defaults}=await import("/src/save/save.ts");
-    const g=new Game(defaults());g.newRun({outside:true,seed:12});g.run.player.x=10;g.run.player.y=5;g.run.player.keys.yellow=7;
+    // The trials sail from Lakeside's dock, for a hero of level 10.
+    const g=new Game(defaults());g.newRun({outside:true,seed:12});
+    g.travelForest(-1);g.forestArrivalFrame(0);g.forestArrivalFrame(1000);
+    g.run.player.x=14;g.run.player.y=7;g.run.player.keys.yellow=7;g.save.xp=6600;
     g.save.settings.oneTapMove=true;g.save.settings.devMode=true;g.save.settings.accessAll=true;g.save.settings.reduceMotion=false;
     for(const id of Object.keys(g.save.tutorials))g.save.tutorials[id]=true;
     g.save.trialAccess.points=10;g.save.profile.earned.trialPoints=10;
     g.save.trialAccess.progress["light-elemental"]={cleared:4,claimed:[1,2,3,4]};
     sessionStorage.setItem("keymasterFixture",JSON.stringify(g.save));
   });await reload();
-  const box=await world.boundingBox();await world.click({position:{x:box.width*10.5/20,y:box.height*18.5/20}});
-  await expect(page.locator("#trial-heading")).toHaveText("Proving Grounds Trials");
+  // Board through the fisherman at the dock.
+  const box=await world.boundingBox();await world.click({position:{x:box.width*6.5/20,y:box.height*12.5/20}});
+  await expect(page.locator("#trial-heading")).toHaveText("Proving Grounds Trials",{timeout:15000});
   const tower=(await read()).tower.run;
-  await expect(page.locator("dialog .trial-choice")).toHaveCount(2);
+  // One choice for each trial in the catalog.
+  const trials=await page.evaluate(async()=>(await import("/src/proving-grounds/catalog.ts")).TRIAL_IDS.length);
+  await expect(page.locator("dialog .trial-choice")).toHaveCount(trials);
   await expect(page.locator("#trial-light-elemental")).toContainText("Difficulty 5");
   await page.locator("#trial-keymaster").click();await expect(page.locator("#trial-heading")).toHaveText("Trial 2: Keymaster");
   await expect(page.locator("#trial-difficulty")).toContainText("Difficulty 1");
@@ -140,7 +146,9 @@ try {
   await expect.poll(async()=>(await read()).trialAccess.points).toBe(16);await expect(page.locator("#message")).toContainText("Difficulty 3 cleared");
   const won=await read();expect(won.trialAccess.points).toBe(16);expect(won.trialAccess.progress["keymaster"].cleared).toBe(3);
   expect(won.trialAccess.progress["light-elemental"].cleared).toBe(4);
-  await page.locator("#trial-leave").click();expect((await read()).tower.run).toEqual(tower);
-  await expect(page.locator("#enter-run")).toBeVisible();expect(errors).toEqual([]);
+  // Leaving returns the hero to the docks, the run otherwise as it was.
+  await page.locator("#trial-leave").click();
+  await expect.poll(async()=>(await read()).tower.run).toEqual({...tower,player:{...tower.player,x:14,y:7}});
+  await expect(page.locator("#board-title")).toHaveText("Lakeside");expect(errors).toEqual([]);
   console.log("Keymaster: Trial 2 picker, native arena at 320/390/1024px, ghost teleport, two-step chase/retreat, ten-step reformation, dropped/collected keys, paid/free mimic combat, key reservation, four delayed door impacts, reload receipts, three controls, independent progression/rewards and ordinary-run isolation passed.");
 } finally {await browser.close();}

@@ -26,6 +26,11 @@ await page.addInitScript(() => {
 
 const url = process.env.TEST_URL || "http://127.0.0.1:5173/";
 await preparePage(page);
+// The forest sign shows only while a tournament is open for entry: Wednesday
+// 2026-10-07, 01:00 GMT (tests/open-tournament.ts), its free Ticket's
+// celebration put away by a press.
+await page.clock.setFixedTime(new Date(Date.UTC(2026, 9, 7, 1)));
+await page.addLocatorHandler(page.locator(".reward-reveal"), (reveal) => reveal.click());
 await page.goto(url);
 await expect(page.locator("#world")).toBeVisible({timeout:30000});
 
@@ -37,6 +42,9 @@ assert.ok((await page.locator("nav").boundingBox()).height > 40, "The tab row sh
 await holdAnchor(page);
 await openMenu(page); await page.locator("#end-run").click();
 await page.locator("#confirm").click();
+// The run ends once the return to the forest has played.
+await page.locator("#modal.death-loop").waitFor({ state: "visible" });
+await page.locator("#modal.death-loop").waitFor({ state: "hidden", timeout: 30000 });
 
 // 1. Fresh start: one board button (the Tower's), no Delve sign, and the
 // Deck and Gear tabs hidden until their skills are owned, Research until a
@@ -57,11 +65,13 @@ for (const width of [390, 320]) {
   assert.equal(overflow, false, `Fresh tabs should not overflow at ${width}px`);
 }
 
-// 2. Unlock DELVE: the forest's sign appears
+// 2. Unlock the Tournament (Tower I floor 60's Goal), and with it the Delve:
+// the forest's sign appears.
 await page.evaluate(() => {
   const save = JSON.parse(localStorage.getItem("towerdelve.v1") || "{}");
   save.upgrades = save.upgrades || {};
   save.upgrades.breakthrough = 1;
+  save.goals.claimed[1] = [...(save.goals.claimed[1] ?? []), 60];
   sessionStorage.setItem("__testFixture", JSON.stringify(save));
 });
 await page.reload();

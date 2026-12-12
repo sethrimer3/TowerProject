@@ -9,7 +9,8 @@ mkdirSync('test-results/png-interface',{recursive:true});
 try {
  const page=await browser.newPage();const errors=[],missing=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\.svg(?:[?#]|$)|data:image\/svg/i.test(r.url()))missing.push(r.url())});page.on('response',r=>{if(r.status()>=400&&r.url().includes('assets/'))missing.push(r.url())});
- await page.addInitScript(()=>{globalThis.__handHeld=true;globalThis.__handStartsPaused=true;const f=sessionStorage.getItem('__pngFixture');if(f)localStorage.setItem('towerdelve.v1',f)});
+ // Each icon its own PNG file (an <img>), not a slice of the atlas (src/sprites/ui-atlas.ts).
+ await page.addInitScript(()=>{globalThis.__spriteFiles=true;globalThis.__handHeld=true;globalThis.__handStartsPaused=true;const f=sessionStorage.getItem('__pngFixture');if(f)localStorage.setItem('towerdelve.v1',f)});
  await page.goto(server.resolvedUrls.local[0]);await page.locator('#hp').waitFor();
  const availableThemes=await page.evaluate(async()=> (await import('/src/save/settings.ts')).SETTINGS.uiTheme.choices.map(([id])=>id));
  const themes=process.env.PNG_THEMES?availableThemes.filter(t=>process.env.PNG_THEMES.split(',').includes(t)):availableThemes;

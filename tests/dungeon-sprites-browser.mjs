@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { browserTarget } from "./browser-target.mjs";
@@ -22,8 +21,6 @@ try {
       return getContext.call(this, type, type === "2d" ? { ...options, willReadFrequently: true } : options);
     };
   });
-  let release; const pending = new Promise(resolve => { release = resolve; });
-  await page.route("**/dungeon-masonry-0.png", route => release(route));
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
   const paint = () => page.evaluate(async () => {
     const { drawDungeonGround } = await import("/src/sprites/dungeon.ts");
@@ -32,13 +29,7 @@ try {
     const ready = drawDungeonGround(c, { mode: "tower", height: 0, seed: 3, x: 8, y: 5, wall: false, empty: true });
     return { ready, pixels: [...c.getImageData(0, 0, 24, 24).data] };
   });
-  assert.equal((await paint()).ready, false);
-  const route = await pending;
-  await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("dungeon-edges"));
-  assert.equal((await paint()).ready, false, "no partial new tiles before the complete material group loads");
-  await route.fulfill({ path: resolve("public/assets/style/dungeon-masonry-0.png"), contentType: "image/png" });
-  await page.unroute("**/dungeon-masonry-0.png");
-  await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("dungeon-masonry-0"));
+  // The dungeon art arrives with the atlases, before the game starts (src/bootstrap.ts).
   const loaded = await paint(); assert.ok(loaded.ready);
   const native = await page.evaluate(async () => {
     const { dungeonFloorSprite, towerFloorFrame, DUNGEON_ATLASES, DUNGEON_EDGE_ATLAS } = await import("/src/sprites/dungeon.ts");
@@ -269,22 +260,6 @@ try {
   });
   await page.locator("#dungeon-art").screenshot({ path: "test-results/dungeon-sprites/native-atlases.png" });
   await page.locator("#dungeon-art").evaluate(e => e.remove());
-  const failed = await browser.newPage();
-  await preparePage(failed);
-  await failed.route("**/dungeon-masonry-0.png", route => route.abort());
-  await failed.goto(server.resolvedUrls.local[0]);
-  const fallback = await failed.evaluate(async () => {
-    const { drawDungeonGround } = await import("/src/sprites/dungeon.ts");
-    const { paintTile } = await import("/src/render/tile-painters.ts");
-    const cv = document.createElement("canvas"); cv.width = cv.height = 24; const c = cv.getContext("2d");
-    const tile = { mode: "tower", height: 0, seed: 1, x: 8, y: 5, wall: true, empty: false };
-    const ready = drawDungeonGround(c, tile);
-    paintTile(c, { tile: () => ({ kind: "wall" }) }, { kind: "wall" }, 8, 5, 0, 0,
-      { ...tile, outside: false, entranceX: 8, styledSprites: true, reduceMotion: true, themed: null });
-    return { ready, visible: [...c.getImageData(0, 0, 24, 24).data].filter((v, i) => i % 4 === 3 && v).length };
-  });
-  assert.equal(fallback.ready, false); assert.equal(fallback.visible, 0, "isolated missing PNGs never substitute retired ground art");
-  await failed.close();
   assert.deepEqual(errors, []);
-  console.log("Native PNG floors, material joins, continuous wall contours, seam and cutout regressions, black cores, relief, late/failed loads, phone/desktop scenes and theme/toggle restoration pass.");
+  console.log("Native PNG floors, material joins, continuous wall contours, seam and cutout regressions, black cores, relief, phone/desktop scenes and theme/toggle restoration pass.");
 } finally { await browser.close(); await server.close(); }

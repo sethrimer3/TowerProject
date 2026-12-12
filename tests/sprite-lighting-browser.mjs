@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { browserTarget } from "./browser-target.mjs";
-import { resolve } from "node:path";
 import { preparePage } from "./fixed-clock.mjs";
 const server = await createServer({ server: { host: "127.0.0.1", port: 5194 }, logLevel: "error" });
 await server.listen();
@@ -12,8 +11,6 @@ try {
   const page = await browser.newPage();
   await preparePage(page);
   await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; });
-  let release; const requested = new Promise(resolve => { release = resolve; });
-  await page.route("**/assets/style/hero-up.png", route => release(route));
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
   await page.evaluate(async () => {
     const { EntityLighting } = await import("/src/render/entity-lighting.ts");
@@ -30,14 +27,12 @@ try {
     const alpha = canvas => [...canvas.getContext("2d").getImageData(0, 0, 24, 24).data].filter((_, i) => i % 4 === 3);
     // Inspect the baked artifact after invoking the public drawing pass.
     const mask = () => [...lighting.silhouettes.values()].at(-1).canvas;
-    window.__lightReview = { lighting, f, alpha, mask, before: alpha(mask()) };
+    window.__lightReview = { lighting, f, alpha, mask };
   });
-  const route = await requested;
-  await route.fulfill({ path: resolve("public/assets/style/hero-up.png"), contentType: "image/png" });
   await page.waitForFunction(async () => { const { kitImage } = await import("/src/sprites/kit.ts"); return !!kitImage("hero-up"); });
   const result = await page.evaluate(async () => {
     const { kitImage } = await import("/src/sprites/kit.ts");
-    const { lighting, f, alpha, mask, before } = window.__lightReview;
+    const { lighting, f, alpha, mask } = window.__lightReview;
     const pngAlpha = id => {
       const c = document.createElement("canvas"); c.width = c.height = 24;
       c.getContext("2d").drawImage(kitImage(id), 0, 0); return alpha(c);
@@ -53,15 +48,18 @@ try {
     });
     f.heroFacing = { dx: -1, dy: 0 }; f.now = 1002; lighting.drawShadows(f, () => null);
     const left = alpha(mask()), expectedLeft = pngAlpha("hero-left");
-    f.look.styledSprites = false; f.now = 1003; lighting.drawShadows(f, () => null); const off = alpha(mask());
-    f.look.styledSprites = true; f.now = 1004; lighting.drawShadows(f, () => null); const restored = alpha(mask());
-    return { before, up, expectedUp, outside, left, expectedLeft, off, restored, hasShadow: !!lighting.shadows };
+    // A themed board's hero is the same PNG, and still turns.
+    f.look.styledSprites = false; f.heroFacing = { dx: 0, dy: 1 }; f.now = 1003; lighting.drawShadows(f, () => null); const themedUp = alpha(mask());
+    f.heroFacing = { dx: -1, dy: 0 }; f.now = 1004; lighting.drawShadows(f, () => null); const themedLeft = alpha(mask());
+    f.look.styledSprites = true; f.now = 1005; lighting.drawShadows(f, () => null); const restored = alpha(mask());
+    return { up, expectedUp, outside, left, expectedLeft, themedUp, themedLeft, restored, hasShadow: !!lighting.shadows };
   });
   assert.ok(result.hasShadow);
-  assert.notDeepEqual(result.before, result.up, "a late PNG replaces the fallback mask immediately");
   assert.deepEqual(result.up, result.expectedUp, "hero shadow follows the active PNG alpha");
   assert.equal(result.outside, 0, "torch highlights stay inside the active silhouette");
   assert.deepEqual(result.left, result.expectedLeft, "turning updates the silhouette without waiting for cache expiry");
-  assert.notDeepEqual(result.off, result.left); assert.deepEqual(result.restored, result.left, "toggling restores the exact PNG mask");
-  console.log("PNG lighting masks match hero alpha; late loads, facing, highlights and toggles pass.");
+  assert.deepEqual(result.themedUp, result.expectedUp, "a themed board's hero shadow is the PNG's");
+  assert.deepEqual(result.themedLeft, result.expectedLeft, "and turns with the hero");
+  assert.deepEqual(result.restored, result.left, "toggling restores the exact PNG mask");
+  console.log("PNG lighting masks match hero alpha; facing, highlights and themed boards pass.");
 } finally { await browser.close(); await server.close(); }

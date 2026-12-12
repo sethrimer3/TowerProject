@@ -16,12 +16,20 @@ await page.addInitScript(() => {
   }
 });
 await preparePage(page);
+// The Delve opens only while a tournament is open for entry: Wednesday
+// 2026-10-07, 01:00 GMT (tests/open-tournament.ts), its free Ticket's
+// celebration put away by a press.
+await page.clock.setFixedTime(new Date(Date.UTC(2026, 9, 7, 1)));
+await page.addLocatorHandler(page.locator(".reward-reveal"), (reveal) => reveal.click());
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
 // Inside a run the tabs are hidden: end the first Tower run to reach the forest
-// (with the Chrono Anchor, which the first climb needs to end).
+// (with the Chrono Anchor, which the first climb needs to end), once the
+// return to the forest has played.
 await holdAnchor(page);
 await openMenu(page); await page.locator("#end-run").click();
 await page.locator("#confirm").click();
+await page.locator("#modal.death-loop").waitFor({ state: "visible" });
+await page.locator("#modal.death-loop").waitFor({ state: "hidden", timeout: 30000 });
 
 const saved = () =>
   page.evaluate(() => JSON.parse(localStorage.getItem("towerdelve.v1")));
@@ -75,11 +83,12 @@ const scene = await page.evaluate(async () => {
   for (let seed = 1; seed < 1000; seed++) {
     const cells = [...generate(seed, 0)].map(([k, t]) => { const [x, y] = k.split(",").map(Number); return { x, y, t }; });
     const key = cells.find(({ x, y, t }) => t.kind === "key" && t.color === "yellow" && inner(x, y, 2, 0));
-    const door = cells.find(({ x, y, t }) => t.kind === "door" && t.color === "yellow" && !t.door && inner(x, y, 2, 3));
+    // The Delve's doors are Wooden Doors.
+    const door = cells.find(({ x, y, t }) => t.kind === "door" && t.door?.type === "wood" && inner(x, y, 2, 3));
     const enemy = cells.find(({ x, y, t }) => t.kind === "enemy" && inner(x, y, 2, 0));
     if (key && door && enemy) return { seed, key, door, enemy };
   }
-  throw Error("No seed has a gold key, a gold door and an enemy in its first chunk");
+  throw Error("No seed has a gold key, a Wooden Door and an enemy in its first chunk");
 });
 const { key, door, enemy } = scene;
 /** A fresh run on the chosen seed with the player at (x, y) and `open` /
@@ -102,9 +111,10 @@ const place = (s, { seed, x, y, open = [], closed = [], stats = {} }) => {
   s.delve.fall = null;
 };
 
-// A fresh save has no Delve run until Delve is unlocked and its forest
-// reached, by the sign down the Tower forest's path.
-await fixture((s) => { s.upgrades.breakthrough = 1; });
+// A fresh save has no Delve run until Delve is unlocked (the Tournament, by
+// Tower I floor 60's Goal) and its forest reached, by the sign down the Tower
+// forest's path.
+await fixture((s) => { s.upgrades.breakthrough = 1; s.tutorials.story = true; s.goals.claimed[1] = [...(s.goals.claimed[1] ?? []), 60]; });
 await page.locator("#forest-sign").click();
 
 // Swipes in all four directions, below the key.
@@ -126,15 +136,17 @@ await tap(key.x, key.y);
 await expect.poll(async () => (await player()).y).toBe(key.y);
 await expect.poll(async () => (await player()).keys.yellow).toBe(1);
 
-// Without a key, a route to a room sealed behind the door stops in front of it.
+// Without a key, and with too little HP to break the Wooden Door down, a
+// route to a room sealed behind it stops in front of it.
 await fixture(place, {
   seed: scene.seed, x: door.x, y: door.y - 2,
   open: [[door.x, door.y - 2], [door.x, door.y - 1], [door.x, door.y + 1], [door.x, door.y + 2]],
   closed: [[door.x - 1, door.y + 1], [door.x + 1, door.y + 1], [door.x - 1, door.y + 2], [door.x + 1, door.y + 2], [door.x, door.y + 3]],
+  stats: { hp: 5 },
 });
 await tap(door.x, door.y + 2);
 await expect.poll(async () => (await player()).y).toBe(door.y - 1);
-await expect(page.locator("#message")).toContainText("Requires gold key.");
+await expect(page.locator("#message")).toContainText(/Requires any one key, or more than \d+ HP to break it down\./);
 await page.screenshot({ path: "test-results/blocked-door.png", fullPage: true });
 
 // A lethal fight leaves the hero fallen: the defeat dialog survives a

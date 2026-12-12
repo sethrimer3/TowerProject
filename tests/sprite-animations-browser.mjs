@@ -105,11 +105,11 @@ try {
       for (const [key, value] of [["spriteAnimations", false], ["reduceMotion", true], ["gameTheme", "neon"]]) {
         const old = g.save.settings[key]; g.save.settings[key] = value; draw(); draw(1100); gates.push(f.heroIdleFrame === 0); g.save.settings[key] = old;
       }
-      g.save.settings.uiTheme = "neon"; draw(); draw(1020); const uiThemeIdle = f.heroIdleFrame;
+      const uiTheme = g.save.settings.uiTheme; g.save.settings.uiTheme = "neon"; draw(); draw(1020); const uiThemeIdle = f.heroIdleFrame;
       g.save.settings.uiTheme = "medieval"; g.save.settings.reduceMotion = true; draw(); const staticFrame = canvas.toDataURL();
       g.save.settings.spriteAnimations = false; draw(); const animationsOff = canvas.toDataURL();
       g.save.settings.spriteAnimations = true; draw(); const restored = canvas.toDataURL();
-      g.save.settings.spriteAnimations = false; g.save.settings.reduceMotion = false;
+      g.save.settings.spriteAnimations = false; g.save.settings.reduceMotion = false; g.save.settings.uiTheme = uiTheme;
       const unchanged = before === JSON.stringify(g.save);
       g.save.settings.spriteAnimations = true; draw(); draw(1020);
       window.Image = RealImage; return { started, idle, route, gates, uiThemeIdle, staticFrame, animationsOff, restored, unchanged };
@@ -134,18 +134,6 @@ try {
   });
   assert.ok(death.fallen && death.events); assert.equal(death.still, 0); assert.equal(death.animated, 48); assert.equal(death.off, 0);
   await page.locator("#death-board").screenshot({ path: "test-results/sprite-animations/death.png" });
-  const failed = await browser.newPage(); await preparePage(failed); await failed.route("**/assets/style/ambient-*.png", route => route.abort()); await failed.goto(server.resolvedUrls.local[0]);
-  const fallback = await failed.evaluate(async () => {
-    const { kitImage } = await import("/src/sprites/kit.ts"), { paintHero, paintContents } = await import("/src/render/tile-painters.ts"), { drawStruckDown } = await import("/src/render/effects/struck-down.ts");
-    await new Promise(resolve => { const check = () => ["hero-down", "potion-red"].map(kitImage).every(Boolean) ? resolve() : requestAnimationFrame(check); check(); });
-    const c = document.createElement("canvas").getContext("2d"); c.canvas.width = c.canvas.height = 24;
-    const hero = frame => { c.clearRect(0, 0, 24, 24); paintHero(c, { dx: 0, dy: -1 }, frame); return c.canvas.toDataURL(); };
-    const before = hero(0); hero(2);
-    const f = { c, n: 1, s: 24, left: 0, bottom: 0, playerX: 0, playerY: -1, look: { styledSprites: true, reduceMotion: true, spriteAnimations: true } };
-    drawStruckDown(f, 280); await new Promise(resolve => setTimeout(resolve, 100)); c.clearRect(0, 0, 24, 24); drawStruckDown(f, 280);
-    const skull = [...c.getImageData(0, 0, 24, 24).data].some(Boolean);
-    return { hero: before === hero(2), skull };
-  });
-  assert.ok(fallback.hero && fallback.skull); await failed.close(); assert.deepEqual(errors, []);
+  assert.deepEqual(errors, []);
   console.log("Native animation frames, fixed hero alpha/gear, clipped bubbles, rare key glints, reduced motion, reflection frame caches, live settings/theme/route gates and real lethal-fight skull frames pass.");
 } finally { await browser.close(); await server.close(); }

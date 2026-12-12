@@ -17,13 +17,15 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.url().includes("/assets/style/") && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.addInitScript(() => {
+    // Each icon its own PNG file, so the checks below can name it (src/sprites/ui-atlas.ts).
+    globalThis.__spriteFiles = true;
     globalThis.__handStartsPaused = true; globalThis.__handHeld = true;
     const fixture = sessionStorage.getItem("__shrineSpriteFixture");
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__shrineSpriteFixture"); }
   });
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator("#hp").waitFor();
-  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), false);
+  assert.equal(await page.locator("html").evaluate(e => e.classList.contains("ui-sprites")), true);
   await page.evaluate(async () => {
     const { defaults } = await import("/src/save/save.ts");
     const { Game } = await import("/src/state.ts");
@@ -38,12 +40,14 @@ try {
     sessionStorage.setItem("__shrineSpriteFixture", JSON.stringify(g.save));
   });
   await page.reload();
-  const ready = selector => page.waitForFunction(selector => [...document.querySelectorAll(`${selector} .sprite-icon`)].every(e => e.classList.contains("sprite-ready")), selector);
+  const ready = selector => page.waitForFunction(selector => { const icons = [...document.querySelectorAll(`${selector} .sprite-icon`)]; return icons.length > 0 && icons.every(e => e.classList.contains("sprite-ready")); }, selector);
   await openMenu(page); await page.locator("#shrines-button").click();
   await ready("#shrines");
-  assert.equal(await page.locator(".boon-ban .boon-icon .sprite-replacement").count(), 20);
-  assert.equal(await page.locator(".boon-rank .boon-icon .sprite-replacement").count(), 20);
-  assert.ok(await page.locator(".boon-first-preview .sprite-replacement").isVisible());
+  // One PNG per boon row, in both lists (an arcanum's augment wears the arcanum's).
+  assert.ok(await page.locator(".boon-ban").count() >= 20);
+  assert.equal(await page.locator(".boon-ban :is(.boon-icon, .arcanum-icon) :is(.sprite-replacement, .sprite-native)").count(), await page.locator(".boon-ban").count());
+  assert.equal(await page.locator(".boon-rank :is(.boon-icon, .arcanum-icon) :is(.sprite-replacement, .sprite-native)").count(), await page.locator(".boon-rank").count());
+  assert.ok(await page.locator(".boon-first-preview :is(.sprite-replacement, .sprite-native)").isVisible());
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -54,7 +58,7 @@ try {
   assert.ok((await page.locator(".boon-first-preview img").getAttribute("src")).endsWith("boon-regen.png"));
   await page.locator('[data-ban="goldMaxHp"]').check();
   await ready("#shrines");
-  assert.ok(await page.locator('.boon-ban.banned .sprite-replacement[src$="shrine-ban.png"]').isVisible());
+  assert.ok(await page.locator('.boon-ban.banned :is(.sprite-replacement, .sprite-native)[src$="shrine-ban.png"]').isVisible());
   assert.equal(await page.locator('.boon-rank[data-rank="goldMaxHp"] .rank-move').count(), 0);
   await page.locator('[data-rank="attack"] [data-up]').click();
   assert.equal(await page.locator(".boon-rank").first().getAttribute("data-rank"), "attack");
@@ -77,7 +81,7 @@ try {
   for (const [uiTheme, gameTheme, sprites, shown] of [["medieval", "classic", true, true], ["neon", "classic", true, false], ["medieval", "pixel", true, true], ["medieval", "classic", false, false]]) {
     await page.evaluate(async ({ uiTheme, gameTheme, sprites }) => {
       const { defaults } = await import("/src/save/save.ts"); const { applyUiTheme } = await import("/src/ui/medieval.ts");
-      const s = defaults(); s.themes.push("neonUi", "pixelGame"); Object.assign(s.settings, { uiTheme: sprites ? uiTheme : "neon", gameTheme }); applyUiTheme(s);
+      const s = defaults(); s.themes.push("medievalUi", "neonUi", "pixelGame"); Object.assign(s.settings, { uiTheme: sprites ? uiTheme : "neon", gameTheme }); applyUiTheme(s);
     }, { uiTheme, gameTheme, sprites });
     assert.equal(await page.locator(".boon-ban .boon-icon").first().isVisible(), shown);
   }
@@ -118,5 +122,5 @@ try {
   assert.equal(await page.locator("#boon-autopick").isChecked(), true);
   await page.screenshot({ path: "test-results/shrine-sprites/taken.png", animations: "disabled" });
   assert.deepEqual(errors, []);
-  console.log("All 20 boon PNGs, offers, picks, live counts, management, PNG grip dragging, save/reload, fallback and independent theme overrides passed at phone/desktop sizes.");
+  console.log("Every boon PNG, offers, picks, live counts, management, PNG grip dragging, save/reload, fallback and independent theme overrides passed at phone/desktop sizes.");
 } finally { await browser.close(); await server.close(); }

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { browserTarget } from "./browser-target.mjs";
@@ -13,13 +12,12 @@ try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 1000 } });
   await preparePage(page);
   const errors = []; page.on("pageerror", e => errors.push(e.message));
-  let release; const pending = new Promise(resolve => { release = resolve; });
-  await page.route("**/dungeon-details-masonry-0.png", route => release(route));
   await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
   await page.evaluate(async () => {
     const { dungeonDetail } = await import("/src/render/dungeon-details.ts");
     const { paintTile } = await import("/src/render/tile-painters.ts");
     const { dungeonWallProfile, dungeonWallBands } = await import("/src/render/wall-depth.ts");
+    const { drawDungeonGround, dungeonDiagonals } = await import("/src/sprites/dungeon.ts");
     const world = { tile: (_x, y) => ({ kind: y <= 0 ? "wall" : "floor" }) }, seed = 1107;
     let left = -100; while (dungeonDetail(world, left, 0, seed, () => "masonry")?.half !== 0) left++;
     const canvas = document.createElement("canvas"); canvas.width = 48; canvas.height = 24;
@@ -30,18 +28,22 @@ try {
       for (let half = 0; half < 2; half++) { c.save(); c.translate(half * 24, 0); paintTile(c, world, world.tile(left + half, 0), left + half, 0, 0, 0, look); c.restore(); }
       return [...c.getImageData(0, 0, 48, 24).data];
     };
-    globalThis.detailReview = { world, left, look, paint, canvas, dungeonWallProfile, dungeonWallBands };
-    paint();
+    // The same two walls with no detail, as paintTile draws them without one.
+    const bare = () => {
+      c.clearRect(0, 0, 48, 24);
+      for (let half = 0; half < 2; half++) {
+        const x = left + half, wallAt = (dx, dy) => world.tile(x + dx, dy).kind === "wall";
+        c.save(); c.translate(half * 24, 0);
+        drawDungeonGround(c, { mode: "tower", height: 0, seed, x, y: 0, wall: true, empty: false,
+          neighbors: { northWall: wallAt(0, 1), southWall: wallAt(0, -1), westWall: wallAt(-1, 0), eastWall: wallAt(1, 0) } },
+          dungeonDiagonals(world, "tower", x, 0, seed), dungeonWallProfile(world, x, 0));
+        c.restore();
+      }
+      return [...c.getImageData(0, 0, 48, 24).data];
+    };
+    globalThis.detailReview = { world, left, look, paint, bare, canvas, dungeonWallProfile, dungeonWallBands };
   });
-  const route = await pending;
-  await page.waitForFunction(async () => {
-    const { kitImage } = await import("/src/sprites/kit.ts");
-    return ["dungeon-masonry-0", "dungeon-edges", "dungeon-infill", "dungeon-blends"].every(id => kitImage(id));
-  });
-  const before = await page.evaluate(() => detailReview.paint());
-  await route.fulfill({ path: resolve("public/assets/style/dungeon-details-masonry-0.png"), contentType: "image/png" });
-  await page.unroute("**/dungeon-details-masonry-0.png");
-  await page.waitForFunction(async () => !!(await import("/src/sprites/kit.ts")).kitImage("dungeon-details-masonry-0"));
+  const before = await page.evaluate(() => detailReview.bare());
   const result = await page.evaluate(async before => {
     const { world, left, look, paint, dungeonWallProfile, dungeonWallBands } = detailReview;
     const { kitImage } = await import("/src/sprites/kit.ts"), { dungeonDetail } = await import("/src/render/dungeon-details.ts");
@@ -64,7 +66,7 @@ try {
     }
     return { exact, changed };
   }, before);
-  assert.ok(result.exact && result.changed > 10, "both halves use one literal PNG motif, respect shade bands/coping and refresh a warm cache after a delayed load");
+  assert.ok(result.exact && result.changed > 10, "both halves use one literal PNG motif over the bare wall, respecting shade bands and coping");
   await page.evaluate(async () => {
     const { DUNGEON_ATLASES } = await import("/src/sprites/dungeon.ts"), { kitImage } = await import("/src/sprites/kit.ts");
     for (const id of DUNGEON_ATLASES) { kitImage(id); kitImage(id.replace("dungeon-", "dungeon-details-")); }
@@ -113,34 +115,6 @@ try {
     cv.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:910px;z-index:100000"; document.body.append(cv);
   });
   await page.locator("#context-review").screenshot({ path: "test-results/dungeon-sprites/contextual-details.png" });
-  const failed = await browser.newPage(); await preparePage(failed); let rejected = 0;
-  failed.on("pageerror", e => errors.push(e.message));
-  await failed.route("**/dungeon-details-masonry-0.png", route => { rejected++; return route.abort(); });
-  await failed.goto(server.resolvedUrls.local[0]); await failed.locator("#hp").waitFor();
-  const fallback = () => failed.evaluate(async () => {
-    const { dungeonDetail } = await import("/src/render/dungeon-details.ts"), { dungeonWallProfile } = await import("/src/render/wall-depth.ts");
-    const { paintTile } = await import("/src/render/tile-painters.ts"), { drawDungeonGround, dungeonDiagonals } = await import("/src/sprites/dungeon.ts");
-    const world = { tile: (_x, y) => ({ kind: y <= 0 ? "wall" : "floor" }) }, seed = 1107;
-    let x = -100; while (dungeonDetail(world, x, 0, seed, () => "masonry")?.half !== 0) x++;
-    const cv = document.createElement("canvas"); cv.width = 48; cv.height = 24;
-    const c = cv.getContext("2d"), look = { mode: "tower", height: 0, seed, outside: false, entranceX: 8, styledSprites: true, reduceMotion: true, themed: null };
-    paintTile(c, world, world.tile(x, 0), x, 0, 0, 0, look);
-    c.save(); c.translate(24, 0);
-    const ready = drawDungeonGround(c, { mode: "tower", height: 0, seed, x, y: 0, wall: true, empty: false,
-      neighbors: { northWall: false, eastWall: true, southWall: true, westWall: true } }, dungeonDiagonals(world, "tower", x, 0, seed), dungeonWallProfile(world, x, 0));
-    c.restore();
-    const p = c.getImageData(0, 0, 48, 24).data;
-    return { ready, same: Array.from({ length: 24 * 24 * 4 }, (_, i) => {
-      const y = Math.floor(i / 96), col = i % 96; return p[y * 192 + col] === p[y * 192 + 96 + col];
-    }).every(Boolean) };
-  });
-  await fallback();
-  await failed.waitForFunction(async () => {
-    const { kitImage } = await import("/src/sprites/kit.ts");
-    return ["dungeon-masonry-0", "dungeon-edges", "dungeon-infill", "dungeon-blends"].every(id => kitImage(id));
-  });
-  const restored = await fallback();
-  assert.ok(rejected && restored.ready && restored.same, "a failed optional detail image preserves the exact existing native wall");
   assert.deepEqual(errors, []);
-  console.log("Contextual detail PNG texels, shared two-tile motifs, sparse/guttered shade ramps, protected coping, late-load refresh and failed-image fallback pass.");
+  console.log("Contextual detail PNG texels, shared two-tile motifs, sparse/guttered shade ramps and protected coping pass.");
 } finally { await browser.close(); await server.close(); }

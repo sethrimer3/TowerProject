@@ -25,6 +25,9 @@ await passWelcome(page);
 await page.evaluate(() => {
   const save = JSON.parse(localStorage.getItem("towerdelve.v1"));
   save.upgrades.breakthrough = 1;
+  // Breakthrough's node sits under Larger Hand, which shows once Trainers is
+  // owned, as it always is by then; a hidden node hides its whole tree's path.
+  save.upgrades.trainers = 1;
   // The Tournament unlocked: Tower I floor 60's Goal claimed.
   save.goals.claimed[1] = [...(save.goals.claimed[1] ?? []), 60];
   // Each tournament run after the first costs a Ticket.
@@ -49,6 +52,9 @@ async function toDelve() {
 async function endRun() {
   await openMenu(page); await page.locator("#end-run").click();
   await page.locator("#confirm").click();
+  // Wait for the dialog to open before waiting for it to close; hidden
+  // alone would pass before it has opened.
+  await page.locator("#modal.death-loop").waitFor({ state: "visible" });
   await page.locator("#modal.death-loop").waitFor({ state: "hidden", timeout: 30000 });
 }
 /** One step up by the keyboard, which reaches the board only with no
@@ -186,6 +192,8 @@ await page.locator('[data-tree="breakthrough"]').click();
 for (const id of ["questForKnowledge", "moveSpeed"]) {
   await page.locator(`[data-skill="${id}"]`).click();
   await page.locator(`[data-skill="${id}"]`).click();
+  if (!(await page.evaluate((id) => JSON.parse(localStorage.getItem("towerdelve.v1")).upgrades[id], id)))
+    throw Error(`Buying ${id} failed`);
 }
 await toDelve();
 for (let step = 0; step < FOREST_STEPS; step++)

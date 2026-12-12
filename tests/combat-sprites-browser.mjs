@@ -15,7 +15,14 @@ try {
     await preparePage(page);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
-    await page.addInitScript(() => { globalThis.__handStartsPaused = true; globalThis.__handHeld = true; });
+    await page.addInitScript(() => { globalThis.__handStartsPaused = true; globalThis.__handHeld = true;
+      // Pin the same CPU canvas path before the first hash; Chromium otherwise
+      // migrates canvases after readbacks and subtly changes blended pixels.
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        return getContext.call(this, type, type === "2d" ? { ...options, willReadFrequently: true } : options);
+      };
+    });
     await page.goto(server.resolvedUrls.local[0]); await page.locator("#hp").waitFor();
     const result = await page.evaluate(async width => {
       const { combatSpriteScene } = await import("/tests/render-scenes.ts");
@@ -57,10 +64,10 @@ try {
       g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); await settle(); const off = await hash();
       artIds.forEach(kitImage);
       g.save.settings.gameTheme = "classic"; draw(); await settle(); const on = await hash();
-      g.save.settings.uiTheme = "neon"; draw(); const uiTheme = await hash();
+      const uiThemeBefore = g.save.settings.uiTheme; g.save.settings.uiTheme = "neon"; draw(); const uiTheme = await hash();
       g.save.settings.gameTheme = "neon"; draw(); await settle(); const gameTheme = await hash();
       g.save.settings.gameTheme = "classic"; draw(); await settle(); const restored = await hash();
-      g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); const offAgain = await hash();
+      g.save.settings.uiTheme = uiThemeBefore; g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); await settle(); const offAgain = await hash();
       g.save.settings.gameTheme = "classic"; draw();
       const loaded = artIds.filter(id => !!kitImage(id));
       // Native-size and 4x art contact sheet, with labels outside the PNGs.

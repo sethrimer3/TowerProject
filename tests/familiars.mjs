@@ -75,7 +75,7 @@ try {
   // --- Eggs, the confirmation and the hatch ---
   await load({ medals: 460 });
   await openTab();
-  await expect(page.locator(".event-tabs button")).toHaveText(["Missions", "Store", "Familiars"]);
+  await expect(page.locator(".event-tabs button")).toHaveText(["Challenges", "Store", "Menagerie"]);
   await expect(page.locator(".familiar-hatch")).toHaveCount(5);
   await expect(page.locator('[data-familiar-hatch="wolf"] b')).toHaveText("150");
   await shot("tab-eggs");
@@ -136,7 +136,7 @@ try {
   await expect(poor).toBeEnabled();
   await shot("tab-short");
   await poor.click();
-  await expect(modal).toContainText("The event's missions pay more.");
+  await expect(modal).toContainText("The Carnival's missions pay more.");
   await expect(modal.locator("#familiar-boost-buy")).toHaveCount(0);
   await modal.locator("#familiar-ok").click();
 

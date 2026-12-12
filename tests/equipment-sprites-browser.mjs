@@ -16,6 +16,9 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.url().includes("/assets/style/") && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.addInitScript(() => {
+    // Without the atlas, each frame keeps its own PNG's URL, which the checks
+    // below name (src/sprites/ui-atlas.ts).
+    globalThis.__spriteFiles = true;
     globalThis.__handStartsPaused = true; globalThis.__handHeld = true;
     const fixture = sessionStorage.getItem("__equipmentSpriteFixture");
     if (fixture) { localStorage.setItem("towerdelve.v1", fixture); sessionStorage.removeItem("__equipmentSpriteFixture"); }
@@ -27,8 +30,7 @@ try {
     const { defaults } = await import("/src/save/save.ts"); const { Game } = await import("/src/state.ts");
     const s = defaults(); Object.keys(s.tutorials).forEach(k => s.tutorials[k] = true);
     Object.assign(s.upgrades, { elixirProvision: 1, breakthrough: 1, combatStance: 1, buildout: 1 });
-    // Without the atlas, each frame keeps its own PNG's URL, which the checks below name.
-    Object.assign(s.settings, { experimentalAtlas: false, reduceMotion: true, transition: "instant", weatherSound: false });
+    Object.assign(s.settings, { reduceMotion: true, transition: "instant", weatherSound: false });
     s.gold = 1e6; s.gems = 0; // enough for a level up at any recent price
     // The Delve's loadout opens with the Tournament, from its Goal.
     const { unlockAt } = await import("/src/goals.ts"), at = unlockAt("tournament");

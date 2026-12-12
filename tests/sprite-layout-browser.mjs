@@ -89,7 +89,7 @@ try {
   for (const width of [320, 360, 390, 768, 1100]) {
     await page.setViewportSize({ width, height: 844 }); await ready();
     await fit(controls);
-    const frames = await page.locator('#stats, #board-frame, #auto, #run-menu-toggle, .portrait-top').evaluateAll(es => es.map(e => {
+    const frames = await page.locator('#stats, #auto, #run-menu-toggle, .portrait-top').evaluateAll(es => es.map(e => {
       const s = getComputedStyle(e);
       return { id: e.id || e.className, slice: s.borderImageSlice, width: s.borderImageWidth, reserved: s.borderTopWidth, source: s.borderImageSource };
     }));
@@ -99,6 +99,9 @@ try {
       assert.equal(frame.reserved, '3px', frame.id);
       assert.ok(frame.source.startsWith('url('), frame.id);
     }
+    // The board frame reserves the same 3px and draws its three lines over it (ui-sprites.css).
+    const board = await page.locator("#board-frame").evaluate(e => ({ reserved: getComputedStyle(e).borderTopWidth, line: getComputedStyle(e, "::after").borderTopWidth, inset: getComputedStyle(e, "::after").top }));
+    assert.deepEqual(board, { reserved: "3px", line: "1px", inset: "-3px" });
     await page.locator('#board-frame').screenshot({ path: `test-results/sprite-layout/board-${width}.png` });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px page fits`);
     await page.locator("#stats").screenshot({ path: `test-results/sprite-layout/hud-${width}.png` });

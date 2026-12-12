@@ -7,7 +7,10 @@ const server=await createServer({server:{host:'127.0.0.1',port:5194},logLevel:'e
 const browser=await chromium.launch({...browserTarget(),headless:true});
 mkdirSync('test-results/blacksmith',{recursive:true});
 try{
- const page=await browser.newPage();await page.goto(server.resolvedUrls.local[0]);await page.locator('#hp').waitFor();
+ const page=await browser.newPage();
+ // Each sprite from its own file, so a draw names its image (src/sprites/ui-atlas.ts).
+ await page.addInitScript(()=>{window.__spriteFiles=true;});
+ await page.goto(server.resolvedUrls.local[0]);await page.locator('#hp').waitFor();
  const result=await page.evaluate(async()=>{
   const {drawBlacksmith}=await import('/src/outside.ts');
   const {drawBlacksmithMotion}=await import('/src/sprites/blacksmith.ts');

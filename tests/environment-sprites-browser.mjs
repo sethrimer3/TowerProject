@@ -15,7 +15,14 @@ try {
   await preparePage(page);
   page.setDefaultTimeout(60000);
   const errors = []; page.on("pageerror", e => errors.push(e.message));
-  await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; globalThis.__spriteFiles = true; });
+  await page.addInitScript(() => { globalThis.__handHeld = true; globalThis.__handStartsPaused = true; globalThis.__spriteFiles = true;
+    // Pin the same CPU canvas path before the first hash; Chromium otherwise
+    // migrates canvases after readbacks and subtly changes blended pixels.
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      return getContext.call(this, type, type === "2d" ? { ...options, willReadFrequently: true } : options);
+    };
+  });
   let release; const pending = new Promise(resolve => { release = resolve; });
   await page.route("**/env-water-deep.png", route => release(route));
   // Isolate delayed material loading from the app's all-assets boot barrier.
@@ -176,12 +183,12 @@ try {
       g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); await settle(); const off = await hash();
       g.save.settings.gameTheme = "classic"; draw(); await settle(); const on = await hash();
       if(canvas.width % (17*24)) throw Error("Classic backing resolution lost native texels");
-      g.save.settings.uiTheme = "neon"; draw(); const uiTheme = await hash();
+      const uiThemeBefore = g.save.settings.uiTheme; g.save.settings.uiTheme = "neon"; draw(); const uiTheme = await hash();
       g.save.settings.gameTheme = "neon"; draw(); await settle(); const theme = await hash();
       g.save.settings.gameTheme = "classic"; draw(); await settle(); const restored = await hash();
       g.save.settings.gameTheme = "neon"; draw(); await settle(); const boardOff = await hash();
       g.save.settings.gameTheme = "classic"; g.save.settings.decorOff = true; draw(); await settle(); const decorOff = await hash();
-      g.save.settings.decorOff = false; g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); const offAgain = await hash();
+      g.save.settings.decorOff = false; g.save.settings.uiTheme = uiThemeBefore; g.save.themes = [...new Set([...g.save.themes, "neonGame"])]; g.save.settings.gameTheme = "neon"; draw(); await settle(); const offAgain = await hash();
       g.save.settings.gameTheme = "classic"; draw();
       window.Image = RealImage;
       return { off, on, uiTheme, theme, restored, boardOff, decorOff, offAgain, oldLights, kitLights, oldAgain };

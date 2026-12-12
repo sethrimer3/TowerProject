@@ -126,7 +126,12 @@ export class TrialRenderer {
       const t=p.jumped===s.steps?progress:1;
       return {x:p.from.x+(p.x-p.from.x)*t,y:p.from.y+(p.y-p.from.y)*t,lift:Math.round(Math.sin(t*Math.PI)*7)};
     });
+    // The board's canvas is the main Renderer's too, which may have drawn on
+    // it since (as the page starts, with a trial restored), resizing it and
+    // leaving its scale: take back the native size and an unscaled context.
+    if (this.canvas.width !== SIZE || this.canvas.height !== SIZE) this.canvas.width = this.canvas.height = SIZE;
     const c = this.canvas.getContext("2d")!, { left, bottom } = this.view(s);
+    c.setTransform(1, 0, 0, 1, 0, 0);
     const offsetX=Math.round(left*S),offsetY=Math.round(bottom*S);
     const px = (x: number) => x*S-offsetX, py = (y: number) => (N-1-y)*S+offsetY;
     const tile = (x: number, y: number, draw: () => void) => {

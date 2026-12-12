@@ -30,7 +30,10 @@ The UI suite allows up to 30 seconds for initial artwork decoding before the HUD
 The UI and render snapshot suites also accept `PLAYWRIGHT_EXECUTABLE_PATH` for an installed Chromium binary.
 `node tests/trial-props.mjs` uses the dev server (or `TEST_URL`) for trial floor-edge props at 320/1024 pixels, an actual canvas-light measurement before/after a torch goes out, beam and slime destruction, reload persistence and isolation from the ordinary Tower run.
 It loads seeded saved attempts and steps them with the real manual Wait button; screenshots go to `test-results/proving-grounds-props/`.
-`node tests/trial-sprites.mjs` also uses the dev server and verifies real trial PNG draws, literal hero/stairs texels, a deliberately delayed hero image, live Settings toggles with exact pixel restoration, independent theme gates and destruction with the kit enabled.
+`node tests/trial-sprites.mjs` also uses the dev server and verifies real trial PNG draws, literal hero/stairs texels, an exact redraw after visiting Settings, UI themes leaving the board alone and destruction with the kit enabled.
+It loads every sprite from its own file (`window.__spriteFiles`, `src/sprites/ui-atlas.ts`) so each draw can be named, rather than cut from the atlases.
+A sprite in the atlases can't be delayed or failed alone by routing its file: the loader preloads every sprite before the game starts, so a held request stalls the boot, and the suites no longer check late or missing single sprites.
+Pixel-exact comparisons of board frames pin every 2D canvas to the CPU (`willReadFrequently`, as `dungeon-sprites-browser`, `combat-sprites-browser` and `environment-sprites-browser` do): Chromium otherwise moves a canvas between GPU and CPU after readbacks, which changes blended glow pixels.
 It captures Sprites-enabled 320/390/1024-pixel previews in `test-results/trial-sprites/`; trial prop review fixtures enable Sprites too.
 The appended `spriteOptions` render scene captures square doors and animated torches without changing the existing scene seeds.
 The dungeon suite's literal floor/relief checks read the connected Tower paving panel, while the Node suite checks positive/negative coordinate continuity and screen-row orientation across all fifteen frames.
@@ -38,7 +41,7 @@ The dungeon suite's literal floor/relief checks read the connected Tower paving 
 `tests/tower-tier-sprites-browser.mjs` starts its own server for literal connected floor reconstruction, correct relief texels, corner footprints, flat black cores, atomic late loading, failed-image fallback, real phone/desktop boards, saved tiers, theme gates and exact restoration on a reused renderer.
 Its native material and board review images go to `test-results/tower-tiers/`; the appended `spriteTowerTwo` and `spriteTowerThree` scenes add ten board and drawing-call golden frames without moving earlier scene seeds.
 `tests/sprite-animations.test.ts` checks native strip sizes, deterministic rare/staggered schedules, idle delay/reset behavior, painter gates and death-frame freezing.
-`tests/sprite-animations-browser.mjs` checks literal hero alpha and fixed gear, original rest frames, bubble clipping, native motion, reflection-frame invalidation, route/settings/theme gates, reduced-motion restoration, missing-image fallbacks and the skull emitted by a real lethal fight.
+`tests/sprite-animations-browser.mjs` checks literal hero alpha and fixed gear, original rest frames, bubble clipping, native motion, reflection-frame invalidation, route/settings/theme gates, reduced-motion restoration and the skull emitted by a real lethal fight.
 It captures native/enlarged art and phone/desktop board/death review images in `test-results/sprite-animations/`; the appended `spriteAmbient` scene adds five golden frames while `spriteOptions` now includes ambient motion.
 
 
@@ -63,7 +66,7 @@ The appended `spriteCombat` render scene covers projectiles, shield boundaries, 
 It also checks a packed HUD with all seven limited-use items, large combat stats and both XP/Shrine progress tracks, asserting the portrait stays beside inventory under full-width vitals and play/pause labels remain whole with the default kit and alternate themes.
 It checks the default pixel-art interface, local font loading, reload and independent theme overrides.
 
-`tests/sprite-lighting-browser.mjs` compares baked lighting-mask alpha with the actual hero PNG, including a deliberately delayed image, facing changes, highlight clipping and exact toggle restoration before cache expiry.
+`tests/sprite-lighting-browser.mjs` compares baked lighting-mask alpha with the actual hero PNG, including facing changes, highlight clipping, a themed board's turning hero and exact toggle restoration before cache expiry.
 `tests/sprite-font.test.ts` checks the bundled WOFF2, legacy font strings and font-ready invalidation; `tests/board-marks.test.ts` checks native placement and unloaded/off fallbacks. The render suite explicitly waits for Tower Pixel before capturing kit text.
 
 
@@ -78,7 +81,7 @@ It delays a crown PNG to verify the atomic ground/foliage switch, tests failed f
 `tests/forest-sprites.test.ts` checks native sizes/anchors, seeded placement, unchanged tiles, all seventeen nature silhouettes, multi-tile crowns above understory, road/building/sign clearance and the decoration opt-out.
 The appended `spriteForestTower` and `spriteForestDelve` scenes add ten browser and drawing-call golden frames without changing earlier scene seeds.
 
-`tests/dungeon-sprites-browser.mjs` starts its own server for literal floor/relief PNG texels, transparent transition centers, native atlases, delayed/failed material loads and real Tower/Delve interiors at phone/desktop widths.
+`tests/dungeon-sprites-browser.mjs` starts its own server for literal floor/relief PNG texels, transparent transition centers, native atlases and real Tower/Delve interiors at phone/desktop widths.
 It changes sprite, board, decoration and independent theme settings on a reused Renderer, verifies exact legacy-pixel restoration and checks that drawing never changes tiles; its monotonically advancing warmup settles the Delve camera and older image caches before comparing frames.
 `tests/dungeon-sprites.test.ts` checks atlas dimensions, contiguous stone/earth patches and all sixteen native wall-frame selections across six seeded variants, including the floor under items and doors.
 It also checks seeded wall variation, two-ring wall depth and exact opening positions, continuous shade contours across positive/negative tile seams, monotonic straight-wall shading without isolated holes, diagonal locality, convex/concave corner eligibility, world-edge exclusions and material patches staying out of blocking walls.

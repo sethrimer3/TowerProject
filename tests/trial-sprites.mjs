@@ -4,13 +4,13 @@ import {preparePage} from "./fixed-clock.mjs";
 import {openMenu} from "./run-menu.mjs";
 
 const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||"msedge"});
-let releaseHero;
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
   await preparePage(page);const errors=[];page.on("pageerror",e=>errors.push(e.message));
-  const heroGate=new Promise(resolve=>releaseHero=resolve);
-  await page.route("**/assets/style/hero-down.png",async route=>{await heroGate;await route.continue();});
   await page.addInitScript(()=> {
+    // Each sprite from its own file, not the atlases, so its draws and its
+    // delayed load can be told apart (src/sprites/ui-atlas.ts).
+    window.__spriteFiles=true;
     const fixture=sessionStorage.getItem("trialSpritesFixture");
     if(fixture){localStorage.setItem("towerdelve.v1",fixture);sessionStorage.removeItem("trialSpritesFixture");}
     window.__trialImages=new Set();
@@ -23,7 +23,8 @@ try {
   await page.goto(process.env.TEST_URL||"http://127.0.0.1:5173/",{waitUntil:"domcontentloaded"});
   const world=page.locator("#world");
   async function attach() {
-    await expect(world).toHaveAttribute("data-trial-mode","manual");
+    // Every sprite loads, from its own file, before the game starts.
+    await expect(world).toHaveAttribute("data-trial-mode","manual",{timeout:120000});
   }
   async function scene(settings={},room="staging") {
     await page.evaluate(async({settings,room})=> {
@@ -45,11 +46,7 @@ try {
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("towerdelve.v1")));
   const frames=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   async function clear(){await page.evaluate(()=>window.__trialImages.clear());await frames();}
-  await scene();await image("stairs");await image("dungeon-floor-masonry-0");
-  expect((await drawn()).includes("/assets/style/hero-down.png")).toBe(false);
-  // The legacy hero remains visible while the PNG is deliberately delayed.
-  expect(await world.evaluate(c=>c.getContext("2d").getImageData(192,192,24,24).data.some((v,i)=>i%4!==3&&v>0))).toBe(true);
-  releaseHero();await image("hero-down");
+  await scene();await image("stairs");await image("dungeon-floor-masonry-0");await image("hero-down");
   const literal=await page.evaluate(async()=> {
     const target=document.getElementById("world").getContext("2d");
     return await Promise.all([["hero-down",192,192],["stairs",192,96]].map(async([id,x,y])=> {
@@ -62,23 +59,19 @@ try {
     }));
   });
   for(const item of literal){expect(item.opaque).toBeGreaterThan(30);expect(item.mismatch).toBe(0);}
+  // Visiting Settings and coming back redraws the same frame, the attempt
+  // untouched. (The Classic game look always draws sprites; only a theme
+  // turns them off, below.)
   const before=await png(),attempt=(await read()).provingGrounds;
-  async function toggle(id,on) {
-    await openMenu(page);await page.locator("#auto-settings").click();
-    await page.locator(`#${id}`).setChecked(on);await page.locator("#settings-back").click();await clear();
-  }
-  await toggle("ui-sprites",false);expect(await png()).not.toBe(before);
-  expect((await drawn()).some(url=>url.startsWith("/assets/style/hero-"))).toBe(false);
-  await toggle("ui-sprites",true);await image("hero-down");expect(await png()).toBe(before);
-  await toggle("sprites-off",true);expect(await png()).not.toBe(before);
-  await toggle("sprites-off",false);await image("hero-down");expect(await png()).toBe(before);
+  await openMenu(page);await page.locator("#auto-settings").click();await page.locator("#settings-back").click();await clear();
+  await image("hero-down");expect(await png()).toBe(before);
   expect((await read()).provingGrounds).toEqual(attempt);
   await page.keyboard.press("ArrowRight");await image("hero-right");
+  // A UI theme leaves the board's sprites alone. (Trials draw no Game theme:
+  // their board is always the pixel-art kit.)
   await scene({uiTheme:"neon"});await image("hero-down");
-  await scene({gameTheme:"neon"});await frames();
-  expect((await drawn()).some(url=>url.startsWith("/assets/style/hero-"))).toBe(false);
   await scene({spriteAnimations:true},"arena");
-  for(const id of ["hero-down","crate","potion-blue","torch-animation","dungeon-floor-masonry-0"])await image(id);
+  for(const id of ["hero-down","crate","potion-blue","torch-hardware","dungeon-floor-masonry-0"])await image(id);
   mkdirSync("test-results/trial-sprites",{recursive:true});
   for(const width of [320,390,1024]) {
     await page.setViewportSize({width,height:844});
@@ -95,5 +88,5 @@ try {
   await page.locator("#trial-wait").click();await image("crate-broken");
   expect((await read()).provingGrounds.destroyed["11,1"]).toBe(50);
   expect(errors).toEqual([]);
-  console.log("Trial sprites: actual PNG hero/stairs/terrain/props, literal native texels, delayed loading, live settings and exact restoration, hero facing, independent themes, 320/390/1024px and destroyed-prop sprites passed.");
-} finally {releaseHero?.();await browser.close();}
+  console.log("Trial sprites: actual PNG hero/stairs/terrain/props, literal native texels, exact redraw after Settings, hero facing, UI themes, 320/390/1024px and destroyed-prop sprites passed.");
+} finally {await browser.close();}
